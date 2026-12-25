@@ -2395,11 +2395,6 @@
                         <span id="adm-badge-catalog" class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-cyber-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">0</span>
                     </button>
 
-                    <button onclick="switchAdminTab('itprice')" id="adm-nav-itprice" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
-                        <span class="flex items-center gap-3"><i data-lucide="bot" class="w-4 h-4 text-cyan-500"></i> itprice &amp; Kategori AI</span>
-                        <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 font-mono text-[10px] font-bold">AI</span>
-                    </button>
-
                     <button onclick="switchAdminTab('orders')" id="adm-nav-orders" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
                         <span class="flex items-center gap-3"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Sipariş & Proforma</span>
                         <span id="adm-badge-orders" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 font-mono text-[10px] font-bold">0</span>
@@ -2417,6 +2412,11 @@
                     <button onclick="switchAdminTab('aicommand')" id="adm-nav-aicommand" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
                         <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i> AI Komuta Asistanı</span>
                         <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-black">GEMINI</span>
+                    </button>
+
+                    <button onclick="switchAdminTab('trash')" id="adm-nav-trash" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
+                        <span class="flex items-center gap-3"><i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i> Çöp Kutusu</span>
+                        <span id="adm-badge-trash" class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 font-mono text-[10px] font-bold">0</span>
                     </button>
                 </nav>
             </div>
@@ -2673,12 +2673,6 @@
                             <button type="button" onclick="toggleCategoryPromptDrawer()" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-extrabold text-xs flex items-center gap-1.5">
                                 <i data-lucide="wand-2" class="w-4 h-4"></i> AI Kategori Promptu
                             </button>
-                            <button type="button" onclick="openItPriceAgentForSelection()" class="px-3.5 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-extrabold text-xs flex items-center gap-1.5">
-                                <i data-lucide="bot" class="w-4 h-4"></i> itprice AI Analiz
-                            </button>
-                            <button type="button" onclick="openRouterSwitchImageAgentModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs flex items-center gap-1.5">
-                                <i data-lucide="image-plus" class="w-4 h-4"></i> router-switch Görsel AI
-                            </button>
                             <button onclick="openBulkImportModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
                                 <i data-lucide="upload-cloud" class="w-4 h-4"></i> Toplu İçe Aktar (CSV/JSON)
                             </button>
@@ -2697,7 +2691,7 @@
                                     Otomatik Donanım Türü Sınıflandırma Ajanı
                                 </div>
                                 <h3 class="font-black text-base text-slate-900 dark:text-white">AI Otomatik Kategori Sınıflandırma Promptu</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Yeni eklenen, toplu CSV/JSON yüklenen veya itprice.com'dan çekilen ürünler bu prompttaki kurallara göre <strong>Switch, Server, AP, SFP, DAC Kablo, Router, Güvenlik, Aksesuar</strong> türlerine otomatik yerleştirilir.</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Yeni eklenen, toplu CSV/JSON yüklenen ürünler bu prompttaki kurallara göre <strong>Switch, Server, AP, SFP, DAC Kablo, Router, Güvenlik, Aksesuar</strong> türlerine otomatik yerleştirilir.</p>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="resetCategoryPromptDefault()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-800 text-slate-600 dark:text-slate-300 font-bold text-xs">Varsayılana Dön</button>
@@ -2794,193 +2788,6 @@
                                     </tr>
                                 </thead>
                                 <tbody id="adm-catalog-tbody" class="divide-y divide-slate-200/70 dark:divide-cyber-800"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- MODÜL 2B: ITPRICE.COM YAPAY ZEKA FİYAT ANALİZ & KATEGORİ AJANI -->
-                <section id="adm-tab-itprice" class="adm-panel hidden space-y-5">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 uppercase">
-                                <i data-lucide="bot" class="w-3.5 h-3.5"></i>
-                                itprice.com Global Price List (GPL) &amp; Otomatik Kategori Ajanı
-                            </span>
-                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-0.5">itprice AI Fiyat Analiz &amp; Toplu Güncelleme</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ürünleri itprice.com üzerinden arayıp fiyat analizi yapın; <strong>List Price (GPL)</strong> değerlerini otomatik uygulayın, <strong>Our Price</strong> fiyatlarını stratejinize göre toplu düzeltin ve ürünleri türlerine göre otomatik kategorize edin.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="undoLastItPriceSync()" id="itp-undo-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-600 dark:text-rose-300 font-bold text-xs flex items-center gap-1.5">
-                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Son İşlemi Geri Al
-                            </button>
-                            <button type="button" onclick="switchAdminTab('catalog'); toggleCategoryPromptDrawer(true);" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-bold text-xs flex items-center gap-1.5">
-                                <i data-lucide="wand-2" class="w-4 h-4"></i> AI Kategori Promptu
-                            </button>
-                            <button type="button" onclick="toggleItPricePasteBox()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-cyber-900 hover:bg-slate-50 dark:hover:bg-cyber-800 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5">
-                                <i data-lucide="clipboard-paste" class="w-4 h-4 text-amber-500"></i> itprice Tablo Yapıştır
-                            </button>
-                            <label class="px-3 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 cursor-pointer" title="Tarayıcı üzerinden canlı itprice.com sayfalarını tarar; erişilemezse 2026 GPL referans veritabanını kullanır">
-                                <input type="checkbox" id="itp-live-browser-fetch" checked class="w-4 h-4 accent-cyan-500">
-                                <span>Canlı Web Taraması</span>
-                            </label>
-                            <button type="button" onclick="runItPriceCatalogScan(false)" id="itp-scan-all-btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-cyan-500/20">
-                                <i data-lucide="radar" class="w-4 h-4"></i> Tüm Kataloğu itprice.com'da Analiz Et
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-5 space-y-4 shadow-sm">
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <div class="relative flex-1">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="itp-free-query" aria-label="itprice.com SKU Arama" onkeydown="if(event.key==='Enter'){event.preventDefault();searchItPriceFreeQuery();}"
-                                    placeholder="itprice.com üzerinde SKU veya model ara... (Örn: C9300-48P-A, SFP-10G-SR-S, SFP-H10GB-CU3M, N9K-C9336C-FX2)"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500">
-                            </div>
-                            <select id="itp-free-brand" aria-label="Üretici Fiyat Listesi" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">
-                                <option value="AUTO">Otomatik Marka Algıla</option>
-                                <option value="Cisco">Cisco GPL</option>
-                                <option value="Huawei">Huawei Price List</option>
-                                <option value="HPE">HPE / HP Price List</option>
-                                <option value="Juniper">Juniper Price List</option>
-                                <option value="Fortinet">Fortinet Price List</option>
-                                <option value="Dell">Dell Price List</option>
-                            </select>
-                            <button type="button" onclick="searchItPriceFreeQuery()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-slate-800 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shrink-0">
-                                <i data-lucide="globe" class="w-4 h-4"></i> itprice'da Ara
-                            </button>
-                        </div>
-                        <div id="itp-free-results" class="hidden space-y-2 pt-2 border-t border-slate-200 dark:border-cyber-800"></div>
-                    </div>
-
-                    <div id="itp-paste-box" class="hidden bg-white dark:bg-cyber-900 border border-amber-500/40 rounded-3xl p-5 space-y-3 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="font-black text-sm text-slate-900 dark:text-white">itprice.com Tablo / Quote Sheet Verisi Yapıştır</h3>
-                                <p class="text-xs text-slate-500">itprice.com sayfasından kopyaladığınız satırları yapıştırın; ajan List Price ve Our Price sütunlarını ayrıştırır, yeni SKU'ları ise AI Kategori Promptu ile doğru türe yerleştirir.</p>
-                            </div>
-                            <button type="button" onclick="toggleItPricePasteBox()" class="text-xs text-slate-400 hover:text-rose-500 font-bold">Kapat</button>
-                        </div>
-                        <textarea id="itp-paste-textarea" rows="5" aria-label="itprice Tablo Verisi" placeholder="1&#9;C9300-48P-A&#9;Catalyst 9300 48-port PoE+, Network Advantage.&#9;$15,376.80&#9;$4,351.00 (72% OFF)&#9;Buy Now" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]"></textarea>
-                        <div class="flex flex-wrap justify-end gap-2">
-                            <button type="button" onclick="parsePastedItPriceData(false)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Mevcut Katalogla Eşleştir</button>
-                            <button type="button" onclick="parsePastedItPriceData(true)" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">Yeni SKU'ları da Otomatik Kategorize Edip Ekle</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-5 space-y-4 shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-cyber-800 pb-3">
-                            <div class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="sliders" class="w-4 h-4 text-cyan-500"></i>
-                                List Price &amp; Our Price Otomatik Düzeltme Kuralları
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-                                <button type="button" onclick="setItPriceQuickPreset(-2, 68)" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-bold">Preset: Rekabetçi (-%2)</button>
-                                <button type="button" onclick="setItPriceQuickPreset(0, 65)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 text-slate-700 dark:text-slate-300 font-bold">Preset: Birebir itprice (%0)</button>
-                                <button type="button" onclick="setItPriceQuickPreset(6, 60)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold">Preset: Kurumsal Marj (+%6)</button>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5 text-xs">
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-500 mb-1">1. List Price (GPL) Kuralı</label>
-                                <select id="itp-rule-list" aria-label="List Price Kuralı" onchange="recalculateItPriceProposals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-bold">
-                                    <option value="apply_gpl" selected>itprice List Price Otomatik Uygula</option>
-                                    <option value="keep_list">Mevcut List Price Koru</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-500 mb-1">2. Our Price Düzeltme Modu</label>
-                                <select id="itp-rule-our" aria-label="Our Price Kuralı" onchange="recalculateItPriceProposals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-bold">
-                                    <option value="hybrid" selected>AI Hibrit (Our Price ±% / Yoksa GPL -%)</option>
-                                    <option value="only_it_our">Sadece itprice Our Price Olanları Eşitle</option>
-                                    <option value="from_gpl">Tümünü List Price -% İskonto ile Hesapla</option>
-                                    <option value="keep_our">Mevcut Our Price Koru</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-500 mb-1">3. Our Price Marjı (% ±)</label>
-                                <input type="number" id="itp-our-margin" aria-label="Our Price Marj Yüzdesi" value="0" step="0.5" min="-40" max="100" oninput="recalculateItPriceProposals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-500 mb-1">4. Yedek GPL İskontosu (-%)</label>
-                                <input type="number" id="itp-gpl-disc" aria-label="Yedek GPL İskonto Yüzdesi" value="65" step="1" min="5" max="95" oninput="recalculateItPriceProposals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
-                            </div>
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-500 mb-1">5. Yuvarlama &amp; Filtre</label>
-                                <div class="flex items-center gap-2">
-                                    <select id="itp-rounding" aria-label="Fiyat Yuvarlama" onchange="recalculateItPriceProposals()" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-bold">
-                                        <option value="int" selected>Tam Dolar ($1)</option>
-                                        <option value="five">$5 Katları</option>
-                                        <option value="cent">Kuruşlu ($0.01)</option>
-                                    </select>
-                                    <label class="inline-flex items-center gap-1 text-[11px] font-mono shrink-0" title="Yenilenmiş (-RF) ürünleri hariç tut">
-                                        <input type="checkbox" id="itp-exclude-rf" checked onchange="runItPriceCatalogScan(false)" class="w-4 h-4 accent-cyan-500"> -RF Hariç
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-2xl p-4">
-                            <div class="text-[11px] font-mono text-slate-500 uppercase">Eşleşen Katalog SKU</div>
-                            <div id="itp-kpi-matched" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0 / 0</div>
-                            <div id="itp-scan-status" class="text-[11px] font-mono text-cyan-500 mt-1">Analize hazır</div>
-                        </div>
-                        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-2xl p-4">
-                            <div class="text-[11px] font-mono text-slate-500 uppercase">Piyasa Altı (Kâr Fırsatı)</div>
-                            <div id="itp-kpi-under" class="text-2xl font-black font-mono text-amber-500 mt-1">0 SKU</div>
-                            <div class="text-[11px] text-slate-400 mt-1">itprice Our Price altında kalanlar</div>
-                        </div>
-                        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-2xl p-4">
-                            <div class="text-[11px] font-mono text-slate-500 uppercase">Piyasa Üstü (Rekabet Uyarısı)</div>
-                            <div id="itp-kpi-over" class="text-2xl font-black font-mono text-rose-500 mt-1">0 SKU</div>
-                            <div class="text-[11px] text-slate-400 mt-1">itprice Our Price üstünde kalanlar</div>
-                        </div>
-                        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-2xl p-4">
-                            <div class="text-[11px] font-mono text-slate-500 uppercase">Önerilen Birim Fiyat Farkı</div>
-                            <div id="itp-kpi-delta" class="text-2xl font-black font-mono text-emerald-500 mt-1">$0,00</div>
-                            <div class="text-[11px] text-slate-400 mt-1">Seçili SKU Our Price net değişimi</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl overflow-hidden shadow-sm">
-                        <div class="px-5 py-4 bg-slate-50 dark:bg-cyber-950 border-b border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3">
-                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">
-                                Karşılaştırma &amp; Toplu Fiyat Onay Matrisi (<span id="itp-selected-count" class="text-cyan-500 font-mono">0</span> SKU Seçili)
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="applyBulkItPriceUpdates('list_only')" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-cyber-800 hover:bg-slate-300 dark:hover:bg-cyber-700 text-slate-800 dark:text-slate-200 font-bold text-xs">
-                                    Sadece List Price Otomatik Uygula
-                                </button>
-                                <button type="button" onclick="applyBulkItPriceUpdates('our_only')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs">
-                                    Sadece Our Price Otomatik Düzelt
-                                </button>
-                                <button type="button" onclick="applyBulkItPriceUpdates('both')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs shadow-md flex items-center gap-1.5">
-                                    <i data-lucide="check-check" class="w-4 h-4"></i>
-                                    List Price + Our Price Toplu Uygula
-                                </button>
-                            </div>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs">
-                                <thead>
-                                    <tr class="bg-slate-50/70 dark:bg-cyber-950/70 border-b border-slate-200 dark:border-cyber-800 font-mono text-[11px] text-slate-500 uppercase">
-                                        <th class="p-3.5 w-10"><input type="checkbox" id="itp-select-all" aria-label="Tümünü Seç" checked onchange="toggleItPriceSelectAll(this.checked)" class="w-4 h-4 accent-cyan-500 rounded"></th>
-                                        <th class="p-3.5">SKU / TÜR / KAYNAK</th>
-                                        <th class="p-3.5">MEVCUT (LIST / OUR)</th>
-                                        <th class="p-3.5">ITPRICE.COM (GPL / OUR)</th>
-                                        <th class="p-3.5">AI FİYAT ANALİZİ</th>
-                                        <th class="p-3.5">YENİ LIST PRICE ($)</th>
-                                        <th class="p-3.5">YENİ OUR PRICE ($)</th>
-                                        <th class="p-3.5 text-right">TEKİL</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="itp-matrix-tbody" class="divide-y divide-slate-200/70 dark:divide-cyber-800">
-                                    <tr><td colspan="8" class="p-10 text-center text-slate-400">Analizi başlatmak için sağ üstteki <strong>"Tüm Kataloğu itprice.com'da Analiz Et"</strong> butonuna tıklayın.</td></tr>
-                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -3448,6 +3255,28 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- MODÜL 7: ÇÖP KUTUSU (SİLİNEN TÜM BİRİMLER & GERİ YÜKLEME) -->
+                <section id="adm-tab-trash" class="adm-panel hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold text-rose-500 uppercase">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                Geri Dönüşüm &amp; Kurtarma Merkezi
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-0.5">Çöp Kutusu (Silinen Tüm Birimler)</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Silinen sipariş/proformalar, ürünler, bayiler ve AI talepleri burada güvenle saklanır. İstediğiniz kaydı tek tıkla geri yükleyebilir veya kalıcı olarak silebilirsiniz.</p>
+                        </div>
+                        <button type="button" onclick="emptyTrashBin()" id="adm-empty-trash-btn" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 hover:text-white border border-rose-500/40 text-rose-500 font-extrabold text-xs flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Çöp Kutusunu Boşalt
+                        </button>
+                    </div>
+
+                    <div id="adm-trash-filter-pills" class="flex flex-wrap items-center gap-2"></div>
+
+                    <div id="adm-trash-list" class="space-y-2.5"></div>
+                </section>
             </main>
         </div>
     </div>
@@ -3787,16 +3616,11 @@
                     <input type="text" id="ap-title" required placeholder="Örn: Cisco Catalyst 9300 48-Port PoE+ Switch" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                 </div>
 
-                <!-- Ürün Görseli (router-switch.com AI Ajanı + URL + Dosya Yükleme) -->
+                <!-- Ürün Görseli (URL + Dosya Yükleme + Önizleme) -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="font-mono font-bold text-slate-600 dark:text-slate-300">Ürün Görseli (router-switch.com AI · URL · Dosya)</label>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="ap-rs-fetch-btn" onclick="fetchRouterSwitchImageForModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] flex items-center gap-1 transition-colors">
-                                <i data-lucide="sparkles" class="w-3 h-3"></i> router-switch'ten Çek (AI)
-                            </button>
-                            <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline">Temizle</button>
-                        </div>
+                    <div class="flex items-center justify-between">
+                        <label class="font-mono font-bold text-slate-600 dark:text-slate-300">Ürün Görseli (URL veya Dosya Yükle)</label>
+                        <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline">Görseli Temizle</button>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="w-16 h-16 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 flex items-center justify-center overflow-hidden shrink-0">
@@ -3804,11 +3628,10 @@
                             <i id="ap-image-placeholder" data-lucide="image" class="w-6 h-6 text-slate-400"></i>
                         </div>
                         <div class="flex-1 space-y-2">
-                            <input type="text" id="ap-image-url" oninput="handleProductImageUrlInput(this.value)" placeholder="https://www.router-switch.com/media/... veya /api/image-proxy?url=..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                            <input type="text" id="ap-image-url" oninput="handleProductImageUrlInput(this.value)" placeholder="https://... veya data:image/..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
                             <input type="file" id="ap-image-file" accept="image/*" onchange="handleProductImageFile(this)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-cyan-500/15 file:text-cyan-600 dark:file:text-cyan-300 file:font-bold">
                         </div>
                     </div>
-                    <div id="ap-rs-candidates" class="hidden pt-2 border-t border-slate-200 dark:border-cyber-800 space-y-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3913,83 +3736,6 @@
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold">Kaydet & Vitrine Yayınla</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- 4A. ROUTER-SWITCH.COM YAPAY ZEKA OTOMATİK GÖRSEL AJANI MODALI -->
-    <div id="rs-image-agent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[56] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-cyber-900 border border-emerald-500/40 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-6 py-4 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
-                        <i data-lucide="image-plus" class="w-5 h-5"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-[10px] font-mono font-bold uppercase text-emerald-400 tracking-wider">router-switch.com Otomatik Ürün Görsel Ajanı</div>
-                        <h3 class="font-black text-base text-white truncate">SKU &amp; Ürün Adından Otomatik Görsel Tarama ve Toplu Atama</h3>
-                    </div>
-                </div>
-                <button type="button" onclick="closeRouterSwitchImageAgentModal()" aria-label="Görsel Ajanını Kapat" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 text-xs">
-                <!-- Tekil Hızlı Test & Tarama Kontrolleri -->
-                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" id="rs-scan-missing-btn" onclick="runRouterSwitchBulkScan('missing')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
-                                <i data-lucide="radar" class="w-4 h-4"></i> Görselsiz Ürünleri Tara (<span id="rs-missing-count">0</span>)
-                            </button>
-                            <button type="button" id="rs-scan-selected-btn" onclick="runRouterSwitchBulkScan('selected')" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
-                                Seçili SKU'ları Tara (<span id="rs-selected-count">0</span>)
-                            </button>
-                            <button type="button" id="rs-scan-all-btn" onclick="runRouterSwitchBulkScan('all')" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-cyber-900 hover:bg-slate-100 dark:hover:bg-cyber-800 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs">
-                                Tüm Kataloğu Yeniden Tara
-                            </button>
-                            <button type="button" id="rs-stop-scan-btn" onclick="stopRouterSwitchBulkScan()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-500 font-bold text-xs">
-                                Taramayı Durdur
-                            </button>
-                        </div>
-                        <label class="inline-flex items-center gap-2 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 cursor-pointer" title="Cloudflare Edge Proxy üzerinden görsel sunarak hotlink engellerini aşar ve hızlı önbellekler">
-                            <input type="checkbox" id="rs-use-edge-proxy" checked class="w-4 h-4 accent-emerald-500">
-                            <span>Cloudflare Edge Proxy (Hotlink Koruması)</span>
-                        </label>
-                    </div>
-
-                    <!-- İlerleme Çubuğu -->
-                    <div id="rs-progress-wrap" class="hidden space-y-1.5 pt-1">
-                        <div class="flex items-center justify-between font-mono text-[11px]">
-                            <span id="rs-progress-text" class="text-cyan-600 dark:text-cyan-400 font-bold">Hazırlanıyor...</span>
-                            <span id="rs-progress-pct" class="font-black text-slate-700 dark:text-slate-200">0%</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-cyber-800 overflow-hidden">
-                            <div id="rs-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bulunan Görsel Adayları Izgarası -->
-                <div id="rs-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    <div class="col-span-full py-12 text-center text-slate-400 border border-dashed border-slate-300 dark:border-cyber-700 rounded-2xl">
-                        Yukarıdan <strong>"Görselsiz Ürünleri Tara"</strong> butonuna tıklayın; AI ajanınız her SKU ve ürün adını <code>router-switch.com</code> üzerinde arayıp en uygun donanım görsellerini onayınıza sunacaktır.
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-6 py-4 bg-slate-50 dark:bg-cyber-950 border-t border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3">
-                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                    Onaylı Görsel: <strong id="rs-approved-count" class="text-emerald-600 dark:text-emerald-400">0</strong> SKU
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeRouterSwitchImageAgentModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-cyber-800 text-slate-700 dark:text-slate-200 font-bold text-xs">Kapat</button>
-                    <button type="button" id="rs-apply-all-btn" onclick="applyApprovedRouterSwitchImages()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg">
-                        <i data-lucide="check-check" class="w-4 h-4"></i>
-                        Onaylanan Görselleri Kataloğa &amp; D1'e Kaydet
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -4151,6 +3897,9 @@
                     </button>
                     <button type="button" onclick="sendCurrentProformaEmail()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold text-xs flex items-center gap-1.5">
                         <i data-lucide="mail" class="w-3.5 h-3.5"></i> E-posta Özeti
+                    </button>
+                    <button type="button" id="proforma-admin-delete-btn" onclick="deleteCurrentProformaOrder()" class="hidden px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition-colors" title="Bu Proformayı Çöp Kutusuna Taşı">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Sil
                     </button>
                     <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
                         <i data-lucide="printer" class="w-3.5 h-3.5"></i> Yazdır / PDF Kaydet

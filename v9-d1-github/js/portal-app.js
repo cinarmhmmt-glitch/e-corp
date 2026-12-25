@@ -2107,7 +2107,7 @@
                     <div class="text-right"><strong>${escapeAttr(ord.company)}</strong><div class="mt-6 border-t border-dashed border-slate-300 pt-1">Müşteri Sipariş Onayı / Kaşe &amp; İmza</div></div>
                 </div>
             `;
-            const m = document.getElementById('proforma-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+            const delBtn = document.getElementById('proforma-admin-delete-btn'); if (delBtn) delBtn.classList.toggle('hidden', !(isAdminHost() && isAdminAuthenticated)); const m = document.getElementById('proforma-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
         function closeProformaModal() { const m = document.getElementById('proforma-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
@@ -2336,7 +2336,7 @@
                 modalImageData = '';
                 initAdminModalConfigEditor([], '');
             }
-            const rsBox = document.getElementById('ap-rs-candidates'); if (rsBox) { rsBox.classList.add('hidden'); rsBox.innerHTML = ''; } updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+            updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
         function closeAdminProductModal() { const m = document.getElementById('admin-product-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
@@ -2542,7 +2542,7 @@
             document.getElementById('adm-order-status-pills').innerHTML = ['ALL', ...ORDER_STATUSES].map(st => `<button type="button" onclick="setAdminOrderStatusFilter('${st}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border ${st === adminOrderStatusFilter ? 'bg-cyan-500 text-slate-950 border-cyan-500' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800'}">${st === 'ALL' ? `Tümü (${db.orders.length})` : `${st} (${db.orders.filter(o => o.status === st).length})`}</button>`).join('');
             const q = (document.getElementById('global-admin-search')?.value || '').toLowerCase().trim();
             const list = db.orders.filter(o => (adminOrderStatusFilter === 'ALL' || o.status === adminOrderStatusFilter) && (!q || o.id.toLowerCase().includes(q) || o.company.toLowerCase().includes(q)));
-            document.getElementById('adm-orders-tbody').innerHTML = list.map(o => `<tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850"><td class="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(o.id)}<div class="text-[10px] text-slate-400">${escapeAttr(o.date)}</div></td><td class="p-4 font-bold">${escapeAttr(o.company)}<div class="text-[10px] font-mono text-slate-500">${escapeAttr(o.vkn)}</div></td><td class="p-4 font-mono text-[11px]">${o.items.map(i => `${i.qty}x ${escapeAttr(i.sku)}`).join('<br>')}</td><td class="p-4 font-mono">1$ = ${o.lockedRate.toFixed(2)} ₺</td><td class="p-4 font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td><td class="p-4"><select onchange="updateOrderStatus('${escapeAttr(o.id)}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">${ORDER_STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select></td><td class="p-4 text-right"><div class="inline-flex items-center justify-end gap-1.5"><button type="button" onclick="sendOrderWhatsapp('${escapeAttr(o.id)}')" title="WhatsApp Özeti Gönder" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" onclick="sendOrderEmail('${escapeAttr(o.id)}')" title="E-posta Özeti Gönder" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-400 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button><button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold text-xs">Proforma</button></div></td></tr>`).join('');
+            document.getElementById('adm-orders-tbody').innerHTML = list.map(o => `<tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850"><td class="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(o.id)}<div class="text-[10px] text-slate-400">${escapeAttr(o.date)}</div></td><td class="p-4 font-bold">${escapeAttr(o.company)}<div class="text-[10px] font-mono text-slate-500">${escapeAttr(o.vkn)}</div></td><td class="p-4 font-mono text-[11px]">${o.items.map(i => `${i.qty}x ${escapeAttr(i.sku)}`).join('<br>')}</td><td class="p-4 font-mono">1$ = ${o.lockedRate.toFixed(2)} ₺</td><td class="p-4 font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td><td class="p-4"><select onchange="updateOrderStatus('${escapeAttr(o.id)}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">${ORDER_STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select></td><td class="p-4 text-right"><div class="inline-flex items-center justify-end gap-1.5"><button type="button" onclick="sendOrderWhatsapp('${escapeAttr(o.id)}')" title="WhatsApp Özeti Gönder" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" onclick="sendOrderEmail('${escapeAttr(o.id)}')" title="E-posta Özeti Gönder" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-400 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button><button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold text-xs">Proforma</button><button type="button" onclick="deleteAdminOrder('${escapeAttr(o.id)}')" title="Siparişi / Proformayı Çöp Kutusuna Taşı" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></td></tr>`).join('');
             safeCreateIcons();
         }
         function setAdminOrderStatusFilter(st) { adminOrderStatusFilter = st; renderAdminOrders(); }
@@ -2570,6 +2570,7 @@
                             <button type="button" onclick="sendAiReqWhatsapp('${escapeAttr(req.id)}')" title="WhatsApp ile İlet" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
                             <button type="button" onclick="sendAiReqEmail('${escapeAttr(req.id)}')" title="E-posta Özeti" class="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-500 hover:bg-cyan-500 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button>
                             ${req.engineerApproved ? `<span class="text-emerald-500 font-mono text-xs font-bold">Onaylı</span>` : `<button type="button" onclick="approveAiRequest('${escapeAttr(req.id)}')" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">Onayla</button>`}
+                            <button type="button" onclick="deleteAiRequest('${escapeAttr(req.id)}')" title="Talebi Çöp Kutusuna Taşı" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                     <div>
@@ -3203,643 +3204,10 @@
         let toastTimer;
         function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('translate-y-24', 'opacity-0'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3400); }
 
-        // =====================================================================
-        // ITPRICE.COM YAPAY ZEKA FİYAT ANALİZ & TOPLU SENKRONİZASYON AJANI
-        // =====================================================================
-        const ITPRICE_VERIFIED_2026_REF = {
-            'C9300-48P-A':      { sku: 'C9300-48P-A',      listPriceUSD: 15376.80, ourPriceUSD: 4351.00,  discountPct: 72, desc: 'Catalyst 9300 48-port PoE+, Network Advantage', url: 'https://itprice.com/cisco-gpl/c9300-48p-a' },
-            'C9200L-24P-4X-E':  { sku: 'C9200L-24P-4X-E',  listPriceUSD: 6351.12,  ourPriceUSD: 2154.00,  discountPct: 66, desc: 'Catalyst 9200L 24-port PoE+, 4 x 10G, Network Essentials', url: 'https://itprice.com/cisco-gpl/c9200l-24p-4x-e' },
-            'N9K-C9336C-FX2':   { sku: 'N9K-C9336C-FX2',   listPriceUSD: 55954.59, ourPriceUSD: 11052.00, discountPct: 80, desc: 'Nexus 9300 Series, 36p 40/100G QSFP28', url: 'https://itprice.com/cisco-gpl/n9k-c9336c-fx2' },
-            'CE6881-48S6CQ':    { sku: 'CE6881-48S6CQ-F',  listPriceUSD: 12960.00, ourPriceUSD: 6324.00,  discountPct: 51, desc: 'Huawei CE6881-48S6CQ 48*10G SFP+, 6*100G QSFP28', url: 'https://itprice.com/huawei-price-list/ce6881-48s6cq.html' },
-            'CW9176I-E':        { sku: 'CW9176I-E',        listPriceUSD: 2895.00,  ourPriceUSD: 1448.00,  discountPct: 50, desc: 'Cisco Catalyst CW9176I Wi-Fi 7 Tri-Band Access Point', url: 'https://itprice.com/cisco-gpl/cw9176i' },
-            'AE8771-WIFI7':     { sku: 'AIRENGINE8771-X1T',listPriceUSD: 2490.00,  ourPriceUSD: 1195.00,  discountPct: 52, desc: 'Huawei AirEngine 8771-X1T Wi-Fi 7 Access Point', url: 'https://itprice.com/huawei-price-list/8771.html' },
-            'C8300-1N1S-4T2X':  { sku: 'C8300-1N1S-4T2X',  listPriceUSD: 28943.20, ourPriceUSD: 7204.00,  discountPct: 75, desc: 'Cisco Catalyst C8300-1N1S-4T2X SD-WAN Router', url: 'https://itprice.com/cisco-gpl/c8300-1n1s-4t2x' },
-            'FPR2130-NGFW-K9':  { sku: 'FPR2130-NGFW-K9',  listPriceUSD: 39175.98, ourPriceUSD: 11959.00, discountPct: 69, desc: 'Cisco Firepower 2130 NGFW Appliance, 1U', url: 'https://itprice.com/cisco-gpl/fpr2130-ngfw-k9' },
-            'SFP-10G-SR-S':     { sku: 'SFP-10G-SR-S',     listPriceUSD: 886.83,   ourPriceUSD: 101.00,   discountPct: 89, desc: '10GBASE-SR SFP Module, Enterprise-Class', url: 'https://itprice.com/cisco-gpl/sfp-10g-sr-s' },
-            'QSFP-100G-SR4-S':  { sku: 'QSFP-100G-SR4-S',  listPriceUSD: 2527.49,  ourPriceUSD: 327.00,   discountPct: 87, desc: '100GBASE SR4 QSFP Transceiver, MPO, 100m over OM4 MMF', url: 'https://itprice.com/cisco-gpl/qsfp-100g-sr4-s' },
-            'SFP-H10GB-CU3M':   { sku: 'SFP-H10GB-CU3M',   listPriceUSD: 268.25,   ourPriceUSD: 51.00,    discountPct: 81, desc: '10GBASE-CU SFP+ Cable 3 Meter Twinax DAC', url: 'https://itprice.com/cisco-gpl/sfp-h10gb-cu3m' },
-            'C9300-STACK-KIT':  { sku: 'C9300-STACK-KIT',  listPriceUSD: 1644.57,  ourPriceUSD: 558.00,   discountPct: 66, desc: 'Cisco Catalyst 9300 Stacking Kit', url: 'https://itprice.com/cisco-gpl/c9300-stack-kit' },
-            'PWR-C1-715WAC-P':  { sku: 'PWR-C1-715WAC-P',  listPriceUSD: 1455.30,  ourPriceUSD: 448.00,   discountPct: 69, desc: '715W AC 80+ Platinum Config 1 Power Supply', url: 'https://itprice.com/cisco-gpl/pwr-c1-715wac-p' }
-        };
-
-        let itPriceMatrix = [];
-        let itPriceLastSnapshot = null;
-
-        function chooseBestItPriceRow(targetSku, rows, excludeRf = true) {
-            if (!Array.isArray(rows) || !rows.length) return null;
-            const normTarget = targetSku.trim().toUpperCase();
-            const isTargetLic = /^(CON-|DNA-|SV\d-|SUB-)/.test(normTarget);
-
-            const scored = rows.map(r => {
-                const cand = String(r.sku || '').trim().toUpperCase();
-                if (excludeRf && r.isReman) return { r, score: -1 };
-                if (!isTargetLic && r.isLicenseOrSupport) return { r, score: -1 };
-
-                let score = 10;
-                if (cand === normTarget) score += 1000;
-                else if (cand === normTarget + '=') score += 860;
-                else if (cand.startsWith(normTarget + '-')) score += 640;
-                else if (cand.includes(normTarget) || normTarget.includes(cand)) score += 350;
-
-                if (r.ourPriceUSD && r.ourPriceUSD > 0) score += 80;
-                if (!r.isReman) score += 50;
-                return { r, score };
-            }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-
-            return scored.length ? scored[0].r : null;
-        }
-
-        function buildItPriceVendorUrl(sku, brand) {
-            const s = String(sku || '').trim().toUpperCase();
-            const slug = encodeURIComponent(String(sku || '').trim().toLowerCase());
-            const b = String(brand || 'AUTO').toUpperCase();
-            if (b.includes('HUAWEI') || /^(CE\d|S57|S67|AE\d|AIRENGINE|0235)/.test(s)) {
-                return `https://itprice.com/huawei-price-list/${slug}.html`;
-            }
-            if (b.includes('JUNIPER') || /^(EX\d|MX\d|SRX|QFX)/.test(s)) {
-                return `https://itprice.com/juniper-price-list/${slug}.html`;
-            }
-            if (b.includes('FORTINET') || /^(FG-|FC-|FGT)/.test(s)) {
-                return `https://itprice.com/fortinet-price-list/${slug}.html`;
-            }
-            if (b.includes('HPE') || b.includes('HP')) {
-                return `https://itprice.com/hp-price-list/${slug}.html`;
-            }
-            if (b.includes('DELL') || /^(PE-|R7\d|XE\d)/.test(s)) {
-                return `https://itprice.com/dell-price-list/${slug}.html`;
-            }
-            return `https://itprice.com/cisco-gpl/${slug}`;
-        }
-
-        function parseItPriceHtmlInBrowser(rawHtml, fallbackSku, sourceUrl) {
-            const rows = [];
-            if (!rawHtml) return rows;
-            const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-            const priceRe = /(?:US\$|\$)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/gi;
-            const offRe = /\((\d{1,2})%\s*OFF\)/i;
-            const kvMap = {};
-
-            doc.querySelectorAll('tr').forEach(tr => {
-                const cells = Array.from(tr.querySelectorAll('td, th')).map(td => (td.textContent || '').replace(/\s+/g, ' ').trim());
-                if (cells.length === 2) {
-                    kvMap[cells[0].toLowerCase()] = cells[1];
-                    return;
-                }
-                if (cells.length < 4) return;
-                if (/^(#no|product|produit)/i.test(cells[0]) || /list price/i.test(cells.join(' '))) return;
-
-                let firstPriceIdx = -1;
-                const prices = [];
-                let discountPct = null;
-
-                cells.forEach((cell, idx) => {
-                    const matches = [...cell.matchAll(priceRe)];
-                    if (matches.length) {
-                        if (firstPriceIdx === -1) firstPriceIdx = idx;
-                        matches.forEach(m => {
-                            const val = parseFloat(m[1].replace(/,/g, ''));
-                            if (!Number.isNaN(val) && val > 0) prices.push(val);
-                        });
-                    }
-                    const offM = cell.match(offRe);
-                    if (offM) discountPct = parseInt(offM[1], 10);
-                });
-
-                if (firstPriceIdx < 1 || !prices.length) return;
-                let pre = cells.slice(0, firstPriceIdx);
-                if (/^#?\d+\.?$/.test(pre[0])) pre = pre.slice(1);
-                if (!pre.length) return;
-
-                const rowSku = (pre.length >= 3 ? pre[1] : pre[0]).trim();
-                const desc = (pre.length >= 3 ? pre[2] : (pre[1] || '')).trim();
-                const listPriceUSD = prices[0];
-                const ourPriceUSD = (prices.length > 1 && prices[1] <= listPriceUSD) ? prices[1] : null;
-                if (discountPct === null && ourPriceUSD && listPriceUSD > 0) {
-                    discountPct = Math.max(0, Math.round((1 - ourPriceUSD / listPriceUSD) * 100));
-                }
-                const upperAll = `${rowSku} ${desc}`.toUpperCase();
-                rows.push({
-                    sku: rowSku,
-                    description: desc,
-                    listPriceUSD,
-                    ourPriceUSD,
-                    discountPct,
-                    isReman: /(-RF\b|REMANUFACTURED|REMAN\b)/i.test(upperAll),
-                    isSpare: rowSku.endsWith('='),
-                    isLicenseOrSupport: /^(CON-|SV\d-|PA\d-|PAR-|SUB-)|(\bDNA\b|\bLICENSE\b|\bSNTC\b)/i.test(upperAll),
-                    sourceUrl
-                });
-            });
-
-            if (!rows.length) {
-                const prodSku = kvMap['product'] || kvMap['product number'] || fallbackSku;
-                const rawList = kvMap['global price in usd'] || kvMap['list price'] || '';
-                const listM = rawList.match(/(?:US\$|\$)\s*([0-9,]+(?:\.[0-9]+)?)/i);
-                if (listM) {
-                    const listPriceUSD = parseFloat(listM[1].replace(/,/g, ''));
-                    const bodyTxt = (doc.body && doc.body.textContent) || '';
-                    const heroOurM = bodyTxt.match(/US\$\s*([0-9,]+(?:\.[0-9]+)?)\s*(\d{1,2})%\s*OFF/i);
-                    const ourPriceUSD = heroOurM ? parseFloat(heroOurM[1].replace(/,/g, '')) : null;
-                    const discountPct = heroOurM ? parseInt(heroOurM[2], 10) : null;
-                    if (listPriceUSD > 0) {
-                        rows.push({
-                            sku: prodSku.trim(),
-                            description: (kvMap['product description'] || kvMap['description'] || '').trim(),
-                            listPriceUSD,
-                            ourPriceUSD,
-                            discountPct,
-                            isReman: /(-RF\b|REMANUFACTURED)/i.test(prodSku),
-                            isSpare: prodSku.trim().endsWith('='),
-                            isLicenseOrSupport: false,
-                            sourceUrl
-                        });
-                    }
-                }
-            }
-            return rows.slice(0, 35);
-        }
-
-        async function fetchSingleItPriceBrowser(sku, brand) {
-            const targetUrl = buildItPriceVendorUrl(sku, brand);
-            const relayUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 3800);
-            try {
-                const resp = await fetch(relayUrl, { signal: ctrl.signal });
-                clearTimeout(timer);
-                if (!resp.ok) return null;
-                const htmlTxt = await resp.text();
-                const rows = parseItPriceHtmlInBrowser(htmlTxt, sku, targetUrl);
-                if (rows.length > 0) {
-                    return { ok: true, source: 'live', sourceUrl: targetUrl, rows };
-                }
-            } catch (e) {
-                clearTimeout(timer);
-            }
-            return null;
-        }
-
-        async function queryItPriceBatch(items) {
-            const out = {};
-            const useLiveWeb = document.getElementById('itp-live-browser-fetch')?.checked ?? true;
-
-            if (useLiveWeb && items.length <= 20) {
-                await Promise.all(items.map(async (it) => {
-                    const key = it.sku.trim().toUpperCase();
-                    // Eğer doğrulanmış 2026 GPL referansında yoksa veya tekil serbest aramaysa canlı web taramasını çalıştır
-                    if (items.length === 1 || !ITPRICE_VERIFIED_2026_REF[key]) {
-                        const liveRes = await fetchSingleItPriceBrowser(it.sku, it.brand);
-                        if (liveRes) out[it.sku] = liveRes;
-                    }
-                }));
-            }
-
-            items.forEach(it => {
-                const cur = out[it.sku];
-                if (!cur || !cur.ok || !cur.rows || !cur.rows.length) {
-                    const key = it.sku.trim().toUpperCase();
-                    const ref = ITPRICE_VERIFIED_2026_REF[key] || Object.values(ITPRICE_VERIFIED_2026_REF).find(x => x.sku.includes(key) || key.includes(x.sku));
-                    if (ref) {
-                        out[it.sku] = {
-                            ok: true,
-                            source: 'ref2026',
-                            sourceUrl: ref.url,
-                            rows: [{
-                                sku: ref.sku,
-                                description: ref.desc,
-                                listPriceUSD: ref.listPriceUSD,
-                                ourPriceUSD: ref.ourPriceUSD,
-                                discountPct: ref.discountPct,
-                                isReman: false,
-                                isSpare: false,
-                                isLicenseOrSupport: false,
-                                sourceUrl: ref.url
-                            }]
-                        };
-                    }
-                }
-            });
-            return out;
-        }
-
-        function roundByRule(val, mode) {
-            if (!val || val <= 0) return 0;
-            if (mode === 'int') return Math.max(1, Math.round(val));
-            if (mode === 'five') return Math.max(5, Math.round(val / 5) * 5);
-            return +val.toFixed(2);
-        }
-
-        function computeProposedPrices(prod, matchRow) {
-            const listRule = document.getElementById('itp-rule-list')?.value || 'apply_gpl';
-            const ourRule = document.getElementById('itp-rule-our')?.value || 'hybrid';
-            const marginPct = parseFloat(document.getElementById('itp-our-margin')?.value) || 0;
-            const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
-            const rounding = document.getElementById('itp-rounding')?.value || 'int';
-
-            const curList = Number(prod.listPriceUSD) || 0;
-            const curOur = Number(prod.priceUSD) || 0;
-
-            if (!matchRow) {
-                return { newListUSD: curList, newOurUSD: curOur, diagnosis: 'itprice Eşleşmesi Yok', diagCls: 'bg-slate-500/15 text-slate-400' };
-            }
-
-            const newListUSD = (listRule === 'apply_gpl' && matchRow.listPriceUSD > 0)
-                ? roundByRule(matchRow.listPriceUSD, 'cent')
-                : curList;
-
-            let newOurUSD = curOur;
-            if (ourRule === 'hybrid') {
-                if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
-                    newOurUSD = roundByRule(matchRow.ourPriceUSD * (1 + marginPct / 100), rounding);
-                } else if (matchRow.listPriceUSD > 0) {
-                    newOurUSD = roundByRule(matchRow.listPriceUSD * (1 - gplDiscPct / 100), rounding);
-                }
-            } else if (ourRule === 'only_it_our') {
-                if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
-                    newOurUSD = roundByRule(matchRow.ourPriceUSD * (1 + marginPct / 100), rounding);
-                }
-            } else if (ourRule === 'from_gpl') {
-                if (matchRow.listPriceUSD > 0) {
-                    newOurUSD = roundByRule(matchRow.listPriceUSD * (1 - gplDiscPct / 100), rounding);
-                }
-            }
-
-            let diagnosis = 'GPL Senkron Hazır';
-            let diagCls = 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300';
-            if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
-                const diffPct = ((curOur - matchRow.ourPriceUSD) / matchRow.ourPriceUSD) * 100;
-                if (diffPct > 5) {
-                    diagnosis = `Piyasa Üstü (+%${diffPct.toFixed(1)} Pahalı)`;
-                    diagCls = 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
-                } else if (diffPct < -5) {
-                    diagnosis = `Piyasa Altı (%${diffPct.toFixed(1)} Kâr Fırsatı)`;
-                    diagCls = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
-                } else {
-                    diagnosis = `Rekabetçi (${diffPct >= 0 ? '+' : ''}%${diffPct.toFixed(1)})`;
-                    diagCls = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-                }
-            } else {
-                diagnosis = `Sadece GPL (-%${gplDiscPct} Hesaplandı)`;
-            }
-
-            return { newListUSD, newOurUSD, diagnosis, diagCls };
-        }
-
-        async function runItPriceCatalogScan(onlySelected = false) {
-            const excludeRf = document.getElementById('itp-exclude-rf')?.checked ?? true;
-            const statusEl = document.getElementById('itp-scan-status');
-            const targetProducts = onlySelected && selectedProductIds.size > 0
-                ? db.inventory.filter(p => selectedProductIds.has(p.id))
-                : db.inventory;
-
-            if (statusEl) statusEl.textContent = `${targetProducts.length} SKU itprice.com üzerinde taranıyor...`;
-
-            const batchRes = await queryItPriceBatch(targetProducts.map(p => ({ sku: p.sku, brand: p.brand })));
-
-            itPriceMatrix = targetProducts.map(p => {
-                const res = batchRes[p.sku];
-                const bestRow = res && res.ok ? chooseBestItPriceRow(p.sku, res.rows, excludeRf) : null;
-                const prop = computeProposedPrices(p, bestRow);
-                return {
-                    productId: p.id,
-                    sku: p.sku,
-                    category: p.category,
-                    brand: p.brand,
-                    title: p.title,
-                    selected: Boolean(bestRow),
-                    source: res ? res.source : 'none',
-                    sourceUrl: (bestRow && bestRow.sourceUrl) || (res && res.sourceUrl) || 'https://itprice.com/',
-                    matchRow: bestRow,
-                    newListUSD: prop.newListUSD,
-                    newOurUSD: prop.newOurUSD,
-                    diagnosis: prop.diagnosis,
-                    diagCls: prop.diagCls
-                };
-            });
-
-            if (statusEl) statusEl.textContent = `Son analiz: ${new Date().toLocaleTimeString('tr-TR')}`;
-            renderItPriceMatrix();
-        }
-
-        function recalculateItPriceProposals() {
-            itPriceMatrix.forEach(row => {
-                const prod = db.inventory.find(p => p.id === row.productId);
-                if (!prod) return;
-                const prop = computeProposedPrices(prod, row.matchRow);
-                row.newListUSD = prop.newListUSD;
-                row.newOurUSD = prop.newOurUSD;
-                row.diagnosis = prop.diagnosis;
-                row.diagCls = prop.diagCls;
-            });
-            renderItPriceMatrix();
-        }
-
-        function setItPriceQuickPreset(margin, gplDisc) {
-            document.getElementById('itp-our-margin').value = margin;
-            document.getElementById('itp-gpl-disc').value = gplDisc;
-            document.getElementById('itp-rule-our').value = 'hybrid';
-            recalculateItPriceProposals();
-        }
-
-        function renderItPriceMatrix() {
-            const tbody = document.getElementById('itp-matrix-tbody');
-            if (!tbody || !itPriceMatrix.length) return;
-
-            let matched = 0, underCount = 0, overCount = 0, deltaSum = 0, selCount = 0;
-
-            tbody.innerHTML = itPriceMatrix.map((row, idx) => {
-                const prod = db.inventory.find(p => p.id === row.productId);
-                if (!prod) return '';
-                const m = row.matchRow;
-                if (m) {
-                    matched++;
-                    if (m.ourPriceUSD > 0) {
-                        const diffPct = ((prod.priceUSD - m.ourPriceUSD) / m.ourPriceUSD) * 100;
-                        if (diffPct < -5) underCount++;
-                        if (diffPct > 5) overCount++;
-                    }
-                }
-                if (row.selected) {
-                    selCount++;
-                    deltaSum += (Number(row.newOurUSD) - Number(prod.priceUSD));
-                }
-                const srcBadge = row.source === 'live'
-                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[9px] font-bold">Canlı Edge</span>'
-                    : (row.source === 'pasted'
-                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-mono text-[9px] font-bold">Tablo</span>'
-                        : (m ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-mono text-[9px] font-bold">GPL Ref</span>' : ''));
-
-                return `
-                    <tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850">
-                        <td class="p-3.5"><input type="checkbox" ${row.selected ? 'checked' : ''} onchange="itPriceMatrix[${idx}].selected=this.checked;renderItPriceMatrix();" class="w-4 h-4 accent-cyan-500 rounded"></td>
-                        <td class="p-3.5">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(row.sku)}</span>
-                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono text-[9px] font-bold">${escapeAttr(prod.category)}</span>
-                                ${srcBadge}
-                                <a href="${escapeAttr(row.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-cyan-400" title="itprice.com sayfasını aç">↗</a>
-                            </div>
-                            <div class="text-[11px] text-slate-500 truncate max-w-[230px]">${escapeAttr(row.title)}</div>
-                        </td>
-                        <td class="p-3.5 font-mono">
-                            <div class="text-[11px] text-slate-400">List: ${prod.listPriceUSD ? '$' + Number(prod.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) : '—'}</div>
-                            <div class="font-bold text-slate-900 dark:text-white">Our: $${Number(prod.priceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</div>
-                        </td>
-                        <td class="p-3.5 font-mono">
-                            ${m ? `
-                                <div class="text-[11px] text-slate-500">GPL: <strong>$${m.listPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</strong></div>
-                                <div class="font-bold text-emerald-600 dark:text-emerald-400">${m.ourPriceUSD ? `Our: $${m.ourPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} (-%${m.discountPct || 0})` : 'Get Discount (Sadece GPL)'}</div>
-                            ` : '<span class="text-slate-400">itprice Eşleşmesi Yok</span>'}
-                        </td>
-                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold ${row.diagCls}">${escapeAttr(row.diagnosis)}</span></td>
-                        <td class="p-3.5"><input type="number" step="0.01" aria-label="${escapeAttr(row.sku)} yeni List Price" value="${row.newListUSD}" onchange="itPriceMatrix[${idx}].newListUSD=parseFloat(this.value)||0" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold"></td>
-                        <td class="p-3.5"><input type="number" step="0.01" aria-label="${escapeAttr(row.sku)} yeni Our Price" value="${row.newOurUSD}" onchange="itPriceMatrix[${idx}].newOurUSD=parseFloat(this.value)||0" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/50 font-mono font-black text-cyan-600 dark:text-cyan-400"></td>
-                        <td class="p-3.5 text-right">
-                            <button type="button" onclick="applySingleItPriceRow(${idx})" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-300 hover:text-slate-950 font-bold text-xs transition-colors">Uygula</button>
-                        </td>
-                    </tr>`;
-            }).join('');
-
-            document.getElementById('itp-kpi-matched').textContent = `${matched} / ${itPriceMatrix.length}`;
-            document.getElementById('itp-kpi-under').textContent = `${underCount} SKU`;
-            document.getElementById('itp-kpi-over').textContent = `${overCount} SKU`;
-            document.getElementById('itp-kpi-delta').textContent = (deltaSum >= 0 ? '+$' : '-$') + Math.abs(deltaSum).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('itp-selected-count').textContent = selCount;
-        }
-
-        function toggleItPriceSelectAll(checked) {
-            itPriceMatrix.forEach(r => { r.selected = checked; });
-            renderItPriceMatrix();
-        }
-
-        function saveItPriceUndoSnapshot() {
-            itPriceLastSnapshot = db.inventory.map(p => ({ id: p.id, priceUSD: p.priceUSD, listPriceUSD: p.listPriceUSD || 0 }));
-            document.getElementById('itp-undo-btn')?.classList.remove('hidden');
-        }
-
-        function undoLastItPriceSync() {
-            if (!itPriceLastSnapshot) return;
-            itPriceLastSnapshot.forEach(snap => {
-                const p = db.inventory.find(x => x.id === snap.id);
-                if (p) { p.priceUSD = snap.priceUSD; p.listPriceUSD = snap.listPriceUSD; }
-            });
-            itPriceLastSnapshot = null;
-            document.getElementById('itp-undo-btn')?.classList.add('hidden');
-            saveState();
-            renderItPriceMatrix();
-            showToast('Son toplu fiyat güncellemesi geri alındı.');
-        }
-
-        function applySingleItPriceRow(idx) {
-            const row = itPriceMatrix[idx];
-            if (!row) return;
-            const prod = db.inventory.find(p => p.id === row.productId);
-            if (!prod) return;
-            saveItPriceUndoSnapshot();
-            if (row.newListUSD > 0) prod.listPriceUSD = row.newListUSD;
-            if (row.newOurUSD > 0) prod.priceUSD = row.newOurUSD;
-            saveState();
-            renderItPriceMatrix();
-            showToast(`${prod.sku} List Price ve Our Price güncellendi.`);
-        }
-
-        function applyBulkItPriceUpdates(mode) {
-            const selectedRows = itPriceMatrix.filter(r => r.selected);
-            if (!selectedRows.length) { showToast('Lütfen en az bir SKU seçin.'); return; }
-            saveItPriceUndoSnapshot();
-            let count = 0;
-            selectedRows.forEach(row => {
-                const prod = db.inventory.find(p => p.id === row.productId);
-                if (!prod) return;
-                if ((mode === 'both' || mode === 'list_only') && row.newListUSD > 0) prod.listPriceUSD = row.newListUSD;
-                if ((mode === 'both' || mode === 'our_only') && row.newOurUSD > 0) prod.priceUSD = row.newOurUSD;
-                count++;
-            });
-            saveState();
-            renderItPriceMatrix();
-            showToast(`${count} ürünün fiyatları vitrine canlı olarak uygulandı.`);
-        }
-
-        function openItPriceAgentForSelection() {
-            switchAdminTab('itprice');
-            runItPriceCatalogScan(selectedProductIds.size > 0);
-        }
-
-        async function searchItPriceFreeQuery() {
-            const q = document.getElementById('itp-free-query')?.value.trim();
-            const brand = document.getElementById('itp-free-brand')?.value || 'AUTO';
-            const box = document.getElementById('itp-free-results');
-            if (!q || !box) return;
-            box.classList.remove('hidden');
-            box.innerHTML = `<div class="text-xs font-mono text-cyan-500 py-2">itprice.com üzerinde "${escapeAttr(q)}" aranıyor...</div>`;
-
-            const resMap = await queryItPriceBatch([{ sku: q, brand }]);
-            const res = resMap[q];
-            if (!res || !res.rows || !res.rows.length) {
-                box.innerHTML = `<div class="text-xs text-slate-400 py-2">Sonuç bulunamadı. itprice.com tablosundan satır kopyalayıp "itprice Tablo Yapıştır" alanını kullanabilirsiniz.</div>`;
-                return;
-            }
-            window._lastFreeItPriceRows = res.rows;
-            box.innerHTML = res.rows.slice(0, 10).map((r, i) => {
-                const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
-                return `
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(r.sku)}</span>
-                            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-mono text-[10px] font-bold">AI Tür: ${escapeAttr(autoCat)}</span>
-                            ${r.isReman ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-[10px] font-bold">REMAN (-RF)</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[10px] font-bold">ORİJİNAL</span>'}
-                        </div>
-                        <div class="text-slate-500 truncate max-w-md mt-0.5">${escapeAttr(r.description)}</div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="text-right font-mono">
-                            <div class="text-[11px] text-slate-400">List: $${r.listPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</div>
-                            <div class="font-black text-slate-900 dark:text-white">${r.ourPriceUSD ? `Our: $${r.ourPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}` : 'Sadece GPL'}</div>
-                        </div>
-                        <button type="button" onclick="importFreeItPriceRowToCatalog(${i})" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">Kataloğa Aktar / Güncelle</button>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        function importFreeItPriceRowToCatalog(idx) {
-            const r = (window._lastFreeItPriceRows || [])[idx];
-            if (!r) return;
-            const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
-            const ourUSD = r.ourPriceUSD && r.ourPriceUSD > 0 ? r.ourPriceUSD : Math.round(r.listPriceUSD * (1 - gplDiscPct / 100));
-            const brandSel = document.getElementById('itp-free-brand')?.value;
-            const brand = brandSel && brandSel !== 'AUTO' ? brandSel : (/^(CE|S57|AE|AIRENGINE)/i.test(r.sku) ? 'Huawei' : 'Cisco');
-            const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
-
-            const existing = db.inventory.find(p => p.sku.toUpperCase() === r.sku.toUpperCase());
-            if (existing) {
-                existing.listPriceUSD = r.listPriceUSD;
-                existing.priceUSD = ourUSD;
-                existing.category = autoCat;
-                existing.icon = getCategoryIcon(autoCat);
-                if (r.description) existing.spec = r.description;
-                saveState();
-                showToast(`${existing.sku} fiyatları ve "${autoCat}" türü güncellendi.`);
-            } else {
-                db.inventory.unshift({
-                    id: Date.now(),
-                    sku: r.sku.toUpperCase(),
-                    brand,
-                    category: autoCat,
-                    title: r.description || r.sku,
-                    spec: r.description || 'Kurumsal Donanım',
-                    listPriceUSD: r.listPriceUSD,
-                    priceUSD: ourUSD,
-                    stock: 5,
-                    active: true,
-                    imageUrl: '',
-                    icon: getCategoryIcon(autoCat),
-                    tags: [autoCat, brand, 'GPL Sync']
-                });
-                saveState();
-                showToast(`${r.sku} otomatik olarak "${autoCat}" kategorisine eklendi.`);
-            }
-        }
-
-        function toggleItPricePasteBox() {
-            document.getElementById('itp-paste-box')?.classList.toggle('hidden');
-        }
-
-        function parsePastedItPriceData(addNewToCatalog = false) {
-            const raw = document.getElementById('itp-paste-textarea')?.value.trim();
-            if (!raw) { showToast('Lütfen itprice tablosundan satır yapıştırın.'); return; }
-            const priceRe = /(?:US\$|\$)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/gi;
-            const offRe = /\((\d{1,2})%\s*OFF\)/i;
-            const parsedRows = [];
-
-            raw.split(/\r?\n/).forEach(line => {
-                const t = line.trim();
-                if (!t) return;
-                const cells = t.startsWith('|') ? t.replace(/^\||\|$/g, '').split('|').map(c => c.trim()) : t.split(/\t|\s{2,}/).map(c => c.trim());
-                if (cells.length < 2) return;
-                const firstPriceIdx = cells.findIndex(c => /\$/.test(c));
-                if (firstPriceIdx < 1) return;
-                const prices = [];
-                cells.slice(firstPriceIdx).forEach(c => {
-                    for (const m of c.matchAll(priceRe)) prices.push(parseFloat(m[1].replace(/,/g, '')));
-                });
-                if (!prices.length) return;
-                let pre = cells.slice(0, firstPriceIdx);
-                if (/^#?\d+\.?$/.test(pre[0])) pre = pre.slice(1);
-                if (!pre.length) return;
-                const sku = (pre.length >= 3 ? pre[1] : pre[0]).trim();
-                const description = (pre.length >= 3 ? pre[2] : (pre[1] || '')).trim();
-                const offM = t.match(offRe);
-                parsedRows.push({
-                    sku,
-                    description,
-                    listPriceUSD: prices[0],
-                    ourPriceUSD: prices.length > 1 ? prices[1] : null,
-                    discountPct: offM ? parseInt(offM[1], 10) : null,
-                    isReman: /(-RF\b|REMANUFACTURED)/i.test(`${sku} ${description}`),
-                    isSpare: sku.endsWith('='),
-                    isLicenseOrSupport: false,
-                    sourceUrl: 'https://itprice.com/'
-                });
-            });
-
-            if (!parsedRows.length) { showToast('Geçerli fiyat satırı ayrıştırılamadı.'); return; }
-
-            let addedNew = 0;
-            if (addNewToCatalog) {
-                const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
-                parsedRows.forEach(r => {
-                    if (r.isReman) return;
-                    const exists = db.inventory.some(p => p.sku.toUpperCase() === r.sku.toUpperCase());
-                    if (!exists) {
-                        const brand = /^(CE|S57|AE|AIRENGINE)/i.test(r.sku) ? 'Huawei' : 'Cisco';
-                        const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
-                        const ourUSD = r.ourPriceUSD && r.ourPriceUSD > 0 ? r.ourPriceUSD : Math.round(r.listPriceUSD * (1 - gplDiscPct / 100));
-                        db.inventory.unshift({
-                            id: Date.now() + Math.floor(Math.random() * 10000),
-                            sku: r.sku.toUpperCase(),
-                            brand,
-                            category: autoCat,
-                            title: r.description || r.sku,
-                            spec: r.description || 'Kurumsal Donanım',
-                            listPriceUSD: r.listPriceUSD,
-                            priceUSD: ourUSD,
-                            stock: 5,
-                                    active: true,
-                            imageUrl: '',
-                            icon: getCategoryIcon(autoCat),
-                            tags: [autoCat, brand]
-                        });
-                        addedNew++;
-                    }
-                });
-                if (addedNew > 0) saveState();
-            }
-
-            const excludeRf = document.getElementById('itp-exclude-rf')?.checked ?? true;
-            itPriceMatrix = db.inventory.map(p => {
-                const bestRow = chooseBestItPriceRow(p.sku, parsedRows, excludeRf);
-                const prop = computeProposedPrices(p, bestRow);
-                return {
-                    productId: p.id, sku: p.sku, category: p.category, brand: p.brand, title: p.title,
-                    selected: Boolean(bestRow), source: bestRow ? 'pasted' : 'none',
-                    sourceUrl: 'https://itprice.com/', matchRow: bestRow,
-                    newListUSD: prop.newListUSD, newOurUSD: prop.newOurUSD,
-                    diagnosis: prop.diagnosis, diagCls: prop.diagCls
-                };
-            });
-            toggleItPricePasteBox();
-            renderItPriceMatrix();
-            showToast(`${parsedRows.length} itprice satırı analiz edildi${addedNew ? `, +${addedNew} yeni SKU otomatik kategorize edildi` : ''}.`);
-        }
-
         function renderAdminAll() {
             if (!isAdminHost() || !isAdminAuthenticated || !document.getElementById('admin-app')) return;
             renderAdminOverview(); renderAdminCatalogTable(); renderAdminOrders(); renderAdminAiLab(); renderAdminSettings();
-            if (activeAdminTab === 'itprice' && !itPriceMatrix.length) {
-                runItPriceCatalogScan(false);
-            }
+            if (typeof renderAdminTrash === 'function') renderAdminTrash();
         }
         function refreshAllUI() {
             renderStoreHeaderAndDealerBanner(); renderStoreCategories(); renderStoreCatalog(); updateConfigurator(); renderWizard(); updateCartUI(); updateCompareBar(); syncDynamicCatalogSchema(); renderAdminAll(); safeCreateIcons();
@@ -3901,7 +3269,7 @@
             }
             if (!isAdminHost()) {
                 document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
-                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'rs-image-agent-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.remove();
                 });
@@ -4626,7 +3994,8 @@
                     dealers: Array.isArray(remoteState.dealers) ? remoteState.dealers : [],
                     orders: Array.isArray(remoteState.orders) ? remoteState.orders : [],
                     aiRequests: Array.isArray(remoteState.aiRequests) ? remoteState.aiRequests : [],
-                    notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : []
+                    notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : [],
+                    trash: Array.isArray(remoteState.trash) ? remoteState.trash : (Array.isArray(db.trash) ? db.trash : [])
                 };
                 if (role === 'guest') {
                     getGuestSessionOrders().forEach(go => { if (!merged.orders.some(x => x.id === go.id)) merged.orders.push(go); });
@@ -5419,342 +4788,6 @@
         ensureDefaultProductConfigPresets();
 
         // =====================================================================
-        // ROUTER-SWITCH.COM AI GÖRSEL AJANI (CLOUDFLARE EDGE + BROWSER FALLBACK)
-        // =====================================================================
-        let _rsBulkResults = [];
-        let _rsScanCancelled = false;
-        let _rsScanRunning = false;
-
-        function parseRsImagesFromRawHtmlClient(html, pageUrl, sku, title) {
-            if (!html || html.length < 300) return [];
-            const skuClean = String(sku || '').trim().toLowerCase();
-            const skuTokens = skuClean.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
-            const titleTokens = String(title || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3);
-            const results = [];
-            const seen = new Set();
-
-            const pushUrl = (raw, baseScore, source) => {
-                let u = String(raw || '').trim().replace(/\\\//g, '/').replace(/&amp;/g, '&');
-                if (u.startsWith('//')) u = 'https:' + u;
-                else if (u.startsWith('/')) u = 'https://www.router-switch.com' + u;
-                if (u.startsWith('http://')) u = 'https://' + u.slice(7);
-                if (!/^https:\/\/([a-z0-9-]+\.)?router-switch\.com\/.*\/media\/catalog\/product\/.*\.(jpg|jpeg|png|webp)/i.test(u)) return;
-                if (/(placeholder|logo|icon|banner|flag|swatch|loading|spinner)/i.test(u)) return;
-                const k = u.split('?')[0].toLowerCase();
-                if (seen.has(k)) return;
-                seen.add(k);
-                let score = baseScore;
-                const hay = u.toLowerCase();
-                if (skuClean && hay.includes(skuClean)) score += 30;
-                else if (skuTokens.length) score += Math.round((skuTokens.filter(t => hay.includes(t)).length / skuTokens.length) * 20);
-                score += Math.min(10, titleTokens.filter(t => hay.includes(t)).length * 2);
-                results.push({
-                    imageUrl: u,
-                    proxyUrl: `/api/image-proxy?url=${encodeURIComponent(u)}`,
-                    productUrl: pageUrl || `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`,
-                    productTitle: title || sku,
-                    score: Math.min(98, score),
-                    source
-                });
-            };
-
-            const ogM = html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/gi);
-            for (const m of ogM) pushUrl(m[1] || m[2], 70, 'router-switch og:image (Fallback)');
-
-            const galM = html.matchAll(/"(?:full|img|main)"\s*:\s*"(https?:\\?\/\\?\/[^"]*router-switch\.com\\?\/media\\?\/catalog\\?\/product\\?\/[^"]+)"/gi);
-            for (const m of galM) pushUrl(m[1], 72, 'router-switch Galeri (Fallback)');
-
-            const imgM = html.matchAll(/<img[^>]+(?:data-original|data-src|src)=["']([^"']*\/media\/catalog\/product\/[^"']+)["']/gi);
-            for (const m of imgM) pushUrl(m[1], 58, 'router-switch Katalog (Fallback)');
-
-            return results.sort((a, b) => b.score - a.score).slice(0, 6);
-        }
-
-        async function fetchRsImagesViaBrowserProxyFallback(sku, title) {
-            const slug = String(sku || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-            const targets = [];
-            if (slug) targets.push(`https://www.router-switch.com/${slug}.html`);
-            targets.push(`https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`);
-
-            for (const tUrl of targets) {
-                const proxies = [
-                    `https://api.allorigins.win/raw?url=${encodeURIComponent(tUrl)}`,
-                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(tUrl)}`
-                ];
-                for (const pUrl of proxies) {
-                    try {
-                        const txt = await fetchWithTimeoutText(pUrl, 6000);
-                        if (txt && txt.includes('/media/catalog/product/')) {
-                            const cands = parseRsImagesFromRawHtmlClient(txt, tUrl, sku, title);
-                            if (cands.length > 0) return cands;
-                        }
-                    } catch (e) {}
-                }
-            }
-            return [];
-        }
-
-        async function queryRouterSwitchImagesAI(sku, title, brand) {
-            const searchUrl = `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`;
-            // 1. Oncelikle Cloudflare Edge API uzerinden dene
-            if (cloudD1.d1Bound && getCloudAdminToken()) {
-                const res = await cloudApiFetch('/api/admin/rs-image-search', 'POST', { sku, title, brand }, 12000);
-                if (res && res.ok && Array.isArray(res.candidates) && res.candidates.length > 0) {
-                    return { candidates: res.candidates, searchUrl: res.searchUrl || searchUrl, via: 'Cloudflare Edge AI' };
-                }
-            }
-            // 2. Fallback: Tarayici CORS Proxy uzerinden router-switch.com taramasi
-            const fbCands = await fetchRsImagesViaBrowserProxyFallback(sku, title);
-            return { candidates: fbCands, searchUrl, via: 'Tarayıcı Ajanı' };
-        }
-
-        function getPreferredRsCandidateUrl(cand) {
-            const useProxyEl = document.getElementById('rs-use-edge-proxy');
-            const useProxy = useProxyEl ? useProxyEl.checked : Boolean(cloudD1.d1Bound);
-            if (useProxy && cloudD1.d1Bound && cand.proxyUrl) return cand.proxyUrl;
-            return cand.imageUrl;
-        }
-
-        // --- TEKİL ÜRÜN MODALI: router-switch.com'dan Çek (AI) ---
-        async function fetchRouterSwitchImageForModal() {
-            const sku = (document.getElementById('ap-sku')?.value || '').trim();
-            const title = (document.getElementById('ap-title')?.value || '').trim();
-            const brand = (document.getElementById('ap-brand')?.value || '').trim();
-            if (!sku && !title) {
-                showToast('Önce SKU veya Ürün Başlığı alanını doldurun.');
-                return;
-            }
-            const btn = document.getElementById('ap-rs-fetch-btn');
-            const box = document.getElementById('ap-rs-candidates');
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Aranıyor...'; safeCreateIcons(); }
-            if (box) {
-                box.classList.remove('hidden');
-                box.innerHTML = `<div class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">router-switch.com üzerinde <strong>${escapeAttr(sku || title)}</strong> aranıyor...</div>`;
-            }
-
-            const res = await queryRouterSwitchImagesAI(sku, title, brand);
-            if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="sparkles" class="w-3 h-3"></i> router-switch\'ten Çek (AI)'; safeCreateIcons(); }
-
-            if (!res.candidates.length) {
-                if (box) {
-                    box.innerHTML = `
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-600 dark:text-amber-400">
-                            <span>Otomatik eşleşme bulunamadı veya site doğrulama istedi.</span>
-                            <a href="${escapeAttr(res.searchUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold underline text-cyan-500">router-switch.com'da Elle Ara ↗</a>
-                        </div>`;
-                }
-                return;
-            }
-
-            // Ilk en yuksek skoru onizle ve tum adaylari secilebilir kutu olarak listele
-            window._modalRsCandidates = res.candidates;
-            selectModalRsCandidate(0);
-
-            if (box) {
-                box.innerHTML = `
-                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
-                        <span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ ${res.candidates.length} görsel adayı bulundu (${escapeAttr(res.via)}) — Seçmek için tıklayın:</span>
-                        <a href="${escapeAttr(res.searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-cyan-500 hover:underline">Sayfayı Aç ↗</a>
-                    </div>
-                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        ${res.candidates.map((c, idx) => {
-                            const srcUrl = getPreferredRsCandidateUrl(c);
-                            return `
-                                <button type="button" onclick="selectModalRsCandidate(${idx})" class="group relative rounded-xl border border-slate-200 dark:border-cyber-700 hover:border-emerald-500 bg-white p-1 flex flex-col items-center overflow-hidden transition-all" title="${escapeAttr(c.productTitle)} (%${c.score})">
-                                    <img src="${escapeAttr(srcUrl)}" alt="${escapeAttr(sku)}" loading="lazy" class="w-full h-14 object-contain">
-                                    <span class="mt-0.5 text-[9px] font-mono font-bold text-slate-600">%${c.score}</span>
-                                </button>`;
-                        }).join('')}
-                    </div>`;
-            }
-            safeCreateIcons();
-        }
-
-        function selectModalRsCandidate(idx) {
-            const c = window._modalRsCandidates && window._modalRsCandidates[idx];
-            if (!c) return;
-            const chosenUrl = getPreferredRsCandidateUrl(c);
-            modalImageData = chosenUrl;
-            const inp = document.getElementById('ap-image-url');
-            if (inp) inp.value = chosenUrl;
-            updateProductImagePreview();
-            showToast(`router-switch.com görseli seçildi (%${c.score} eşleşme).`);
-        }
-
-        // --- TOPLU ROUTER-SWITCH.COM AI GÖRSEL AJANI MODALI ---
-        function openRouterSwitchImageAgentModal() {
-            const missingCnt = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl)).length;
-            const selCnt = selectedProductIds.size;
-            const mEl = document.getElementById('rs-missing-count');
-            const sEl = document.getElementById('rs-selected-count');
-            if (mEl) mEl.textContent = missingCnt;
-            if (sEl) sEl.textContent = selCnt;
-            const proxyChk = document.getElementById('rs-use-edge-proxy');
-            if (proxyChk) proxyChk.checked = Boolean(cloudD1.d1Bound);
-            const m = document.getElementById('rs-image-agent-modal');
-            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-            safeCreateIcons();
-        }
-
-        function closeRouterSwitchImageAgentModal() {
-            _rsScanCancelled = true;
-            const m = document.getElementById('rs-image-agent-modal');
-            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        }
-
-        function stopRouterSwitchBulkScan() {
-            _rsScanCancelled = true;
-            showToast('Tarama durduruluyor...');
-        }
-
-        async function runRouterSwitchBulkScan(mode = 'missing') {
-            if (_rsScanRunning) return;
-            let targets = [];
-            if (mode === 'missing') targets = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl));
-            else if (mode === 'selected') targets = db.inventory.filter(p => selectedProductIds.has(p.id));
-            else targets = [...db.inventory];
-
-            if (!targets.length) {
-                showToast(mode === 'selected' ? 'Önce katalog tablosundan en az bir SKU seçin.' : 'Görselsiz ürün bulunamadı; tüm ürünlerde görsel mevcut.');
-                return;
-            }
-
-            _rsScanRunning = true;
-            _rsScanCancelled = false;
-            _rsBulkResults = [];
-
-            const progWrap = document.getElementById('rs-progress-wrap');
-            const progBar = document.getElementById('rs-progress-bar');
-            const progTxt = document.getElementById('rs-progress-text');
-            const progPct = document.getElementById('rs-progress-pct');
-            const stopBtn = document.getElementById('rs-stop-scan-btn');
-            if (progWrap) progWrap.classList.remove('hidden');
-            if (stopBtn) stopBtn.classList.remove('hidden');
-
-            for (let i = 0; i < targets.length; i++) {
-                if (_rsScanCancelled) break;
-                const p = targets[i];
-                const pct = Math.round(((i + 1) / targets.length) * 100);
-                if (progTxt) progTxt.textContent = `Taranıyor (${i + 1}/${targets.length}): ${p.sku} — ${p.title.slice(0, 45)}`;
-                if (progPct) progPct.textContent = `${pct}%`;
-                if (progBar) progBar.style.width = `${pct}%`;
-
-                const res = await queryRouterSwitchImagesAI(p.sku, p.title, p.brand);
-                _rsBulkResults.push({
-                    productId: p.id,
-                    sku: p.sku,
-                    title: p.title,
-                    brand: p.brand,
-                    candidates: res.candidates,
-                    chosenIdx: 0,
-                    approved: res.candidates.length > 0,
-                    searchUrl: res.searchUrl
-                });
-                renderRouterSwitchBulkGrid();
-                await new Promise(r => setTimeout(r, 180));
-            }
-
-            _rsScanRunning = false;
-            if (stopBtn) stopBtn.classList.add('hidden');
-            const foundCnt = _rsBulkResults.filter(r => r.candidates.length > 0).length;
-            if (progTxt) progTxt.textContent = _rsScanCancelled ? `Tarama durduruldu (${foundCnt} görsel bulundu).` : `Tarama tamamlandı: ${foundCnt} / ${_rsBulkResults.length} ürün için router-switch.com görseli bulundu.`;
-            renderRouterSwitchBulkGrid();
-        }
-
-        function toggleRsBulkApprove(idx, checked) {
-            if (!_rsBulkResults[idx]) return;
-            _rsBulkResults[idx].approved = Boolean(checked);
-            updateRsApprovedCount();
-        }
-
-        function cycleRsBulkCandidate(idx, delta) {
-            const row = _rsBulkResults[idx];
-            if (!row || !row.candidates.length) return;
-            row.chosenIdx = (row.chosenIdx + delta + row.candidates.length) % row.candidates.length;
-            row.approved = true;
-            renderRouterSwitchBulkGrid();
-        }
-
-        function updateRsApprovedCount() {
-            const cnt = _rsBulkResults.filter(r => r.approved && r.candidates[r.chosenIdx]).length;
-            const el = document.getElementById('rs-approved-count');
-            if (el) el.textContent = cnt;
-        }
-
-        function renderRouterSwitchBulkGrid() {
-            const grid = document.getElementById('rs-results-grid');
-            if (!grid) return;
-            if (!_rsBulkResults.length) return;
-
-            grid.innerHTML = _rsBulkResults.map((row, idx) => {
-                const cand = row.candidates[row.chosenIdx];
-                if (!cand) {
-                    return `
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col justify-between gap-2 opacity-80">
-                            <div>
-                                <div class="font-mono text-xs font-bold text-slate-500">${escapeAttr(row.sku)}</div>
-                                <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 line-clamp-1">${escapeAttr(row.title)}</div>
-                            </div>
-                            <div class="py-4 text-center text-[11px] text-amber-500 font-mono">Otomatik görsel bulunamadı</div>
-                            <a href="${escapeAttr(row.searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-center py-1.5 rounded-lg bg-slate-200 dark:bg-cyber-800 text-cyan-600 dark:text-cyan-400 font-mono font-bold text-[10px] hover:underline">router-switch.com'da Elle Ara ↗</a>
-                        </div>`;
-                }
-                const imgSrc = getPreferredRsCandidateUrl(cand);
-                return `
-                    <div class="p-3.5 rounded-2xl bg-white dark:bg-cyber-950 border ${row.approved ? 'border-emerald-500/60' : 'border-slate-200 dark:border-cyber-800 opacity-60'} flex flex-col justify-between gap-2.5 shadow-sm">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono text-xs font-black text-cyan-600 dark:text-cyan-400">${escapeAttr(row.sku)}</span>
-                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">%${cand.score}</span>
-                                </div>
-                                <div class="text-[11px] font-semibold text-slate-800 dark:text-slate-200 line-clamp-1 mt-0.5">${escapeAttr(row.title)}</div>
-                            </div>
-                            <input type="checkbox" ${row.approved ? 'checked' : ''} onchange="toggleRsBulkApprove(${idx}, this.checked)" class="w-4 h-4 accent-emerald-500 rounded shrink-0 mt-0.5 cursor-pointer" title="Bu görseli onayla">
-                        </div>
-
-                        <div class="h-32 rounded-xl bg-white border border-slate-200 dark:border-cyber-800 flex items-center justify-center overflow-hidden p-2 relative">
-                            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(row.sku)}" loading="lazy" class="max-h-28 max-w-full object-contain">
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                            <div class="flex items-center gap-1">
-                                ${row.candidates.length > 1 ? `
-                                    <button type="button" onclick="cycleRsBulkCandidate(${idx}, -1)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-cyan-500/20 font-bold">◀</button>
-                                    <span class="text-slate-500">${row.chosenIdx + 1}/${row.candidates.length}</span>
-                                    <button type="button" onclick="cycleRsBulkCandidate(${idx}, 1)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-cyan-500/20 font-bold">▶</button>
-                                ` : '<span class="text-slate-400">1 Aday</span>'}
-                            </div>
-                            <a href="${escapeAttr(cand.productUrl)}" target="_blank" rel="noopener noreferrer" class="text-cyan-600 dark:text-cyan-400 hover:underline">Kaynak ↗</a>
-                        </div>
-                    </div>`;
-            }).join('');
-            updateRsApprovedCount();
-        }
-
-        function applyApprovedRouterSwitchImages() {
-            const approved = _rsBulkResults.filter(r => r.approved && r.candidates[r.chosenIdx]);
-            if (!approved.length) {
-                showToast('Kaydedilecek onaylı görsel bulunamadı.');
-                return;
-            }
-            let updated = 0;
-            approved.forEach(row => {
-                const p = db.inventory.find(x => x.id === row.productId);
-                const cand = row.candidates[row.chosenIdx];
-                if (p && cand) {
-                    p.imageUrl = getPreferredRsCandidateUrl(cand);
-                    updated++;
-                }
-            });
-            if (updated > 0) {
-                saveState();
-                closeRouterSwitchImageAgentModal();
-                showToast(`${updated} ürünün görseli router-switch.com üzerinden atandı ve D1 bulutuna kaydedildi.`);
-            }
-        }
-
-        // =====================================================================
         // GEMINI API AI KOMUTA ASİSTANI İSTEMCİSİ (D1 OPERASYON & ONAYLI GITHUB)
         // =====================================================================
         let _aicMode = 'd1';
@@ -5999,6 +5032,237 @@
                 bar.innerHTML = `<div class="w-full p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-mono text-[11px]">✓ GitHub commit başarılı (${escapeAttr(res.fullPath)})! Cloudflare Pages ~20 sn içinde otomatik yayınlayacak. ${res.commitUrl ? `<a href="${escapeAttr(res.commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold ml-1">Commit'i Gör ↗</a>` : ''}</div>`;
             }
             showToast('GitHub commit gönderildi! Cloudflare Pages otomatik güncelleniyor.');
+        }
+
+        // =====================================================================
+        // ÇÖP KUTUSU & TÜM BİRİMLER İÇİN GÜVENLİ SİLME / GERİ YÜKLEME MOTORU
+        // (Sipariş & Proforma, Ürün / SKU, B2B Bayi, AI Talepleri)
+        // =====================================================================
+        let activeTrashFilter = 'ALL';
+
+        function ensureTrashArray() {
+            if (!db) return [];
+            if (!Array.isArray(db.trash)) db.trash = [];
+            return db.trash;
+        }
+
+        function pushToTrash(type, label, sublabel, dataObj) {
+            ensureTrashArray();
+            db.trash.unshift({
+                trashId: 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+                type,
+                label: String(label || 'Kayıt'),
+                sublabel: String(sublabel || ''),
+                deletedAt: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5),
+                data: JSON.parse(JSON.stringify(dataObj))
+            });
+            if (db.trash.length > 200) db.trash = db.trash.slice(0, 200);
+        }
+
+        function deleteAdminOrder(orderId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const ord = db.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            if (!confirm(`${ord.id} (${ord.company}) siparişini / proformasını silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            pushToTrash('order', `${ord.id} · ${ord.company}`, `${ord.date} · ${(ord.items || []).length} kalem · ${ord.status}`, ord);
+            db.orders = db.orders.filter(o => o.id !== orderId);
+            saveState();
+            showToast(`${ord.id} Çöp Kutusuna taşındı.`);
+        }
+
+        function deleteCurrentProformaOrder() {
+            if (!currentOpenProformaId) return;
+            const targetId = currentOpenProformaId;
+            const ord = db.orders.find(o => o.id === targetId);
+            if (!ord) return;
+            if (!confirm(`${ord.id} (${ord.company}) proformasını silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            pushToTrash('order', `${ord.id} · ${ord.company}`, `${ord.date} · ${(ord.items || []).length} kalem · ${ord.status}`, ord);
+            db.orders = db.orders.filter(o => o.id !== targetId);
+            closeProformaModal();
+            saveState();
+            showToast(`${ord.id} Çöp Kutusuna taşındı.`);
+        }
+
+        function deleteAiRequest(reqId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const req = db.aiRequests.find(r => r.id === reqId);
+            if (!req) return;
+            if (!confirm(`${req.id} (${req.title}) talebini silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            pushToTrash('aiRequest', `${req.id} · ${req.title}`, `${req.company || ''} · ${req.type || 'Pre-Sales'}`, req);
+            db.aiRequests = db.aiRequests.filter(r => r.id !== reqId);
+            saveState();
+            showToast(`${req.id} Çöp Kutusuna taşındı.`);
+        }
+
+        // Mevcut ürün, toplu ürün ve bayi silme işlemlerini Çöp Kutusuna yönlendir
+        deleteAdminProduct = function (id) {
+            const p = db.inventory.find(x => x.id === id);
+            if (!p) return;
+            if (!confirm(`${p.sku} (${p.title}) ürününü silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            pushToTrash('product', `${p.sku} · ${p.title}`, `${p.brand} · ${p.category} · Stok: ${p.stock} · $${p.priceUSD}`, p);
+            db.inventory = db.inventory.filter(x => x.id !== id);
+            selectedProductIds.delete(id);
+            saveState();
+            showToast(`${p.sku} Çöp Kutusuna taşındı.`);
+        };
+
+        applyBulkDelete = function () {
+            const count = selectedProductIds.size;
+            if (!count) return;
+            if (!confirm(`Seçili ${count} ürünü silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            db.inventory.forEach(p => {
+                if (selectedProductIds.has(p.id)) {
+                    pushToTrash('product', `${p.sku} · ${p.title}`, `${p.brand} · ${p.category} · Stok: ${p.stock} · $${p.priceUSD}`, p);
+                }
+            });
+            db.inventory = db.inventory.filter(p => !selectedProductIds.has(p.id));
+            selectedProductIds.clear();
+            saveState();
+            showToast(`${count} SKU Çöp Kutusuna taşındı.`);
+        };
+
+        deleteAdminDealer = function () {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const id = document.getElementById('adm-dl-id').value;
+            if (!id) return;
+            const d = db.dealers.find(x => x.id === id);
+            if (!d) return;
+            if (!confirm(`${d.company} bayi kaydını silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            pushToTrash('dealer', `${d.company} (${d.username})`, `${d.vkn || ''} · Yetkili: ${d.contact || '—'} · Kademe: ${d.tier}`, d);
+            db.dealers = db.dealers.filter(x => x.id !== id);
+            if (activeDealerId === id) {
+                activeDealerId = null;
+                sessionStorage.removeItem('ecorp_dealer_id');
+            }
+            saveState();
+            closeAdminDealerEditModal();
+            showToast(`${d.company} Çöp Kutusuna taşındı.`);
+        };
+
+        function setAdminTrashFilter(typeKey) {
+            activeTrashFilter = typeKey;
+            renderAdminTrash();
+        }
+
+        function getTrashTypeMeta(t) {
+            if (t === 'order') return { label: 'Sipariş & Proforma', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30', icon: 'file-spreadsheet' };
+            if (t === 'product') return { label: 'Ürün / SKU', cls: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30', icon: 'package' };
+            if (t === 'dealer') return { label: 'B2B Bayi', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30', icon: 'building-2' };
+            if (t === 'aiRequest') return { label: 'AI Talebi', cls: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30', icon: 'cpu' };
+            return { label: 'Birim', cls: 'bg-slate-200 text-slate-600 border-slate-300', icon: 'archive' };
+        }
+
+        function renderAdminTrash() {
+            const trash = ensureTrashArray();
+            const badge = document.getElementById('adm-badge-trash');
+            if (badge) badge.textContent = trash.length;
+
+            const pillsEl = document.getElementById('adm-trash-filter-pills');
+            const listEl = document.getElementById('adm-trash-list');
+            const emptyBtn = document.getElementById('adm-empty-trash-btn');
+            if (emptyBtn) emptyBtn.classList.toggle('opacity-50', trash.length === 0);
+            if (!pillsEl || !listEl) return;
+
+            const filters = [
+                { key: 'ALL', label: `Tümü (${trash.length})` },
+                { key: 'order', label: `Sipariş & Proforma (${trash.filter(x => x.type === 'order').length})` },
+                { key: 'product', label: `Ürün / SKU (${trash.filter(x => x.type === 'product').length})` },
+                { key: 'dealer', label: `Bayi (${trash.filter(x => x.type === 'dealer').length})` },
+                { key: 'aiRequest', label: `AI Talebi (${trash.filter(x => x.type === 'aiRequest').length})` }
+            ];
+            pillsEl.innerHTML = filters.map(f => `
+                <button type="button" onclick="setAdminTrashFilter('${f.key}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${activeTrashFilter === f.key ? 'bg-rose-500 text-white border-rose-500' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-rose-500/40'}">
+                    ${f.label}
+                </button>`).join('');
+
+            const filtered = activeTrashFilter === 'ALL' ? trash : trash.filter(x => x.type === activeTrashFilter);
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-12 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-cyber-800 flex items-center justify-center mx-auto text-slate-400">
+                            <i data-lucide="trash-2" class="w-6 h-6"></i>
+                        </div>
+                        <div class="font-bold text-sm text-slate-800 dark:text-white">Çöp kutusu boş</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Silinen sipariş, proforma, ürün, bayi veya AI talepleri burada listelenir.</p>
+                    </div>`;
+                safeCreateIcons();
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const meta = getTrashTypeMeta(item.type);
+                return `
+                    <div class="p-4 rounded-2xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-xl border ${meta.cls} flex items-center justify-center shrink-0">
+                                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold ${meta.cls}">${meta.label}</span>
+                                    <span class="font-mono text-[10px] text-slate-400">Silinme: ${escapeAttr(item.deletedAt || '—')}</span>
+                                </div>
+                                <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mt-1 truncate">${escapeAttr(item.label)}</div>
+                                ${item.sublabel ? `<div class="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeAttr(item.sublabel)}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="restoreTrashItem('${escapeAttr(item.trashId)}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-300 hover:text-slate-950 border border-emerald-500/30 font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Geri Yükle
+                            </button>
+                            <button type="button" onclick="permanentlyDeleteTrashItem('${escapeAttr(item.trashId)}')" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white border border-rose-500/30 font-bold text-xs flex items-center gap-1 transition-colors" title="Kalıcı Olarak Sil">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i> Kalıcı Sil
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+            safeCreateIcons();
+        }
+
+        function restoreTrashItem(trashId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const trash = ensureTrashArray();
+            const idx = trash.findIndex(x => x.trashId === trashId);
+            if (idx === -1) return;
+            const entry = trash[idx];
+            const d = entry.data;
+            if (!d) return;
+
+            if (entry.type === 'order') {
+                if (!db.orders.some(o => o.id === d.id)) db.orders.unshift(d);
+            } else if (entry.type === 'product') {
+                if (db.inventory.some(p => p.id === d.id)) d.id = Date.now();
+                if (!db.inventory.some(p => p.sku === d.sku)) db.inventory.unshift(d);
+            } else if (entry.type === 'dealer') {
+                if (!db.dealers.some(x => x.id === d.id || x.username === d.username)) db.dealers.unshift(d);
+            } else if (entry.type === 'aiRequest') {
+                if (!db.aiRequests.some(r => r.id === d.id)) db.aiRequests.unshift(d);
+            }
+
+            trash.splice(idx, 1);
+            saveState();
+            showToast(`"${entry.label}" başarıyla geri yüklendi.`);
+        }
+
+        function permanentlyDeleteTrashItem(trashId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const trash = ensureTrashArray();
+            const item = trash.find(x => x.trashId === trashId);
+            if (!item) return;
+            if (!confirm(`"${item.label}" kaydını kalıcı olarak silmek istiyor musunuz? Bu işlem geri alınamaz.`)) return;
+            db.trash = trash.filter(x => x.trashId !== trashId);
+            saveState();
+            showToast('Kayıt kalıcı olarak silindi.');
+        }
+
+        function emptyTrashBin() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const trash = ensureTrashArray();
+            if (!trash.length) { showToast('Çöp kutusu zaten boş.'); return; }
+            if (!confirm(`Çöp kutusundaki tüm ${trash.length} kaydı kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+            db.trash = [];
+            saveState();
+            showToast('Çöp kutusu tamamen boşaltıldı.');
         }
 
         let _ecorpBooted = false;
