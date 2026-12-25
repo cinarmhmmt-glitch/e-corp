@@ -1095,10 +1095,10 @@
             if (sortVal === 'price-desc') list.sort((a, b) => b.priceUSD - a.priceUSD);
             if (sortVal === 'stock-desc') list.sort((a, b) => b.stock - a.stock);
 
-            const HOME_PREVIEW_LIMIT = 4;
+            const HOME_PREVIEW_LIMIT = 8;
             const totalMatchedCount = list.length;
             const totalActiveCatalog = db.inventory.filter(p => p.active).length;
-            const isHomePreviewLimited = !q && totalMatchedCount > HOME_PREVIEW_LIMIT;
+            const isHomePreviewLimited = totalMatchedCount > HOME_PREVIEW_LIMIT;
             const displayList = isHomePreviewLimited ? list.slice(0, HOME_PREVIEW_LIMIT) : list;
 
             document.getElementById('catalog-count').textContent = isHomePreviewLimited
@@ -1117,20 +1117,30 @@
                 moreCta.classList.remove('hidden');
                 const catMap = { 'Switch': 'switch', 'Server': 'server', 'Router': 'router', 'AP': 'wireless', 'Güvenlik': 'security', 'SFP': 'sfp', 'DAC Kablo': 'accessory', 'Aksesuar': 'accessory' };
                 const targetSlug = catMap[storeCategory] || 'all';
-                const targetUrl = targetSlug === 'all' ? '/magaza/' : `/magaza/?kategori=${encodeURIComponent(targetSlug)}`;
+                const targetUrl = q
+                    ? `/magaza/?q=${encodeURIComponent(q)}`
+                    : (targetSlug === 'all' ? '/magaza/' : `/magaza/?kategori=${encodeURIComponent(targetSlug)}`);
                 const linkEl = document.getElementById('home-more-products-link');
                 const txtEl = document.getElementById('home-more-products-text');
                 const btnLbl = document.getElementById('home-more-products-btn-label');
                 if (linkEl) linkEl.setAttribute('href', targetUrl);
                 if (txtEl) {
-                    txtEl.textContent = isHomePreviewLimited
-                        ? `${storeCategory} kategorisinden öne çıkan ${displayList.length} ürün gösteriliyor. Toplam ${totalMatchedCount} ${storeCategory} ve ${totalActiveCatalog} stoklu donanım için mağazaya geçin.`
-                        : `Tüm ${totalActiveCatalog} kurumsal donanım, teknik tablo, fiyat sıralama ve seri filtreleri için mağazaya geçin.`;
+                    if (q && isHomePreviewLimited) {
+                        txtEl.textContent = `"${q}" araması için ilk ${displayList.length} sonuç gösteriliyor. Toplam ${totalMatchedCount} eşleşen ürünün devamı için mağazaya geçin.`;
+                    } else if (isHomePreviewLimited) {
+                        txtEl.textContent = `${storeCategory} kategorisinden öne çıkan ilk ${displayList.length} ürün gösteriliyor. Kalan ${totalMatchedCount - displayList.length} ${storeCategory} ürünü ve toplam ${totalActiveCatalog} stoklu donanım için mağazaya geçin.`;
+                    } else {
+                        txtEl.textContent = `Tüm ${totalActiveCatalog} kurumsal donanım, teknik tablo, sayfalama ve seri filtreleri için mağazaya geçin.`;
+                    }
                 }
                 if (btnLbl) {
-                    btnLbl.textContent = isHomePreviewLimited
-                        ? `Tüm ${storeCategory} Ürünlerini Mağazada Gör (${totalMatchedCount}) →`
-                        : `Tüm Ürünleri Mağazada Gör (${totalActiveCatalog} SKU) →`;
+                    if (q && isHomePreviewLimited) {
+                        btnLbl.textContent = `Devamını Mağazada Gör (${totalMatchedCount} Sonuç) →`;
+                    } else if (isHomePreviewLimited) {
+                        btnLbl.textContent = `Devamını Mağazada Gör (${totalMatchedCount} ${storeCategory}) →`;
+                    } else {
+                        btnLbl.textContent = `Tüm Ürünleri Mağazada Gör (${totalActiveCatalog} SKU) →`;
+                    }
                 }
             }
 

@@ -277,29 +277,40 @@
             </aside>
 
             <!-- SAĞ ÜRÜN GÖSTERİM ALANI -->
-            <section class="lg:col-span-9 xl:col-span-9 space-y-4 min-w-0">
-                <!-- Üst Araç Çubuğu: Aktif Filtre Çipleri + Kart/Tablo/Liste Seçici + Sıralama -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <section id="mg-catalog-top" class="lg:col-span-9 xl:col-span-9 space-y-4 min-w-0 scroll-mt-28">
+                <!-- Üst Araç Çubuğu: Aktif Filtre Çipleri + Kart/Tablo/Liste Seçici + Gösterim Adedi + Sıralama -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                     <div id="mg-active-chips" class="flex flex-wrap items-center gap-2"></div>
 
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
                         <!-- Görünüm Seçici: Kart / Tablo / Liste -->
                         <div class="inline-flex items-center bg-white dark:bg-cyber-900 p-1 rounded-xl border border-slate-200 dark:border-cyber-700 shadow-sm text-xs font-bold">
-                            <button type="button" id="vbtn-grid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
+                            <button type="button" id="vbtn-grid" onclick="setViewMode('grid')" class="px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
                                 <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Kart
                             </button>
-                            <button type="button" id="vbtn-table" onclick="setViewMode('table')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 transition-all">
+                            <button type="button" id="vbtn-table" onclick="setViewMode('table')" class="px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 transition-all">
                                 <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Tablo
                             </button>
-                            <button type="button" id="vbtn-list" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
+                            <button type="button" id="vbtn-list" onclick="setViewMode('list')" class="px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
                                 <i data-lucide="list" class="w-3.5 h-3.5"></i> Liste
                             </button>
                         </div>
 
+                        <!-- Sayfa Başına Gösterim Adedi (10 / 20 / 50 / Tümü) -->
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <label for="mg-page-size" class="text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Göster</label>
+                            <select id="mg-page-size" aria-label="Sayfa başına ürün gösterim adedi" onchange="setPageSize(this.value)" class="px-3 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-slate-800 dark:text-slate-100 shadow-sm focus:outline-none focus:border-cyan-500">
+                                <option value="10" selected>10 Ürün</option>
+                                <option value="20">20 Ürün</option>
+                                <option value="50">50 Ürün</option>
+                                <option value="0">Tümü</option>
+                            </select>
+                        </div>
+
                         <!-- Sıralama -->
-                        <div class="flex items-center gap-2 text-xs">
+                        <div class="flex items-center gap-1.5 text-xs">
                             <label for="mg-sort" class="text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Sırala</label>
-                            <select id="mg-sort" onchange="renderCatalog()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-semibold text-slate-800 dark:text-slate-100 shadow-sm focus:outline-none focus:border-cyan-500">
+                            <select id="mg-sort" onchange="handleSortChange()" class="px-3 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-semibold text-slate-800 dark:text-slate-100 shadow-sm focus:outline-none focus:border-cyan-500">
                                 <option value="recommended">Önerilen</option>
                                 <option value="price-asc">Fiyat: Artan (En Ucuz)</option>
                                 <option value="price-desc">Fiyat: Azalan (En Pahalı)</option>
@@ -313,6 +324,9 @@
 
                 <!-- Ürün Gösterim Konteyneri (Tablo / Kart / Liste dinamik basılır) -->
                 <div id="mg-catalog-stage"></div>
+
+                <!-- Alt Sayfalama & Gösterim Kontrol Çubuğu -->
+                <div id="mg-pagination-bar" class="hidden bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyber-800 rounded-2xl px-4 py-3.5 shadow-sm flex-col sm:flex-row items-center justify-between gap-3 text-xs"></div>
 
                 <noscript>
                     <div class="p-6 bg-white text-slate-900 rounded-2xl border border-slate-200 mt-4 text-sm">
@@ -402,15 +416,41 @@
         let selectedBrands = new Set();
         let priceMin = 0;
         let priceMax = 0;
+        let pageSize = 10;
+        let currentPage = 1;
         let compareIds = [];
         let toastTimer = null;
 
         try {
-            const kp = new URLSearchParams(window.location.search).get('kategori');
+            const params = new URLSearchParams(window.location.search);
+            const kp = params.get('kategori');
+            const qp = params.get('q');
+            const szp = params.get('adet');
+            const pgp = params.get('sayfa');
             if (kp) {
                 const low = kp.toLowerCase();
                 const found = CATEGORY_GROUPS.find(g => g.key === low || g.label.toLowerCase().includes(low) || (g.invCats && g.invCats.some(c => c.toLowerCase() === low)));
                 if (found) activeGroupKey = found.key;
+            }
+            if (qp) {
+                if (!kp) activeGroupKey = 'all';
+                searchQuery = qp.trim();
+                stockFilter = 'all';
+                window.addEventListener('DOMContentLoaded', () => {
+                    const sInp = document.getElementById('mg-search');
+                    if (sInp) sInp.value = searchQuery;
+                    document.querySelectorAll('input[name="mg-stock-filter"]').forEach(r => { r.checked = (r.value === 'all'); });
+                });
+            }
+            if (szp !== null && ['10', '20', '50', '0'].includes(szp)) {
+                pageSize = parseInt(szp, 10);
+                window.addEventListener('DOMContentLoaded', () => {
+                    const sel = document.getElementById('mg-page-size');
+                    if (sel) sel.value = String(pageSize);
+                });
+            }
+            if (pgp && parseInt(pgp, 10) > 1) {
+                currentPage = parseInt(pgp, 10);
             }
         } catch (e) {}
 
@@ -548,8 +588,29 @@
             if (sb) sb.classList.toggle('hidden');
         }
 
+        function setPageSize(val) {
+            pageSize = parseInt(val, 10);
+            if (Number.isNaN(pageSize) || pageSize < 0) pageSize = 10;
+            currentPage = 1;
+            const sel = document.getElementById('mg-page-size');
+            if (sel && sel.value !== String(pageSize)) sel.value = String(pageSize);
+            renderCatalog();
+        }
+
+        function handleSortChange() {
+            currentPage = 1;
+            renderCatalog();
+        }
+
+        function goToStorePage(pNum) {
+            currentPage = Math.max(1, parseInt(pNum, 10) || 1);
+            renderCatalog();
+            document.getElementById('mg-catalog-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         function selectCategoryGroup(key) {
             activeGroupKey = key;
+            currentPage = 1;
             selectedSeries.clear();
             selectedBrands.clear();
             renderAll();
@@ -569,29 +630,34 @@
 
         function setStockFilter(val) {
             stockFilter = val;
+            currentPage = 1;
             document.querySelectorAll('input[name="mg-stock-filter"]').forEach(r => { r.checked = (r.value === val); });
             renderAll();
         }
 
         function toggleSeriesFilter(seriesName) {
+            currentPage = 1;
             if (selectedSeries.has(seriesName)) selectedSeries.delete(seriesName);
             else selectedSeries.add(seriesName);
             renderAll();
         }
 
         function toggleBrandFilter(brandName) {
+            currentPage = 1;
             if (selectedBrands.has(brandName)) selectedBrands.delete(brandName);
             else selectedBrands.add(brandName);
             renderAll();
         }
 
         function handlePriceRangeChange() {
+            currentPage = 1;
             priceMin = parseFloat(document.getElementById('mg-price-min')?.value) || 0;
             priceMax = parseFloat(document.getElementById('mg-price-max')?.value) || 0;
             renderAll();
         }
 
         function applyQuickPriceRange(mn, mx) {
+            currentPage = 1;
             priceMin = mn;
             priceMax = mx;
             const iMin = document.getElementById('mg-price-min');
@@ -603,10 +669,12 @@
 
         function handleStorefrontSearch(val) {
             searchQuery = val.trim();
+            currentPage = 1;
             renderAll();
         }
 
         function resetAllFilters() {
+            currentPage = 1;
             selectedSeries.clear();
             selectedBrands.clear();
             stockFilter = 'all';
@@ -794,14 +862,83 @@
             };
         }
 
+        function buildPaginationNumbers(cur, total) {
+            if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+            const pages = [1];
+            if (cur > 3) pages.push('...');
+            const start = Math.max(2, cur - 1);
+            const end = Math.min(total - 1, cur + 1);
+            for (let p = start; p <= end; p++) pages.push(p);
+            if (cur < total - 2) pages.push('...');
+            pages.push(total);
+            return pages;
+        }
+
+        function renderPaginationBar(totalItems, startIdx, endIdx, totalPages) {
+            const bar = document.getElementById('mg-pagination-bar');
+            if (!bar) return;
+            if (totalItems === 0) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                return;
+            }
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+
+            const sizeButtonsHtml = [10, 20, 50, 0].map(sz => {
+                const isAct = pageSize === sz;
+                const lbl = sz === 0 ? 'Tümü' : String(sz);
+                return `<button type="button" onclick="setPageSize(${sz})" class="px-2 py-1 rounded-lg font-mono font-bold text-[11px] transition-colors ${isAct ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950' : 'bg-slate-100 dark:bg-cyber-950 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-cyber-800'}">${lbl}</button>`;
+            }).join('');
+
+            let pageControlsHtml = '';
+            if (totalPages > 1) {
+                const pageNums = buildPaginationNumbers(currentPage, totalPages);
+                const prevDisabled = currentPage <= 1;
+                const nextDisabled = currentPage >= totalPages;
+                pageControlsHtml = `
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" ${prevDisabled ? 'disabled' : `onclick="goToStorePage(${currentPage - 1})"`}
+                            class="px-3 py-1.5 rounded-xl border font-bold text-xs inline-flex items-center gap-1 transition-colors ${prevDisabled ? 'border-slate-200 dark:border-cyber-800 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-950 text-slate-700 dark:text-slate-200 hover:border-cyan-500'}">
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Önceki
+                        </button>
+                        ${pageNums.map(pn => pn === '...'
+                            ? `<span class="px-2 py-1 font-mono text-slate-400">…</span>`
+                            : `<button type="button" onclick="goToStorePage(${pn})" class="min-w-[34px] h-8 px-2.5 rounded-xl font-mono font-extrabold text-xs transition-all ${pn === currentPage ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-sm' : 'bg-slate-100 dark:bg-cyber-950 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-cyber-800'}">${pn}</button>`
+                        ).join('')}
+                        <button type="button" ${nextDisabled ? 'disabled' : `onclick="goToStorePage(${currentPage + 1})"`}
+                            class="px-3 py-1.5 rounded-xl border font-bold text-xs inline-flex items-center gap-1 transition-colors ${nextDisabled ? 'border-slate-200 dark:border-cyber-800 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-950 text-slate-700 dark:text-slate-200 hover:border-cyan-500'}">
+                            Sonraki <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>`;
+            } else {
+                pageControlsHtml = `<span class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Tüm sonuçlar tek sayfada gösteriliyor</span>`;
+            }
+
+            bar.innerHTML = `
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="font-mono text-slate-600 dark:text-slate-300">
+                        <strong class="text-slate-900 dark:text-white">${startIdx + 1}–${endIdx}</strong> / <strong>${totalItems}</strong> ürün gösteriliyor
+                        ${totalPages > 1 ? `<span class="text-slate-400 ml-1">(Sayfa ${currentPage} / ${totalPages})</span>` : ''}
+                    </span>
+                    <div class="inline-flex items-center gap-1 pl-2 border-l border-slate-200 dark:border-cyber-800">
+                        <span class="text-[11px] text-slate-400 mr-1">Adet:</span>
+                        ${sizeButtonsHtml}
+                    </div>
+                </div>
+                ${pageControlsHtml}
+            `;
+        }
+
         function renderCatalog() {
-            const base = getCategoryBaseItems();
-            const items = getFilteredItems();
-            const readyCnt = items.filter(p => Number(p.stock) > 0).length;
-            document.getElementById('mg-summary-pill').textContent = `${items.length} ürün · ${readyCnt} stokta hazır`;
+            const allItems = getFilteredItems();
+            const totalItems = allItems.length;
+            const readyCnt = allItems.filter(p => Number(p.stock) > 0).length;
+            document.getElementById('mg-summary-pill').textContent = `${totalItems} ürün · ${readyCnt} stokta hazır`;
 
             const stage = document.getElementById('mg-catalog-stage');
-            if (!items.length) {
+            if (!totalItems) {
+                renderPaginationBar(0, 0, 0, 0);
                 stage.innerHTML = `
                     <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-12 text-center space-y-3">
                         <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-cyber-800 flex items-center justify-center mx-auto text-slate-400"><i data-lucide="search-x" class="w-6 h-6"></i></div>
@@ -812,6 +949,16 @@
                 if (window.lucide) window.lucide.createIcons();
                 return;
             }
+
+            const effectiveSize = pageSize > 0 ? pageSize : totalItems;
+            const totalPages = Math.max(1, Math.ceil(totalItems / effectiveSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIdx = (currentPage - 1) * effectiveSize;
+            const endIdx = Math.min(totalItems, startIdx + effectiveSize);
+            const items = allItems.slice(startIdx, endIdx);
+            renderPaginationBar(totalItems, startIdx, endIdx, totalPages);
 
             if (viewMode === 'table') {
                 stage.innerHTML = `
