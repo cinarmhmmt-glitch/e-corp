@@ -2085,7 +2085,7 @@
             document.querySelectorAll('.adm-nav-btn').forEach(btn => btn.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent');
             const ab = document.getElementById('adm-nav-' + tabId);
             if (ab) ab.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-cyan-500/15 to-blue-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30';
-            toggleAdminMobileSidebar(false); renderAdminAll();
+            toggleAdminMobileSidebar(false); renderAdminAll(); if (tabId === 'aicommand' && typeof refreshAiCommandStatus === 'function') refreshAiCommandStatus();
         }
         function handleAdminGlobalSearch(q) {
             const val = q.trim();
@@ -5717,6 +5717,253 @@
                 closeRouterSwitchImageAgentModal();
                 showToast(`${updated} ürünün görseli router-switch.com üzerinden atandı ve D1 bulutuna kaydedildi.`);
             }
+        }
+
+        // =====================================================================
+        // GEMINI API AI KOMUTA ASİSTANI İSTEMCİSİ (D1 OPERASYON & ONAYLI GITHUB)
+        // =====================================================================
+        let _aicMode = 'd1';
+        let _aicPendingPlans = {};
+
+        function setAiCommandMode(mode) {
+            _aicMode = mode === 'github' ? 'github' : 'd1';
+            const bD1 = document.getElementById('aic-mode-d1');
+            const bGh = document.getElementById('aic-mode-github');
+            const ghWrap = document.getElementById('aic-github-file-wrap');
+            const banner = document.getElementById('aic-active-mode-banner');
+            const inp = document.getElementById('aic-prompt-input');
+
+            if (bD1 && bGh) {
+                bD1.className = _aicMode === 'd1'
+                    ? 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition-all'
+                    : 'p-3.5 rounded-2xl border border-slate-200 dark:border-cyber-700 bg-slate-50 dark:bg-cyber-950 text-left transition-all';
+                bGh.className = _aicMode === 'github'
+                    ? 'p-3.5 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 text-left transition-all'
+                    : 'p-3.5 rounded-2xl border border-slate-200 dark:border-cyber-700 bg-slate-50 dark:bg-cyber-950 text-left transition-all';
+            }
+            if (ghWrap) ghWrap.classList.toggle('hidden', _aicMode !== 'github');
+            if (banner) {
+                banner.textContent = _aicMode === 'd1'
+                    ? 'Aktif Mod: D1 Canlı Operasyon (Önce Önizleme, Sonra Onay)'
+                    : 'Aktif Mod: Onaylı GitHub Kod/Metin Revizyonu (Diff Önizleme + Commit)';
+            }
+            if (inp) {
+                inp.placeholder = _aicMode === 'd1'
+                    ? 'Örn: Tüm Cisco Switch fiyatlarını %5 artır veya C9300-48P-A stoğunu 30 yap...'
+                    : 'Örn: Ana sayfadaki başlığı veya duyuru metnini şu şekilde değiştir...';
+            }
+        }
+
+        function fillAiCommandPrompt(text, mode) {
+            if (mode) setAiCommandMode(mode);
+            const inp = document.getElementById('aic-prompt-input');
+            if (inp) {
+                inp.value = text;
+                inp.focus();
+            }
+        }
+
+        function clearAiCommandChat() {
+            _aicPendingPlans = {};
+            const box = document.getElementById('aic-chat-messages');
+            if (box) {
+                box.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
+                        <div class="font-mono text-[10px] font-bold text-emerald-500 uppercase">Gemini AI Komuta Asistanı</div>
+                        <p class="text-slate-700 dark:text-slate-200">Sohbet temizlendi. Yeni D1 operasyon veya GitHub revizyon komutunuzu yazabilirsiniz.</p>
+                    </div>`;
+            }
+        }
+
+        async function refreshAiCommandStatus() {
+            const gEl = document.getElementById('aic-status-gemini');
+            const ghEl = document.getElementById('aic-status-github');
+            if (!cloudD1.d1Bound || !getCloudAdminToken()) {
+                if (gEl) gEl.textContent = 'D1 Oturumu Gerekli';
+                if (ghEl) ghEl.textContent = 'GitHub: Beklemede';
+                return;
+            }
+            const res = await cloudApiFetch('/api/admin/ai-status', 'GET');
+            if (res && res.ok) {
+                if (gEl) {
+                    if (res.geminiConfigured) {
+                        gEl.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-bold';
+                        gEl.textContent = `Gemini Aktif (${res.geminiModel})`;
+                    } else {
+                        gEl.className = 'px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-bold';
+                        gEl.textContent = 'GEMINI_API_KEY Eksik';
+                    }
+                }
+                if (ghEl) {
+                    if (res.githubConfigured) {
+                        ghEl.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 font-mono text-[11px] font-bold';
+                        ghEl.textContent = `GitHub Bağlı (${res.githubRepo})`;
+                    } else {
+                        ghEl.className = 'px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-cyber-800 border border-slate-300 dark:border-cyber-700 text-slate-500 font-mono text-[11px] font-bold';
+                        ghEl.textContent = 'GITHUB_TOKEN Opsiyonel';
+                    }
+                }
+            }
+        }
+
+        function appendAiChatBubble(htmlContent) {
+            const box = document.getElementById('aic-chat-messages');
+            if (!box) return;
+            const div = document.createElement('div');
+            div.innerHTML = htmlContent;
+            box.appendChild(div.firstElementChild);
+            box.scrollTop = box.scrollHeight;
+            safeCreateIcons();
+        }
+
+        async function submitAiCommandForm(e) {
+            e.preventDefault();
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const inp = document.getElementById('aic-prompt-input');
+            const btn = document.getElementById('aic-send-btn');
+            const prompt = (inp?.value || '').trim();
+            if (!prompt) return;
+
+            const targetFile = document.getElementById('aic-github-file')?.value || 'index.html';
+            inp.value = '';
+
+            appendAiChatBubble(`
+                <div class="flex justify-end">
+                    <div class="max-w-[85%] p-3.5 rounded-2xl rounded-tr-sm bg-slate-900 dark:bg-cyan-500/20 border border-cyan-500/30 text-white space-y-1">
+                        <div class="font-mono text-[10px] text-cyan-300 font-bold uppercase">${_aicMode === 'd1' ? 'D1 Operasyon Komutu' : `GitHub Revizyon (${escapeAttr(targetFile)})`}</div>
+                        <div class="leading-relaxed">${escapeAttr(prompt)}</div>
+                    </div>
+                </div>`);
+
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Gemini Analiz Ediyor...</span>'; safeCreateIcons(); }
+
+            const res = await cloudApiFetch('/api/admin/ai-command', 'POST', {
+                prompt,
+                mode: _aicMode,
+                targetFile
+            }, 28000);
+
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Komutu Hazırla</span>'; safeCreateIcons(); }
+
+            if (!res || !res.ok) {
+                appendAiChatBubble(`
+                    <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 space-y-1">
+                        <div class="font-mono text-[10px] font-bold uppercase">İşlem Başlatılamadı</div>
+                        <div>${escapeAttr((res && (res.message || res.error)) || 'Sunucuya ulaşılamadı. Cloudflare D1 oturumunuzu ve GEMINI_API_KEY ayarını kontrol edin.')}</div>
+                    </div>`);
+                return;
+            }
+
+            const planId = 'plan_' + Date.now();
+
+            if (res.mode === 'd1') {
+                const actions = Array.isArray(res.actions) ? res.actions : [];
+                _aicPendingPlans[planId] = { mode: 'd1', actions };
+
+                const actionsHtml = actions.length ? `
+                    <div class="mt-3 p-3 rounded-xl bg-white dark:bg-cyber-900 border border-emerald-500/30 space-y-2">
+                        <div class="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Uygulanacak D1 İşlem Planı (${actions.length} Adım)</div>
+                        <div class="space-y-1.5 font-mono text-[11px]">
+                            ${actions.map((a, idx) => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 break-all"><span class="text-cyan-500 font-bold">#${idx + 1} ${escapeAttr(a.type)}:</span> ${escapeAttr(JSON.stringify(a))}</div>`).join('')}
+                        </div>
+                        <div id="${planId}-actions-bar" class="pt-1 flex items-center justify-end gap-2">
+                            <button type="button" onclick="executePendingD1Plan('${planId}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow">
+                                <i data-lucide="check-check" class="w-4 h-4"></i> Onayla ve D1 Buluta Uygula
+                            </button>
+                        </div>
+                    </div>` : '';
+
+                appendAiChatBubble(`
+                    <div class="p-4 rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[10px] font-bold text-emerald-500 uppercase">Gemini AI (${escapeAttr(res.model || 'gemini')})</span>
+                        </div>
+                        <div class="text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeAttr(res.reply)}</div>
+                        ${actionsHtml}
+                    </div>`);
+                return;
+            }
+
+            // GITHUB MODE RESPONSE
+            const patches = Array.isArray(res.patches) ? res.patches : [];
+            _aicPendingPlans[planId] = {
+                mode: 'github',
+                targetFile: res.targetFile,
+                commitMessage: res.commitMessage,
+                patches
+            };
+
+            const patchesHtml = patches.length ? `
+                <div class="mt-3 p-3 rounded-xl bg-white dark:bg-cyber-900 border border-cyan-500/40 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                        <span class="font-bold text-cyan-600 dark:text-cyan-400 uppercase">Doğrulanmış GitHub Diff (${escapeAttr(res.fullPath)} · ${patches.length} Yama)</span>
+                        <span class="text-slate-400">Commit: ${escapeAttr(res.commitMessage)}</span>
+                    </div>
+                    <div class="space-y-2 max-h-60 overflow-y-auto">
+                        ${patches.map((pt, idx) => `
+                            <div class="rounded-xl border border-slate-200 dark:border-cyber-800 overflow-hidden font-mono text-[10px]">
+                                <div class="px-2.5 py-1 bg-slate-100 dark:bg-cyber-950 text-slate-500 font-bold">Yama #${idx + 1}: ${escapeAttr(pt.reason || 'Revizyon')}</div>
+                                <pre class="p-2 bg-rose-500/10 text-rose-700 dark:text-rose-300 overflow-x-auto whitespace-pre-wrap">- ${escapeAttr(pt.find)}</pre>
+                                <pre class="p-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 overflow-x-auto whitespace-pre-wrap">+ ${escapeAttr(pt.replace)}</pre>
+                            </div>`).join('')}
+                    </div>
+                    <div id="${planId}-actions-bar" class="pt-1 flex items-center justify-end gap-2">
+                        <button type="button" onclick="executePendingGithubPlan('${planId}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow">
+                            <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i> Onayla ve GitHub'a Commit Et
+                        </button>
+                    </div>
+                </div>` : `<div class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-[11px] font-mono">Dosyada tam eşleşen tekil bir yama üretilemedi. İsteğinizi biraz daha spesifik yazarak tekrar deneyin.</div>`;
+
+            appendAiChatBubble(`
+                <div class="p-4 rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
+                    <div class="font-mono text-[10px] font-bold text-cyan-500 uppercase">Gemini GitHub Revizyon Planı (${escapeAttr(res.model || 'gemini')})</div>
+                    <div class="text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeAttr(res.reply)}</div>
+                    ${patchesHtml}
+                </div>`);
+        }
+
+        async function executePendingD1Plan(planId) {
+            const plan = _aicPendingPlans[planId];
+            if (!plan || !plan.actions || !plan.actions.length) return;
+            const bar = document.getElementById(`${planId}-actions-bar`);
+            if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-cyan-500 font-bold">D1 veritabanına uygulanıyor...</span>`;
+
+            const res = await cloudApiFetch('/api/admin/ai-execute-d1', 'POST', { actions: plan.actions }, 15000);
+            if (!res || !res.ok) {
+                if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-rose-500 font-bold">Hata: ${escapeAttr((res && (res.message || res.error)) || 'Uygulanamadı')}</span>`;
+                return;
+            }
+            if (res.state) {
+                applyCloudStateToLocal(res.state, res.version, 'admin');
+            }
+            delete _aicPendingPlans[planId];
+            if (bar) {
+                bar.innerHTML = `<div class="w-full p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] space-y-1"><div class="font-bold">✓ ${res.appliedCount} işlem D1 Bulut Veritabanına uygulandı:</div>${(res.logs || []).map(l => `<div>• ${escapeAttr(l)}</div>`).join('')}</div>`;
+            }
+            showToast(`AI Komuta: ${res.appliedCount} değişiklik D1 bulutunda canlı yayınlandı.`);
+        }
+
+        async function executePendingGithubPlan(planId) {
+            const plan = _aicPendingPlans[planId];
+            if (!plan || !plan.patches || !plan.patches.length) return;
+            const bar = document.getElementById(`${planId}-actions-bar`);
+            if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-cyan-500 font-bold">GitHub'a commit gönderiliyor...</span>`;
+
+            const res = await cloudApiFetch('/api/admin/github-commit', 'POST', {
+                targetFile: plan.targetFile,
+                commitMessage: plan.commitMessage,
+                patches: plan.patches
+            }, 18000);
+
+            if (!res || !res.ok) {
+                if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-rose-500 font-bold">Commit Hatası: ${escapeAttr((res && (res.message || res.error)) || 'Gönderilemedi')}</span>`;
+                return;
+            }
+            delete _aicPendingPlans[planId];
+            if (bar) {
+                bar.innerHTML = `<div class="w-full p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-mono text-[11px]">✓ GitHub commit başarılı (${escapeAttr(res.fullPath)})! Cloudflare Pages ~20 sn içinde otomatik yayınlayacak. ${res.commitUrl ? `<a href="${escapeAttr(res.commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold ml-1">Commit'i Gör ↗</a>` : ''}</div>`;
+            }
+            showToast('GitHub commit gönderildi! Cloudflare Pages otomatik güncelleniyor.');
         }
 
         let _ecorpBooted = false;
