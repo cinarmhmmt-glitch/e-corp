@@ -2244,6 +2244,7 @@
                 `;
             }).join('');
             updateBulkActionsBar();
+            if (!document.getElementById('bulk-discount-drawer')?.classList.contains('hidden')) previewBulkDiscountImpact();
             safeCreateIcons();
         }
 
@@ -4255,9 +4256,9 @@
             }
             cloudD1.d1Bound = true;
 
-            if (isAdminHost() && isAdminAuthenticated && getCloudAdminToken() && res.role !== 'admin') {
+            if (isAdminHost() && isAdminAuthenticated && (!getCloudAdminToken() || res.role !== 'admin')) {
                 setCloudAdminToken('');
-                logoutAdmin('Bulut yönetici oturumunuzun süresi doldu, lütfen yeniden giriş yapın.');
+                logoutAdmin('Cloudflare D1 bulut yetki anahtarınızı yenilemek için lütfen tekrar giriş yapın.');
                 return false;
             }
             if (!isAdminHost() && activeDealerId && getCloudDealerToken() && res.role !== 'dealer') {
@@ -5011,10 +5012,210 @@
         ensureDefaultProductConfigPresets();
 
         // =====================================================================
-        // GEMINI API AI KOMUTA ASİSTANI İSTEMCİSİ (D1 OPERASYON & ONAYLI GITHUB)
+        // TOPLU İSKONTO & GPL FİYATLANDIRMA MOTORU (CANLI ÖNİZLEME + GERİ AL)
+        // =====================================================================
+        let _lastBulkPriceSnapshot = null;
+
+        function roundBulkPriceVal(val, mode = 'int') {
+            const n = Math.max(1, Number(val) || 1);
+            if (mode === 'five') return Math.max(5, Math.round(n / 5) * 5);
+            if (mode === 'ten') return Math.max(10, Math.round(n / 10) * 10);
+            if (mode === 'cent') return Math.max(0.01, Math.round(n * 100) / 100);
+            return Math.max(1, Math.round(n));
+        }
+
+        function isProductRemanufactured(p) {
+            return String(p.sku || '').toUpperCase().endsWith('-RF') || /REMANUFACTURED|YENİLENMİŞ/i.test(`${p.title || ''} ${p.spec || ''}`);
+        }
+
+        function getCatalogFilteredProductsList() {
+            const q = (document.getElementById('adm-cat-search')?.value || '').toLowerCase().trim();
+            const brand = document.getElementById('adm-cat-brand')?.value || 'ALL';
+            const cat = document.getElementById('adm-cat-category')?.value || 'ALL';
+            const stockF = document.getElementById('adm-cat-stock')?.value || 'ALL';
+            return db.inventory.filter(p => {
+                const mQ = !q || p.sku.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q);
+                const mB = brand === 'ALL' || p.brand === brand;
+                const mC = cat === 'ALL' || p.category === cat;
+                let mS = true;
+                if (stockF === 'instock') mS = p.stock > 5;
+                if (stockF === 'critical') mS = p.stock >= 1 && p.stock <= 5;
+                if (stockF === 'out') mS = p.stock === 0;
+                return mQ && mB && mC && mS;
+            });
+        }
+
+        function getBulkDiscountTargetProducts() {
+            const scope = document.getElementById('bd-scope')?.value || 'all';
+            const brand = document.getElementById('bd-brand')?.value || 'ALL';
+            const cat = document.getElementById('bd-category')?.value || 'ALL';
+
+            let baseList = [];
+            if (scope === 'filtered') baseList = getCatalogFilteredProductsList();
+            else if (scope === 'selected') baseList = db.inventory.filter(p => selectedProductIds.has(p.id));
+            else if (scope === 'new_only') baseList = db.inventory.filter(p => !isProductRemanufactured(p));
+            else if (scope === 'rf_only') baseList = db.inventory.filter(p => isProductRemanufactured(p));
+            else baseList = [...db.inventory];
+
+            return baseList.filter(p => {
+                const mB = brand === 'ALL' || p.brand === brand;
+                const mC = cat === 'ALL' || p.category === cat;
+                return mB && mC;
+            });
+        }
+
+        function computeProposedProductPrice(p, mode, pct, rounding) {
+            const curOur = Number(p.priceUSD) || 0;
+            const curGpl = Number(p.listPriceUSD) > 0 ? Number(p.listPriceUSD) : curOur;
+            if (mode === 'reset_gpl') {
+                return { nextGpl: curGpl, nextOur: curGpl };
+            }
+            if (mode === 'gpl_disc') {
+                const nextOur = pct <= 0 ? curGpl : roundBulkPriceVal(curGpl * (1 - pct / 100), rounding);
+                return { nextGpl: curGpl, nextOur };
+            }
+            if (mode === 'our_disc') {
+                const nextOur = pct <= 0 ? curOur : roundBulkPriceVal(curOur * (1 - pct / 100), rounding);
+                return { nextGpl: curGpl, nextOur };
+            }
+            // our_inc (+% zam)
+            const nextOur = pct <= 0 ? curOur : roundBulkPriceVal(curOur * (1 + pct / 100), rounding);
+            return { nextGpl: Math.max(curGpl, nextOur), nextOur };
+        }
+
+        function toggleBulkDiscountDrawer(forceOpen) {
+            const dr = document.getElementById('bulk-discount-drawer');
+            if (!dr) return;
+            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : dr.classList.contains('hidden');
+            dr.classList.toggle('hidden', !willOpen);
+            if (willOpen) {
+                if (selectedProductIds.size > 0 && document.getElementById('bd-scope')) {
+                    document.getElementById('bd-scope').value = 'selected';
+                }
+                previewBulkDiscountImpact();
+            }
+            safeCreateIcons();
+        }
+
+        function setBulkDiscountPreset(mode, pct) {
+            const mEl = document.getElementById('bd-mode');
+            const pEl = document.getElementById('bd-pct');
+            if (mEl) mEl.value = mode;
+            if (pEl) pEl.value = pct;
+            previewBulkDiscountImpact();
+        }
+
+        function previewBulkDiscountImpact() {
+            const box = document.getElementById('bd-preview-box');
+            if (!box) return;
+            const mode = document.getElementById('bd-mode')?.value || 'gpl_disc';
+            const pct = Math.min(95, Math.max(0, parseFloat(document.getElementById('bd-pct')?.value) || 0));
+            const rounding = document.getElementById('bd-round')?.value || 'int';
+            const targets = getBulkDiscountTargetProducts();
+
+            if (!targets.length) {
+                box.innerHTML = `<span class="text-rose-500 font-bold">Seçili kapsama uyan ürün bulunamadı (0 SKU).</span> Kapsam veya filtre seçimini değiştirin.`;
+                return;
+            }
+
+            const samples = targets.slice(0, 3).map(p => {
+                const { nextGpl, nextOur } = computeProposedProductPrice(p, mode, pct, rounding);
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700"><strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}:</strong> <span class="line-through text-slate-400">$${Number(mode === 'gpl_disc' || mode === 'reset_gpl' ? nextGpl : p.priceUSD).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</span> → <strong class="text-emerald-600 dark:text-emerald-400">$${Number(nextOur).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</strong></span>`;
+            }).join(' ');
+
+            const modeLabel = mode === 'gpl_disc'
+                ? `GPL Liste Fiyatından -%${pct} İskonto`
+                : (mode === 'our_disc' ? `Mevcut Satış Fiyatından -%${pct} İndirim` : (mode === 'our_inc' ? `Mevcut Satış Fiyatına +%${pct} Zam` : `GPL Liste Fiyatına Eşitleme (%0)`));
+
+            box.innerHTML = `
+                <div><strong class="text-slate-900 dark:text-white">${targets.length} SKU</strong> etkilenecek · Kural: <strong class="text-emerald-600 dark:text-emerald-400">${modeLabel}</strong></div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">Örnek Önizleme: ${samples}${targets.length > 3 ? `<span class="text-slate-400">+${targets.length - 3} SKU daha</span>` : ''}</div>
+            `;
+        }
+
+        function saveBulkPriceUndoSnapshot() {
+            _lastBulkPriceSnapshot = db.inventory.map(p => ({
+                id: p.id,
+                priceUSD: p.priceUSD,
+                listPriceUSD: p.listPriceUSD
+            }));
+            document.getElementById('bd-undo-btn')?.classList.remove('hidden');
+        }
+
+        async function undoLastBulkDiscount() {
+            if (!_lastBulkPriceSnapshot || !_lastBulkPriceSnapshot.length) return;
+            const snapMap = new Map(_lastBulkPriceSnapshot.map(s => [s.id, s]));
+            let restored = 0;
+            db.inventory.forEach(p => {
+                const prev = snapMap.get(p.id);
+                if (prev) {
+                    p.priceUSD = prev.priceUSD;
+                    p.listPriceUSD = prev.listPriceUSD;
+                    restored++;
+                }
+            });
+            _lastBulkPriceSnapshot = null;
+            document.getElementById('bd-undo-btn')?.classList.add('hidden');
+            saveState();
+            if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+            previewBulkDiscountImpact();
+            showToast(`${restored} ürünün önceki fiyatları geri yüklendi.`);
+        }
+
+        async function applyBulkDiscountEngine() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const mode = document.getElementById('bd-mode')?.value || 'gpl_disc';
+            const pct = Math.min(95, Math.max(0, parseFloat(document.getElementById('bd-pct')?.value) || 0));
+            const rounding = document.getElementById('bd-round')?.value || 'int';
+            const targets = getBulkDiscountTargetProducts();
+            if (!targets.length) {
+                showToast('Uygulanacak ürün bulunamadı.');
+                return;
+            }
+            saveBulkPriceUndoSnapshot();
+            targets.forEach(p => {
+                const { nextGpl, nextOur } = computeProposedProductPrice(p, mode, pct, rounding);
+                p.listPriceUSD = nextGpl;
+                p.priceUSD = nextOur;
+            });
+            saveState();
+            let d1Msg = '';
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const ok = await pushAdminStateToD1Now(false);
+                if (ok) d1Msg = ' (D1 Buluta Kaydedildi ✓)';
+            }
+            previewBulkDiscountImpact();
+            showToast(`${targets.length} ürüne toplu fiyat/iskonto uygulandı${d1Msg}.`);
+        }
+
+        async function applySelectedGplDiscount() {
+            if (!selectedProductIds.size) { showToast('Önce tablodan ürün seçin.'); return; }
+            const pct = Math.min(95, Math.max(0, parseFloat(document.getElementById('bulk-gpl-disc-pct')?.value) || 0));
+            saveBulkPriceUndoSnapshot();
+            let cnt = 0;
+            db.inventory.forEach(p => {
+                if (selectedProductIds.has(p.id)) {
+                    const { nextGpl, nextOur } = computeProposedProductPrice(p, 'gpl_disc', pct, 'int');
+                    p.listPriceUSD = nextGpl;
+                    p.priceUSD = nextOur;
+                    cnt++;
+                }
+            });
+            saveState();
+            if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+            showToast(`Seçili ${cnt} SKU'ya GPL üzerinden -%${pct} iskonto uygulandı.`);
+        }
+
+        // =====================================================================
+        // ÇOK SAĞLAM AI KOMUTA ASİSTANI İSTEMCİSİ (GEMINI + YERLEŞİK TÜRKÇE MOTOR + D1 KASA)
         // =====================================================================
         let _aicMode = 'd1';
         let _aicPendingPlans = {};
+
+        function toggleAiVaultBody() {
+            const b = document.getElementById('aic-vault-body');
+            if (b) b.classList.toggle('hidden');
+        }
 
         function setAiCommandMode(mode) {
             _aicMode = mode === 'github' ? 'github' : 'd1';
@@ -5040,8 +5241,8 @@
             }
             if (inp) {
                 inp.placeholder = _aicMode === 'd1'
-                    ? 'Örn: Tüm Cisco Switch fiyatlarını %5 artır veya C9300-48P-A stoğunu 30 yap...'
-                    : 'Örn: Ana sayfadaki başlığı veya duyuru metnini şu şekilde değiştir...';
+                    ? 'Örn: Tüm ürünlere GPL üzerinden %65 iskonto uygula veya C9300-48P-A stoğunu 30 yap...'
+                    : 'Örn: Ana sayfadaki WhatsApp Destek yazısını 7/24 Kurumsal Destek yap...';
             }
         }
 
@@ -5060,41 +5261,163 @@
             if (box) {
                 box.innerHTML = `
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
-                        <div class="font-mono text-[10px] font-bold text-emerald-500 uppercase">Gemini AI Komuta Asistanı</div>
-                        <p class="text-slate-700 dark:text-slate-200">Sohbet temizlendi. Yeni D1 operasyon veya GitHub revizyon komutunuzu yazabilirsiniz.</p>
+                        <div class="font-mono text-[10px] font-bold text-emerald-500 uppercase">AI Komuta Asistanı Hazır</div>
+                        <p class="text-slate-700 dark:text-slate-200">Sohbet temizlendi. Yeni D1 operasyon (toplu GPL iskonto, stok, fiyat, bayi, kur) veya GitHub revizyon komutunuzu yazabilirsiniz.</p>
                     </div>`;
             }
+        }
+
+        function applyAiStatusToBadges(res) {
+            const gEl = document.getElementById('aic-status-gemini');
+            const ghEl = document.getElementById('aic-status-github');
+            const gInp = document.getElementById('aic-cfg-gemini-key');
+            const gMod = document.getElementById('aic-cfg-gemini-model');
+            const ghInp = document.getElementById('aic-cfg-gh-token');
+            const ghRepo = document.getElementById('aic-cfg-gh-repo');
+            const ghPath = document.getElementById('aic-cfg-gh-path');
+
+            if (gEl) {
+                if (res.geminiConfigured) {
+                    gEl.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-bold';
+                    gEl.textContent = `Gemini Aktif (${res.geminiModel})`;
+                } else {
+                    gEl.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 font-mono text-[11px] font-bold';
+                    gEl.textContent = 'Yerleşik Türkçe Motor Aktif';
+                }
+            }
+            if (ghEl) {
+                if (res.githubConfigured) {
+                    ghEl.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 font-mono text-[11px] font-bold';
+                    ghEl.textContent = `GitHub Bağlı (${res.githubRepo})`;
+                } else {
+                    ghEl.className = 'px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-cyber-800 border border-slate-300 dark:border-cyber-700 text-slate-500 font-mono text-[11px] font-bold';
+                    ghEl.textContent = 'GitHub Token Girilmedi';
+                }
+            }
+            if (gInp && res.geminiKeyHint) gInp.placeholder = `Kayıtlı: ${res.geminiKeyHint} (Değiştirmek için yazın)`;
+            if (ghInp && res.githubTokenHint) ghInp.placeholder = `Kayıtlı: ${res.githubTokenHint} (Değiştirmek için yazın)`;
+            if (gMod && res.geminiModel) gMod.value = res.geminiModel;
+            if (ghRepo && res.githubRepo) ghRepo.value = res.githubRepo;
+            if (ghPath && res.githubRootPath !== undefined) ghPath.value = res.githubRootPath;
         }
 
         async function refreshAiCommandStatus() {
             const gEl = document.getElementById('aic-status-gemini');
             const ghEl = document.getElementById('aic-status-github');
-            if (!cloudD1.d1Bound || !getCloudAdminToken()) {
-                if (gEl) gEl.textContent = 'D1 Oturumu Gerekli';
-                if (ghEl) ghEl.textContent = 'GitHub: Beklemede';
+            if (!cloudD1.checked) {
+                await pullCloudState(false, false);
+            }
+            if (!cloudD1.d1Bound) {
+                if (gEl) {
+                    gEl.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 font-mono text-[11px] font-bold';
+                    gEl.textContent = 'Yerleşik Yerel Motor Aktif';
+                }
+                if (ghEl) ghEl.textContent = 'GitHub (D1 Gerekli)';
+                return;
+            }
+            if (!getCloudAdminToken()) {
+                logoutAdmin('Bulut AI Komuta Merkezini kullanmak için lütfen yeniden giriş yapın.');
                 return;
             }
             const res = await cloudApiFetch('/api/admin/ai-status', 'GET');
-            if (res && res.ok) {
-                if (gEl) {
-                    if (res.geminiConfigured) {
-                        gEl.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-bold';
-                        gEl.textContent = `Gemini Aktif (${res.geminiModel})`;
-                    } else {
-                        gEl.className = 'px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-bold';
-                        gEl.textContent = 'GEMINI_API_KEY Eksik';
-                    }
-                }
-                if (ghEl) {
-                    if (res.githubConfigured) {
-                        ghEl.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 font-mono text-[11px] font-bold';
-                        ghEl.textContent = `GitHub Bağlı (${res.githubRepo})`;
-                    } else {
-                        ghEl.className = 'px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-cyber-800 border border-slate-300 dark:border-cyber-700 text-slate-500 font-mono text-[11px] font-bold';
-                        ghEl.textContent = 'GITHUB_TOKEN Opsiyonel';
-                    }
-                }
+            if (res && res._httpStatus === 401) {
+                setCloudAdminToken('');
+                logoutAdmin('Bulut yönetici oturumunuz yenilendi, lütfen tekrar giriş yapın.');
+                return;
             }
+            if (res && res.ok) {
+                applyAiStatusToBadges(res);
+            }
+        }
+
+        async function saveAiSecretsAndTest() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            if (!cloudD1.d1Bound || !getCloudAdminToken()) {
+                showToast('Anahtarları D1 kasasına kaydetmek için aktif D1 bulut oturumu gereklidir.');
+                return;
+            }
+            const btn = document.getElementById('aic-cfg-save-btn');
+            const fb = document.getElementById('aic-cfg-feedback');
+            const geminiKey = (document.getElementById('aic-cfg-gemini-key')?.value || '').trim();
+            const geminiModel = document.getElementById('aic-cfg-gemini-model')?.value || 'gemini-2.5-flash';
+            const githubToken = (document.getElementById('aic-cfg-gh-token')?.value || '').trim();
+            const githubRepo = (document.getElementById('aic-cfg-gh-repo')?.value || 'cinarmhmmt-glitch/e-corp').trim();
+            const githubRootPath = (document.getElementById('aic-cfg-gh-path')?.value || '').trim();
+
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Kaydediliyor & Test Ediliyor...</span>'; safeCreateIcons(); }
+
+            const res = await cloudApiFetch('/api/admin/ai-config', 'POST', {
+                geminiKey,
+                geminiModel,
+                githubToken,
+                githubRepo,
+                githubRootPath,
+                runTest: true
+            }, 25000);
+
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Anahtarları D1\'e Kaydet & Bağlantıyı Test Et</span>'; safeCreateIcons(); }
+
+            if (!res || !res.ok) {
+                if (fb) {
+                    fb.className = 'p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 font-mono text-[11px]';
+                    fb.textContent = (res && (res.message || res.error)) || 'Kaydedilemedi.';
+                    fb.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const gInp = document.getElementById('aic-cfg-gemini-key'); if (gInp) gInp.value = '';
+            const ghInp = document.getElementById('aic-cfg-gh-token'); if (ghInp) ghInp.value = '';
+            applyAiStatusToBadges(res);
+
+            const tr = res.testReport || {};
+            const lines = [];
+            if (tr.geminiMsg) lines.push(`${tr.geminiOk ? '✓' : 'ℹ'} ${tr.geminiMsg}`);
+            if (tr.githubMsg) lines.push(`${tr.githubOk ? '✓' : '✗'} ${tr.githubMsg}`);
+            const allGood = (tr.geminiOk !== false || !res.geminiConfigured) && (tr.githubOk !== false);
+
+            if (fb) {
+                fb.className = `p-2.5 rounded-xl font-mono text-[11px] whitespace-pre-line ${allGood ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300' : 'bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300'}`;
+                fb.textContent = lines.join('\n') || '✓ Ayarlar D1 kasasına kaydedildi.';
+                fb.classList.remove('hidden');
+            }
+            showToast('AI & GitHub bağlantı ayarları D1 kasasına kaydedildi.');
+        }
+
+        // Yerel Mod Yedek Komut Çözücü (D1 bağlı olmasa bile tarayıcıda anında çalışır)
+        function runClientLocalTurkishEngine(prompt) {
+            const raw = String(prompt || '').trim();
+            const low = raw.toLocaleLowerCase('tr-TR');
+            const pctM = raw.match(/%\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%/);
+            const pctVal = pctM ? parseFloat((pctM[1] || pctM[2]).replace(',', '.')) : null;
+            let cat = 'ALL';
+            if (/switch/i.test(low)) cat = 'Switch';
+            else if (/ap|kablosuz/i.test(low)) cat = 'AP';
+            else if (/router/i.test(low)) cat = 'Router';
+            else if (/aksesuar|psu/i.test(low)) cat = 'Aksesuar';
+
+            if (pctVal !== null && /(gpl|liste|iskonto)/i.test(low) && !/(artır|artir|zam)/i.test(low)) {
+                return {
+                    ok: true, mode: 'd1', model: 'Yerel B2B Komut Motoru',
+                    reply: `${cat === 'ALL' ? 'Tüm katalog' : cat} ürünlerine GPL Liste Fiyatı üzerinden -%${pctVal} toplu iskonto planı hazırlandı.`,
+                    actions: [{ type: 'bulk_gpl_discount', brand: 'ALL', category: cat, discountPct: pctVal, rounding: 'int' }]
+                };
+            }
+            if (pctVal !== null && /(fiyat|zam|artır|artir|indirim|düşür)/i.test(low)) {
+                const inc = /(artır|artir|zam)/i.test(low);
+                const signed = inc ? Math.abs(pctVal) : -Math.abs(pctVal);
+                return {
+                    ok: true, mode: 'd1', model: 'Yerel B2B Komut Motoru',
+                    reply: `${cat === 'ALL' ? 'Tüm katalog' : cat} ürünlerinin satış fiyatına %${signed > 0 ? '+' + signed : signed} uygulanmak üzere plan hazırlandı.`,
+                    actions: [{ type: 'bulk_price_pct', brand: 'ALL', category: cat, pct: signed }]
+                };
+            }
+            const totalUnits = db.inventory.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+            return {
+                ok: true, mode: 'd1', model: 'Yerel B2B Komut Motoru',
+                reply: `📊 Yerel Envanter Özeti: ${db.inventory.length} SKU, toplam ${totalUnits} adet stok mevcut.`,
+                actions: []
+            };
         }
 
         function appendAiChatBubble(htmlContent) {
@@ -5126,13 +5449,34 @@
                     </div>
                 </div>`);
 
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Gemini Analiz Ediyor...</span>'; safeCreateIcons(); }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analiz Ediliyor...</span>'; safeCreateIcons(); }
 
-            const res = await cloudApiFetch('/api/admin/ai-command', 'POST', {
-                prompt,
-                mode: _aicMode,
-                targetFile
-            }, 28000);
+            let res = null;
+            if (!cloudD1.checked) await pullCloudState(false, false);
+
+            if (cloudD1.d1Bound) {
+                if (!getCloudAdminToken()) {
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Komutu Hazırla</span>'; safeCreateIcons(); }
+                    logoutAdmin('Bulut yetki anahtarınızı almak için lütfen yeniden giriş yapın.');
+                    return;
+                }
+                res = await cloudApiFetch('/api/admin/ai-command', 'POST', {
+                    prompt,
+                    mode: _aicMode,
+                    targetFile
+                }, 28000);
+
+                if (res && res._httpStatus === 401) {
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Komutu Hazırla</span>'; safeCreateIcons(); }
+                    setCloudAdminToken('');
+                    logoutAdmin('Bulut yönetici oturumunuz sona erdi, lütfen tekrar giriş yapın.');
+                    return;
+                }
+            } else if (_aicMode === 'd1') {
+                res = runClientLocalTurkishEngine(prompt);
+            } else {
+                res = { ok: false, message: 'GitHub revizyonu için Cloudflare D1 bağlantısı ve GitHub Token gereklidir.' };
+            }
 
             if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Komutu Hazırla</span>'; safeCreateIcons(); }
 
@@ -5140,7 +5484,7 @@
                 appendAiChatBubble(`
                     <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 space-y-1">
                         <div class="font-mono text-[10px] font-bold uppercase">İşlem Başlatılamadı</div>
-                        <div>${escapeAttr((res && (res.message || res.error)) || 'Sunucuya ulaşılamadı. Cloudflare D1 oturumunuzu ve GEMINI_API_KEY ayarını kontrol edin.')}</div>
+                        <div class="leading-relaxed">${escapeAttr((res && (res.message || res.error)) || 'Sunucuya ulaşılamadı.')}</div>
                     </div>`);
                 return;
             }
@@ -5159,7 +5503,7 @@
                         </div>
                         <div id="${planId}-actions-bar" class="pt-1 flex items-center justify-end gap-2">
                             <button type="button" onclick="executePendingD1Plan('${planId}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow">
-                                <i data-lucide="check-check" class="w-4 h-4"></i> Onayla ve D1 Buluta Uygula
+                                <i data-lucide="check-check" class="w-4 h-4"></i> Onayla ve Uygula
                             </button>
                         </div>
                     </div>` : '';
@@ -5167,7 +5511,7 @@
                 appendAiChatBubble(`
                     <div class="p-4 rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="font-mono text-[10px] font-bold text-emerald-500 uppercase">Gemini AI (${escapeAttr(res.model || 'gemini')})</span>
+                            <span class="font-mono text-[10px] font-bold text-emerald-500 uppercase">${escapeAttr(res.model || 'AI Komuta')}</span>
                         </div>
                         <div class="text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeAttr(res.reply)}</div>
                         ${actionsHtml}
@@ -5203,11 +5547,11 @@
                             <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i> Onayla ve GitHub'a Commit Et
                         </button>
                     </div>
-                </div>` : `<div class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-[11px] font-mono">Dosyada tam eşleşen tekil bir yama üretilemedi. İsteğinizi biraz daha spesifik yazarak tekrar deneyin.</div>`;
+                </div>` : `<div class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-[11px] font-mono">Dosyada tekil eşleşen kod bloğu bulunamadı. Lütfen değiştirmek istediğiniz mevcut metni biraz daha net belirtin (Örn: "Mevcut Metin" -> "Yeni Metin").</div>`;
 
             appendAiChatBubble(`
                 <div class="p-4 rounded-2xl rounded-tl-sm bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1.5">
-                    <div class="font-mono text-[10px] font-bold text-cyan-500 uppercase">Gemini GitHub Revizyon Planı (${escapeAttr(res.model || 'gemini')})</div>
+                    <div class="font-mono text-[10px] font-bold text-cyan-500 uppercase">GitHub Revizyon Planı (${escapeAttr(res.model || 'gemini')})</div>
                     <div class="text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeAttr(res.reply)}</div>
                     ${patchesHtml}
                 </div>`);
@@ -5217,13 +5561,43 @@
             const plan = _aicPendingPlans[planId];
             if (!plan || !plan.actions || !plan.actions.length) return;
             const bar = document.getElementById(`${planId}-actions-bar`);
-            if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-cyan-500 font-bold">D1 veritabanına uygulanıyor...</span>`;
+            if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-cyan-500 font-bold">Uygulanıyor...</span>`;
 
-            const res = await cloudApiFetch('/api/admin/ai-execute-d1', 'POST', { actions: plan.actions }, 15000);
+            if (!cloudD1.d1Bound) {
+                // Local mode execution
+                saveBulkPriceUndoSnapshot();
+                let applied = 0;
+                plan.actions.forEach(a => {
+                    if (a.type === 'bulk_gpl_discount') {
+                        db.inventory.forEach(p => {
+                            if ((a.category === 'ALL' || !a.category || p.category === a.category)) {
+                                const gpl = Number(p.listPriceUSD) > 0 ? Number(p.listPriceUSD) : Number(p.priceUSD);
+                                p.listPriceUSD = gpl;
+                                p.priceUSD = roundBulkPriceVal(gpl * (1 - Number(a.discountPct) / 100), 'int');
+                            }
+                        });
+                        applied++;
+                    } else if (a.type === 'bulk_price_pct') {
+                        db.inventory.forEach(p => {
+                            if ((a.category === 'ALL' || !a.category || p.category === a.category)) {
+                                p.priceUSD = roundBulkPriceVal(Number(p.priceUSD) * (1 + Number(a.pct) / 100), 'int');
+                            }
+                        });
+                        applied++;
+                    }
+                });
+                saveState();
+                delete _aicPendingPlans[planId];
+                if (bar) bar.innerHTML = `<div class="w-full p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 font-mono text-[11px] font-bold">✓ ${applied} işlem yerel veritabanına uygulandı.</div>`;
+                return;
+            }
+
+            const res = await cloudApiFetch('/api/admin/ai-execute-d1', 'POST', { actions: plan.actions }, 18000);
             if (!res || !res.ok) {
                 if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-rose-500 font-bold">Hata: ${escapeAttr((res && (res.message || res.error)) || 'Uygulanamadı')}</span>`;
                 return;
             }
+            saveBulkPriceUndoSnapshot();
             if (res.state) {
                 applyCloudStateToLocal(res.state, res.version, 'admin');
             }
@@ -5244,7 +5618,7 @@
                 targetFile: plan.targetFile,
                 commitMessage: plan.commitMessage,
                 patches: plan.patches
-            }, 18000);
+            }, 22000);
 
             if (!res || !res.ok) {
                 if (bar) bar.innerHTML = `<span class="font-mono text-[11px] text-rose-500 font-bold">Commit Hatası: ${escapeAttr((res && (res.message || res.error)) || 'Gönderilemedi')}</span>`;

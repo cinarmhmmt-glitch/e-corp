@@ -2671,6 +2671,9 @@
                             <button onclick="exportCatalogJson()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-cyber-900 hover:bg-slate-50 dark:hover:bg-cyber-800 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5">
                                 <i data-lucide="file-json" class="w-4 h-4 text-blue-500"></i> JSON Dışa Aktar
                             </button>
+                            <button type="button" onclick="toggleBulkDiscountDrawer()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
+                                <i data-lucide="percent" class="w-4 h-4"></i> Toplu İskonto Uygula
+                            </button>
                             <button type="button" onclick="toggleCategoryPromptDrawer()" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-extrabold text-xs flex items-center gap-1.5">
                                 <i data-lucide="wand-2" class="w-4 h-4"></i> AI Kategori Promptu
                             </button>
@@ -2719,6 +2722,111 @@
                         </div>
                     </div>
 
+                    <!-- TOPLU İSKONTO & GPL FİYATLANDIRMA MOTORU ÇEKMECESİ -->
+                    <div id="bulk-discount-drawer" class="hidden bg-white dark:bg-cyber-900 border-2 border-emerald-500/50 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-cyber-800 pb-3.5">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                                    <i data-lucide="percent" class="w-3.5 h-3.5"></i>
+                                    B2B Katalog Fiyatlandırma &amp; GPL İskonto Merkezi
+                                </div>
+                                <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">Toplu İskonto &amp; Marj Uygulama Alanı</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Tüm kataloğa veya seçtiğiniz marka/kategori/durum grubuna GPL Liste Fiyatı üzerinden toplu iskonto ya da satış fiyatı indirimi/zammı uygulayın.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="bd-undo-btn" onclick="undoLastBulkDiscount()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-600 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Son İşlemi Geri Al
+                                </button>
+                                <button type="button" onclick="toggleBulkDiscountDrawer(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-800 text-slate-500 hover:text-rose-500 font-bold text-xs">Kapat</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                            <div>
+                                <label for="bd-scope" class="block font-mono text-[11px] text-slate-500 mb-1">1. Hedef Kapsam</label>
+                                <select id="bd-scope" onchange="previewBulkDiscountImpact()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-bold">
+                                    <option value="all" selected>Tüm Katalog Ürünleri</option>
+                                    <option value="filtered">Tablodaki Aktif Filtre Sonuçları</option>
+                                    <option value="selected">Tablodan Seçili Ürünler (Checkbox)</option>
+                                    <option value="new_only">Sadece Sıfır / Kapalı Kutu (-RF Hariç)</option>
+                                    <option value="rf_only">Sadece Yenilenmiş (-RF / Refresh)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bd-brand" class="block font-mono text-[11px] text-slate-500 mb-1">2. Marka Kırılımı</label>
+                                <select id="bd-brand" onchange="previewBulkDiscountImpact()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                                    <option value="ALL" selected>Tüm Markalar</option>
+                                    <option value="Cisco">Cisco</option>
+                                    <option value="NVIDIA">NVIDIA</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Dell">Dell Technologies</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bd-category" class="block font-mono text-[11px] text-slate-500 mb-1">3. Donanım Türü</label>
+                                <select id="bd-category" onchange="previewBulkDiscountImpact()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                                    <option value="ALL" selected>Tüm Donanım Türleri</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="Server">Server</option>
+                                    <option value="AP">AP (Kablosuz)</option>
+                                    <option value="SFP">SFP (Optik Modül)</option>
+                                    <option value="DAC Kablo">DAC &amp; Stack Kablo</option>
+                                    <option value="Router">Router</option>
+                                    <option value="Güvenlik">Güvenlik (NGFW)</option>
+                                    <option value="Aksesuar">Aksesuar (PSU / Uplink / IP Tel)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bd-mode" class="block font-mono text-[11px] text-slate-500 mb-1">4. İskonto / Fiyatlama Bazı</label>
+                                <select id="bd-mode" onchange="previewBulkDiscountImpact()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-emerald-500/40 font-bold text-emerald-700 dark:text-emerald-300">
+                                    <option value="gpl_disc" selected>GPL Liste Fiyatından -% İskonto</option>
+                                    <option value="our_disc">Mevcut Satış Fiyatından -% İndirim</option>
+                                    <option value="our_inc">Mevcut Satış Fiyatına +% Zam / Marj</option>
+                                    <option value="reset_gpl">Satış Fiyatını GPL Listeye Eşitle (%0)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="bd-pct" class="block font-mono text-[11px] text-slate-500 mb-1">5. Oran (%)</label>
+                                    <input type="number" id="bd-pct" value="65" min="0" max="95" step="0.5" oninput="previewBulkDiscountImpact()" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-black text-sm text-center">
+                                </div>
+                                <div>
+                                    <label for="bd-round" class="block font-mono text-[11px] text-slate-500 mb-1">Yuvarlama</label>
+                                    <select id="bd-round" onchange="previewBulkDiscountImpact()" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-[11px]">
+                                        <option value="int" selected>Tam $1</option>
+                                        <option value="five">$5 Katı</option>
+                                        <option value="ten">$10 Katı</option>
+                                        <option value="cent">$0.01</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hızlı İskonto Preset Çipleri -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                                <span class="text-slate-400 font-bold mr-1">Hızlı Oran:</span>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 50)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-cyber-950 hover:bg-emerald-500/20 border border-slate-200 dark:border-cyber-700 font-bold">GPL -%50</button>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 60)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-cyber-950 hover:bg-emerald-500/20 border border-slate-200 dark:border-cyber-700 font-bold">GPL -%60</button>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 65)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">GPL -%65</button>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 70)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">GPL -%70</button>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 75)" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 font-bold">GPL -%75</button>
+                                <button type="button" onclick="setBulkDiscountPreset('gpl_disc', 80)" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold">GPL -%80</button>
+                            </div>
+                        </div>
+
+                        <!-- Canlı Önizleme ve Uygulama Butonu -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div id="bd-preview-box" class="text-xs space-y-1 font-mono text-slate-600 dark:text-slate-300">
+                                Canlı etki önizlemesi hesaplanıyor...
+                            </div>
+                            <button type="button" onclick="applyBulkDiscountEngine()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-emerald-500/20">
+                                <i data-lucide="check-check" class="w-4 h-4"></i>
+                                <span>Toplu İskontoyu Uygula &amp; D1'e Kaydet</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Çoklu Seçim Toplu Güncelleme Çubuğu -->
                     <div id="bulk-actions-bar" class="hidden bg-slate-900 text-white border border-cyan-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
                         <div class="flex items-center gap-2.5 text-xs font-mono">
@@ -2726,10 +2834,15 @@
                             <span class="text-slate-300">Seçili ürünlere toplu işlem uygulayın:</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <div class="inline-flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-emerald-500/40">
+                                <span class="text-emerald-400 font-mono font-bold">GPL -%:</span>
+                                <input type="number" id="bulk-gpl-disc-pct" value="65" min="0" max="95" step="1" class="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 font-mono text-center">
+                                <button type="button" onclick="applySelectedGplDiscount()" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold">İskonto</button>
+                            </div>
                             <div class="inline-flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700">
-                                <span class="text-slate-400 font-mono">Fiyat %:</span>
+                                <span class="text-slate-400 font-mono">Fiyat ±%:</span>
                                 <input type="number" id="bulk-price-pct" value="5" step="0.5" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 font-mono text-center">
-                                <button onclick="applyBulkPricePct()" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">Uygula</button>
+                                <button type="button" onclick="applyBulkPricePct()" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">Uygula</button>
                             </div>
                             <div class="inline-flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700">
                                 <span class="text-slate-400 font-mono">Stok Δ:</span>
@@ -3219,9 +3332,58 @@
                                 </div>
                             </div>
 
+                            <!-- API Anahtarları & GitHub Bağlantı Kasası (Doğrudan Panelden D1'e Kayıt) -->
+                            <div class="bg-white dark:bg-cyber-900 border border-emerald-500/30 rounded-3xl p-5 space-y-3 shadow-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-[11px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                        2. API &amp; GitHub Bağlantı Ayarları
+                                    </div>
+                                    <button type="button" onclick="toggleAiVaultBody()" class="text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline">Aç / Gizle</button>
+                                </div>
+                                <p id="aic-vault-summary" class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">D1 komutları yerleşik Türkçe motorla <strong>anahtarsız anında çalışır</strong>. Serbest yapay zeka ve GitHub commit için anahtarlarınızı buradan D1 kasasına kaydedebilirsiniz.</p>
+
+                                <div id="aic-vault-body" class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-cyber-800 text-xs">
+                                    <div>
+                                        <label for="aic-cfg-gemini-key" class="block font-mono text-[10px] text-slate-500 mb-1">Gemini API Anahtarı (AIza...)</label>
+                                        <input type="password" id="aic-cfg-gemini-key" autocomplete="off" placeholder="Mevcut anahtarı korumak için boş bırakın" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                                    </div>
+                                    <div>
+                                        <label for="aic-cfg-gemini-model" class="block font-mono text-[10px] text-slate-500 mb-1">Gemini Modeli</label>
+                                        <select id="aic-cfg-gemini-model" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-[11px]">
+                                            <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Hızlı &amp; Güncel)</option>
+                                            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                                            <option value="gemini-2.5-pro">gemini-2.5-pro (Derin Kodlama)</option>
+                                        </select>
+                                    </div>
+                                    <div class="pt-1 border-t border-slate-100 dark:border-cyber-800">
+                                        <label for="aic-cfg-gh-token" class="block font-mono text-[10px] text-slate-500 mb-1">GitHub Personal Access Token (ghp_ / github_pat_)</label>
+                                        <input type="password" id="aic-cfg-gh-token" autocomplete="off" placeholder="GitHub Contents: Read & Write yetkili token" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label for="aic-cfg-gh-repo" class="block font-mono text-[10px] text-slate-500 mb-1">GitHub Repo</label>
+                                            <input type="text" id="aic-cfg-gh-repo" value="cinarmhmmt-glitch/e-corp" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                                        </div>
+                                        <div>
+                                            <label for="aic-cfg-gh-path" class="block font-mono text-[10px] text-slate-500 mb-1">Alt Klasör (veya boş)</label>
+                                            <input type="text" id="aic-cfg-gh-path" value="v9-d1-github" placeholder="v9-d1-github" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                                        </div>
+                                    </div>
+                                    <div id="aic-cfg-feedback" class="hidden p-2.5 rounded-xl font-mono text-[11px]"></div>
+                                    <button type="button" id="aic-cfg-save-btn" onclick="saveAiSecretsAndTest()" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-500 hover:bg-slate-800 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                        <span>Anahtarları D1'e Kaydet &amp; Bağlantıyı Test Et</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-5 space-y-2.5 shadow-sm">
-                                <div class="text-[11px] font-mono font-bold uppercase text-slate-400">Hızlı Örnek Komutlar</div>
+                                <div class="text-[11px] font-mono font-bold uppercase text-slate-400">3. Hızlı Örnek Komutlar</div>
                                 <div class="space-y-1.5 text-xs">
+                                    <button type="button" onclick="fillAiCommandPrompt('Tüm ürünlere GPL liste fiyatı üzerinden %65 toplu iskonto uygula.', 'd1')" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 hover:border-emerald-500 border border-emerald-500/30 font-semibold transition-colors">
+                                        💸 Tüm ürünlere GPL üzerinden -%65 iskonto uygula
+                                    </button>
                                     <button type="button" onclick="fillAiCommandPrompt('Tüm Cisco Switch ürünlerinin satış fiyatını %4 artır.', 'd1')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 hover:border-emerald-500 border border-slate-200 dark:border-cyber-800 transition-colors">
                                         📈 Tüm Cisco Switch fiyatlarını %4 artır
                                     </button>

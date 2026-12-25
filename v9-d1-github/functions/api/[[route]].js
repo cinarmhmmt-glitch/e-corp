@@ -430,16 +430,48 @@ async function persistFullAdminState(d1, incoming) {
 }
 
 // =====================================================================
-// GEMINI API AI KOMUTA ASİSTANI (D1 CANLI OPERASYON + ONAYLI GITHUB REVİZYON)
+// GEMINI API + YERLEŞİK TÜRKÇE B2B KOMUT MOTORU & ONAYLI GITHUB REVİZYON
 // =====================================================================
-function getAiEnvConfig(env) {
+function sanitizeGithubRepoSlug(rawRepo) {
+  let s = String(rawRepo || '').trim();
+  if (!s) return 'cinarmhmmt-glitch/e-corp';
+  s = s.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+  const parts = s.split('/').filter(Boolean);
+  if (parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+  return s;
+}
+
+function maskSecretHint(secret) {
+  const s = String(secret || '').trim();
+  if (!s) return '';
+  if (s.length <= 8) return '••••••••';
+  return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+}
+
+async function getResolvedAiConfig(d1, env) {
+  const stored = await getKvJson(d1, 'ai_secrets', {});
+  const envGeminiKey = String((env && env.GEMINI_API_KEY) || '').trim();
+  const envGithubTok = String((env && env.GITHUB_TOKEN) || '').trim();
+
+  const geminiKey = String(stored.geminiKey || envGeminiKey || '').trim();
+  const geminiKeySource = stored.geminiKey ? 'panel_d1' : (envGeminiKey ? 'cloudflare_env' : 'none');
+
+  const githubToken = String(stored.githubToken || envGithubTok || '').trim();
+  const githubTokenSource = stored.githubToken ? 'panel_d1' : (envGithubTok ? 'cloudflare_env' : 'none');
+
   return {
-    geminiKey: String((env && env.GEMINI_API_KEY) || '').trim(),
-    geminiModel: String((env && env.GEMINI_MODEL) || 'gemini-2.5-flash').trim(),
-    githubToken: String((env && env.GITHUB_TOKEN) || '').trim(),
-    githubRepo: String((env && env.GITHUB_REPO) || 'cinarmhmmt-glitch/e-corp').trim(),
-    githubBranch: String((env && env.GITHUB_BRANCH) || 'main').trim(),
-    githubRootPath: String((env && env.GITHUB_ROOT_PATH) || 'v9-d1-github').trim().replace(/^\/+|\/+$/g, '')
+    geminiKey,
+    geminiKeySource,
+    geminiKeyHint: maskSecretHint(geminiKey),
+    geminiModel: String(stored.geminiModel || (env && env.GEMINI_MODEL) || 'gemini-2.5-flash').trim(),
+    githubToken,
+    githubTokenSource,
+    githubTokenHint: maskSecretHint(githubToken),
+    githubRepo: sanitizeGithubRepoSlug(stored.githubRepo || (env && env.GITHUB_REPO) || 'cinarmhmmt-glitch/e-corp'),
+    githubBranch: String(stored.githubBranch || (env && env.GITHUB_BRANCH) || 'main').trim() || 'main',
+    githubRootPath: String(
+      stored.githubRootPath !== undefined ? stored.githubRootPath : ((env && env.GITHUB_ROOT_PATH) || 'v9-d1-github')
+    ).trim().replace(/^\/+|\/+$/g, '')
   };
 }
 
@@ -461,15 +493,46 @@ function base64ToUtf8(b64) {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
+function extractJsonObjectFromText(rawText) {
+  const cleaned = String(rawText || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  if (!cleaned) throw new Error('Boş yanıt');
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+    }
+    throw e;
+  }
+}
+
 async function callGeminiJson(apiKey, modelName, systemPrompt, userPrompt) {
-  const modelsToTry = [modelName || 'gemini-2.5-flash'];
-  if (!modelsToTry.includes('gemini-2.0-flash')) modelsToTry.push('gemini-2.0-flash');
+  const chain = [];
+  [modelName, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash'].forEach(m => {
+    const clean = String(m || '').trim();
+    if (clean && !chain.includes(clean)) chain.push(clean);
+  });
 
   let lastErr = 'Gemini API yanıt vermedi.';
-  for (const mdl of modelsToTry) {
+  for (const mdl of chain) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const is25Flash = mdl.startsWith('gemini-2.5-flash');
+    const genCfg = {
+      temperature: 0.15,
+      responseMimeType: 'application/json'
+    };
+    if (is25Flash) {
+      genCfg.thinkingConfig = { thinkingBudget: 0 };
+    }
+
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 24000);
+    const timer = setTimeout(() => ctrl.abort(), 22000);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -477,10 +540,7 @@ async function callGeminiJson(apiKey, modelName, systemPrompt, userPrompt) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0.15,
-            responseMimeType: 'application/json'
-          }
+          generationConfig: genCfg
         }),
         signal: ctrl.signal
       });
@@ -488,15 +548,25 @@ async function callGeminiJson(apiKey, modelName, systemPrompt, userPrompt) {
       const data = await res.json();
       if (!res.ok) {
         lastErr = data?.error?.message || `Gemini HTTP ${res.status}`;
+        // If API key itself is invalid, stop trying other models immediately
+        if (res.status === 400 && /API key not valid|API_KEY_INVALID/i.test(lastErr)) {
+          return { ok: false, error: 'Girilen GEMINI_API_KEY geçersiz. Lütfen Google AI Studio anahtarınızı kontrol edin.' };
+        }
         continue;
       }
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!rawText) {
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      // Filter out Gemini 2.5 internal thought parts so we only parse the actual JSON payload
+      const nonThoughtParts = parts.filter(p => !p.thought && typeof p.text === 'string');
+      const combinedText = (nonThoughtParts.length ? nonThoughtParts : parts)
+        .map(p => p.text || '')
+        .join('\n')
+        .trim();
+
+      if (!combinedText) {
         lastErr = 'Gemini boş yanıt döndürdü.';
         continue;
       }
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
+      const parsed = extractJsonObjectFromText(combinedText);
       return { ok: true, model: mdl, data: parsed };
     } catch (e) {
       clearTimeout(timer);
@@ -506,8 +576,29 @@ async function callGeminiJson(apiKey, modelName, systemPrompt, userPrompt) {
   return { ok: false, error: lastErr };
 }
 
+function roundPriceByMode(val, rounding = 'int') {
+  const n = Math.max(1, Number(val) || 1);
+  if (rounding === 'five') return Math.max(5, Math.round(n / 5) * 5);
+  if (rounding === 'ten') return Math.max(10, Math.round(n / 10) * 10);
+  if (rounding === 'cent') return Math.max(0.01, Math.round(n * 100) / 100);
+  return Math.max(1, Math.round(n));
+}
+
 function buildD1SnapshotForAi(state) {
+  const inv = state.inventory || [];
+  const totalUnits = inv.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+  const totalGplVal = inv.reduce((s, p) => s + ((Number(p.listPriceUSD) || Number(p.priceUSD) || 0) * (Number(p.stock) || 0)), 0);
+  const totalOurVal = inv.reduce((s, p) => s + ((Number(p.priceUSD) || 0) * (Number(p.stock) || 0)), 0);
+
   return {
+    summary: {
+      totalSkus: inv.length,
+      totalStockUnits: totalUnits,
+      totalGplStockValueUSD: Math.round(totalGplVal),
+      totalOurStockValueUSD: Math.round(totalOurVal),
+      criticalStockSkus: inv.filter(p => Number(p.stock) <= 5).map(p => `${p.sku}(${p.stock})`),
+      pendingDealersCount: (state.dealers || []).filter(d => d.approvalStatus === 'pending').length
+    },
     settings: {
       rateMode: state.settings?.rateMode,
       rateBufferPct: state.settings?.rateBufferPct,
@@ -516,25 +607,16 @@ function buildD1SnapshotForAi(state) {
       tiers: state.settings?.tiers,
       bankName: state.settings?.bankName,
       salesWhatsapp: state.settings?.salesWhatsapp,
-      salesEmail: state.settings?.salesEmail,
-      companyLegal: state.settings?.adminAccount?.companyLegal
+      salesEmail: state.settings?.salesEmail
     },
-    inventory: (state.inventory || []).map(p => ({
-      sku: p.sku,
-      brand: p.brand,
-      category: p.category,
-      title: p.title,
-      priceUSD: p.priceUSD,
-      listPriceUSD: p.listPriceUSD,
-      stock: p.stock,
-      active: p.active !== false,
-      configCount: Array.isArray(p.configOptions) ? p.configOptions.length : 0
-    })),
+    // Compact string table so 95+ SKUs fit effortlessly in fast context
+    inventoryCompact: inv.map(p => `${p.sku}|${p.brand}|${p.category}|GPL:${p.listPriceUSD || p.priceUSD}|Our:${p.priceUSD}|Stok:${p.stock}${p.active === false ? '|PASIF' : ''}`),
     dealers: (state.dealers || []).map(d => ({
       username: d.username,
       company: d.company,
       tier: d.tier,
-      active: d.active !== false
+      active: d.active !== false,
+      approvalStatus: d.approvalStatus || 'approved'
     })),
     orders: (state.orders || []).slice(0, 20).map(o => ({
       id: o.id,
@@ -545,34 +627,265 @@ function buildD1SnapshotForAi(state) {
   };
 }
 
+// Yerleşik Türkçe B2B Komut Motoru (API Anahtarı Olmasa Bile Anında Doğal Dil Analiz & Plan Üretir)
+function runBuiltInTurkishD1Engine(prompt, state) {
+  const raw = String(prompt || '').trim();
+  const low = raw.toLocaleLowerCase('tr-TR');
+  const inv = state.inventory || [];
+  const actions = [];
+
+  // Kategori ve marka tespiti
+  const catMap = [
+    { keys: ['switch', 'anahtar'], val: 'Switch' },
+    { keys: ['server', 'sunucu'], val: 'Server' },
+    { keys: ['ap', 'access point', 'kablosuz', 'wi-fi', 'wifi'], val: 'AP' },
+    { keys: ['sfp', 'optik', 'transceiver', 'qsfp'], val: 'SFP' },
+    { keys: ['dac', 'twinax', 'stack', 'kablo'], val: 'DAC Kablo' },
+    { keys: ['router', 'yönlendirici'], val: 'Router' },
+    { keys: ['güvenlik', 'guvenlik', 'firewall', 'ngfw'], val: 'Güvenlik' },
+    { keys: ['aksesuar', 'psu', 'güç kaynağı', 'telefon'], val: 'Aksesuar' }
+  ];
+  let detectedCat = 'ALL';
+  for (const cm of catMap) {
+    if (cm.keys.some(k => new RegExp(`(^|[^a-z0-9ğüşıöç])${k}([^a-z0-9ğüşıöç]|$)`, 'i').test(low))) {
+      detectedCat = cm.val;
+      break;
+    }
+  }
+
+  let detectedBrand = 'ALL';
+  for (const br of ['Cisco', 'Huawei', 'NVIDIA', 'Dell']) {
+    if (low.includes(br.toLowerCase())) { detectedBrand = br; break; }
+  }
+
+  const onlyRf = /(-rf|yenilenmiş|yenilenmis|remanufactured|refresh)/i.test(low);
+  const excludeRf = /(sıfır|sifir|kapalı kutu|-rf hariç|rf haric)/i.test(low);
+  const condition = onlyRf ? 'rf_only' : (excludeRf ? 'new_only' : 'all');
+
+  // Envanterdeki SKU'lardan komutta geçenleri bul (uzundan kısaya sırala ki C9300-NM-8X= tam eşleşsin)
+  const matchedSkus = [...inv]
+    .sort((a, b) => b.sku.length - a.sku.length)
+    .filter(p => raw.toUpperCase().includes(p.sku.toUpperCase()));
+
+  // Y중de oranı yakala (%65 veya 65%)
+  const pctMatch = raw.match(/%\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%/);
+  const pctVal = pctMatch ? parseFloat((pctMatch[1] || pctMatch[2]).replace(',', '.')) : null;
+
+  // 1. Bayi iskonto kademeleri komutu
+  if (/(gold|standart|entegratör|entegrator|partner|bayi iskonto|kademe)/i.test(low) && pctVal !== null) {
+    const curTiers = state.settings?.tiers || { standard: 3, gold: 8, integrator: 14 };
+    const nextTiers = { ...curTiers };
+    const stdM = low.match(/standart[^0-9%]*%?\s*(\d+(?:[.,]\d+)?)/i);
+    const goldM = low.match(/gold[^0-9%]*%?\s*(\d+(?:[.,]\d+)?)/i);
+    const entM = low.match(/entegrat[öo]r[^0-9%]*%?\s*(\d+(?:[.,]\d+)?)/i);
+    if (stdM) nextTiers.standard = parseFloat(stdM[1].replace(',', '.'));
+    if (goldM) nextTiers.gold = parseFloat(goldM[1].replace(',', '.'));
+    if (entM) nextTiers.integrator = parseFloat(entM[1].replace(',', '.'));
+    if (!stdM && !goldM && !entM) nextTiers.gold = pctVal;
+    actions.push({ type: 'update_tiers', ...nextTiers });
+    return {
+      reply: `Bayi partner iskonto kademeleri güncellenmek üzere hazırlandı: Standart %${nextTiers.standard}, Gold Partner %${nextTiers.gold}, Sistem Entegratörü %${nextTiers.integrator}.`,
+      actions
+    };
+  }
+
+  // 2. Döviz kuru komutu
+  if (/(dolar|usd|kur|tcmb)/i.test(low) && !matchedSkus.length) {
+    const rateNumM = raw.match(/(\d{2}(?:[.,]\d{1,4})?)/);
+    if (/otomatik|tcmb/i.test(low)) {
+      const buf = pctVal !== null ? pctVal : (state.settings?.rateBufferPct || 0);
+      actions.push({ type: 'update_rates', rateMode: 'auto', rateBufferPct: buf });
+      return { reply: `Döviz kuru TCMB Efektif Otomatik moduna (+%${buf} koruma marjı) alınmak üzere hazırlandı.`, actions };
+    }
+    if (rateNumM && /(yap|sabitle|ayarla|güncelle)/i.test(low)) {
+      const usdVal = parseFloat(rateNumM[1].replace(',', '.'));
+      if (usdVal > 10 && usdVal < 250) {
+        actions.push({ type: 'update_rates', rateMode: 'manual', effectiveUSD: usdVal, effectiveEUR: +(usdVal * 1.08).toFixed(2) });
+        return { reply: `Sabit portal satış kuru 1 USD = ${usdVal} ₺ olarak ayarlanmak üzere hazırlandı.`, actions };
+      }
+    }
+  }
+
+  // 3. Tekil ürün (SKU) stok / fiyat / config bağlama komutu
+  if (matchedSkus.length >= 1) {
+    const mainProd = matchedSkus[0];
+    if (matchedSkus.length >= 2 && /(bağla|bagla|config|ilişkilendir|iliskilendir|zorunlu|opsiyonel|aksesuar)/i.test(low)) {
+      const accProd = matchedSkus[1];
+      const isReq = /(zorunlu|mecburi|required)/i.test(low);
+      let grp = 'Uyumlu Aksesuar';
+      if (/psu|güç|guc|power/i.test(low) || accProd.sku.includes('PWR')) grp = 'Yedek Güç (PSU)';
+      else if (/stack/i.test(low) || accProd.sku.includes('STACK')) grp = 'Stack Kit';
+      else if (/sfp|optik|qsfp/i.test(low)) grp = 'Optik Modül (SFP/QSFP)';
+      else if (/nm-|uplink/i.test(low) || accProd.sku.includes('-NM-')) grp = 'Uplink / Ağ Kartı';
+      actions.push({
+        type: 'link_config',
+        targetSku: mainProd.sku,
+        accessorySku: accProd.sku,
+        group: grp,
+        required: isReq,
+        defaultQty: 1,
+        note: accProd.spec || ''
+      });
+    }
+
+    // Stok yakala
+    const stockM = low.match(/sto[ğg]u(?:nu)?\s*(\d+)/i) || low.match(/(\d+)\s*adet/i);
+    const priceM = low.match(/fiyat[ıi](?:n[ıi])?\s*\$?\s*(\d+(?:[.,]\d+)?)/i);
+    const upd = { type: 'update_product', sku: mainProd.sku };
+    let hasUpd = false;
+    if (stockM) { upd.stock = parseInt(stockM[1], 10); hasUpd = true; }
+    if (priceM) { upd.priceUSD = parseFloat(priceM[1].replace(',', '.')); hasUpd = true; }
+    if (/(gizle|pasife al|yayından kaldır)/i.test(low)) { upd.active = false; hasUpd = true; }
+    else if (/(yayına al|aktif et)/i.test(low)) { upd.active = true; hasUpd = true; }
+    if (hasUpd) actions.unshift(upd);
+
+    if (actions.length > 0) {
+      return {
+        reply: `${mainProd.sku} donanımı için istenen değişiklik planı hazırlandı. Onayladığınızda D1 veritabanına anında işlenecektir.`,
+        actions
+      };
+    }
+  }
+
+  // 4. Toplu GPL İskonto veya Toplu Fiyat % Artış/İndirim komutu
+  if (pctVal !== null && /(iskonto|indirim|fiyat|zam|artır|artir|düşür|dusur|gpl|liste)/i.test(low)) {
+    const isGplBase = /(gpl|liste)/i.test(low) || (/(iskonto)/i.test(low) && !/(artır|artir|zam)/i.test(low));
+    const isIncrease = /(artır|artir|zam|ekle|yükselt)/i.test(low);
+
+    if (isGplBase && !isIncrease) {
+      actions.push({
+        type: 'bulk_gpl_discount',
+        brand: detectedBrand,
+        category: detectedCat,
+        condition,
+        discountPct: pctVal,
+        rounding: 'int'
+      });
+      return {
+        reply: `${detectedBrand === 'ALL' ? 'Tüm markalar' : detectedBrand} / ${detectedCat === 'ALL' ? 'Tüm kategoriler' : detectedCat} kapsamındaki ürünlere GPL Liste Fiyatı üzerinden -%${pctVal} toplu iskonto uygulanmak üzere plan hazırlandı.`,
+        actions
+      };
+    } else {
+      const signedPct = isIncrease ? Math.abs(pctVal) : -Math.abs(pctVal);
+      actions.push({
+        type: 'bulk_price_pct',
+        brand: detectedBrand,
+        category: detectedCat,
+        condition,
+        pct: signedPct
+      });
+      return {
+        reply: `${detectedBrand === 'ALL' ? 'Tüm markalar' : detectedBrand} / ${detectedCat === 'ALL' ? 'Tüm kategoriler' : detectedCat} ürünlerinin satış fiyatına %${signedPct > 0 ? '+' + signedPct : signedPct} uygulanmak üzere plan hazırlandı.`,
+        actions
+      };
+    }
+  }
+
+  // 5. Rapor, Analiz ve Envanter Özeti Soruları
+  const totalUnits = inv.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+  const totalGpl = inv.reduce((s, p) => s + ((Number(p.listPriceUSD) || Number(p.priceUSD) || 0) * (Number(p.stock) || 0)), 0);
+  const totalOur = inv.reduce((s, p) => s + ((Number(p.priceUSD) || 0) * (Number(p.stock) || 0)), 0);
+  const critList = inv.filter(p => Number(p.stock) <= 5);
+  const pendingDealers = (state.dealers || []).filter(d => d.approvalStatus === 'pending');
+
+  if (/(rapor|özet|ozet|kritik|stok|kaç|kac|değer|deger|analiz|durum)/i.test(low)) {
+    const critSample = critList.slice(0, 12).map(p => `${p.sku} (${p.stock} ad.)`).join(', ');
+    return {
+      reply: [
+        `📊 CANLI D1 ENVANTER & OPERASYON ÖZETİ:`,
+        `• Toplam Aktif Çeşit: ${inv.length} SKU (${totalUnits.toLocaleString('tr-TR')} adet fiziksel stok)`,
+        `• Toplam GPL Liste Değeri: $${Math.round(totalGpl).toLocaleString('tr-TR')} USD`,
+        `• Toplam Aktif Satış (Our Price) Değeri: $${Math.round(totalOur).toLocaleString('tr-TR')} USD`,
+        `• Kritik Stoklu Ürünler (≤5 Adet): ${critList.length} SKU${critSample ? ' — ' + critSample + (critList.length > 12 ? '...' : '') : ''}`,
+        `• Kayıtlı Bayi: ${(state.dealers || []).length} (${pendingDealers.length} onay bekleyen başvuru) · Sipariş/Proforma: ${(state.orders || []).length}`
+      ].join('\n'),
+      actions: []
+    };
+  }
+
+  return {
+    reply: [
+      `Komutunuzu yerleşik motorla inceledim ancak doğrudan eşleşen bir işlem kalıbı bulamadım.`,
+      `Örnek D1 komutları:`,
+      `• "Tüm ürünlere GPL üzerinden %65 iskonto uygula"`,
+      `• "Tüm Cisco Switch fiyatlarını %5 artır"`,
+      `• "C9300-48P-A stoğunu 35 yap"`,
+      `• "Gold Partner iskontosunu %10, Sistem Entegratörü iskontosunu %16 yap"`,
+      `• "Kritik stok ve envanter raporu çıkar"`,
+      `(Daha karmaşık serbest komutlar ve GitHub kod revizyonları için sol panelden Gemini API Anahtarınızı kaydedebilirsiniz.)`
+    ].join('\n'),
+    actions: []
+  };
+}
+
 async function applyValidatedD1Actions(state, actions) {
   const logs = [];
   let appliedCount = 0;
   const list = Array.isArray(actions) ? actions : [];
 
+  const matchesCondition = (p, cond) => {
+    if (!cond || cond === 'all') return true;
+    const isRf = String(p.sku || '').toUpperCase().endsWith('-RF') || /REMANUFACTURED|YENİLENMİŞ/i.test(`${p.title || ''} ${p.spec || ''}`);
+    if (cond === 'rf_only') return isRf;
+    if (cond === 'new_only') return !isRf;
+    return true;
+  };
+
   for (const act of list) {
     if (!act || !act.type) continue;
     const t = String(act.type);
 
-    if (t === 'bulk_price_pct') {
-      const pct = Number(act.pct);
-      if (!Number.isFinite(pct) || pct < -60 || pct > 200) continue;
+    if (t === 'bulk_gpl_discount') {
+      const disc = Number(act.discountPct ?? act.pct);
+      if (!Number.isFinite(disc) || disc < 0 || disc > 95) continue;
       const bF = act.brand ? String(act.brand).toLowerCase() : '';
       const cF = act.category ? String(act.category).toLowerCase() : '';
       const sF = act.sku ? String(act.sku).toLowerCase() : '';
+      const cond = act.condition || 'all';
+      const rounding = act.rounding || 'int';
       let touched = 0;
       (state.inventory || []).forEach(p => {
         const mB = !bF || bF === 'all' || String(p.brand || '').toLowerCase() === bF;
         const mC = !cF || cF === 'all' || String(p.category || '').toLowerCase() === cF;
         const mS = !sF || String(p.sku || '').toLowerCase().includes(sF);
-        if (mB && mC && mS) {
-          p.priceUSD = Math.max(1, Math.round(Number(p.priceUSD || 0) * (1 + pct / 100)));
-          touched++;
+        if (mB && mC && mS && matchesCondition(p, cond)) {
+          const baseGpl = Number(p.listPriceUSD) > 0 ? Number(p.listPriceUSD) : Number(p.priceUSD) || 0;
+          if (baseGpl > 0) {
+            if (!(Number(p.listPriceUSD) > 0)) p.listPriceUSD = baseGpl;
+            p.priceUSD = disc === 0 ? baseGpl : roundPriceByMode(baseGpl * (1 - disc / 100), rounding);
+            touched++;
+          }
         }
       });
       if (touched > 0) {
         appliedCount++;
-        logs.push(`${touched} ürünün Our Price fiyatı %${pct > 0 ? '+' + pct : pct} güncellendi.`);
+        logs.push(`${touched} ürüne GPL Liste Fiyatı üzerinden -%${disc} iskonto uygulandı.`);
+      }
+    } else if (t === 'bulk_price_pct') {
+      const pct = Number(act.pct);
+      if (!Number.isFinite(pct) || pct < -90 || pct > 300) continue;
+      const bF = act.brand ? String(act.brand).toLowerCase() : '';
+      const cF = act.category ? String(act.category).toLowerCase() : '';
+      const sF = act.sku ? String(act.sku).toLowerCase() : '';
+      const cond = act.condition || 'all';
+      const rounding = act.rounding || 'int';
+      let touched = 0;
+      (state.inventory || []).forEach(p => {
+        const mB = !bF || bF === 'all' || String(p.brand || '').toLowerCase() === bF;
+        const mC = !cF || cF === 'all' || String(p.category || '').toLowerCase() === cF;
+        const mS = !sF || String(p.sku || '').toLowerCase().includes(sF);
+        if (mB && mC && mS && matchesCondition(p, cond)) {
+          const curP = Number(p.priceUSD) || 0;
+          if (curP > 0) {
+            if (!(Number(p.listPriceUSD) > 0) && pct < 0) p.listPriceUSD = curP;
+            p.priceUSD = roundPriceByMode(curP * (1 + pct / 100), rounding);
+            touched++;
+          }
+        }
+      });
+      if (touched > 0) {
+        appliedCount++;
+        logs.push(`${touched} ürünün satış fiyatı %${pct > 0 ? '+' + pct : pct} güncellendi.`);
       }
     } else if (t === 'update_product') {
       const sku = String(act.sku || '').trim().toUpperCase();
@@ -608,13 +921,14 @@ async function applyValidatedD1Actions(state, actions) {
         title: String(act.title || sku).trim(),
         spec: String(act.spec || 'Kurumsal B2B Donanım').trim(),
         tags: [String(act.category || 'Switch'), String(act.brand || 'Cisco')],
-        listPriceUSD: Number(act.listPriceUSD) || 0,
+        listPriceUSD: Number(act.listPriceUSD) || Number(act.priceUSD) || 100,
         priceUSD: Math.max(1, Number(act.priceUSD) || 100),
         stock: Math.max(0, Math.round(Number(act.stock) || 0)),
         active: true,
         imageUrl: '',
         ports: String(act.ports || 'Kurumsal Port'),
         compatible: String(act.compatible || 'Orijinal SFP / Kablo'),
+        configOptions: [],
         icon: 'box'
       };
       state.inventory.unshift(newProd);
@@ -651,7 +965,7 @@ async function applyValidatedD1Actions(state, actions) {
       logs.push(`Bayi iskonto kademeleri güncellendi (Standart %${state.settings.tiers.standard}, Gold %${state.settings.tiers.gold}, Entegratör %${state.settings.tiers.integrator}).`);
     } else if (t === 'update_rates') {
       if (act.rateMode === 'auto' || act.rateMode === 'manual') state.settings.rateMode = act.rateMode;
-      if (act.rateBufferPct !== undefined) state.settings.rateBufferPct = Math.min(10, Math.max(0, Number(act.rateBufferPct) || 0));
+      if (act.rateBufferPct !== undefined) state.settings.rateBufferPct = Math.min(15, Math.max(0, Number(act.rateBufferPct) || 0));
       if (state.settings.rateMode === 'manual') {
         if (act.effectiveUSD && Number(act.effectiveUSD) > 1) state.settings.effectiveUSD = Number(act.effectiveUSD);
         if (act.effectiveEUR && Number(act.effectiveEUR) > 1) state.settings.effectiveEUR = Number(act.effectiveEUR);
@@ -683,10 +997,11 @@ async function applyValidatedD1Actions(state, actions) {
         phone: String(act.phone || '').trim(),
         address: String(act.address || '').trim(),
         tier: ['standard', 'gold', 'integrator'].includes(act.tier) ? act.tier : 'standard',
-        active: true
+        active: true,
+        approvalStatus: 'approved'
       });
       appliedCount++;
-      logs.push(`Yeni bayi eklendi: ${act.company || uname} (${uname}, Kademe: ${act.tier || 'standard'}).`);
+      logs.push(`Yeni onaylı bayi eklendi: ${act.company || uname} (${uname}, Kademe: ${act.tier || 'standard'}).`);
     } else if (t === 'update_dealer') {
       const uname = String(act.username || '').trim().toLowerCase();
       const dl = (state.dealers || []).find(d => String(d.username || '').toLowerCase() === uname || String(d.company || '').toLowerCase().includes(uname));
@@ -695,7 +1010,10 @@ async function applyValidatedD1Actions(state, actions) {
         continue;
       }
       if (['standard', 'gold', 'integrator'].includes(act.tier)) dl.tier = act.tier;
-      if (typeof act.active === 'boolean') dl.active = act.active;
+      if (typeof act.active === 'boolean') {
+        dl.active = act.active;
+        if (act.active) dl.approvalStatus = 'approved';
+      }
       if (act.company) dl.company = String(act.company).trim();
       if (act.contact) dl.contact = String(act.contact).trim();
       if (act.password && String(act.password).length >= 6) dl.passHash = await hashDealerPassword(String(act.password));
@@ -741,22 +1059,22 @@ const ALLOWED_GITHUB_EDIT_FILES = [
 ];
 
 function extractFocusedFileContext(fullText, promptText, maxChars = 48000) {
-  if (fullText.length <= maxChars) return { excerpt: fullText, truncated: false };
-  const lines = fullText.split('\n');
+  const normText = fullText.replace(/\r\n/g, '\n');
+  if (normText.length <= maxChars) return { excerpt: normText, truncated: false };
+  const lines = normText.split('\n');
   const keywords = String(promptText || '')
-    .toLowerCase()
+    .toLocaleLowerCase('tr-TR')
     .split(/[^a-z0-9ğüşıöç]+/i)
-    .filter(w => w.length >= 3 && !['için', 'olarak', 'olan', 'yap', 'değiştir', 'ekle', 'güncelle', 'lütfen', 'dosya', 'sayfa'].includes(w));
+    .filter(w => w.length >= 3 && !['için', 'olarak', 'olan', 'yap', 'değiştir', 'ekle', 'güncelle', 'lütfen', 'dosya', 'sayfa', 'yazısını', 'metnini'].includes(w));
 
   const hitLines = new Set();
-  // Always include top section (head/hero) and footer
-  for (let i = 0; i < Math.min(180, lines.length); i++) hitLines.add(i);
-  for (let i = Math.max(0, lines.length - 100); i < lines.length; i++) hitLines.add(i);
+  for (let i = 0; i < Math.min(200, lines.length); i++) hitLines.add(i);
+  for (let i = Math.max(0, lines.length - 110); i < lines.length; i++) hitLines.add(i);
 
   lines.forEach((ln, idx) => {
-    const low = ln.toLowerCase();
+    const low = ln.toLocaleLowerCase('tr-TR');
     if (keywords.some(kw => low.includes(kw))) {
-      for (let k = Math.max(0, idx - 12); k <= Math.min(lines.length - 1, idx + 12); k++) hitLines.add(k);
+      for (let k = Math.max(0, idx - 14); k <= Math.min(lines.length - 1, idx + 14); k++) hitLines.add(k);
     }
   });
 
@@ -772,41 +1090,126 @@ function extractFocusedFileContext(fullText, promptText, maxChars = 48000) {
   return { excerpt: out, truncated: true };
 }
 
-async function fetchGithubFile(cfg, relFile) {
-  const fullPath = cfg.githubRootPath ? `${cfg.githubRootPath}/${relFile}` : relFile;
-  const apiUrl = `https://api.github.com/repos/${cfg.githubRepo}/contents/${fullPath}?ref=${encodeURIComponent(cfg.githubBranch)}`;
-  const res = await fetch(apiUrl, {
-    headers: {
-      'Authorization': `Bearer ${cfg.githubToken}`,
-      'Accept': 'application/vnd.github+json',
-      'User-Agent': 'ecorptech-ai-command-center'
-    }
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    return { ok: false, error: data?.message || `GitHub HTTP ${res.status}`, fullPath };
+function applySmartSinglePatch(fileContent, findStr, replaceStr) {
+  if (!findStr || typeof replaceStr !== 'string') return { ok: false, content: fileContent };
+
+  // 1. Exact match
+  const exactParts = fileContent.split(findStr);
+  if (exactParts.length - 1 === 1) {
+    return { ok: true, content: fileContent.replace(findStr, replaceStr) };
   }
-  return {
-    ok: true,
-    sha: data.sha,
-    fullPath,
-    content: base64ToUtf8(data.content || '')
-  };
+
+  // 2. CRLF-normalized match
+  const usesCrlf = fileContent.includes('\r\n');
+  const normContent = fileContent.replace(/\r\n/g, '\n');
+  const normFind = findStr.replace(/\r\n/g, '\n').trim();
+  if (!normFind) return { ok: false, content: fileContent };
+
+  const normParts = normContent.split(normFind);
+  if (normParts.length - 1 === 1) {
+    const normReplace = replaceStr.replace(/\r\n/g, '\n');
+    const out = normContent.replace(normFind, normReplace);
+    return { ok: true, content: usesCrlf ? out.replace(/\n/g, '\r\n') : out };
+  }
+
+  // 3. Indentation-tolerant consecutive line-block match
+  const contentLines = normContent.split('\n');
+  const findLines = normFind.split('\n').map(l => l.trim()).filter(Boolean);
+  if (findLines.length >= 1) {
+    const matches = [];
+    for (let i = 0; i <= contentLines.length - findLines.length; i++) {
+      let allMatch = true;
+      for (let j = 0; j < findLines.length; j++) {
+        if (contentLines[i + j].trim() !== findLines[j]) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) matches.push(i);
+    }
+    if (matches.length === 1) {
+      const idx = matches[0];
+      const leadingWs = (contentLines[idx].match(/^\s*/) || [''])[0];
+      const repLines = replaceStr.replace(/\r\n/g, '\n').split('\n').map((rl, rIdx) => {
+        if (rIdx === 0 && !/^\s/.test(rl)) return leadingWs + rl;
+        return rl;
+      });
+      const nextLines = [
+        ...contentLines.slice(0, idx),
+        ...repLines,
+        ...contentLines.slice(idx + findLines.length)
+      ];
+      const out = nextLines.join('\n');
+      return { ok: true, content: usesCrlf ? out.replace(/\n/g, '\r\n') : out };
+    }
+  }
+
+  return { ok: false, content: fileContent };
 }
 
-async function commitGithubFile(cfg, relFile, sha, newContent, commitMessage) {
-  const fullPath = cfg.githubRootPath ? `${cfg.githubRootPath}/${relFile}` : relFile;
-  const apiUrl = `https://api.github.com/repos/${cfg.githubRepo}/contents/${fullPath}`;
+async function fetchGithubFile(cfg, relFile) {
+  const candidates = [];
+  if (cfg.githubRootPath) {
+    candidates.push(`${cfg.githubRootPath}/${relFile}`);
+  }
+  candidates.push(relFile);
+
+  const ghHeaders = {
+    'Authorization': `Bearer ${cfg.githubToken}`,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'ecorptech-ai-command-center'
+  };
+
+  let lastError = 'Dosya bulunamadı.';
+  for (const candidatePath of candidates) {
+    const encodedPath = candidatePath.split('/').map(encodeURIComponent).join('/');
+    const apiUrl = `https://api.github.com/repos/${cfg.githubRepo}/contents/${encodedPath}?ref=${encodeURIComponent(cfg.githubBranch)}`;
+    const res = await fetch(apiUrl, { headers: ghHeaders });
+    const data = await res.json();
+    if (!res.ok) {
+      lastError = data?.message || `GitHub HTTP ${res.status}`;
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, error: `GitHub Yetki Hatası (${res.status}): Token geçersiz veya "Contents: Read & Write" yetkisi verilmemiş (${lastError}).`, fullPath: candidatePath };
+      }
+      continue;
+    }
+
+    let rawB64 = data.content || '';
+    if (!rawB64 && data.sha) {
+      const blobRes = await fetch(`https://api.github.com/repos/${cfg.githubRepo}/git/blobs/${encodeURIComponent(data.sha)}`, { headers: ghHeaders });
+      const blobData = await blobRes.json();
+      if (blobRes.ok && blobData.content) {
+        rawB64 = blobData.content;
+      }
+    }
+    if (!rawB64) {
+      return { ok: false, error: 'GitHub dosya içeriği boş döndü.', fullPath: candidatePath };
+    }
+    return {
+      ok: true,
+      sha: data.sha,
+      fullPath: candidatePath,
+      content: base64ToUtf8(rawB64)
+    };
+  }
+  return { ok: false, error: lastError, fullPath: candidates[0] };
+}
+
+async function commitGithubFile(cfg, resolvedFullPath, sha, newContent, commitMessage) {
+  const encodedPath = resolvedFullPath.split('/').map(encodeURIComponent).join('/');
+  const apiUrl = `https://api.github.com/repos/${cfg.githubRepo}/contents/${encodedPath}`;
   const res = await fetch(apiUrl, {
     method: 'PUT',
     headers: {
       'Authorization': `Bearer ${cfg.githubToken}`,
       'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json',
       'User-Agent': 'ecorptech-ai-command-center'
     },
     body: JSON.stringify({
-      message: commitMessage || `AI Komuta Asistanı revizyonu: ${relFile}`,
+      message: commitMessage || `AI Komuta Asistanı revizyonu: ${resolvedFullPath}`,
       content: utf8ToBase64(newContent),
       sha,
       branch: cfg.githubBranch
@@ -1144,13 +1547,18 @@ export async function onRequest(context) {
       if (!(await verifyAdminSession(d1, request))) {
         return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
       }
-      const cfg = getAiEnvConfig(env);
+      const cfg = await getResolvedAiConfig(d1, env);
       return jsonResp({
         ok: true,
         d1Bound: true,
         geminiConfigured: Boolean(cfg.geminiKey),
+        geminiKeySource: cfg.geminiKeySource,
+        geminiKeyHint: cfg.geminiKeyHint,
         geminiModel: cfg.geminiModel,
+        builtInD1EngineReady: true,
         githubConfigured: Boolean(cfg.githubToken),
+        githubTokenSource: cfg.githubTokenSource,
+        githubTokenHint: cfg.githubTokenHint,
         githubRepo: cfg.githubRepo,
         githubBranch: cfg.githubBranch,
         githubRootPath: cfg.githubRootPath,
@@ -1158,20 +1566,93 @@ export async function onRequest(context) {
       });
     }
 
-    if (subPath === 'admin/ai-command' && method === 'POST') {
+    if (subPath === 'admin/ai-config' && method === 'POST') {
       if (!(await verifyAdminSession(d1, request))) {
         return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
       }
-      const cfg = getAiEnvConfig(env);
-      if (!cfg.geminiKey) {
+      const body = await request.json();
+      const stored = await getKvJson(d1, 'ai_secrets', {});
+
+      if (body.clearGeminiKey) delete stored.geminiKey;
+      else if (typeof body.geminiKey === 'string' && body.geminiKey.trim().length > 10) {
+        stored.geminiKey = body.geminiKey.trim();
+      }
+
+      if (typeof body.geminiModel === 'string' && body.geminiModel.trim()) {
+        stored.geminiModel = body.geminiModel.trim();
+      }
+
+      if (body.clearGithubToken) delete stored.githubToken;
+      else if (typeof body.githubToken === 'string' && body.githubToken.trim().length > 10) {
+        stored.githubToken = body.githubToken.trim();
+      }
+
+      if (typeof body.githubRepo === 'string' && body.githubRepo.trim()) {
+        stored.githubRepo = sanitizeGithubRepoSlug(body.githubRepo);
+      }
+      if (typeof body.githubBranch === 'string' && body.githubBranch.trim()) {
+        stored.githubBranch = body.githubBranch.trim();
+      }
+      if (typeof body.githubRootPath === 'string') {
+        stored.githubRootPath = body.githubRootPath.trim().replace(/^\/+|\/+$/g, '');
+      }
+
+      await setKvValue(d1, 'ai_secrets', JSON.stringify(stored));
+      const cfg = await getResolvedAiConfig(d1, env);
+
+      // Optional live ping test if requested
+      const testReport = { geminiOk: null, geminiMsg: '', githubOk: null, githubMsg: '' };
+      if (body.runTest) {
+        if (cfg.geminiKey) {
+          const gTest = await callGeminiJson(
+            cfg.geminiKey,
+            cfg.geminiModel,
+            'Yalnızca {"status":"ok"} JSON döndür.',
+            'Bağlantı testi'
+          );
+          testReport.geminiOk = gTest.ok;
+          testReport.geminiMsg = gTest.ok ? `Gemini aktif (${gTest.model})` : gTest.error;
+        } else {
+          testReport.geminiOk = false;
+          testReport.geminiMsg = 'Gemini anahtarı girilmedi (D1 için Yerleşik Türkçe Komut Motoru aktif).';
+        }
+
+        if (cfg.githubToken) {
+          const ghProbe = await fetchGithubFile(cfg, 'index.html');
+          testReport.githubOk = ghProbe.ok;
+          testReport.githubMsg = ghProbe.ok
+            ? `GitHub depo erişimi doğrulandı (${cfg.githubRepo} -> ${ghProbe.fullPath})`
+            : ghProbe.error;
+        }
+      }
+
+      return jsonResp({
+        ok: true,
+        d1Bound: true,
+        geminiConfigured: Boolean(cfg.geminiKey),
+        geminiKeySource: cfg.geminiKeySource,
+        geminiKeyHint: cfg.geminiKeyHint,
+        geminiModel: cfg.geminiModel,
+        githubConfigured: Boolean(cfg.githubToken),
+        githubTokenSource: cfg.githubTokenSource,
+        githubTokenHint: cfg.githubTokenHint,
+        githubRepo: cfg.githubRepo,
+        githubBranch: cfg.githubBranch,
+        githubRootPath: cfg.githubRootPath,
+        testReport
+      });
+    }
+
+    if (subPath === 'admin/ai-command' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
         return jsonResp({
           ok: false,
           d1Bound: true,
-          error: 'GEMINI_KEY_MISSING',
-          message: 'Cloudflare Pages -> Settings -> Variables and Secrets bölümüne GEMINI_API_KEY değişkenini ekleyin ve yayını yenileyin.'
-        }, 400);
+          error: 'UNAUTHORIZED',
+          message: 'Bulut yönetici oturum anahtarınız eksik veya süresi doldu. Lütfen sağ alttan çıkış yapıp panele tekrar giriş yapın.'
+        }, 401);
       }
-
+      const cfg = await getResolvedAiConfig(d1, env);
       const body = await request.json();
       const prompt = String(body.prompt || '').trim();
       const mode = body.mode === 'github' ? 'github' : 'd1';
@@ -1179,41 +1660,61 @@ export async function onRequest(context) {
 
       if (mode === 'd1') {
         const liveState = await buildScopedState(d1, 'admin', null);
-        const snapshot = buildD1SnapshotForAi(liveState);
-        const sysPrompt = [
-          'Sen e-corptech B2B Bayi Portalı Yönetim Komuta Merkezinin resmi Gemini AI asistanısın.',
-          'Yalnızca geçerli JSON döndür. Markdown veya ekstra açıklama ekleme.',
-          'Döndüreceğin JSON formatı:',
-          '{',
-          '  "reply": "Yöneticiye Türkçe, net ve kısa özet açıklama",',
-          '  "actions": [ ... ]',
-          '}',
-          'Desteklenen action türleri (sadece yöneticinin istediği değişiklikleri üret):',
-          '- {"type":"bulk_price_pct","brand":"Cisco|Huawei|NVIDIA|Dell|ALL","category":"Switch|Server|AP|SFP|DAC Kablo|Router|Güvenlik|Aksesuar|ALL","sku":"","pct":5}',
-          '- {"type":"update_product","sku":"C9300-48P-A","priceUSD":4500,"listPriceUSD":15376.8,"stock":30,"stockDelta":0,"active":true,"title":"","spec":""}',
-          '- {"type":"add_product","sku":"...","brand":"Cisco","category":"Switch","title":"...","priceUSD":1000,"listPriceUSD":2500,"stock":10,"spec":"..."}',
-          '- {"type":"link_config","targetSku":"C9300-48P-A","accessorySku":"PWR-C1-715WAC-P","group":"Yedek Güç (PSU)|Stack Kit|Optik Modül (SFP/QSFP)|Uplink / Ağ Kartı|DAC / Kablo|Aksesuar / Lisans","required":true,"defaultQty":1,"note":"..."}',
-          '- {"type":"update_tiers","standard":3,"gold":10,"integrator":16}',
-          '- {"type":"update_rates","rateMode":"auto|manual","rateBufferPct":1.5,"effectiveUSD":52.0,"effectiveEUR":56.0}',
-          '- {"type":"add_dealer","username":"firma1","password":"...","company":"...","vkn":"...","contact":"...","tier":"standard|gold|integrator"}',
-          '- {"type":"update_dealer","username":"netas","tier":"integrator","active":true}',
-          '- {"type":"update_order_status","orderId":"ECP-2026-8942","status":"Proforma Onaylandı|Havale/EFT Bekleniyor|Sevkiyatta / Kargoda|Teslim Edildi"}',
-          '- {"type":"update_settings","bankName":"...","ibanUSD":"...","ibanTRY":"...","salesWhatsapp":"905531767427","salesEmail":"...","companyLegal":"...","companyTax":"...","companyAddress":"..."}',
-          'Eğer kullanıcı yalnızca soru soruyorsa (analiz/rapor istiyorsa) actions dizisini boş [] bırak ve cevabı reply içine yaz.'
-        ].join('\n');
 
-        const userMsg = `MEVCUT CANLI D1 VERİTABANI ÖZETİ:\n${JSON.stringify(snapshot)}\n\nYÖNETİCİ KOMUTU:\n${prompt}`;
-        const aiRes = await callGeminiJson(cfg.geminiKey, cfg.geminiModel, sysPrompt, userMsg);
-        if (!aiRes.ok) {
-          return jsonResp({ ok: false, d1Bound: true, error: 'GEMINI_ERROR', message: aiRes.error }, 502);
+        // 1. Eğer Gemini API anahtarı varsa önce Gemini ile dene; hata/kota durumunda yerleşik Türkçe motora otomatik düş!
+        if (cfg.geminiKey) {
+          const snapshot = buildD1SnapshotForAi(liveState);
+          const sysPrompt = [
+            'Sen e-corptech B2B Bayi Portalı Yönetim Komuta Merkezinin resmi Gemini AI asistanısın.',
+            'Yalnızca geçerli bir JSON nesnesi döndür: {"reply":"Türkçe net açıklama","actions":[...]}',
+            'Desteklenen action şemaları:',
+            '- {"type":"bulk_gpl_discount","brand":"Cisco|Huawei|NVIDIA|Dell|ALL","category":"Switch|Server|AP|SFP|DAC Kablo|Router|Güvenlik|Aksesuar|ALL","condition":"all|new_only|rf_only","discountPct":65,"rounding":"int|five|ten|cent"}',
+            '- {"type":"bulk_price_pct","brand":"Cisco|ALL","category":"Switch|ALL","condition":"all|new_only|rf_only","pct":5,"rounding":"int"}',
+            '- {"type":"update_product","sku":"C9300-48P-A","priceUSD":4500,"listPriceUSD":15376.8,"stock":30,"stockDelta":0,"active":true,"title":"","spec":""}',
+            '- {"type":"add_product","sku":"...","brand":"Cisco","category":"Switch","title":"...","priceUSD":1000,"listPriceUSD":2500,"stock":10,"spec":"..."}',
+            '- {"type":"link_config","targetSku":"C9300-48P-A","accessorySku":"PWR-C1-715WAC-P=","group":"Yedek Güç (PSU)|Stack Kit|Optik Modül (SFP/QSFP)|Uplink / Ağ Kartı|DAC / Kablo","required":true,"defaultQty":1,"note":"..."}',
+            '- {"type":"update_tiers","standard":3,"gold":10,"integrator":16}',
+            '- {"type":"update_rates","rateMode":"auto|manual","rateBufferPct":1.5,"effectiveUSD":52.0,"effectiveEUR":56.0}',
+            '- {"type":"add_dealer","username":"firma1","password":"...","company":"...","vkn":"...","contact":"...","tier":"standard|gold|integrator"}',
+            '- {"type":"update_dealer","username":"netas","tier":"integrator","active":true}',
+            '- {"type":"update_order_status","orderId":"ECP-2026-8942","status":"Proforma Onaylandı|Havale/EFT Bekleniyor|Sevkiyatta / Kargoda|Teslim Edildi"}',
+            '- {"type":"update_settings","bankName":"...","ibanUSD":"...","ibanTRY":"...","salesWhatsapp":"905531767427","salesEmail":"...","companyLegal":"...","companyTax":"...","companyAddress":"..."}',
+            'Soru/analiz isteniyorsa actions dizisini [] boş bırakıp cevabı reply içine yaz.'
+          ].join('\n');
+
+          const userMsg = `CANLI D1 VERİTABANI ÖZETİ:\n${JSON.stringify(snapshot)}\n\nYÖNETİCİ KOMUTU:\n${prompt}`;
+          const aiRes = await callGeminiJson(cfg.geminiKey, cfg.geminiModel, sysPrompt, userMsg);
+          if (aiRes.ok) {
+            return jsonResp({
+              ok: true,
+              d1Bound: true,
+              mode: 'd1',
+              model: aiRes.model,
+              reply: String(aiRes.data?.reply || 'İşlem planı hazırlandı.'),
+              actions: Array.isArray(aiRes.data?.actions) ? aiRes.data.actions : []
+            });
+          }
+          // Gemini hata verirse yerleşik Türkçe motora düş ve uyarı notu ekle
+          const fb = runBuiltInTurkishD1Engine(prompt, liveState);
+          return jsonResp({
+            ok: true,
+            d1Bound: true,
+            mode: 'd1',
+            model: 'Yerleşik B2B Komut Motoru (Gemini Yedeği)',
+            reply: `${fb.reply}\n\n(Not: Gemini API yanıt vermediği için yerleşik motor kullanıldı: ${aiRes.error})`,
+            actions: fb.actions
+          });
         }
+
+        // 2. Gemini API Anahtarı henüz girilmemişse doğrudan Yerleşik Türkçe B2B Komut Motoru ile çalıştır!
+        const builtIn = runBuiltInTurkishD1Engine(prompt, liveState);
         return jsonResp({
           ok: true,
           d1Bound: true,
           mode: 'd1',
-          model: aiRes.model,
-          reply: String(aiRes.data?.reply || 'Plan hazırlandı.'),
-          actions: Array.isArray(aiRes.data?.actions) ? aiRes.data.actions : []
+          model: 'Yerleşik Türkçe B2B Komut Motoru',
+          reply: builtIn.reply,
+          actions: builtIn.actions
         });
       }
 
@@ -1223,7 +1724,7 @@ export async function onRequest(context) {
           ok: false,
           d1Bound: true,
           error: 'GITHUB_TOKEN_MISSING',
-          message: 'Onaylı GitHub kod/metin revizyonu için Cloudflare Pages -> Settings -> Variables and Secrets bölümüne GITHUB_TOKEN ekleyin.'
+          message: 'GitHub kod/metin revizyonu için sol taraftaki "API Anahtarları & GitHub Bağlantısı" kutusuna GitHub Personal Access Token (Contents: Read & Write yetkili) girip kaydedin.'
         }, 400);
       }
 
@@ -1234,22 +1735,57 @@ export async function onRequest(context) {
 
       const ghFile = await fetchGithubFile(cfg, targetFile);
       if (!ghFile.ok) {
-        return jsonResp({ ok: false, d1Bound: true, error: 'GITHUB_READ_ERROR', message: `GitHub dosyası okunamadı (${ghFile.fullPath}): ${ghFile.error}` }, 502);
+        return jsonResp({
+          ok: false,
+          d1Bound: true,
+          error: 'GITHUB_READ_ERROR',
+          message: `GitHub dosyası okunamadı (${ghFile.fullPath}): ${ghFile.error}`
+        }, 502);
+      }
+
+      // Doğrudan "X -> Y" şeklinde manuel metin değiştirme kalıbı destekle (Gemini anahtarı olmasa bile çalışır!)
+      const arrowMatch = prompt.match(/["“']([^"”']+)["”']\s*(?:->|=>|yerine|yazısını|metnini)\s*["“']([^"”']+)["”']/i);
+      if (!cfg.geminiKey) {
+        if (arrowMatch) {
+          const findTxt = arrowMatch[1];
+          const repTxt = arrowMatch[2];
+          const testPatch = applySmartSinglePatch(ghFile.content, findTxt, repTxt);
+          if (testPatch.ok) {
+            return jsonResp({
+              ok: true,
+              d1Bound: true,
+              mode: 'github',
+              model: 'Doğrudan Metin Eşleştirici',
+              targetFile,
+              fullPath: ghFile.fullPath,
+              reply: `"${findTxt}" ifadesi "${repTxt}" ile değiştirilmek üzere doğrulandı.`,
+              commitMessage: `Panel revizyonu: ${targetFile}`,
+              patches: [{ find: findTxt, replace: repTxt, reason: 'Doğrudan metin değişimi' }],
+              rejectedCount: 0
+            });
+          }
+        }
+        return jsonResp({
+          ok: false,
+          d1Bound: true,
+          error: 'GEMINI_KEY_MISSING',
+          message: 'Serbest doğal dille GitHub kod revizyonu üretmek için sol taraftaki "API Anahtarları & GitHub Bağlantısı" kutusuna ücretsiz Gemini API Anahtarınızı kaydedin (veya tırnak içinde "Eski Metin" -> "Yeni Metin" şeklinde yazın).'
+        }, 400);
       }
 
       const ctx = extractFocusedFileContext(ghFile.content, prompt, 46000);
       const ghSysPrompt = [
-        'Sen kıdemli bir web mühendisisin. Kullanıcının isteğine göre verilen hedef dosyada küçük, güvenli ve tam eşleşen arama-değiştirme (find/replace) yamaları üreteceksin.',
+        'Sen kıdemli bir web mühendisisin. Kullanıcının isteğine göre verilen hedef dosyada küçük, güvenli arama-değiştirme (find/replace) yamaları üreteceksin.',
         'Yalnızca geçerli JSON döndür:',
         '{',
         '  "reply": "Yapılacak değişikliğin Türkçe kısa özeti",',
         '  "commitMessage": "Kısa commit mesajı",',
-        '  "patches": [ { "find": "dosyada BİREBİR geçen mevcut kod parçası", "replace": "yeni kod parçası", "reason": "neden" } ]',
+        '  "patches": [ { "find": "dosyada geçen mevcut kod satırı/bloğu", "replace": "yeni kod satırı/bloğu", "reason": "neden" } ]',
         '}',
-        'KURAL: "find" alanı verilen dosya içeriğinde karakteri karakterine BİREBİR ve tekil olarak geçmelidir.'
+        'KURAL: "find" alanı verilen dosya içeriğinde tekil (unique) bir bloğu hedeflemelidir (2-6 satırlık bağlam kullan).'
       ].join('\n');
 
-      const ghUserMsg = `HEDEF DOSYA: ${targetFile}\nDOSYA İÇERİĞİ${ctx.truncated ? ' (İlgili Bölümler)' : ''}:\n${ctx.excerpt}\n\nYÖNETİCİ REVİZYON İSTEĞİ:\n${prompt}`;
+      const ghUserMsg = `HEDEF DOSYA: ${ghFile.fullPath}\nDOSYA İÇERİĞİ${ctx.truncated ? ' (İlgili Bölümler)' : ''}:\n${ctx.excerpt}\n\nYÖNETİCİ REVİZYON İSTEĞİ:\n${prompt}`;
       const aiRes = await callGeminiJson(cfg.geminiKey, cfg.geminiModel, ghSysPrompt, ghUserMsg);
       if (!aiRes.ok) {
         return jsonResp({ ok: false, d1Bound: true, error: 'GEMINI_ERROR', message: aiRes.error }, 502);
@@ -1257,10 +1793,12 @@ export async function onRequest(context) {
 
       const rawPatches = Array.isArray(aiRes.data?.patches) ? aiRes.data.patches : [];
       const verifiedPatches = [];
+      let simContent = ghFile.content;
       for (const pt of rawPatches) {
         if (!pt || !pt.find || typeof pt.replace !== 'string') continue;
-        const occurrences = ghFile.content.split(pt.find).length - 1;
-        if (occurrences === 1) {
+        const attempt = applySmartSinglePatch(simContent, pt.find, pt.replace);
+        if (attempt.ok) {
+          simContent = attempt.content;
           verifiedPatches.push({ find: pt.find, replace: pt.replace, reason: String(pt.reason || '') });
         }
       }
@@ -1281,7 +1819,7 @@ export async function onRequest(context) {
 
     if (subPath === 'admin/ai-execute-d1' && method === 'POST') {
       if (!(await verifyAdminSession(d1, request))) {
-        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED', message: 'Bulut yönetici oturumunuz sona erdi. Lütfen tekrar giriş yapın.' }, 401);
       }
       const body = await request.json();
       const actions = Array.isArray(body.actions) ? body.actions : [];
@@ -1306,7 +1844,7 @@ export async function onRequest(context) {
       if (!(await verifyAdminSession(d1, request))) {
         return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
       }
-      const cfg = getAiEnvConfig(env);
+      const cfg = await getResolvedAiConfig(d1, env);
       if (!cfg.githubToken) {
         return jsonResp({ ok: false, d1Bound: true, error: 'GITHUB_TOKEN tanımlı değil.' }, 400);
       }
@@ -1327,16 +1865,17 @@ export async function onRequest(context) {
       let updatedContent = ghFile.content;
       let applied = 0;
       for (const pt of patches) {
-        if (pt && pt.find && typeof pt.replace === 'string' && updatedContent.split(pt.find).length - 1 === 1) {
-          updatedContent = updatedContent.replace(pt.find, pt.replace);
+        const attempt = applySmartSinglePatch(updatedContent, pt.find, pt.replace);
+        if (attempt.ok) {
+          updatedContent = attempt.content;
           applied++;
         }
       }
       if (applied === 0) {
-        return jsonResp({ ok: false, d1Bound: true, error: 'Yama güncel dosyayla eşleşmedi (dosya yakın zamanda değişmiş olabilir).' }, 409);
+        return jsonResp({ ok: false, d1Bound: true, error: 'Yama güncel dosyayla eşleşmedi (dosya yakın zamanda değişmiş olabilir). Lütfen komutu yeniden hazırlayın.' }, 409);
       }
 
-      const commitRes = await commitGithubFile(cfg, targetFile, ghFile.sha, updatedContent, commitMessage);
+      const commitRes = await commitGithubFile(cfg, ghFile.fullPath, ghFile.sha, updatedContent, commitMessage);
       if (!commitRes.ok) {
         return jsonResp({ ok: false, d1Bound: true, error: commitRes.error }, 502);
       }
