@@ -39,7 +39,7 @@ export const INITIAL_SEED_DB = {
       "companyTax": "Maslak V.D. 3240918273",
       "companyAddress": "Maslak Teknoloji Kampüsü, Sarıyer / İstanbul"
     },
-    "configDefaultsV10Ready": true
+    "stokHnoV18Merged": true
   },
   "dealers": [
     {
@@ -96,50 +96,50 @@ export const INITIAL_SEED_DB = {
         "Layer 3"
       ],
       "listPriceUSD": 15376.8,
-      "priceUSD": 4290,
-      "stock": 24,
+      "priceUSD": 15376.8,
+      "stock": 45,
       "active": true,
       "imageUrl": "",
-      "ports": "48x 1G PoE+ RJ45 + Modüler NM Slot",
+      "ports": "48x 1G PoE+ + Modüler Uplink",
       "throughput": "480 Gbps Stacking / 256 Gbps Switching",
       "power": "715W AC Platinum",
-      "compatible": "C9300-NM-8X & SFP-10G-SR-S",
+      "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=",
       "icon": "network",
       "configOptions": [
         {
-          "sku": "C9300-NM-8X",
+          "sku": "C9300-NM-8X=",
           "group": "Uplink / Ağ Kartı",
-          "required": true,
+          "required": false,
           "defaultQty": 1,
-          "note": "Modüler 10G SFP+ uplink yuvası için zorunlu ağ modülü"
+          "note": ""
         },
         {
-          "sku": "PWR-C1-715WAC-P",
+          "sku": "PWR-C1-715WAC-P=",
           "group": "Yedek Güç (PSU)",
           "required": false,
           "defaultQty": 1,
-          "note": "715W Hot-Plug çift yedekli (Redundant) güç beslemesi"
+          "note": ""
         },
         {
-          "sku": "C9300-STACK-KIT",
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T1-50CM=",
           "group": "Stack Kit",
           "required": false,
           "defaultQty": 1,
-          "note": "480 Gbps StackWise yığınlama adaptörü ve kablosu"
+          "note": ""
         },
         {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "10G Multimode fiber uplink transceiver"
-        },
-        {
-          "sku": "SFP-H10GB-CU3M",
+          "sku": "CAB-SPWR-150CM=",
           "group": "DAC / Kablo",
           "required": false,
-          "defaultQty": 2,
-          "note": "Kabin içi 3m 10G Twinax direkt bağlantı"
+          "defaultQty": 1,
+          "note": ""
         }
       ]
     },
@@ -156,29 +156,43 @@ export const INITIAL_SEED_DB = {
         "Kampüs"
       ],
       "listPriceUSD": 6351.12,
-      "priceUSD": 1850,
-      "stock": 42,
+      "priceUSD": 6351.12,
+      "stock": 1,
       "active": true,
       "imageUrl": "",
       "ports": "24x 1G PoE+ & 4x 10G SFP+",
       "throughput": "128 Gbps Anahtarlama",
       "power": "600W AC Dahili PSU",
-      "compatible": "SFP-10G-SR-S & Stack Kit",
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
       "icon": "network",
       "configOptions": [
         {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
           "required": false,
-          "defaultQty": 2,
-          "note": "4x10G sabit uplink portları için fiber modül"
+          "defaultQty": 1,
+          "note": ""
         },
         {
-          "sku": "SFP-H10GB-CU3M",
-          "group": "DAC / Kablo",
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
           "required": false,
-          "defaultQty": 2,
-          "note": "Kabin içi 10G bakır uplink kablosu"
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
         }
       ]
     },
@@ -203,16 +217,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "7.2 Tbps / 2.4 Bpps",
       "power": "2x 1100W AC Redundant",
       "compatible": "QSFP-100G-SR4-S Optik Modül",
-      "icon": "network",
-      "configOptions": [
-        {
-          "sku": "QSFP-100G-SR4-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 4,
-          "note": "100G QSFP28 Spine-Leaf optik modül"
-        }
-      ]
+      "icon": "network"
     },
     {
       "id": 106,
@@ -235,23 +240,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "2.16 Tbps Anahtarlama",
       "power": "Çift Yedekli 600W AC",
       "compatible": "SFP-10G-SR & 100G QSFP28",
-      "icon": "network",
-      "configOptions": [
-        {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 4,
-          "note": "10G ToR sunucu erişim optiği"
-        },
-        {
-          "sku": "QSFP-100G-SR4-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "100G Spine uplink optiği"
-        }
-      ]
+      "icon": "network"
     },
     {
       "id": 101,
@@ -457,23 +446,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "5 Gbps+ SD-WAN IPsec",
       "power": "Dual 250W AC Yedekli",
       "compatible": "SFP-10G-LR-S Modül",
-      "icon": "router",
-      "configOptions": [
-        {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "10G WAN/LAN fiber optik modül"
-        },
-        {
-          "sku": "GLC-LH-SMD",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "1G 10km Singlemode WAN fiber modül"
-        }
-      ]
+      "icon": "router"
     },
     {
       "id": 110,
@@ -496,23 +469,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "5.4 Gbps NGFW IPS",
       "power": "Dual AC Power Supply",
       "compatible": "SFP-10G-SR-S Fiber Modül",
-      "icon": "shield-check",
-      "configOptions": [
-        {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "10G SFP+ omurga bağlantısı için optik modül"
-        },
-        {
-          "sku": "SFP-H10GB-CU3M",
-          "group": "DAC / Kablo",
-          "required": false,
-          "defaultQty": 2,
-          "note": "Switch-Firewall arası 10G DAC kablo"
-        }
-      ]
+      "icon": "shield-check"
     },
     {
       "id": 115,
@@ -549,16 +506,46 @@ export const INITIAL_SEED_DB = {
         "PoE+ 370W",
         "StackWise-80"
       ],
-      "listPriceUSD": 4136.0,
-      "priceUSD": 1390,
-      "stock": 18,
+      "listPriceUSD": 4136.16,
+      "priceUSD": 4136.16,
+      "stock": 14,
       "active": true,
       "imageUrl": "",
       "ports": "24x 1G PoE+ & 4x 1G SFP",
       "throughput": "80 Gbps Stack / 56 Gbps",
       "power": "370W PoE+ Dahili PSU",
-      "compatible": "GLC-SX-MMD & C9200L-STACK-KIT",
-      "icon": "network"
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ]
     },
     {
       "id": 117,
@@ -581,23 +568,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "176 Gbps Anahtarlama",
       "power": "740W PoE+ AC PSU",
       "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT",
-      "icon": "network",
-      "configOptions": [
-        {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "10G fiber uplink transceiver"
-        },
-        {
-          "sku": "SFP-H10GB-CU3M",
-          "group": "DAC / Kablo",
-          "required": false,
-          "defaultQty": 2,
-          "note": "Kabin içi 10G Twinax DAC kablo"
-        }
-      ]
+      "icon": "network"
     },
     {
       "id": 118,
@@ -611,16 +582,46 @@ export const INITIAL_SEED_DB = {
         "48 Port Data",
         "StackWise-80"
       ],
-      "listPriceUSD": 4951.0,
-      "priceUSD": 1480,
-      "stock": 21,
+      "listPriceUSD": 4950.57,
+      "priceUSD": 4950.57,
+      "stock": 9,
       "active": true,
       "imageUrl": "",
       "ports": "48x 1G RJ45 & 4x 1G SFP",
       "throughput": "104 Gbps Anahtarlama",
       "power": "125W AC Dahili PSU",
-      "compatible": "GLC-LH-SMD & StackWise-80",
-      "icon": "network"
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ]
     },
     {
       "id": 119,
@@ -634,16 +635,32 @@ export const INITIAL_SEED_DB = {
         "PoE+ 505W",
         "StackWise-320"
       ],
-      "listPriceUSD": 10121.0,
-      "priceUSD": 2890,
+      "listPriceUSD": 10120.78,
+      "priceUSD": 10120.78,
       "stock": 1,
       "active": true,
       "imageUrl": "",
       "ports": "24x 1G PoE+ & 4x 10G SFP+",
       "throughput": "320 Gbps Stack / 128 Gbps",
       "power": "715W AC Platinum PSU",
-      "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT",
-      "icon": "network"
+      "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+",
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ]
     },
     {
       "id": 120,
@@ -657,16 +674,32 @@ export const INITIAL_SEED_DB = {
         "4x 10G SFP+",
         "StackWise-320"
       ],
-      "listPriceUSD": 14878.0,
-      "priceUSD": 4150,
+      "listPriceUSD": 14878.18,
+      "priceUSD": 14878.18,
       "stock": 1,
       "active": true,
       "imageUrl": "",
       "ports": "48x 1G PoE+ & 4x 10G SFP+",
       "throughput": "320 Gbps Stack / 176 Gbps",
       "power": "715W AC Platinum PSU",
-      "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT",
-      "icon": "network"
+      "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+",
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ]
     },
     {
       "id": 121,
@@ -689,37 +722,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "480 Gbps Stack / 208 Gbps",
       "power": "715W AC Platinum",
       "compatible": "C9300-NM-8X & C9300-STACK-KIT",
-      "icon": "network",
-      "configOptions": [
-        {
-          "sku": "C9300-NM-8X",
-          "group": "Uplink / Ağ Kartı",
-          "required": true,
-          "defaultQty": 1,
-          "note": "Modüler 10G SFP+ uplink kartı"
-        },
-        {
-          "sku": "PWR-C1-715WAC-P",
-          "group": "Yedek Güç (PSU)",
-          "required": false,
-          "defaultQty": 1,
-          "note": "Yedek güç kaynağı (Redundant PSU)"
-        },
-        {
-          "sku": "C9300-STACK-KIT",
-          "group": "Stack Kit",
-          "required": false,
-          "defaultQty": 1,
-          "note": "StackWise-480 yığınlama kiti"
-        },
-        {
-          "sku": "SFP-10G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "10G fiber uplink modülü"
-        }
-      ]
+      "icon": "network"
     },
     {
       "id": 122,
@@ -742,23 +745,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "3.2 Tbps Core Anahtarlama",
       "power": "2x 650W AC Redundant",
       "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S",
-      "icon": "network",
-      "configOptions": [
-        {
-          "sku": "SFP-25G-SR-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 4,
-          "note": "25G SFP28 Core / Sunucu uplink optik modül"
-        },
-        {
-          "sku": "QSFP-100G-SR4-S",
-          "group": "Optik Modül (SFP/QSFP)",
-          "required": false,
-          "defaultQty": 2,
-          "note": "100G QSFP28 omurga optik modül"
-        }
-      ]
+      "icon": "network"
     },
     {
       "id": 123,
@@ -965,6 +952,1914 @@ export const INITIAL_SEED_DB = {
       "throughput": "80 Gbps Tam Hat Hızı",
       "power": "Şasi Üzerinden Hot-Plug",
       "compatible": "C9300-24P / C9300-48P Şasiler",
+      "icon": "box"
+    },
+    {
+      "id": 2001,
+      "sku": "C9300-48U-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300 48-port UPOE, Network Advantage",
+      "spec": "Catalyst 9300 48-port UPOE, Network Advantage · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 17028.26,
+      "priceUSD": 17028.26,
+      "stock": 14,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1G UPOE + Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T1-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "CAB-SPWR-150CM=",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2002,
+      "sku": "C9300-24U-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300 24-port UPOE, Network Advantage",
+      "spec": "Catalyst 9300 24-port UPOE, Network Advantage · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 9759.56,
+      "priceUSD": 9759.56,
+      "stock": 10,
+      "active": true,
+      "imageUrl": "",
+      "ports": "24x 1G UPOE + Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T1-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "CAB-SPWR-150CM=",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2004,
+      "sku": "C9200L-24P-4G-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage",
+      "spec": "Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 4136.16,
+      "priceUSD": 4136.16,
+      "stock": 13,
+      "active": true,
+      "imageUrl": "",
+      "ports": "24x 1G PoE+ & 4x 1G SFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2005,
+      "sku": "C9200L-48PXG-4X-E",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials",
+      "spec": "C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 15642.11,
+      "priceUSD": 15642.11,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "12x mGig + 36x 1G PoE+ & 4x 10G SFP+",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2008,
+      "sku": "C9200L-48P-4G-E",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials",
+      "spec": "Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 8747.63,
+      "priceUSD": 8747.63,
+      "stock": 22,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1G PoE+ & 4x 1G SFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2009,
+      "sku": "C8200L-1N-4T",
+      "brand": "Cisco",
+      "category": "Router",
+      "title": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports",
+      "spec": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports · Orijinal Kapalı Kutu",
+      "tags": [
+        "Router",
+        "Cisco"
+      ],
+      "listPriceUSD": 3086.94,
+      "priceUSD": 3086.94,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G WAN + 1x NIM Slot",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "router"
+    },
+    {
+      "id": 2010,
+      "sku": "IE-4010-4S24P-RF",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED",
+      "spec": "IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 8504.36,
+      "priceUSD": 8504.36,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "24x 1G PoE+ & 4x 1G SFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül",
+      "configOptions": [
+        {
+          "sku": "PWR-IE170W-PC-AC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2011,
+      "sku": "C9200-48P-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9200 48-port PoE+, Network Advantage",
+      "spec": "Catalyst 9200 48-port PoE+, Network Advantage · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 10558.7,
+      "priceUSD": 10558.7,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1G PoE+ + Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9200-NM-4X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C6-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2012,
+      "sku": "C9300-NM-8X=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 9300 8 x 10GE Network Module, spare",
+      "spec": "Catalyst 9300 8 x 10GE Network Module, spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 3213.5,
+      "priceUSD": 3213.5,
+      "stock": 70,
+      "active": true,
+      "imageUrl": "",
+      "ports": "8x 10G SFP+ Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2013,
+      "sku": "C9300-NM-4G=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 9300 4 x 1GE Network Module, spare",
+      "spec": "Catalyst 9300 4 x 1GE Network Module, spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 680.51,
+      "priceUSD": 680.51,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G SFP Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2014,
+      "sku": "C9300X-NM-8Y=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28",
+      "spec": "Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 3213.5,
+      "priceUSD": 3213.5,
+      "stock": 3,
+      "active": true,
+      "imageUrl": "",
+      "ports": "8x 10G/25G SFP28 Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2015,
+      "sku": "C3850-NM-4-10G-RF",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED",
+      "spec": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 4704.26,
+      "priceUSD": 4704.26,
+      "stock": 20,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 10G SFP+ Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2016,
+      "sku": "C3850-NM-4-1G-RF",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED",
+      "spec": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 514.23,
+      "priceUSD": 514.23,
+      "stock": 20,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G SFP Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2017,
+      "sku": "C9200-NM-4G=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 9200 4 x 1G Network Module",
+      "spec": "Catalyst 9200 4 x 1G Network Module · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 657.4,
+      "priceUSD": 657.4,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G SFP Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9200-NM-4X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C6-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "box"
+    },
+    {
+      "id": 2018,
+      "sku": "C9200-NM-4X=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Catalyst 9200 4 x 10G Network Module",
+      "spec": "Catalyst 9200 4 x 10G Network Module · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2578.21,
+      "priceUSD": 2578.21,
+      "stock": 9,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 10G SFP+ Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9200-NM-4X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C6-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "box"
+    },
+    {
+      "id": 2020,
+      "sku": "C9300-48P-E",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300 48-port PoE+, Network Essentials",
+      "spec": "Catalyst 9300 48-port PoE+, Network Essentials · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 15376.8,
+      "priceUSD": 15376.8,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1G PoE+ + Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T1-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "CAB-SPWR-150CM=",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2022,
+      "sku": "C9300L-48P-4X-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink",
+      "spec": "Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 14878.18,
+      "priceUSD": 14878.18,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1G PoE+ & 4x 10G SFP+",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+",
+      "configOptions": [
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2024,
+      "sku": "C9300L-24P-4X-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink",
+      "spec": "Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 10120.78,
+      "priceUSD": 10120.78,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "24x 1G PoE+ & 4x 10G SFP+",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+",
+      "configOptions": [
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2025,
+      "sku": "C9300-24T-E",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9300 24-port data only, Network Essentials",
+      "spec": "Catalyst 9300 24-port data only, Network Essentials · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 7607.35,
+      "priceUSD": 7607.35,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "24x 1G RJ45 + Modüler Uplink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X=",
+          "group": "Uplink / Ağ Kartı",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-715WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C1-1100WAC-P=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T1-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "CAB-SPWR-150CM=",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2026,
+      "sku": "C9K-PWR-650WAC-R=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 650W AC Config 4 Power Supply front to back cooling",
+      "spec": "650W AC Config 4 Power Supply front to back cooling · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2837.31,
+      "priceUSD": 2837.31,
+      "stock": 16,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2027,
+      "sku": "PWR-C1-715WAC-P=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 715W AC 80+ platinum Config 1 Power Supply Spare",
+      "spec": "715W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 1575.24,
+      "priceUSD": 1575.24,
+      "stock": 12,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2028,
+      "sku": "PWR-C1-350WAC-P=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 350W AC 80+ platinum Config 1 Power Supply Spare",
+      "spec": "350W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 819.12,
+      "priceUSD": 819.12,
+      "stock": 7,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2029,
+      "sku": "PWR-CC1-230WAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 230W AC Power Supply with PoE",
+      "spec": "230W AC Power Supply with PoE · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 1787.93,
+      "priceUSD": 1787.93,
+      "stock": 4,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2030,
+      "sku": "PWR-C5-125WAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 125W AC Config 5 Power Supply",
+      "spec": "125W AC Config 5 Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2004.86,
+      "priceUSD": 2004.86,
+      "stock": 19,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2031,
+      "sku": "PWR-C5-1KWAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 1KW AC Config 5 Power Supply",
+      "spec": "1KW AC Config 5 Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 4296.13,
+      "priceUSD": 4296.13,
+      "stock": 30,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2032,
+      "sku": "PWR-C5-600WAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 600W AC Config 5 Power Supply",
+      "spec": "600W AC Config 5 Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2864.09,
+      "priceUSD": 2864.09,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2033,
+      "sku": "PWR-C6-125WAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 125W AC Config 6 Power Supply",
+      "spec": "125W AC Config 6 Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 1074.04,
+      "priceUSD": 1074.04,
+      "stock": 25,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2034,
+      "sku": "PWR-C6-1KWAC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 1KW AC Config 6 Power Supply",
+      "spec": "1KW AC Config 6 Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2577.68,
+      "priceUSD": 2577.68,
+      "stock": 10,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2035,
+      "sku": "PWR-C1-1100WAC-P=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare",
+      "spec": "1100W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2394.37,
+      "priceUSD": 2394.37,
+      "stock": 20,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2036,
+      "sku": "AIR-PWRINJ6=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco Power Injector (802.3at)  for Aironet Access Points",
+      "spec": "Power Injector (802.3at)  for Aironet Access Points · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 197.58,
+      "priceUSD": 197.58,
+      "stock": 4,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Kurumsal Donanım Arabirimi",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2037,
+      "sku": "AIR-AP2802E-EK9-RF",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED",
+      "spec": "802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 1448.47,
+      "priceUSD": 1448.47,
+      "stock": 48,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE RJ45 (802.11ac Wave 2)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2038,
+      "sku": "AIR-AP2802I-EK9-RF",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED",
+      "spec": "802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 1368.28,
+      "priceUSD": 1368.28,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE RJ45 (802.11ac Wave 2)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2039,
+      "sku": "IE-1000-4P2S-LM",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks",
+      "spec": "IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 2351.41,
+      "priceUSD": 2351.41,
+      "stock": 6,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x FE PoE+ & 2x 1G SFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül",
+      "configOptions": [
+        {
+          "sku": "PWR-IE170W-PC-AC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2040,
+      "sku": "WS-C3850-48XS-S-RF",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED",
+      "spec": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 30978.17,
+      "priceUSD": 30978.17,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 10G SFP+ Fiber",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2041,
+      "sku": "N3K-C31108PC-V-RF",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED",
+      "spec": "Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 16846.33,
+      "priceUSD": 16846.33,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 10G SFP+ & 6x 40/100G QSFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2042,
+      "sku": "STACK-T1-1M=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 1M Type 1 Stacking Cable",
+      "spec": "1M Type 1 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 291.11,
+      "priceUSD": 291.11,
+      "stock": 15,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-480 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2043,
+      "sku": "STACK-T1-3M=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 3M Type 1 Stacking Cable",
+      "spec": "3M Type 1 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 436.68,
+      "priceUSD": 436.68,
+      "stock": 5,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-480 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2044,
+      "sku": "STACK-T1-50CM=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 50CM Type 1 Stacking Cable",
+      "spec": "50CM Type 1 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 132.33,
+      "priceUSD": 132.33,
+      "stock": 7,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-480 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2045,
+      "sku": "CAB-SPWR-150CM=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco Catalyst Stack Power Cable 150 CM Spare",
+      "spec": "Catalyst Stack Power Cable 150 CM Spare · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 271.25,
+      "priceUSD": 271.25,
+      "stock": 3,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackPower 150cm Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2046,
+      "sku": "C9200L-STACK-KIT=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco Catalyst 9200L Stack Module",
+      "spec": "Cisco Catalyst 9200L Stack Module · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 1628.51,
+      "priceUSD": 1628.51,
+      "stock": 110,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Catalyst 9200L Stack Modülü + Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=",
+      "configOptions": [
+        {
+          "sku": "C9200L-STACK-KIT=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "STACK-T4-50CM=",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-600WAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        },
+        {
+          "sku": "PWR-C5-1KWAC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "cable"
+    },
+    {
+      "id": 2047,
+      "sku": "STACK-T4-3M=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 3M Type 4 Stacking Cable",
+      "spec": "3M Type 4 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 429.61,
+      "priceUSD": 429.61,
+      "stock": 13,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-80 / 160 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2048,
+      "sku": "STACK-T4-1M=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 1M Type 4 Stacking Cable",
+      "spec": "1M Type 4 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 286.42,
+      "priceUSD": 286.42,
+      "stock": 42,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-80 / 160 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2049,
+      "sku": "STACK-T4-50CM=",
+      "brand": "Cisco",
+      "category": "DAC Kablo",
+      "title": "Cisco 50CM Type 4 Stacking Cable",
+      "spec": "50CM Type 4 Stacking Cable · Orijinal Kapalı Kutu",
+      "tags": [
+        "DAC Kablo",
+        "Cisco"
+      ],
+      "listPriceUSD": 143.2,
+      "priceUSD": 143.2,
+      "stock": 66,
+      "active": true,
+      "imageUrl": "",
+      "ports": "StackWise-80 / 160 Kablo",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "cable"
+    },
+    {
+      "id": 2050,
+      "sku": "PWR-IE170W-PC-AC=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco 170W AC to DC or High DC to DC Power Supply",
+      "spec": "170W AC to DC or High DC to DC Power Supply · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 2090.39,
+      "priceUSD": 2090.39,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2051,
+      "sku": "IE-3200-8P2S-E",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE",
+      "spec": "Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 9704.45,
+      "priceUSD": 9704.45,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "8x 1G PoE+ & 2x 1G SFP",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül",
+      "configOptions": [
+        {
+          "sku": "PWR-IE170W-PC-AC=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "network"
+    },
+    {
+      "id": 2052,
+      "sku": "C9130AXI-E",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9130AX Series",
+      "spec": "Cisco Catalyst 9130AX Series · Orijinal Kapalı Kutu",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 3527.18,
+      "priceUSD": 3527.18,
+      "stock": 4,
+      "active": true,
+      "imageUrl": "",
+      "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2053,
+      "sku": "C9120AXI-E-RF",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9120AX Series REMANUFACTURED",
+      "spec": "Cisco Catalyst 9120AX Series REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 2284.47,
+      "priceUSD": 2284.47,
+      "stock": 36,
+      "active": true,
+      "imageUrl": "",
+      "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2054,
+      "sku": "C9115AXI-E",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9115AX Series",
+      "spec": "Cisco Catalyst 9115AX Series · Orijinal Kapalı Kutu",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 1783.56,
+      "priceUSD": 1783.56,
+      "stock": 5,
+      "active": true,
+      "imageUrl": "",
+      "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2055,
+      "sku": "C9105AXI-E",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9105AX Series",
+      "spec": "Cisco Catalyst 9105AX Series · Orijinal Kapalı Kutu",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 1057.24,
+      "priceUSD": 1057.24,
+      "stock": 12,
+      "active": true,
+      "imageUrl": "",
+      "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2056,
+      "sku": "C9105AXW-E",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9105AX Series-Wallplate",
+      "spec": "Cisco Catalyst 9105AX Series-Wallplate · Orijinal Kapalı Kutu",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 928.62,
+      "priceUSD": 928.62,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Wallplate 1x 1G Uplink + 3x 1G Downlink",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch",
+      "configOptions": [
+        {
+          "sku": "AIR-PWRINJ6=",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": ""
+        }
+      ],
+      "icon": "wifi"
+    },
+    {
+      "id": 2057,
+      "sku": "C927-4PM-RF",
+      "brand": "Cisco",
+      "category": "Router",
+      "title": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED",
+      "spec": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Router",
+        "Cisco"
+      ],
+      "listPriceUSD": 1205.93,
+      "priceUSD": 1205.93,
+      "stock": 4,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G LAN + Annex M WAN",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "router"
+    },
+    {
+      "id": 2058,
+      "sku": "C9800-L-F-K9",
+      "brand": "Cisco",
+      "category": "AP",
+      "title": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink",
+      "spec": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink · Orijinal Kapalı Kutu",
+      "tags": [
+        "AP",
+        "Cisco"
+      ],
+      "listPriceUSD": 15607.0,
+      "priceUSD": 15607.0,
+      "stock": 3,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Fiber Uplink Wireless Controller (250 AP)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "wifi"
+    },
+    {
+      "id": 2059,
+      "sku": "FMC1600-K9-RF",
+      "brand": "Cisco",
+      "category": "Güvenlik",
+      "title": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED",
+      "spec": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Güvenlik",
+        "Cisco"
+      ],
+      "listPriceUSD": 24834.46,
+      "priceUSD": 24834.46,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "Yönetim Şasisi (1U Management Appliance)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "shield-check"
+    },
+    {
+      "id": 2060,
+      "sku": "FPR4115-NGFW-K9-RF",
+      "brand": "Cisco",
+      "category": "Güvenlik",
+      "title": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED",
+      "spec": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Güvenlik",
+        "Cisco"
+      ],
+      "listPriceUSD": 148337.16,
+      "priceUSD": 148337.16,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "8x 10G SFP+ + 2x Network Module Bay",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "shield-check"
+    },
+    {
+      "id": 2061,
+      "sku": "ISR4431-AXV/K9-RF",
+      "brand": "Cisco",
+      "category": "Router",
+      "title": "Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED",
+      "spec": "ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
+      "tags": [
+        "Router",
+        "Cisco"
+      ],
+      "listPriceUSD": 18664.96,
+      "priceUSD": 18664.96,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "4x 1G WAN/SFP + Modüler NIM",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "router"
+    },
+    {
+      "id": 2062,
+      "sku": "N9K-C93216TC-FX2",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable",
+      "spec": "Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 58697.14,
+      "priceUSD": 58697.14,
+      "stock": 3,
+      "active": true,
+      "imageUrl": "",
+      "ports": "96x 10G-T & 12x 100G QSFP28",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2063,
+      "sku": "N9K-C93360YC-FX2",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable",
+      "spec": "Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 58894.46,
+      "priceUSD": 58894.46,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "96x 1/10/25G SFP28 & 12x 100G QSFP28",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2064,
+      "sku": "N9K-C93180YC-FX3",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE",
+      "spec": "Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 41569.28,
+      "priceUSD": 41569.28,
+      "stock": 1,
+      "active": true,
+      "imageUrl": "",
+      "ports": "48x 1/10/25G SFP28 & 6x 40/100G QSFP28",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2065,
+      "sku": "C9606R-48Y24C-BN-A",
+      "brand": "Cisco",
+      "category": "Switch",
+      "title": "Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC",
+      "spec": "Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC · Orijinal Kapalı Kutu",
+      "tags": [
+        "Switch",
+        "Cisco"
+      ],
+      "listPriceUSD": 155088.67,
+      "priceUSD": 155088.67,
+      "stock": 2,
+      "active": true,
+      "imageUrl": "",
+      "ports": "6-Slot Modüler Core (48x 25G + 24x 100G)",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "network"
+    },
+    {
+      "id": 2066,
+      "sku": "CP-7841-K9=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco IP Phone 7841",
+      "spec": "Cisco IP Phone 7841 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 599.82,
+      "priceUSD": 599.82,
+      "stock": 110,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE PoE IP Telefon",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2067,
+      "sku": "CP-8841-K9=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco IP Phone 8841",
+      "spec": "Cisco IP Phone 8841 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 840.89,
+      "priceUSD": 840.89,
+      "stock": 7,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE PoE IP Telefon",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2068,
+      "sku": "CP-8851-K9=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco IP Phone 8851",
+      "spec": "Cisco IP Phone 8851 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 1003.13,
+      "priceUSD": 1003.13,
+      "stock": 26,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE PoE IP Telefon",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2069,
+      "sku": "CP-7861-K9=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco IP Phone 7861",
+      "spec": "Cisco IP Phone 7861 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 643.24,
+      "priceUSD": 643.24,
+      "stock": 20,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE PoE IP Telefon",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
+      "icon": "box"
+    },
+    {
+      "id": 2070,
+      "sku": "CP-7821-K9=",
+      "brand": "Cisco",
+      "category": "Aksesuar",
+      "title": "Cisco IP Phone 7821",
+      "spec": "Cisco IP Phone 7821 · Orijinal Kapalı Kutu",
+      "tags": [
+        "Aksesuar",
+        "Cisco"
+      ],
+      "listPriceUSD": 423.87,
+      "priceUSD": 423.87,
+      "stock": 5,
+      "active": true,
+      "imageUrl": "",
+      "ports": "2x 1GbE PoE IP Telefon",
+      "throughput": "Kurumsal Hat Hızı",
+      "power": "Kurumsal PSU",
+      "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
+      "configOptions": [],
       "icon": "box"
     }
   ],
