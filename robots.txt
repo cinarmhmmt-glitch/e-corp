@@ -3,6 +3,7 @@ Allow: /
 Allow: /favicon.ico
 Allow: /assets/
 Allow: /magaza/
+Allow: /tanitim/
 Allow: /simulator/
 Disallow: /panel
 Disallow: /panel/

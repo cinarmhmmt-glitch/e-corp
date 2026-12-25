@@ -1216,11 +1216,11 @@
 
         function updatePageSeoMeta(product) {
             if (isAdminHost()) return;
-            const defaultTitle = 'Electronic Corpation Teknology | Kurumsal Ağ, Cisco Switch, AI Sunucu & B2B Portalı';
-            const defaultDesc = 'Electronic Corpation Teknology (e-corptech.com): Cisco Catalyst & Nexus Switch, AI GPU Sunucu, SD-WAN Router, Wi-Fi 7, NGFW Firewall ve SFP+ modüllerde canlı B2B stok, bayi iskontosu ve anında resmi proforma.';
+            const defaultTitle = 'Enterprise Corporation Technology | Next-Gen Enterprise Solutions · e-corptech B2B Teçhizat';
+            const defaultDesc = 'Enterprise Corporation Technology — Next-Gen Enterprise Solutions (e-corptech.com): Kurumsal ağ ve BT teçhizatı, Cisco Switch, AI GPU Sunucu, Wi-Fi 7 ve SFP+ modüllerde canlı stok ve resmi proforma.';
             const defaultUrl = 'https://e-corptech.com/';
 
-            const title = product ? `${product.title} (${product.sku}) | Electronic Corpation Teknology` : defaultTitle;
+            const title = product ? `${product.title} (${product.sku}) | Enterprise Corporation Technology` : defaultTitle;
             const desc = product ? `${product.sku} - ${product.title}: ${product.spec}. Stok durumu: ${product.stock > 0 ? product.stock + ' Adet' : 'Proje Siparişi'}. Kurumsal B2B bayi iskontosu ve anında resmi proforma.` : defaultDesc;
             const url = product ? `https://e-corptech.com/?sku=${encodeURIComponent(product.sku)}` : defaultUrl;
 
@@ -2097,7 +2097,7 @@
             document.querySelectorAll('.adm-nav-btn').forEach(btn => btn.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent');
             const ab = document.getElementById('adm-nav-' + tabId);
             if (ab) ab.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-cyan-500/15 to-blue-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30';
-            toggleAdminMobileSidebar(false); renderAdminAll(); if (tabId === 'aicommand' && typeof refreshAiCommandStatus === 'function') refreshAiCommandStatus();
+            toggleAdminMobileSidebar(false); renderAdminAll(); if (tabId === 'aicommand' && typeof refreshAiCommandStatus === 'function') refreshAiCommandStatus(); if (tabId === 'adstudio' && typeof initAdStudioTab === 'function') initAdStudioTab();
         }
         function handleAdminGlobalSearch(q) {
             const val = q.trim();
@@ -6161,6 +6161,315 @@
 
         if (mergeStokHnoProductsIntoDb()) {
             refreshAllUI();
+        }
+
+        // =====================================================================
+        // MODÜL 8: REKLAM, SOSYAL MEDYA BANNER & KAMPANYA STÜDYOSU MOTORU
+        // (Enterprise Corporation Technology — Next-Gen Enterprise Solutions)
+        // =====================================================================
+        let _adStudioLogoImg = null;
+
+        function ensureAdStudioLogoLoaded(cb) {
+            if (_adStudioLogoImg && _adStudioLogoImg.complete) {
+                if (cb) cb();
+                return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => { _adStudioLogoImg = img; if (cb) cb(); };
+            img.onerror = () => { if (cb) cb(); };
+            img.src = '/assets/logo-512.png?v=2026';
+        }
+
+        function initAdStudioTab() {
+            const sel = document.getElementById('ads-sku');
+            if (sel) {
+                const prev = sel.value;
+                const opts = [`<option value="__BRAND__">★ Genel Marka Lansmanı (Enterprise Corporation Technology)</option>`];
+                db.inventory.filter(p => p.active !== false).forEach(p => {
+                    opts.push(`<option value="${escapeAttr(p.sku)}">${escapeAttr(p.sku)} — ${escapeAttr(p.title.slice(0, 48))} ($${Number(p.priceUSD).toLocaleString('tr-TR')})</option>`);
+                });
+                sel.innerHTML = opts.join('');
+                if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+            }
+            ensureAdStudioLogoLoaded(() => renderAdStudioCanvas());
+        }
+
+        function handleAdStudioSkuChange() {
+            const skuVal = document.getElementById('ads-sku')?.value || '__BRAND__';
+            const hl = document.getElementById('ads-headline');
+            const sub = document.getElementById('ads-subline');
+            const bdg = document.getElementById('ads-badge');
+            const cta = document.getElementById('ads-cta');
+
+            if (skuVal === '__BRAND__') {
+                if (hl) hl.value = 'Next-Gen Enterprise Solutions';
+                if (sub) sub.value = 'Kurumsal Ağ, Veri Merkezi & AI Sunucu Teçhizatında Canlı B2B Stok';
+                if (bdg) bdg.value = 'STOKTAN TESLİM · B2B PORTAL';
+                if (cta) cta.value = 'Hemen İncele → e-corptech.com/tanitim';
+            } else {
+                const p = db.inventory.find(x => x.sku === skuVal);
+                if (p) {
+                    if (hl) hl.value = `${p.brand} ${p.sku}`;
+                    if (sub) sub.value = p.title;
+                    const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+                    const disc = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
+                    if (bdg) bdg.value = disc > 0 ? `STOKTA (${p.stock} ADET) · -%${disc} GPL İSKONTO` : `STOKTAN HEMEN TESLİM · ${p.stock} ADET`;
+                    if (cta) cta.value = 'Anında Resmi Proforma → e-corptech.com';
+                }
+            }
+            renderAdStudioCanvas();
+        }
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+        }
+
+        function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+            const words = String(text || '').split(/\s+/);
+            let line = '';
+            let curY = y;
+            let linesDrawn = 0;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line ? line + ' ' + words[n] : words[n];
+                if (ctx.measureText(testLine).width > maxWidth && line) {
+                    ctx.fillText(line, x, curY);
+                    line = words[n];
+                    curY += lineHeight;
+                    linesDrawn++;
+                    if (linesDrawn >= maxLines - 1) break;
+                } else {
+                    line = testLine;
+                }
+            }
+            if (line) {
+                ctx.fillText(line, x, curY);
+                curY += lineHeight;
+            }
+            return curY;
+        }
+
+        function renderAdStudioCanvas() {
+            const canvas = document.getElementById('ads-preview-canvas');
+            if (!canvas) return;
+            const fmt = document.getElementById('ads-format')?.value || 'landscape';
+            const theme = document.getElementById('ads-theme')?.value || 'cyber';
+            const skuVal = document.getElementById('ads-sku')?.value || '__BRAND__';
+            const headline = document.getElementById('ads-headline')?.value || 'Next-Gen Enterprise Solutions';
+            const subline = document.getElementById('ads-subline')?.value || '';
+            const badge = document.getElementById('ads-badge')?.value || 'ENTERPRISE B2B';
+            const cta = document.getElementById('ads-cta')?.value || 'e-corptech.com';
+            const showPrice = document.getElementById('ads-show-price')?.checked ?? true;
+
+            let W = 1200, H = 628;
+            if (fmt === 'square') { W = 1080; H = 1080; }
+            else if (fmt === 'story') { W = 1080; H = 1920; }
+            canvas.width = W;
+            canvas.height = H;
+            const dimLbl = document.getElementById('ads-dim-label');
+            if (dimLbl) dimLbl.textContent = `${W} × ${H} px`;
+
+            const ctx = canvas.getContext('2d');
+            const palettes = {
+                cyber:     { bg1: '#040812', bg2: '#0B1930', card: '#091224', accent: '#22D3EE', accent2: '#3B82F6', pillBg: 'rgba(34,211,238,0.14)', green: '#34D399' },
+                emerald:   { bg1: '#030D0A', bg2: '#08221B', card: '#071915', accent: '#34D399', accent2: '#06B6D4', pillBg: 'rgba(52,211,153,0.14)', green: '#22D3EE' },
+                executive: { bg1: '#09090D', bg2: '#1C1917', card: '#141318', accent: '#F59E0B', accent2: '#FBBF24', pillBg: 'rgba(245,158,11,0.15)', green: '#34D399' }
+            };
+            const pal = palettes[theme] || palettes.cyber;
+
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, pal.bg1);
+            grad.addColorStop(1, pal.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+            for (let gy = 0; gy < H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+            const pad = fmt === 'landscape' ? 44 : 54;
+            drawRoundedRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 36);
+            ctx.fillStyle = pal.card;
+            ctx.fill();
+            ctx.strokeStyle = pal.accent;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            const leftX = pad + (fmt === 'landscape' ? 52 : 58);
+            let curY = pad + (fmt === 'story' ? 90 : 54);
+            const innerW = W - leftX * 2;
+
+            const logoSz = fmt === 'landscape' ? 84 : 104;
+            if (_adStudioLogoImg && _adStudioLogoImg.complete && _adStudioLogoImg.naturalWidth > 0) {
+                ctx.save();
+                drawRoundedRectPath(ctx, leftX, curY, logoSz, logoSz, 20);
+                ctx.clip();
+                ctx.drawImage(_adStudioLogoImg, leftX, curY, logoSz, logoSz);
+                ctx.restore();
+            } else {
+                drawRoundedRectPath(ctx, leftX, curY, logoSz, logoSz, 20);
+                ctx.fillStyle = '#091226';
+                ctx.fill();
+                ctx.strokeStyle = pal.accent;
+                ctx.stroke();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `900 ${Math.round(logoSz * 0.4)}px Inter, system-ui, sans-serif`;
+                ctx.fillText('EC', leftX + 16, curY + logoSz * 0.64);
+            }
+
+            const brandX = leftX + logoSz + 22;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 ${fmt === 'landscape' ? 26 : 30}px Inter, system-ui, sans-serif`;
+            ctx.fillText('Enterprise Corporation Technology', brandX, curY + (fmt === 'landscape' ? 34 : 42));
+
+            ctx.fillStyle = pal.accent;
+            ctx.font = `700 ${fmt === 'landscape' ? 17 : 20}px "JetBrains Mono", monospace`;
+            ctx.fillText('NEXT-GEN ENTERPRISE SOLUTIONS · E-CORPTECH.COM', brandX, curY + (fmt === 'landscape' ? 64 : 76));
+
+            curY += logoSz + (fmt === 'story' ? 95 : (fmt === 'square' ? 64 : 38));
+
+            ctx.font = `800 ${fmt === 'landscape' ? 17 : 20}px "JetBrains Mono", monospace`;
+            const bdgW = Math.min(innerW, ctx.measureText(badge).width + 44);
+            drawRoundedRectPath(ctx, leftX, curY, bdgW, fmt === 'landscape' ? 40 : 46, 20);
+            ctx.fillStyle = pal.pillBg;
+            ctx.fill();
+            ctx.strokeStyle = pal.accent;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = pal.accent;
+            ctx.fillText(badge, leftX + 22, curY + (fmt === 'landscape' ? 26 : 30));
+
+            curY += fmt === 'story' ? 120 : (fmt === 'square' ? 96 : 78);
+
+            const hlSize = fmt === 'landscape' ? 50 : (fmt === 'square' ? 58 : 66);
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = `900 ${hlSize}px Inter, system-ui, sans-serif`;
+            curY = drawWrappedCanvasText(ctx, headline, leftX, curY, innerW, Math.round(hlSize * 1.18), fmt === 'landscape' ? 2 : 3);
+
+            const subSize = fmt === 'landscape' ? 24 : 28;
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = `600 ${subSize}px Inter, system-ui, sans-serif`;
+            curY = drawWrappedCanvasText(ctx, subline, leftX, curY + 6, innerW, Math.round(subSize * 1.38), fmt === 'landscape' ? 2 : 3);
+
+            const prod = skuVal !== '__BRAND__' ? db.inventory.find(x => x.sku === skuVal) : null;
+            if (prod && showPrice) {
+                const boxY = curY + (fmt === 'story' ? 55 : 22);
+                const boxH = fmt === 'landscape' ? 88 : 118;
+                drawRoundedRectPath(ctx, leftX, boxY, innerW, boxH, 22);
+                ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.stroke();
+
+                ctx.fillStyle = pal.green;
+                ctx.font = `900 ${fmt === 'landscape' ? 36 : 44}px "JetBrains Mono", monospace`;
+                const priceStr = `$${Number(prod.priceUSD).toLocaleString('tr-TR')} USD + KDV`;
+                ctx.fillText(priceStr, leftX + 26, boxY + (fmt === 'landscape' ? 56 : 72));
+
+                ctx.fillStyle = '#CBD5E1';
+                ctx.font = `700 ${fmt === 'landscape' ? 18 : 21}px "JetBrains Mono", monospace`;
+                const rightInfo = `CANLI STOK: ${prod.stock} ADET · ${prod.ports || prod.category}`;
+                const rw = ctx.measureText(rightInfo).width;
+                if (fmt === 'landscape' && rw < innerW * 0.5) {
+                    ctx.fillText(rightInfo, leftX + innerW - rw - 26, boxY + 54);
+                } else if (fmt !== 'landscape') {
+                    ctx.fillText(rightInfo, leftX + 26, boxY + boxH + 38);
+                }
+            } else if (fmt !== 'landscape') {
+                const pillars = [
+                    '✓ 95+ Kurumsal Cisco, NVIDIA, Huawei & Dell Teçhizat Stoku',
+                    '✓ AI Destekli Otomatik Ağ Topolojisi & BOM Mimarı v2',
+                    '✓ WebGL 360° 3D İnteraktif Cihaz & 42U Rack Simülatörü',
+                    '✓ 24 Saat Kur Sabitlemeli Anında Resmi B2B Proforma'
+                ];
+                let py = curY + (fmt === 'story' ? 70 : 38);
+                ctx.fillStyle = '#E2E8F0';
+                ctx.font = `700 ${fmt === 'story' ? 27 : 23}px Inter, system-ui, sans-serif`;
+                pillars.forEach(pl => {
+                    ctx.fillText(pl, leftX, py);
+                    py += fmt === 'story' ? 58 : 44;
+                });
+            }
+
+            const ctaH = fmt === 'landscape' ? 62 : 76;
+            const ctaY = H - pad - ctaH - (fmt === 'landscape' ? 32 : 48);
+            const ctaGrad = ctx.createLinearGradient(leftX, ctaY, leftX + 460, ctaY + ctaH);
+            ctaGrad.addColorStop(0, pal.accent);
+            ctaGrad.addColorStop(1, pal.accent2);
+            ctx.font = `900 ${fmt === 'landscape' ? 21 : 25}px Inter, system-ui, sans-serif`;
+            const ctaW = Math.min(innerW, Math.max(360, ctx.measureText(cta).width + 68));
+            drawRoundedRectPath(ctx, leftX, ctaY, ctaW, ctaH, 20);
+            ctx.fillStyle = ctaGrad;
+            ctx.fill();
+
+            ctx.fillStyle = '#040812';
+            ctx.fillText(cta, leftX + 32, ctaY + (fmt === 'landscape' ? 39 : 47));
+
+            if (fmt === 'landscape') {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '700 16px "JetBrains Mono", monospace';
+                const contactTxt = '+90 553 176 74 27  |  e-corptech.com';
+                const cw = ctx.measureText(contactTxt).width;
+                if (leftX + ctaW + 30 + cw < W - pad - 30) {
+                    ctx.fillText(contactTxt, W - pad - 48 - cw, ctaY + 38);
+                }
+            } else {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '700 20px "JetBrains Mono", monospace';
+                ctx.fillText('Tel / WhatsApp: +90 553 176 74 27 · Maslak / İstanbul', leftX, ctaY - 22);
+            }
+
+            const utmUrl = prod
+                ? `https://e-corptech.com/?sku=${encodeURIComponent(prod.sku)}&utm_source=ads&utm_campaign=nextgen`
+                : `https://e-corptech.com/tanitim/?utm_source=ads&utm_campaign=nextgen`;
+            const utmEl = document.getElementById('ads-utm-url');
+            if (utmEl) utmEl.textContent = utmUrl;
+
+            const capEl = document.getElementById('ads-caption-box');
+            if (capEl) {
+                capEl.value = prod
+                    ? `🚀 Enterprise Corporation Technology — Next-Gen Enterprise Solutions\n\n📦 ${prod.title} (${prod.sku})\n✅ Stoktan Hemen Teslim (${prod.stock} Adet) · Kurumsal Bayi İskontosu & 24 Saat Kur Sabitlemeli Resmi Proforma\n\n👉 Teknik Detay & Anında Teklif: ${utmUrl}`
+                    : `🚀 Enterprise Corporation Technology — Next-Gen Enterprise Solutions\n\nKurumsal ağ, veri merkezi ve siber güvenlik teçhizatında yeni nesil B2B tedarik deneyimi:\n• 95+ Stoklu Cisco, NVIDIA, Huawei & Dell SKU\n• AI Topoloji Mimarı & 360° 3D Donanım Simülatörü\n• Kademeli Partner İskontosu & Anında Resmi Proforma\n\n👉 Kurumsal Çözümleri İnceleyin: ${utmUrl}`;
+            }
+        }
+
+        function downloadAdStudioPng() {
+            renderAdStudioCanvas();
+            const canvas = document.getElementById('ads-preview-canvas');
+            if (!canvas) return;
+            const fmt = document.getElementById('ads-format')?.value || 'landscape';
+            const skuVal = (document.getElementById('ads-sku')?.value || 'brand').replace(/[^a-z0-9_-]/gi, '');
+            const a = document.createElement('a');
+            a.download = `ecorptech-nextgen-${skuVal.toLowerCase()}-${fmt}.png`;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+            showToast('Yüksek çözünürlüklü reklam görseli (.PNG) indirildi.');
+        }
+
+        function copyAdStudioCaption() {
+            const cap = document.getElementById('ads-caption-box')?.value || '';
+            if (!cap) return;
+            navigator.clipboard?.writeText(cap);
+            showToast('Reklam metni ve kampanya linki panoya kopyalandı.');
+        }
+
+        function copyAdStudioUtmUrl() {
+            const u = document.getElementById('ads-utm-url')?.textContent || 'https://e-corptech.com/tanitim/';
+            navigator.clipboard?.writeText(u);
+            showToast('Kampanya linki kopyalandı.');
+        }
+
+        function shareAdStudioWhatsapp() {
+            const cap = document.getElementById('ads-caption-box')?.value || '';
+            window.open(`https://wa.me/?text=${encodeURIComponent(cap)}`, '_blank', 'noopener,noreferrer');
         }
 
         let _ecorpBooted = false;

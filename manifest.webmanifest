@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Electronic Corpation Teknology",
+  "name": "Enterprise Corporation Technology — Next-Gen Enterprise Solutions",
   "short_name": "e-corptech",
-  "description": "Electronic Corpation Teknology (e-corptech.com): Cisco Catalyst & Nexus Switch, AI GPU Sunucu, SD-WAN Router, Wi-Fi 7, NGFW Firewall ve SFP+ modüllerde canlı B2B stok, bayi iskontosu ve anında resmi proforma.",
+  "description": "Enterprise Corporation Technology — Next-Gen Enterprise Solutions (e-corptech.com): Kurumsal ağ ve BT teçhizatı, Cisco Switch, AI GPU Sunucu, Wi-Fi 7 ve SFP+ modüllerde canlı stok ve resmi proforma.",
   "start_url": "/?utm_source=pwa",
   "scope": "/",
   "display": "standalone",
