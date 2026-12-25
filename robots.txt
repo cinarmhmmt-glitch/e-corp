@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /favicon.ico
+Allow: /assets/
+Allow: /magaza/
+Allow: /simulator/
+Disallow: /panel
+Disallow: /panel/
+Disallow: /simulat%C3%B6r/
+Disallow: /cdn-cgi/
+
+User-agent: Googlebot-Image
+Allow: /favicon.ico
+Allow: /assets/
+
+Sitemap: https://e-corptech.com/sitemap.xml
