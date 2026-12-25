@@ -725,8 +725,7 @@
 
         function openCategoryStoreWindow(initialGroup) {
             const url = initialGroup ? `/magaza/?kategori=${encodeURIComponent(initialGroup)}` : '/magaza/';
-            const win = window.open(url, '_blank', 'noopener');
-            if (!win) window.location.href = url;
+            window.location.href = url;
         }
 
         function toggleSideConfigurator(forceOpen) {
@@ -751,14 +750,14 @@
         function renderStoreCategories() {
             document.getElementById('nav-categories').innerHTML = CATEGORIES.map(cat => {
                 if (cat === 'Tümü') {
-                    return `<a href="/magaza/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Yeni Pencerede Aç"><span>Tümü (Mağaza)</span><i data-lucide="external-link" class="w-3 h-3"></i></a>`;
+                    return `<a href="/magaza/" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Aç"><span>Tümü (Mağaza)</span><i data-lucide="store" class="w-3 h-3"></i></a>`;
                 }
                 return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${cat === storeCategory ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${cat}</button>`;
             }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>Cisco 3D Simülatör</span></a>`;
 
             document.getElementById('catalog-pills').innerHTML = CATEGORIES.map(cat => {
                 if (cat === 'Tümü') {
-                    return `<a href="/magaza/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Ayrı Mağaza Penceresinde Aç"><span>Tümü · Kategori Mağazası</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`;
+                    return `<a href="/magaza/" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Mağazada Gör"><span>Tümü · Kategori Mağazası</span><i data-lucide="store" class="w-3.5 h-3.5"></i></a>`;
                 }
                 return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${cat === storeCategory ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${cat}</button>`;
             }).join('');
@@ -778,11 +777,11 @@
             catalogViewMode = mode;
             const bG = document.getElementById('view-btn-grid'), bT = document.getElementById('view-btn-table');
             if (mode === 'grid') {
-                bG.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition-all';
-                bT.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+                bG.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 bg-cyan-500 text-slate-950 transition-all';
+                bT.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
             } else {
-                bT.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition-all';
-                bG.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+                bT.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 bg-cyan-500 text-slate-950 transition-all';
+                bG.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
                 document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
             }
             renderStoreCatalog();
@@ -5264,6 +5263,247 @@
             saveState();
             showToast('Çöp kutusu tamamen boşaltıldı.');
         }
+
+        // =====================================================================
+        // B2B BAYİ ONAY SİSTEMİ & EKSİKSİZ BAŞVURU DOĞRULAMA MOTORU
+        // =====================================================================
+        function showDealerRegFeedback(msg, isSuccess) {
+            const fb = document.getElementById('dr-feedback');
+            if (!fb) return;
+            fb.textContent = msg;
+            fb.className = `p-2.5 rounded-xl font-semibold text-xs ${isSuccess ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'}`;
+            fb.classList.remove('hidden');
+        }
+
+        // Bayi girişinde onay bekleyen / reddedilen hesaplar için net Türkçe mesaj
+        const _prevSubmitDealerLogin = submitDealerLogin;
+        submitDealerLogin = async function (e) {
+            if (cloudD1.d1Bound) return _prevSubmitDealerLogin(e);
+            e.preventDefault();
+            ensureAccountSchemaDefaults();
+            const u = document.getElementById('dl-user').value.trim().toLowerCase();
+            const p = document.getElementById('dl-pass').value;
+            const errBox = document.getElementById('dl-error');
+            const found = db.dealers.find(d => d.username.toLowerCase() === u || (d.email && d.email.toLowerCase() === u));
+            if (!found) {
+                errBox.textContent = 'Bayi kullanıcı adı veya parola hatalı.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (found.approvalStatus === 'pending') {
+                errBox.textContent = 'Bayi başvurunuz henüz yönetici onayında bekliyor. Onaylandıktan sonra giriş yapabilirsiniz.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (found.approvalStatus === 'rejected') {
+                errBox.textContent = 'Bayi başvurunuz reddedilmiştir. Detaylı bilgi için satış masamızla iletişime geçebilirsiniz.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (found.active === false) {
+                errBox.textContent = 'Bu bayi hesabı pasif durumdadır. Lütfen kurumsal satış masamızla iletişime geçin.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            return _prevSubmitDealerLogin(e);
+        };
+
+        // Bayi kayıt formu: TÜM alanlar zorunlu + Yönetici Onayına düşer (otomatik giriş yapmaz)
+        submitDealerRegister = async function (e) {
+            e.preventDefault();
+            ensureAccountSchemaDefaults();
+            const company = (document.getElementById('dr-company')?.value || '').trim();
+            const vkn = (document.getElementById('dr-vkn')?.value || '').trim();
+            const contact = (document.getElementById('dr-contact')?.value || '').trim();
+            const email = (document.getElementById('dr-email')?.value || '').trim();
+            const phone = (document.getElementById('dr-phone')?.value || '').trim();
+            const address = (document.getElementById('dr-address')?.value || '').trim();
+            const username = (document.getElementById('dr-user')?.value || '').trim().toLowerCase();
+            const password = document.getElementById('dr-pass')?.value || '';
+
+            if (!company || !vkn || !contact || !email || !phone || !address || username.length < 3 || password.length < 6) {
+                showDealerRegFeedback('Lütfen firma ünvanı, VKN, yetkili, e-posta, telefon, açık adres, kullanıcı adı (min 3 krk) ve parola (min 6 krk) dahil tüm alanları doldurun.', false);
+                return;
+            }
+
+            if (cloudD1.d1Bound) {
+                const res = await cloudApiFetch('/api/dealer/register', 'POST', {
+                    username, password, company, vkn, contact, email, phone, address
+                });
+                if (!res || !res.ok) {
+                    showDealerRegFeedback((res && (res.error || res.message)) || 'Başvuru kaydedilemedi.', false);
+                    return;
+                }
+                document.getElementById('dealer-register-form')?.reset();
+                showDealerRegFeedback('✓ Bayi başvurunuz alındı ve yönetici onayına gönderildi. Onaylandıktan sonra kullanıcı adı ve şifrenizle giriş yapabilirsiniz.', true);
+                showToast('Bayi başvurunuz yönetici onayına iletildi.');
+                if (res.dealer) notifyDealerRegistrationChannels(res.dealer, false);
+                return;
+            }
+
+            if (db.dealers.some(d => d.username.toLowerCase() === username)) {
+                showDealerRegFeedback('Bu kullanıcı adı zaten kayıtlı. Lütfen farklı bir kullanıcı adı seçin.', false);
+                return;
+            }
+            const passHash = await hashDealerPassword(password);
+            const appliedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+            const newDealer = {
+                id: 'd' + Date.now(),
+                username,
+                passHash,
+                company,
+                vkn,
+                contact,
+                email,
+                phone,
+                address,
+                tier: 'standard',
+                active: false,
+                approvalStatus: 'pending',
+                appliedAt
+            };
+            db.dealers.unshift(newDealer);
+            db.notifications.unshift({
+                id: Date.now(),
+                icon: 'user-check',
+                color: 'text-amber-400',
+                title: `Onay Bekleyen Bayi Başvurusu: ${newDealer.company}`,
+                desc: `${newDealer.vkn} · Yetkili: ${newDealer.contact} · ${newDealer.phone}`,
+                time: 'Az önce',
+                tab: 'settings'
+            });
+            saveState();
+            document.getElementById('dealer-register-form')?.reset();
+            showDealerRegFeedback('✓ Bayi başvurunuz alındı ve yönetici onayına gönderildi. Onaylandıktan sonra kullanıcı adı ve şifrenizle giriş yapabilirsiniz.', true);
+            showToast(`${newDealer.company} başvurusu yönetici onayına gönderildi.`);
+            notifyDealerRegistrationChannels(newDealer, false);
+        };
+
+        // Admin Paneli: Onay Bekleyen Bayiler Listesi + Onayla / Reddet Fonksiyonları
+        function approvePendingDealer(dealerId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const d = db.dealers.find(x => x.id === dealerId);
+            if (!d) return;
+            const tierSel = document.getElementById('pend-tier-' + dealerId);
+            if (tierSel && tierSel.value) d.tier = tierSel.value;
+            d.active = true;
+            d.approvalStatus = 'approved';
+            d.approvedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+            saveState();
+            showToast(`${d.company} bayi başvurusu onaylandı ve girişe açıldı.`);
+        }
+
+        function rejectPendingDealer(dealerId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const d = db.dealers.find(x => x.id === dealerId);
+            if (!d) return;
+            if (!confirm(`${d.company} bayi başvurusunu reddedip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            d.active = false;
+            d.approvalStatus = 'rejected';
+            pushToTrash('dealer', `[Reddedildi] ${d.company} (${d.username})`, `${d.vkn || ''} · Yetkili: ${d.contact || '—'} · ${d.phone || ''}`, d);
+            db.dealers = db.dealers.filter(x => x.id !== dealerId);
+            saveState();
+            showToast(`${d.company} başvurusu reddedildi ve Çöp Kutusuna taşındı.`);
+        }
+
+        function renderPendingDealerApprovals() {
+            ensureAccountSchemaDefaults();
+            const pending = db.dealers.filter(d => d.approvalStatus === 'pending');
+            const sideBadge = document.getElementById('adm-badge-pending-dealers');
+            const cntPill = document.getElementById('adm-pending-dealers-count');
+            const listEl = document.getElementById('adm-pending-dealers-list');
+
+            if (sideBadge) {
+                sideBadge.textContent = pending.length;
+                sideBadge.classList.toggle('hidden', pending.length === 0);
+            }
+            if (cntPill) cntPill.textContent = `${pending.length} Bekleyen`;
+            if (!listEl) return;
+
+            if (!pending.length) {
+                listEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-dashed border-slate-200 dark:border-cyber-800 text-center text-xs text-slate-400">Şu an yönetici onayı bekleyen yeni bayi başvurusu yok.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = pending.map(d => `
+                <div class="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/30 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black">ONAY BEKLİYOR</span>
+                                <strong class="text-sm text-slate-900 dark:text-white">${escapeAttr(d.company)}</strong>
+                            </div>
+                            <div class="font-mono text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+                                Kullanıcı: <strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(d.username)}</strong> · VKN: ${escapeAttr(d.vkn)}
+                            </div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                Yetkili: <strong>${escapeAttr(d.contact)}</strong> · ${escapeAttr(d.email || '—')} · ${escapeAttr(d.phone || '—')}
+                            </div>
+                            ${d.address ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Adres: ${escapeAttr(d.address)}</div>` : ''}
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0">${escapeAttr(d.appliedAt || 'Yeni')}</span>
+                    </div>
+                    <div class="pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-[10px] text-slate-500">Atanacak Kademe:</span>
+                            <select id="pend-tier-${escapeAttr(d.id)}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold text-xs">
+                                <option value="standard" selected>Standart Kurumsal</option>
+                                <option value="gold">Gold Partner</option>
+                                <option value="integrator">Sistem Entegratörü</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="approvePendingDealer('${escapeAttr(d.id)}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1 transition-colors">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Onayla &amp; Aktifleştir
+                            </button>
+                            <button type="button" onclick="rejectPendingDealer('${escapeAttr(d.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white border border-rose-500/30 font-bold text-xs flex items-center gap-1 transition-colors">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i> Reddet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            safeCreateIcons();
+        }
+
+        // renderAdminSettings'i onay bekleyenleri ayirip gosterecek sekilde genislet
+        const _prevRenderAdminSettingsForApproval = renderAdminSettings;
+        renderAdminSettings = function () {
+            _prevRenderAdminSettingsForApproval();
+            renderPendingDealerApprovals();
+            const listEl = document.getElementById('adm-dealers-list');
+            if (listEl) {
+                const approvedOrExisting = db.dealers.filter(d => d.approvalStatus !== 'pending');
+                listEl.innerHTML = approvedOrExisting.map(d => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border ${d.active === false ? 'border-rose-500/40 opacity-75' : 'border-slate-200 dark:border-cyber-800'} flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold truncate text-slate-900 dark:text-white">${escapeAttr(d.company)}</span>
+                                ${d.active === false ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono text-[9px] font-bold">PASİF</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[9px] font-bold">ONAYLI</span>'}
+                            </div>
+                            <div class="font-mono text-[10px] text-slate-500 truncate mt-0.5">
+                                Kullanıcı: <strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(d.username)}</strong> · ${escapeAttr(d.vkn)} · Yetkili: ${escapeAttr(d.contact || '—')}
+                            </div>
+                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openAdminDealerEditModal('${escapeAttr(d.id)}')" title="Bayi Bilgilerini, Kullanıcı Adını & Şifresini Düzenle" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 font-bold transition-colors flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
+                            </button>
+                            <button type="button" onclick="notifyDealerRegistrationChannelsById('${escapeAttr(d.id)}')" title="WhatsApp / E-posta İlet" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 transition-colors">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <select onchange="changeDealerTier('${escapeAttr(d.id)}', this.value)" aria-label="Bayi Kademesi" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold text-xs">
+                                <option value="standard" ${d.tier === 'standard' ? 'selected' : ''}>Standart</option>
+                                <option value="gold" ${d.tier === 'gold' ? 'selected' : ''}>Gold</option>
+                                <option value="integrator" ${d.tier === 'integrator' ? 'selected' : ''}>Entegratör</option>
+                            </select>
+                        </div>
+                    </div>
+                `).join('');
+                safeCreateIcons();
+            }
+        };
 
         let _ecorpBooted = false;
         function bootEcorpPortal() {

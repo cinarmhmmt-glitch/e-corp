@@ -1521,9 +1521,9 @@
                                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                                     AI Topoloji Mimarını Başlat
                                 </a>
-                                <a href="/magaza/" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl bg-slate-900 dark:bg-cyber-800 hover:bg-slate-800 dark:hover:bg-cyber-700 text-white font-bold text-xs sm:text-sm border border-slate-700 flex items-center gap-2 transition-all">
+                                <a href="/magaza/" class="px-4 py-3 rounded-xl bg-slate-900 dark:bg-cyber-800 hover:bg-slate-800 dark:hover:bg-cyber-700 text-white font-bold text-xs sm:text-sm border border-slate-700 flex items-center gap-2 transition-all">
                                     <i data-lucide="store" class="w-4 h-4 text-orange-400"></i>
-                                    Tüm Kategoriler Mağazası ↗
+                                    Tüm Kategoriler Mağazası →
                                 </a>
                                 <button type="button" onclick="openAuthModal('dealer')" id="hero-dealer-cta" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-cyber-950 hover:bg-slate-200 dark:hover:bg-cyber-800 text-slate-800 dark:text-white font-bold text-xs sm:text-sm border border-slate-200 dark:border-cyber-700 flex items-center gap-2 transition-all">
                                     <i data-lucide="key-round" class="w-4 h-4 text-cyan-500"></i>
@@ -1779,43 +1779,43 @@
 
             <!-- ÜRÜN KATALOĞU -->
             <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
-                    <div>
-                        <div class="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">Canlı ERP & Depo Envanteri</div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">Stoktan Teslim B2B Donanım Kataloğu</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                            <strong id="catalog-count" class="text-slate-900 dark:text-white">4</strong> yayındaki kurumsal SKU listeleniyor · Fiyatlar KDV hariçtir
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="inline-flex bg-slate-200/80 dark:bg-cyber-900 p-1 rounded-xl border border-slate-300/60 dark:border-cyber-700">
-                            <button onclick="setCatalogViewMode('grid')" id="view-btn-grid" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition-all">
-                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Vitrin Kart
-                            </button>
-                            <button onclick="setCatalogViewMode('table')" id="view-btn-table" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
-                                <i data-lucide="table-2" class="w-3.5 h-3.5"></i> B2B Hızlı Sipariş Tablosu
-                            </button>
-                        </div>
-
-                        <select id="brand-filter" aria-label="Markaya Göre Filtrele" onchange="renderStoreCatalog()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500">
-                            <option value="ALL">Tüm Markalar</option>
-                            <option value="NVIDIA">NVIDIA</option>
-                            <option value="Cisco">Cisco</option>
-                            <option value="Huawei">Huawei</option>
-                            <option value="Dell">Dell Technologies</option>
-                        </select>
-
-                        <select id="sort-filter" aria-label="Sıralama Ölçütü" onchange="renderStoreCatalog()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500">
-                            <option value="featured">Öne Çıkan Sıralama</option>
-                            <option value="price-asc">Fiyat: Artan</option>
-                            <option value="price-desc">Fiyat: Azalan</option>
-                            <option value="stock-desc">Stok: Yüksekten Düşüğe</option>
-                        </select>
-                    </div>
+                <div class="mb-4">
+                    <div class="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">Canlı ERP &amp; Depo Envanteri</div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">Stoktan Teslim B2B Donanım Kataloğu</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        <strong id="catalog-count" class="text-slate-900 dark:text-white">4</strong> yayındaki kurumsal SKU listeleniyor · Fiyatlar KDV hariçtir
+                    </p>
                 </div>
 
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4" id="catalog-pills"></div>
+                <!-- Donanım Türleri -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5" id="catalog-pills"></div>
+
+                <!-- Türlerin Altında, Sağ Üstte Kompakt Filtreleme Çubuğu -->
+                <div class="flex items-center justify-end gap-1.5 pb-3">
+                    <div class="inline-flex bg-slate-200/80 dark:bg-cyber-900 p-0.5 rounded-lg border border-slate-300/60 dark:border-cyber-700">
+                        <button type="button" onclick="setCatalogViewMode('grid')" id="view-btn-grid" class="px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 bg-cyan-500 text-slate-950 transition-all" title="Vitrin Kart Görünümü">
+                            <i data-lucide="layout-grid" class="w-3 h-3"></i> Kart
+                        </button>
+                        <button type="button" onclick="setCatalogViewMode('table')" id="view-btn-table" class="px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all" title="B2B Hızlı Sipariş Tablosu">
+                            <i data-lucide="table-2" class="w-3 h-3"></i> Tablo
+                        </button>
+                    </div>
+
+                    <select id="brand-filter" aria-label="Markaya Göre Filtrele" onchange="renderStoreCatalog()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="ALL">Tüm Markalar</option>
+                        <option value="NVIDIA">NVIDIA</option>
+                        <option value="Cisco">Cisco</option>
+                        <option value="Huawei">Huawei</option>
+                        <option value="Dell">Dell</option>
+                    </select>
+
+                    <select id="sort-filter" aria-label="Sıralama Ölçütü" onchange="renderStoreCatalog()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="featured">Öne Çıkan</option>
+                        <option value="price-asc">Fiyat: Artan</option>
+                        <option value="price-desc">Fiyat: Azalan</option>
+                        <option value="stock-desc">Stok: Çoktan Aza</option>
+                    </select>
+                </div>
 
                 <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
                         <article itemscope itemtype="https://schema.org/Product" class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 hover:border-cyan-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-cyan-500/5 group">
@@ -2325,7 +2325,7 @@
                         <span class="text-slate-700">|</span>
                         <a href="#catalog-section" class="hover:text-cyan-400 transition-colors">Donanım Kataloğu</a>
                         <span class="text-slate-700">|</span>
-                        <a href="/magaza/" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition-colors">Kategori Mağazası</a>
+                        <a href="/magaza/" class="hover:text-cyan-400 transition-colors">Kategori Mağazası</a>
                         <span class="text-slate-700">|</span>
                         <a href="/simulator/" class="hover:text-cyan-400 transition-colors">Cisco 3D Simülatör</a>
                         <span class="text-slate-700">|</span>
@@ -2409,6 +2409,7 @@
 
                     <button onclick="switchAdminTab('settings')" id="adm-nav-settings" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
                         <span class="flex items-center gap-3"><i data-lucide="sliders" class="w-4 h-4"></i> Kur, Bayi &amp; Bildirim</span>
+                        <span id="adm-badge-pending-dealers" class="hidden px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-black animate-pulse" title="Onay Bekleyen Bayi Başvurusu">0</span>
                     </button>
 
                     <button onclick="switchAdminTab('aicommand')" id="adm-nav-aicommand" class="adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent">
@@ -3064,6 +3065,20 @@
                                 </div>
                             </div>
 
+                            <div id="adm-pending-dealers-card" class="bg-white dark:bg-cyber-900 border-2 border-amber-500/40 rounded-3xl p-6 space-y-3.5 shadow-sm">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h2 class="font-black text-base text-slate-900 dark:text-white flex items-center gap-2">
+                                            <i data-lucide="user-check" class="w-4 h-4 text-amber-500"></i>
+                                            Onay Bekleyen B2B Bayi Başvuruları
+                                        </h2>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Yeni başvuran bayiler tüm kurumsal bilgilerini doldurur; siz onaylayana kadar giriş yapamazlar.</p>
+                                    </div>
+                                    <span id="adm-pending-dealers-count" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-black">0 Bekleyen</span>
+                                </div>
+                                <div id="adm-pending-dealers-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+                            </div>
+
                             <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-6 space-y-4 shadow-sm">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
@@ -3344,20 +3359,25 @@
                 </div>
 
                 <form id="dealer-register-form" onsubmit="submitDealerRegister(event)" class="hidden space-y-2.5 text-xs pt-2">
-                    <input type="text" id="dr-company" autocomplete="organization" aria-label="Resmi Firma Ünvanı" required placeholder="Resmi Firma Ünvanı" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                    <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] leading-snug">
+                        <strong>Onaylı B2B Bayi Başvurusu:</strong> Tüm kurumsal bilgilerin eksiksiz doldurulması zorunludur. Başvurunuz yönetici onayından sonra aktifleşir.
+                    </div>
+                    <input type="text" id="dr-company" autocomplete="organization" aria-label="Resmi Firma Ünvanı" required placeholder="Resmi Firma Ünvanı *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="dr-vkn" aria-label="Vergi Dairesi ve VKN" required placeholder="Vergi Dairesi / VKN" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
-                        <input type="text" id="dr-contact" autocomplete="name" aria-label="Yetkili Ad Soyad" required placeholder="Yetkili Ad Soyad" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
+                        <input type="text" id="dr-vkn" aria-label="Vergi Dairesi ve VKN" required placeholder="Vergi Dairesi / VKN *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <input type="text" id="dr-contact" autocomplete="name" aria-label="Yetkili Ad Soyad" required placeholder="Yetkili Ad Soyad *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="email" id="dr-email" autocomplete="email" aria-label="Kurumsal E-posta" placeholder="Kurumsal E-posta" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
-                        <input type="tel" id="dr-phone" autocomplete="tel" aria-label="Telefon Numarası" placeholder="Telefon / GSM" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <input type="email" id="dr-email" autocomplete="email" aria-label="Kurumsal E-posta" required placeholder="Kurumsal E-posta *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <input type="tel" id="dr-phone" autocomplete="tel" aria-label="Telefon Numarası" required placeholder="Telefon / GSM *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
                     </div>
+                    <input type="text" id="dr-address" autocomplete="street-address" aria-label="Fatura ve Sevkiyat Adresi" required placeholder="Açık Fatura &amp; Sevkiyat Adresi (İlçe / İl) *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="dr-user" autocomplete="username" minlength="3" aria-label="Yeni Bayi Kullanıcı Adı" required placeholder="Kullanıcı Adı" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
-                        <input type="password" id="dr-pass" autocomplete="new-password" minlength="6" aria-label="Yeni Bayi Parolası" required placeholder="Parola (en az 6 krk)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
+                        <input type="text" id="dr-user" autocomplete="username" minlength="3" aria-label="Yeni Bayi Kullanıcı Adı" required placeholder="Kullanıcı Adı *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <input type="password" id="dr-pass" autocomplete="new-password" minlength="6" aria-label="Yeni Bayi Parolası" required placeholder="Parola (en az 6 krk) *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     </div>
-                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Bayi Kaydını Tamamla &amp; Giriş Yap</button>
+                    <div id="dr-feedback" class="hidden p-2.5 rounded-xl font-semibold text-xs"></div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Bayi Başvurusunu Yönetici Onayına Gönder</button>
                 </form>
             </div>
 

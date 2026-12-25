@@ -941,8 +941,19 @@ export async function onRequest(context) {
         if (String(r.username).toLowerCase() === u) return true;
         try { return String(JSON.parse(r.payload || '{}').email || '').toLowerCase() === u; } catch (e) { return false; }
       });
-      if (!row || Number(row.active) === 0) {
-        return jsonResp({ ok: false, d1Bound: true, error: row && Number(row.active) === 0 ? 'Bu bayi hesabı pasif durumdadır.' : 'Bayi kullanıcı adı veya parola hatalı.' }, 401);
+      if (!row) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Bayi kullanıcı adı veya parola hatalı.' }, 401);
+      }
+      if (Number(row.active) === 0) {
+        let approvalStatus = '';
+        try { approvalStatus = JSON.parse(row.payload || '{}').approvalStatus || ''; } catch (e) {}
+        if (approvalStatus === 'pending') {
+          return jsonResp({ ok: false, d1Bound: true, error: 'Bayi başvurunuz henüz yönetici onayında bekliyor. Onaylandıktan sonra giriş yapabilirsiniz.' }, 403);
+        }
+        if (approvalStatus === 'rejected') {
+          return jsonResp({ ok: false, d1Bound: true, error: 'Bayi başvurunuz reddedilmiştir. Detaylı bilgi için kurumsal satış masamızla iletişime geçebilirsiniz.' }, 403);
+        }
+        return jsonResp({ ok: false, d1Bound: true, error: 'Bu bayi hesabı pasif durumdadır.' }, 403);
       }
       if (!timingSafeEqualStr(await hashDealerPassword(p), String(row.pass_hash || ''))) {
         return jsonResp({ ok: false, d1Bound: true, error: 'Bayi kullanıcı adı veya parola hatalı.' }, 401);
@@ -976,23 +987,53 @@ export async function onRequest(context) {
       const company = String(body.company || '').trim();
       const vkn = String(body.vkn || '').trim();
       const contact = String(body.contact || '').trim();
-      if (username.length < 3 || password.length < 6 || !company || !vkn || !contact) {
-        return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen tüm zorunlu alanları ve en az 6 karakterli parolanızı girin.' }, 400);
+      const email = String(body.email || '').trim();
+      const phone = String(body.phone || '').trim();
+      const address = String(body.address || '').trim();
+      if (username.length < 3 || password.length < 6 || !company || !vkn || !contact || !email || !phone || !address) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen firma ünvanı, VKN, yetkili, e-posta, telefon, adres ve en az 6 karakterli parola dahil tüm alanları eksiksiz doldurun.' }, 400);
       }
       const existing = await d1.prepare(`SELECT id FROM dealers WHERE LOWER(username) = ?`).bind(username).first();
       if (existing) return jsonResp({ ok: false, d1Bound: true, error: 'Bu kullanıcı adı zaten kayıtlı.' }, 409);
 
-      const now = Date.now(), dealerId = 'd' + now, passHash = await hashDealerPassword(password), dealerToken = generateTokenHex();
-      const dealerPayload = { id: dealerId, username, company, vkn, contact, email: String(body.email || '').trim(), phone: String(body.phone || '').trim(), address: '', tier: 'standard', active: true };
-      const notifPayload = { id: now, icon: 'building-2', color: 'text-emerald-400', title: `Yeni B2B Bayi Başvurusu: ${company}`, desc: `${vkn} · Yetkili: ${contact}`, time: 'Az önce', tab: 'settings' };
+      const now = Date.now(), dealerId = 'd' + now, passHash = await hashDealerPassword(password);
+      const appliedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+      const dealerPayload = {
+        id: dealerId,
+        username,
+        company,
+        vkn,
+        contact,
+        email,
+        phone,
+        address,
+        tier: 'standard',
+        active: false,
+        approvalStatus: 'pending',
+        appliedAt
+      };
+      const notifPayload = {
+        id: now,
+        icon: 'user-check',
+        color: 'text-amber-400',
+        title: `Onay Bekleyen Bayi Başvurusu: ${company}`,
+        desc: `${vkn} · Yetkili: ${contact} · ${phone}`,
+        time: 'Az önce',
+        tab: 'settings'
+      };
       await d1.batch([
-        d1.prepare(`INSERT INTO dealers (id, username, tier, active, pass_hash, sort_idx, payload, updated_at) VALUES (?, ?, 'standard', 1, ?, 0, ?, ?)`).bind(dealerId, username, passHash, JSON.stringify(dealerPayload), now),
+        d1.prepare(`INSERT INTO dealers (id, username, tier, active, pass_hash, sort_idx, payload, updated_at) VALUES (?, ?, 'standard', 0, ?, 0, ?, ?)`).bind(dealerId, username, passHash, JSON.stringify(dealerPayload), now),
         d1.prepare(`INSERT INTO notifications (id, created_at, sort_idx, payload) VALUES (?, ?, 0, ?)`).bind(now, now, JSON.stringify(notifPayload)),
-        d1.prepare(`INSERT INTO dealer_sessions (token, dealer_id, created_at, expires_at) VALUES (?, ?, ?, ?)`).bind(dealerToken, dealerId, now, now + DEALER_MAX_SESSION_MS),
         d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
       ]);
-      const dRow = await d1.prepare(`SELECT id, username, tier, active, pass_hash, payload FROM dealers WHERE id = ?`).bind(dealerId).first();
-      return jsonResp({ ok: true, d1Bound: true, dealerToken, dealer: dealerPayload, state: await buildScopedState(d1, 'dealer', dRow), version: now });
+      return jsonResp({
+        ok: true,
+        d1Bound: true,
+        pendingApproval: true,
+        dealer: dealerPayload,
+        message: 'Kurumsal bayi başvurunuz alındı ve yönetici onayına gönderildi. Onaylandıktan sonra giriş yapabilirsiniz.',
+        version: now
+      });
     }
 
     if (subPath === 'dealer/profile' && method === 'PUT') {
