@@ -1128,12 +1128,47 @@
             if (sortVal === 'price-desc') list.sort((a, b) => b.priceUSD - a.priceUSD);
             if (sortVal === 'stock-desc') list.sort((a, b) => b.stock - a.stock);
 
-            document.getElementById('catalog-count').textContent = list.length;
-            const grid = document.getElementById('products-grid'), tableWrap = document.getElementById('products-b2b-table-wrap'), empty = document.getElementById('empty-state');
-            if (list.length === 0) { grid.classList.add('hidden'); tableWrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
-            empty.classList.add('hidden');
+            const HOME_PREVIEW_LIMIT = 4;
+            const totalMatchedCount = list.length;
+            const totalActiveCatalog = db.inventory.filter(p => p.active).length;
+            const isHomePreviewLimited = !q && totalMatchedCount > HOME_PREVIEW_LIMIT;
+            const displayList = isHomePreviewLimited ? list.slice(0, HOME_PREVIEW_LIMIT) : list;
 
-            const useGroupedView = (storeCategory === 'Tümü' && !q && sortVal === 'featured');
+            document.getElementById('catalog-count').textContent = isHomePreviewLimited
+                ? `${displayList.length} / ${totalMatchedCount}`
+                : String(totalMatchedCount);
+
+            const grid = document.getElementById('products-grid'), tableWrap = document.getElementById('products-b2b-table-wrap'), empty = document.getElementById('empty-state');
+            const moreCta = document.getElementById('home-more-products-cta');
+            if (totalMatchedCount === 0) {
+                grid.classList.add('hidden'); tableWrap.classList.add('hidden'); empty.classList.remove('hidden');
+                if (moreCta) moreCta.classList.add('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            if (moreCta) {
+                moreCta.classList.remove('hidden');
+                const catMap = { 'Switch': 'switch', 'Server': 'server', 'Router': 'router', 'AP': 'wireless', 'Güvenlik': 'security', 'SFP': 'sfp', 'DAC Kablo': 'accessory', 'Aksesuar': 'accessory' };
+                const targetSlug = catMap[storeCategory] || 'all';
+                const targetUrl = targetSlug === 'all' ? '/magaza/' : `/magaza/?kategori=${encodeURIComponent(targetSlug)}`;
+                const linkEl = document.getElementById('home-more-products-link');
+                const txtEl = document.getElementById('home-more-products-text');
+                const btnLbl = document.getElementById('home-more-products-btn-label');
+                if (linkEl) linkEl.setAttribute('href', targetUrl);
+                if (txtEl) {
+                    txtEl.textContent = isHomePreviewLimited
+                        ? `${storeCategory} kategorisinden öne çıkan ${displayList.length} ürün gösteriliyor. Toplam ${totalMatchedCount} ${storeCategory} ve ${totalActiveCatalog} stoklu donanım için mağazaya geçin.`
+                        : `Tüm ${totalActiveCatalog} kurumsal donanım, teknik tablo, fiyat sıralama ve seri filtreleri için mağazaya geçin.`;
+                }
+                if (btnLbl) {
+                    btnLbl.textContent = isHomePreviewLimited
+                        ? `Tüm ${storeCategory} Ürünlerini Mağazada Gör (${totalMatchedCount}) →`
+                        : `Tüm Ürünleri Mağazada Gör (${totalActiveCatalog} SKU) →`;
+                }
+            }
+
+            list = displayList;
+            const useGroupedView = false;
 
             if (catalogViewMode === 'grid') {
                 tableWrap.classList.add('hidden'); grid.classList.remove('hidden');

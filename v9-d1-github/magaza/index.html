@@ -19,7 +19,7 @@
             } catch (e) {}
         })();
     </script>
-    <title>e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Katalog</title>
+    <title id="mg-page-title">e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Fiyat Listesi</title>
     <meta name="description" content="Cisco, NVIDIA, Huawei ve Dell kurumsal ağ, switch, router, kablosuz Wi-Fi 7, güvenlik duvarı, AI veri merkezi sunucuları, SFP optik modül ve aksesuar B2B kategori mağazası.">
     <meta name="keywords" content="kurumsal switch mağazası, Cisco Catalyst fiyat listesi, NVIDIA AI sunucu, Wi-Fi 7 access point, 10G SFP+ modül, 100G QSFP28, B2B donanım kataloğu">
     <meta name="author" content="E-Corptech Teknoloji A.Ş.">
@@ -38,8 +38,8 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="tr_TR">
     <meta property="og:site_name" content="e-corptech">
-    <meta property="og:title" content="e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Katalog">
-    <meta property="og:description" content="Cisco Catalyst &amp; Nexus Switch, NVIDIA AI Sunucu, Wi-Fi 7, NGFW Güvenlik ve SFP+ Optik Modüllerde canlı B2B stok ve partner iskontosu.">
+    <meta property="og:title" content="e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Fiyat Listesi">
+    <meta property="og:description" content="Cisco Catalyst &amp; Nexus Switch, NVIDIA AI Sunucu, Wi-Fi 7, NGFW Güvenlik ve SFP+ Optik Modüllerde canlı B2B stok, teknik tablo ve partner iskontosu.">
     <meta property="og:url" content="https://e-corptech.com/magaza/">
     <meta property="og:image" content="https://e-corptech.com/assets/og-banner.png">
     <meta property="og:image:width" content="1200">
@@ -49,7 +49,6 @@
     <meta name="twitter:title" content="e-corptech | Kurumsal Donanım Kategori Mağazası">
     <meta name="twitter:description" content="Kurumsal ağ ve AI veri merkezi donanımlarında canlı B2B stok ve bayi iskontosu.">
     <meta name="twitter:image" content="https://e-corptech.com/assets/og-banner.png">
-    <meta name="twitter:image:alt" content="e-corptech Kurumsal Donanım Kategori Mağazası">
 
     <script type="application/ld+json">
     {
@@ -70,6 +69,7 @@
       }
     }
     </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,33 +96,38 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
-        .mega-shadow { box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.08); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .facet-scroll::-webkit-scrollbar { width: 5px; }
+        .facet-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
     </style>
 </head>
-<body class="bg-[#F4F5F7] dark:bg-cyber-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+<body class="bg-[#F6F7F9] dark:bg-cyber-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
     <!-- Üst Bilgi Barı -->
     <div class="bg-slate-900 dark:bg-cyber-900 text-slate-300 text-xs border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 font-mono">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 font-mono overflow-x-auto no-scrollbar whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
                 <span class="text-cyan-400 font-bold">TCMB EFEKTİF KUR:</span>
                 <span id="mg-top-usd" class="text-white font-semibold">1 USD = 51,32 ₺</span>
                 <span class="text-slate-600">|</span>
                 <span id="mg-top-eur" class="text-white font-semibold">1 EUR = 55,03 ₺</span>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2 shrink-0">
                 <a href="tel:+905531767427" class="hidden md:inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-emerald-400">
                     <i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i> +905531767427
-                </a>
-                <a href="mailto:Cinar.solutions@gmail.com" class="hidden lg:inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-cyan-400">
-                    <i data-lucide="mail" class="w-3 h-3 text-cyan-400"></i> Cinar.solutions@gmail.com
                 </a>
                 <a href="/simulator/" class="px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono font-bold text-[11px] hover:bg-cyan-500 hover:text-slate-950 transition-colors">
                     Cisco 3D Stüdyo
                 </a>
-                <button type="button" onclick="toggleStoreTheme()" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono text-[11px]">
-                    Tema Değiştir
+                <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 font-mono text-[10px]">
+                    <button type="button" id="mg-curr-usd" onclick="setStoreCurrency('USD')" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">USD</button>
+                    <button type="button" id="mg-curr-try" onclick="setStoreCurrency('TRY')" class="px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold">TL</button>
+                </div>
+                <button type="button" onclick="toggleStoreTheme()" aria-label="Temayı Değiştir" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono text-[11px]">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-cyan-400"></i>
+                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-amber-400"></i>
                 </button>
             </div>
         </div>
@@ -130,304 +135,251 @@
 
     <!-- Mağaza Üst Navigasyon -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-cyber-900/95 backdrop-blur-md border-b border-slate-200 dark:border-cyber-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <a href="/" class="flex items-center gap-2.5 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 p-[1px]">
-                        <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center text-cyan-400">
-                            <i data-lucide="cpu" class="w-5 h-5"></i>
-                        </div>
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 p-[1px]">
+                    <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center text-cyan-400">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white leading-none">e-corp<span class="text-cyan-500">tech</span></span>
-                            <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 rounded">MAĞAZA KATALOĞU</span>
-                        </div>
-                        <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">Kurumsal Ürün Grupları &amp; B2B Envanter</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white leading-none">e-corp<span class="text-cyan-500">tech</span></span>
+                        <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 rounded">MAĞAZA</span>
                     </div>
-                </a>
-            </div>
+                    <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">Kurumsal B2B Donanım &amp; Fiyat Listesi</span>
+                </div>
+            </a>
 
-            <div class="flex-1 max-w-2xl">
+            <div class="flex-1 max-w-2xl min-w-[220px]">
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="search" id="mg-search" oninput="handleStorefrontSearch(this.value)" placeholder="Bu mağazada SKU, seri veya teknoloji ara..."
-                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs sm:text-sm focus:outline-none focus:border-orange-500">
+                    <input type="search" id="mg-search" oninput="handleStorefrontSearch(this.value)" placeholder="SKU, model kodu, seri, PoE veya port ara... (Örn: C9300, 48P, SFP, Wi-Fi 7)"
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <a href="/" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-orange-500 text-white dark:text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="/?openCart=1" class="relative px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-slate-800 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-extrabold text-xs flex items-center gap-2 transition-colors">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Sepet &amp; Proforma</span>
+                    <span id="mg-cart-badge" class="px-1.5 py-0.5 rounded-md bg-cyan-500 dark:bg-slate-950 text-slate-950 dark:text-cyan-400 font-mono text-[10px] font-black">0</span>
+                </a>
+                <a href="/" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-slate-100 dark:bg-cyber-800 hover:bg-slate-200 dark:hover:bg-cyber-700 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs items-center gap-1.5">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                    Ana Portala Dön
+                    Portal
                 </a>
             </div>
         </div>
+
+        <!-- Yatay Kategori Sekme Şeridi -->
+        <nav aria-label="Mağaza Kategorileri" class="border-t border-slate-200/80 dark:border-cyber-800 bg-slate-50/80 dark:bg-cyber-950/70">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2" id="mg-cat-tabs"></div>
+        </nav>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
-        <!-- 2. Resimdeki Kurumsal Kategori Mağaza Vitrini (Sol Menü + Orta Alt Seriler + Sağ İllüstrasyon Kartı) -->
-        <section class="bg-white dark:bg-cyber-900 rounded-[28px] border border-slate-200/90 dark:border-cyber-800 mega-shadow overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[470px]">
-                <!-- Sol Kategori Menüsü -->
-                <aside class="lg:col-span-4 bg-[#F8F9FA] dark:bg-cyber-950/80 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-cyber-800 p-3 sm:p-4 flex flex-col justify-between">
-                    <div id="mg-left-menu" class="space-y-1"></div>
-                </aside>
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Breadcrumb + Kategori Başlığı + Özet Rozeti -->
+        <section class="space-y-2">
+            <nav aria-label="İçerik Haritası" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <a href="/" class="hover:text-cyan-500 inline-flex items-center gap-1"><i data-lucide="home" class="w-3.5 h-3.5"></i> Ana Sayfa</a>
+                <span>›</span>
+                <button type="button" onclick="selectCategoryGroup('all')" class="hover:text-cyan-500">Mağaza</button>
+                <span>›</span>
+                <span id="mg-bc-current" class="font-semibold text-slate-800 dark:text-slate-200">Switch</span>
+            </nav>
 
-                <!-- Orta Alt Kategori Serileri + Sağ İllüstrasyon Vitrini -->
-                <div class="lg:col-span-8 p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                    <div class="md:col-span-6 space-y-5">
-                        <div id="mg-series-heading" class="text-sm font-medium text-slate-400 dark:text-slate-400">Switch serileri</div>
-                        <ul id="mg-subseries-list" class="space-y-4 text-base sm:text-[17px] text-slate-700 dark:text-slate-200 font-normal"></ul>
-                        <div class="pt-3">
-                            <button type="button" id="mg-view-all-link" onclick="scrollToStoreProducts()" class="inline-flex items-center gap-2 text-[#F97316] hover:text-orange-600 font-bold text-base sm:text-[17px] group">
-                                <span id="mg-view-all-text">Tüm Switch ürünleri</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <h1 id="mg-list-title" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">Kurumsal Switch Fiyatları</h1>
+                    <div class="flex flex-wrap items-center gap-2.5 mt-1.5">
+                        <p id="mg-list-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Cisco Catalyst 9200, 9300, 9500, Nexus 100G, Huawei CloudEngine ve endüstriyel IE modelleri; PoE+, UPOE ve 10G/25G/100G uplink seçenekleriyle.</p>
+                        <span id="mg-summary-pill" class="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-cyber-800 text-slate-800 dark:text-slate-200 font-mono text-[11px] font-bold whitespace-nowrap">0 ürün · 0 stokta hazır</span>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMobileFilters()" class="lg:hidden px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold text-xs inline-flex items-center gap-2 self-start">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-500"></i> Filtreler (<span id="mg-mobile-filter-cnt">0</span>)
+                </button>
+            </div>
+        </section>
+
+        <!-- Ana 2 Sütunlu Mağaza Gövdesi: Sol Fasetli Filtreler + Sağ Ürün Listeleme -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- SOL FASETLİ FİLTRE PANELİ -->
+            <aside id="mg-filter-sidebar" class="hidden lg:block lg:col-span-3 xl:col-span-3 bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyber-800 rounded-3xl p-5 space-y-5 shadow-sm lg:sticky lg:top-32">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-cyber-800 pb-3">
+                    <span class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="filter" class="w-4 h-4 text-cyan-500"></i>
+                        Teknik Filtreler
+                    </span>
+                    <button type="button" onclick="resetAllFilters()" class="text-[11px] font-mono font-bold text-rose-500 hover:underline">Sıfırla</button>
+                </div>
+
+                <!-- 1. Seri Filtresi (Arama + Checkbox + Sayaç) -->
+                <div class="space-y-2.5">
+                    <div class="font-bold text-xs text-slate-900 dark:text-white">Seri</div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="mg-series-search" oninput="renderSeriesFacet()" placeholder="Seri ara..."
+                            class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div id="mg-series-list" class="space-y-1.5 max-h-64 overflow-y-auto facet-scroll pr-1 text-xs"></div>
+                </div>
+
+                <!-- 2. Stok Durumu -->
+                <div class="pt-4 border-t border-slate-100 dark:border-cyber-800 space-y-2.5">
+                    <div class="font-bold text-xs text-slate-900 dark:text-white">Stok durumu</div>
+                    <div class="space-y-1.5 text-xs">
+                        <label class="flex items-center justify-between gap-2 cursor-pointer py-1 hover:text-cyan-600 dark:hover:text-cyan-400">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="mg-stock-filter" value="all" onchange="setStockFilter('all')" class="accent-slate-900 dark:accent-cyan-500">
+                                <span>Tümü</span>
+                            </span>
+                            <span id="cnt-stock-all" class="font-mono text-[11px] text-slate-400">0</span>
+                        </label>
+                        <label class="flex items-center justify-between gap-2 cursor-pointer py-1 hover:text-cyan-600 dark:hover:text-cyan-400">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="mg-stock-filter" value="instock" checked onchange="setStockFilter('instock')" class="accent-slate-900 dark:accent-cyan-500">
+                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Stoktakiler</span>
+                            </span>
+                            <span id="cnt-stock-in" class="font-mono text-[11px] text-slate-400">0</span>
+                        </label>
+                        <label class="flex items-center justify-between gap-2 cursor-pointer py-1 hover:text-cyan-600 dark:hover:text-cyan-400">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="mg-stock-filter" value="critical" onchange="setStockFilter('critical')" class="accent-slate-900 dark:accent-cyan-500">
+                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Kritik Stok (Son 1-5)</span>
+                            </span>
+                            <span id="cnt-stock-crit" class="font-mono text-[11px] text-slate-400">0</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Marka Filtresi -->
+                <div class="pt-4 border-t border-slate-100 dark:border-cyber-800 space-y-2.5">
+                    <div class="font-bold text-xs text-slate-900 dark:text-white">Marka</div>
+                    <div id="mg-brand-list" class="space-y-1.5 text-xs"></div>
+                </div>
+
+                <!-- 4. Fiyat Aralığı (USD) -->
+                <div class="pt-4 border-t border-slate-100 dark:border-cyber-800 space-y-2.5">
+                    <div class="font-bold text-xs text-slate-900 dark:text-white">Fiyat Aralığı (USD)</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="mg-price-min" min="0" placeholder="Min $" oninput="handlePriceRangeChange()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-xs">
+                        <input type="number" id="mg-price-max" min="0" placeholder="Max $" oninput="handlePriceRangeChange()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-xs">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                        <button type="button" onclick="applyQuickPriceRange(0, 1000)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-950 hover:bg-cyan-500/15 border border-slate-200 dark:border-cyber-800">&lt; $1.000</button>
+                        <button type="button" onclick="applyQuickPriceRange(1000, 5000)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-950 hover:bg-cyan-500/15 border border-slate-200 dark:border-cyber-800">$1K – $5K</button>
+                        <button type="button" onclick="applyQuickPriceRange(5000, 0)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-950 hover:bg-cyan-500/15 border border-slate-200 dark:border-cyber-800">$5.000+</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- SAĞ ÜRÜN GÖSTERİM ALANI -->
+            <section class="lg:col-span-9 xl:col-span-9 space-y-4 min-w-0">
+                <!-- Üst Araç Çubuğu: Aktif Filtre Çipleri + Kart/Tablo/Liste Seçici + Sıralama -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div id="mg-active-chips" class="flex flex-wrap items-center gap-2"></div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <!-- Görünüm Seçici: Kart / Tablo / Liste -->
+                        <div class="inline-flex items-center bg-white dark:bg-cyber-900 p-1 rounded-xl border border-slate-200 dark:border-cyber-700 shadow-sm text-xs font-bold">
+                            <button type="button" id="vbtn-grid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Kart
+                            </button>
+                            <button type="button" id="vbtn-table" onclick="setViewMode('table')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 transition-all">
+                                <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Tablo
+                            </button>
+                            <button type="button" id="vbtn-list" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 transition-all">
+                                <i data-lucide="list" class="w-3.5 h-3.5"></i> Liste
                             </button>
                         </div>
-                    </div>
 
-                    <div class="md:col-span-6">
-                        <div class="rounded-3xl bg-[#F3F4F6] dark:bg-cyber-950 border border-slate-200/60 dark:border-cyber-800 p-7 sm:p-8 flex flex-col items-center justify-center text-center min-h-[330px]">
-                            <div id="mg-artwork-stage" class="w-full max-w-[250px] h-40 flex items-center justify-center mb-5"></div>
-                            <p id="mg-artwork-caption" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs"></p>
+                        <!-- Sıralama -->
+                        <div class="flex items-center gap-2 text-xs">
+                            <label for="mg-sort" class="text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Sırala</label>
+                            <select id="mg-sort" onchange="renderCatalog()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-semibold text-slate-800 dark:text-slate-100 shadow-sm focus:outline-none focus:border-cyan-500">
+                                <option value="recommended">Önerilen</option>
+                                <option value="price-asc">Fiyat: Artan (En Ucuz)</option>
+                                <option value="price-desc">Fiyat: Azalan (En Pahalı)</option>
+                                <option value="stock-desc">Stok: Çoktan Aza</option>
+                                <option value="discount-desc">GPL İndirim Oranı</option>
+                                <option value="sku-asc">Model / SKU (A-Z)</option>
+                            </select>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- Seçili Kategoriye Ait Stoklu Ürünler Listesi -->
-        <section id="mg-products-anchor" class="space-y-4">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <span id="mg-list-eyebrow" class="text-xs font-mono font-bold uppercase text-orange-600 dark:text-orange-400">SEÇİLİ MAĞAZA KATEGORİSİ</span>
-                    <h1 id="mg-list-title" class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">Switch Donanımları</h1>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-mono">
-                    <button type="button" onclick="selectAllProductsFilter()" id="mg-show-all-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold hover:border-orange-500 transition-colors">
-                        Tüm Envanteri Listele
-                    </button>
-                    <span id="mg-result-count" class="px-3 py-2 rounded-xl bg-slate-900 text-cyan-400 font-bold">0 SKU</span>
-                </div>
-            </div>
+                <!-- Ürün Gösterim Konteyneri (Tablo / Kart / Liste dinamik basılır) -->
+                <div id="mg-catalog-stage"></div>
 
-            <div id="mg-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-            <noscript>
-                <div class="p-6 bg-white text-slate-900 rounded-2xl border border-slate-200 mt-4 text-sm">
-                    <strong>e-corptech B2B Kategori Mağazası:</strong> Switch, Router, Wi-Fi 7 Kablosuz Ağ, NGFW Siber Güvenlik, AI Data Center Sunucuları, 10G/25G/100G SFP Optik Modüller ve Yedek Güç/Stack Aksesuarları stoktan teslim sunulmaktadır.
-                </div>
-            </noscript>
-        </section>
+                <noscript>
+                    <div class="p-6 bg-white text-slate-900 rounded-2xl border border-slate-200 mt-4 text-sm">
+                        <strong>e-corptech B2B Kategori Mağazası:</strong> Switch, Router, Wi-Fi 7 Kablosuz Ağ, NGFW Siber Güvenlik, AI Data Center Sunucuları, 10G/25G/100G SFP Optik Modüller ve Yedek Güç/Stack Aksesuarları stoktan teslim sunulmaktadır.
+                    </div>
+                </noscript>
+            </section>
+        </div>
     </main>
 
-    <footer class="bg-white dark:bg-cyber-900 border-t border-slate-200 dark:border-cyber-800 py-7 mt-10 text-xs text-slate-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+    <!-- Alt Karşılaştırma Çubuğu -->
+    <div id="mg-compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white border border-cyan-500/40 rounded-2xl px-4 py-2.5 shadow-2xl items-center gap-3 max-w-[92vw]">
+        <span class="font-mono text-xs font-bold text-cyan-400 shrink-0">KARŞILAŞTIR (<span id="mg-cmp-cnt">0</span>/4):</span>
+        <div id="mg-cmp-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <button type="button" onclick="openCompareModal()" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0">Matrisi Aç</button>
+        <button type="button" onclick="clearCompareList()" class="text-xs text-slate-400 hover:text-white shrink-0">Temizle</button>
+    </div>
+
+    <!-- Yan Yana Teknik Karşılaştırma Modalı -->
+    <div id="mg-compare-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-cyber-800 flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4 text-cyan-500"></i>
+                    Yan Yana Teknik Donanım Karşılaştırması
+                </h3>
+                <button type="button" onclick="closeCompareModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="mg-compare-body" class="p-6 overflow-auto flex-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Toast Bildirimi -->
+    <div id="mg-toast" class="fixed bottom-5 left-5 z-[70] bg-slate-900 text-white border border-cyan-500/50 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="mg-toast-msg">Sepete eklendi</span>
+    </div>
+
+    <footer class="bg-white dark:bg-cyber-900 border-t border-slate-200 dark:border-cyber-800 py-7 mt-12 text-xs text-slate-500">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <span class="font-bold text-slate-800 dark:text-white">&copy; 2026 E-Corptech Teknoloji A.Ş.</span>
                 <span class="mx-2 text-slate-300 dark:text-slate-700">|</span>
                 <a href="tel:+905531767427" class="font-mono hover:text-emerald-500">+905531767427</a>
                 <span class="mx-2 text-slate-300 dark:text-slate-700">|</span>
-                <a href="mailto:Cinar.solutions@gmail.com" class="font-mono hover:text-orange-500">Cinar.solutions@gmail.com</a>
+                <a href="mailto:Cinar.solutions@gmail.com" class="font-mono hover:text-cyan-500">Cinar.solutions@gmail.com</a>
             </div>
             <div class="flex items-center gap-4">
-                <a href="/" class="hover:text-orange-500 font-semibold">AI Topoloji Mimarı v2</a>
+                <a href="/" class="hover:text-cyan-500 font-semibold">AI Topoloji Mimarı v2</a>
                 <a href="/simulator/" class="hover:text-cyan-500 font-semibold">Cisco 3D Stüdyo</a>
             </div>
         </div>
     </footer>
 
-    <!-- Floating WhatsApp Plugin -->
-    <a href="https://wa.me/905531767427?text=Merhaba%2C%20e-corptech%20Kategori%20Ma%C4%9Fazas%C4%B1ndan%20fiyat%20ve%20stok%20bilgisi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Canlı Destek"
-       class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.03]">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-slate-950"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.486 2 2 6.486 2 12c0 1.822.494 3.53 1.352 5.004L2 22l5.132-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2z"/></svg>
-        <span>WhatsApp Destek</span>
-    </a>
-
     <script>
         const STORAGE_KEY = 'ecorptech_unified_b2b_v2';
+        const SHARED_CART_KEY = 'ecorp_shared_cart_v1';
 
-        const STORE_GROUPS = [
-            {
-                key: 'switch',
-                label: 'Switch',
-                icon: 'arrow-left-right',
-                invCats: ['Switch'],
-                seriesHeading: 'Switch serileri',
-                subItems: [
-                    { title: 'Catalyst 9200 & 9300 Kampüs PoE+', filterKw: 'C9' },
-                    { title: 'Nexus 9000 40/100G Spine-Leaf', filterKw: 'N9K' },
-                    { title: 'CloudEngine Veri Merkezi ToR', filterKw: 'CE68' },
-                    { title: 'Layer 3 Yığınlanabilir (StackWise)', filterKw: 'Stack' }
-                ],
-                caption: 'Catalyst kampüs PoE+ anahtarlar, 100G Spine-Leaf ve veri merkezi switch çözümleri',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="102" rx="96" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <polygon points="38,44 62,28 198,28 222,44" fill="#CBD5E1"/>
-                        <rect x="38" y="44" width="184" height="36" rx="4" fill="#1E293B"/>
-                        <rect x="46" y="51" width="112" height="22" rx="2" fill="#0F172A"/>
-                        <g fill="#38BDF8">
-                            <rect x="52" y="55" width="7" height="5" rx="1"/><rect x="63" y="55" width="7" height="5" rx="1"/><rect x="74" y="55" width="7" height="5" rx="1"/><rect x="85" y="55" width="7" height="5" rx="1"/><rect x="96" y="55" width="7" height="5" rx="1"/><rect x="107" y="55" width="7" height="5" rx="1"/><rect x="118" y="55" width="7" height="5" rx="1"/><rect x="129" y="55" width="7" height="5" rx="1"/>
-                            <rect x="52" y="64" width="7" height="5" rx="1"/><rect x="63" y="64" width="7" height="5" rx="1"/><rect x="74" y="64" width="7" height="5" rx="1"/><rect x="85" y="64" width="7" height="5" rx="1"/><rect x="96" y="64" width="7" height="5" rx="1"/><rect x="107" y="64" width="7" height="5" rx="1"/><rect x="118" y="64" width="7" height="5" rx="1"/><rect x="129" y="64" width="7" height="5" rx="1"/>
-                        </g>
-                        <g fill="#F97316">
-                            <rect x="168" y="54" width="11" height="16" rx="2"/><rect x="184" y="54" width="11" height="16" rx="2"/><rect x="200" y="54" width="11" height="16" rx="2"/>
-                        </g>
-                        <circle cx="43" cy="52" r="2" fill="#34D399"/>
-                      </svg>`
-            },
-            {
-                key: 'router',
-                label: 'Router',
-                icon: 'router',
-                invCats: ['Router'],
-                seriesHeading: 'Router serileri',
-                subItems: [
-                    { title: 'Catalyst 8300 & 8200 SD-WAN Edge', filterKw: 'C8300' },
-                    { title: '10G SFP+ Kurumsal WAN Yönlendiriciler', filterKw: '10G' },
-                    { title: 'Donanım Tabanlı IPsec Kriptolama', filterKw: 'IPsec' },
-                    { title: 'Şube & Genel Merkez Sınır Yönlendirme', filterKw: '' }
-                ],
-                caption: 'SD-WAN Edge yönlendiriciler, yüksek hızlı IPsec tünel ve yedekli WAN mimarileri',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="102" rx="92" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <polygon points="44,48 68,32 192,32 216,48" fill="#CBD5E1"/>
-                        <rect x="44" y="48" width="172" height="34" rx="5" fill="#334155"/>
-                        <rect x="56" y="56" width="56" height="18" rx="3" fill="#0F172A"/>
-                        <circle cx="136" cy="65" r="5" fill="#38BDF8"/><circle cx="152" cy="65" r="5" fill="#34D399"/><circle cx="168" cy="65" r="5" fill="#F97316"/>
-                        <rect x="184" y="56" width="20" height="18" rx="2" fill="#0F172A"/>
-                      </svg>`
-            },
-            {
-                key: 'wireless',
-                label: 'Kablosuz',
-                icon: 'wifi',
-                invCats: ['AP'],
-                seriesHeading: 'Kablosuz ağ serileri',
-                subItems: [
-                    { title: 'Cisco Catalyst Wi-Fi 7 (802.11be) 6GHz', filterKw: 'CW9176' },
-                    { title: 'Huawei AirEngine Wi-Fi 7 Akıllı Anten', filterKw: 'AE8771' },
-                    { title: '10G mGig UPOE Yüksek Yoğunluklu AP', filterKw: '10G' },
-                    { title: 'Kampüs & Konferans Salonu Hücreleri', filterKw: '' }
-                ],
-                caption: 'Wi-Fi 7 (802.11be) 6 GHz Tri-Band erişim noktaları ve 10G Multigigabit kampüs kapsama',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="102" rx="80" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <rect x="74" y="42" width="112" height="44" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
-                        <circle cx="130" cy="64" r="7" fill="#38BDF8"/>
-                        <path d="M108 30 A32 32 0 0 1 152 30" fill="none" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
-                        <path d="M96 20 A48 48 0 0 1 164 20" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-                      </svg>`
-            },
-            {
-                key: 'security',
-                label: 'Güvenlik',
-                icon: 'shield',
-                invCats: ['Güvenlik'],
-                seriesHeading: 'Siber güvenlik serileri',
-                subItems: [
-                    { title: 'Cisco Secure Firewall 2100 / 3100 NGFW', filterKw: 'FPR' },
-                    { title: 'Zero-Trust IPS & Tehdit Önleme', filterKw: 'NGFW' },
-                    { title: '10G SFP+ Aktif-Aktif HA Güvenlik Duvarı', filterKw: '10G' },
-                    { title: 'Kurumsal VPN & Mikro-Segmentasyon', filterKw: '' }
-                ],
-                caption: 'Yeni nesil NGFW güvenlik duvarları, donanım IPS tehdit önleme ve Zero-Trust sınır koruması',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="104" rx="88" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <rect x="44" y="44" width="172" height="36" rx="5" fill="#0F172A" stroke="#334155" stroke-width="2"/>
-                        <path d="M130 22 L152 30 V48 C152 63 142 74 130 79 C118 74 108 63 108 48 V30 Z" fill="#F97316"/>
-                        <path d="M123 50 L128 55 L139 44" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>`
-            },
-            {
-                key: 'datacenter',
-                label: 'Data Center',
-                icon: 'server',
-                invCats: ['Server'],
-                seriesHeading: 'Data Center & AI serileri',
-                subItems: [
-                    { title: 'NVIDIA DGX B200 Blackwell AI Sistemleri', filterKw: 'DGX' },
-                    { title: 'Dell PowerEdge XE9680 8x H200 Sunucular', filterKw: 'XE9680' },
-                    { title: '400G NDR InfiniBand & RoCEv2 Küme', filterKw: '400G' },
-                    { title: 'Yüksek Yoğunluklu HBM3e LLM Altyapısı', filterKw: '' }
-                ],
-                caption: 'NVIDIA Blackwell ve Hopper GPU tabanlı yapay zeka eğitim/çıkarım sunucuları',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="105" rx="90" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <rect x="52" y="22" width="156" height="72" rx="6" fill="#1E293B"/>
-                        <rect x="60" y="30" width="140" height="16" rx="2" fill="#0F172A"/>
-                        <rect x="60" y="50" width="140" height="16" rx="2" fill="#0F172A"/>
-                        <rect x="60" y="70" width="140" height="16" rx="2" fill="#0F172A"/>
-                        <circle cx="188" cy="38" r="3" fill="#34D399"/><circle cx="188" cy="58" r="3" fill="#38BDF8"/><circle cx="188" cy="78" r="3" fill="#F97316"/>
-                      </svg>`
-            },
-            {
-                key: 'collaboration',
-                label: 'Collaboration & Mimari',
-                icon: 'video',
-                invCats: ['AP', 'Switch'],
-                seriesHeading: 'Kurumsal işbirliği & kampüs paketleri',
-                subItems: [
-                    { title: 'Yüksek Yoğunluklu Toplantı Odası Wi-Fi 7', filterKw: 'Wi-Fi 7' },
-                    { title: 'IP Ses / Video Konferans PoE+ Anahtarlar', filterKw: 'PoE+' },
-                    { title: 'AI Destekli Otomatik Topoloji Paketleri', filterKw: '' },
-                    { title: 'Cisco 3D İnteraktif Cihaz Simülatörü', filterKw: 'Cisco' }
-                ],
-                caption: 'Kurumsal ses, video konferans ve akıllı kampüs işbirliği altyapı donanımları',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="103" rx="84" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <rect x="58" y="34" width="116" height="52" rx="10" fill="#1E293B"/>
-                        <circle cx="116" cy="60" r="14" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
-                        <polygon points="178,48 204,36 204,84 178,72" fill="#F97316"/>
-                      </svg>`
-            },
-            {
-                key: 'sfp',
-                label: 'Modül ve SFP',
-                icon: 'plug-zap',
-                invCats: ['SFP'],
-                seriesHeading: 'Optik modül ve SFP serileri',
-                subItems: [
-                    { title: '10GBASE-SR / LR SFP+ Optik Modüller', filterKw: 'SFP-10G' },
-                    { title: '100GBASE-SR4 QSFP28 MPO Veri Merkezi', filterKw: 'QSFP-100G' },
-                    { title: 'DOM Destekli Multimode & Singlemode', filterKw: '' },
-                    { title: 'Catalyst & Nexus Tam Uyumlu Transceiver', filterKw: 'Cisco' }
-                ],
-                caption: 'Orijinal 10G SFP+, 25G SFP28 ve 100G QSFP28 fiber optik transceiver modülleri',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="130" cy="102" rx="86" ry="7" fill="rgba(15,23,42,0.10)"/>
-                        <rect x="64" y="44" width="132" height="34" rx="4" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
-                        <rect x="50" y="50" width="18" height="22" rx="3" fill="#F97316"/>
-                        <rect x="156" y="50" width="32" height="22" rx="2" fill="#1E293B"/>
-                        <circle cx="166" cy="61" r="4" fill="#38BDF8"/><circle cx="178" cy="61" r="4" fill="#38BDF8"/>
-                      </svg>`
-            },
-            {
-                key: 'accessory',
-                label: 'Aksesuar',
-                icon: 'plug',
-                invCats: ['Aksesuar', 'DAC Kablo'],
-                seriesHeading: 'Aksesuar serileri',
-                subItems: [
-                    { title: 'Güç kaynakları (Redundant Platinum PSU)', filterKw: 'PWR' },
-                    { title: 'Stack kit ve yığınlama kabloları (480G)', filterKw: 'STACK' },
-                    { title: 'Twinax Direct Attach (DAC) kablolar', filterKw: 'CU3M' },
-                    { title: 'Kablo ve kabin montaj donanımları', filterKw: '' }
-                ],
-                caption: 'Güç kaynakları, StackWise yığınlama kitleri, Twinax DAC kablolar ve montaj aksesuarları',
-                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
-                        <ellipse cx="135" cy="100" rx="92" ry="6" fill="rgba(15,23,42,0.10)"/>
-                        <path d="M52 64 C52 50, 62 48, 72 48" fill="none" stroke="#F97316" stroke-width="8" stroke-linecap="round"/>
-                        <polygon points="70,46 88,36 202,36 188,46" fill="#CBD5E1"/>
-                        <rect x="70" y="46" width="118" height="32" rx="2" fill="#AEB7C2"/>
-                        <rect x="82" y="53" width="48" height="14" rx="1" fill="#F8FAFC"/>
-                        <line x1="87" y1="58" x2="115" y2="58" stroke="#94A3B8" stroke-width="2.5"/>
-                        <line x1="87" y1="63" x2="108" y2="63" stroke="#94A3B8" stroke-width="2.5"/>
-                        <rect x="172" y="42" width="32" height="38" rx="5" fill="#1E1E1E"/>
-                        <rect x="179" y="52" width="6" height="16" rx="1" fill="#3F3F46"/>
-                        <rect x="190" y="52" width="6" height="16" rx="1" fill="#3F3F46"/>
-                      </svg>`
-            }
+        const CATEGORY_GROUPS = [
+            { key: 'all', label: 'Tüm Ürünler', icon: 'layers', invCats: null, title: 'Tüm Kurumsal B2B Donanım Fiyatları', desc: 'Stoktan teslim kurumsal switch, AI sunucu, router, Wi-Fi 7, güvenlik duvarı, SFP optik modül ve aksesuar listesi.' },
+            { key: 'switch', label: 'Switch', icon: 'arrow-left-right', invCats: ['Switch'], title: 'Kurumsal Switch Fiyatları', desc: 'Cisco Catalyst 9200, 9300, 9500, Nexus 100G, Huawei CloudEngine ve endüstriyel IE modelleri; PoE+, UPOE ve 10G/25G/100G uplink seçenekleriyle.' },
+            { key: 'server', label: 'AI Sunucu', icon: 'server', invCats: ['Server'], title: 'Yapay Zeka & Veri Merkezi Sunucuları', desc: 'NVIDIA Blackwell B200 ve Dell PowerEdge H200 yüksek yoğunluklu GPU eğitim ve çıkarım sistemleri.' },
+            { key: 'router', label: 'Router', icon: 'router', invCats: ['Router'], title: 'Kurumsal SD-WAN Router Fiyatları', desc: 'Cisco Catalyst 8200 ve 8300 serisi yüksek performanslı IPsec SD-WAN şube ve merkez yönlendiricileri.' },
+            { key: 'wireless', label: 'Kablosuz (Wi-Fi 7)', icon: 'wifi', invCats: ['AP'], title: 'Kurumsal Wi-Fi 7 & 6E Access Point Fiyatları', desc: 'Cisco Catalyst ve Huawei AirEngine 6GHz Tri-Band 802.11be kablosuz erişim noktaları.' },
+            { key: 'security', label: 'Güvenlik (NGFW)', icon: 'shield-check', invCats: ['Güvenlik'], title: 'Yeni Nesil Firewall (NGFW) Fiyatları', desc: 'Cisco Secure Firewall 1100 ve 2100 serisi Zero-Trust IPS tehdit önleme güvenlik duvarları.' },
+            { key: 'sfp', label: 'Modül & SFP', icon: 'plug-zap', invCats: ['SFP'], title: 'Orijinal SFP+ / SFP28 / QSFP28 Optik Modüller', desc: '1G, 10G, 25G ve 100G orijinal DOM destekli Multimode & Singlemode fiber transceiver modülleri.' },
+            { key: 'accessory', label: 'Aksesuar & DAC', icon: 'cable', invCats: ['Aksesuar', 'DAC Kablo'], title: 'Yedek Güç (PSU), Stack Kit & DAC Kablolar', desc: 'Hot-Plug Platinum yedek güç kaynakları, StackWise-480 yığınlama kitleri, uplink kartları ve Twinax DAC kablolar.' }
         ];
 
         const FALLBACK_INVENTORY = [{"id": 103, "sku": "C9300-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", "spec": "48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise", "tags": ["PoE+ 740W", "StackWise-480", "Layer 3"], "listPriceUSD": 15376.8, "priceUSD": 4290, "stock": 24, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ RJ45 + Modüler NM Slot", "throughput": "480 Gbps Stacking / 256 Gbps Switching", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & SFP-10G-SR-S", "icon": "network"}, {"id": 104, "sku": "C9200L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 10G SFP+ Sabit Uplink · Essentials", "tags": ["PoE+ 370W", "4x 10G SFP+", "Kampüs"], "listPriceUSD": 6351.12, "priceUSD": 1850, "stock": 42, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "128 Gbps Anahtarlama", "power": "600W AC Dahili PSU", "compatible": "SFP-10G-SR-S & Stack Kit", "icon": "network"}, {"id": 105, "sku": "N9K-C9336C-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", "spec": "36x 40/100G QSFP28 · 7.2 Tbps · VXLAN EVPN & MACsec", "tags": ["100G QSFP28", "7.2 Tbps", "Spine/Leaf"], "listPriceUSD": 55954.59, "priceUSD": 14900, "stock": 4, "active": true, "imageUrl": "", "ports": "36x 100G QSFP28 Port", "throughput": "7.2 Tbps / 2.4 Bpps", "power": "2x 1100W AC Redundant", "compatible": "QSFP-100G-SR4-S Optik Modül", "icon": "network"}, {"id": 106, "sku": "CE6881-48S6CQ", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch", "spec": "48x 10G SFP+ · 6x 40/100G QSFP28 · Veri Merkezi ToR", "tags": ["10G/100G", "ToR Switch", "RoCEv2"], "listPriceUSD": 12960.0, "priceUSD": 5450, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 10GE SFP+ + 6x 100GE QSFP28", "throughput": "2.16 Tbps Anahtarlama", "power": "Çift Yedekli 600W AC", "compatible": "SFP-10G-SR & 100G QSFP28", "icon": "network"}, {"id": 101, "sku": "DGX-B200-8X-1440G", "brand": "NVIDIA", "category": "Server", "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi", "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR", "tags": ["Blackwell", "1.44TB HBM3e", "400G Fabric"], "listPriceUSD": 445000.0, "priceUSD": 385000, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 400Gb/s OSFP InfiniBand/Eth", "throughput": "72 PFLOPS Eğitim / 144 PFLOPS Çıkarım", "power": "14.3 kW (6x 3000W Redundant PSU)", "compatible": "Mellanox 400G NDR OSFP Optik Kablo", "icon": "server"}, {"id": 102, "sku": "PE-XE9680-H200", "brand": "Dell", "category": "Server", "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server", "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5", "tags": ["8x H200", "6U Rack", "LLM Ready"], "listPriceUSD": 318000.0, "priceUSD": 264000, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 400GbE QSFP-DD + 2x 25GbE", "throughput": "900 GB/s NVLink GPU-to-GPU", "power": "6x 2800W Titanium Hot-Plug", "compatible": "QSFP-100G-SR4-S & Smart PDU", "icon": "server"}, {"id": 107, "sku": "CW9176I-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point", "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink", "tags": ["Wi-Fi 7", "6 GHz", "10G mGig"], "listPriceUSD": 2895.0, "priceUSD": 1390, "stock": 19, "active": true, "imageUrl": "", "ports": "1x 10G Multigigabit RJ45 (PoE++)", "throughput": "18.7 Gbps Tri-Band MLO", "power": "802.3bt UPOE / PoE+", "compatible": "Catalyst 9300 mGig Switch", "icon": "wifi"}, {"id": 108, "sku": "AE8771-WIFI7", "brand": "Huawei", "category": "AP", "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point", "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+", "tags": ["Wi-Fi 7", "10GE SFP+", "Yüksek Yoğunluk"], "listPriceUSD": 2490.0, "priceUSD": 1120, "stock": 3, "active": true, "imageUrl": "", "ports": "1x 10GE RJ45 + 1x 10GE SFP+", "throughput": "18.67 Gbps Kablosuz", "power": "PoE++ (802.3bt)", "compatible": "10G Multimode SFP+", "icon": "wifi"}, {"id": 111, "sku": "SFP-10G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver", "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli", "tags": ["10G SFP+", "850nm MMF", "DOM"], "listPriceUSD": 886.83, "priceUSD": 145, "stock": 160, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "10.3 Gbps Hat Hızı", "power": "< 1.0W Düşük Tüketim", "compatible": "Tüm Catalyst & Nexus SFP+ Portlar", "icon": "plug-zap"}, {"id": 112, "sku": "QSFP-100G-SR4-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül", "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi", "tags": ["100G QSFP28", "MPO-12", "Data Center"], "listPriceUSD": 2527.49, "priceUSD": 590, "stock": 38, "active": true, "imageUrl": "", "ports": "12-Fiber MPO/MTP", "throughput": "4x 25 Gbps (100GbE)", "power": "< 3.5W Optik Modül", "compatible": "Nexus 9336C & CloudEngine", "icon": "plug-zap"}, {"id": 114, "sku": "SFP-H10GB-CU3M", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo", "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı", "tags": ["10G DAC", "3m Twinax", "SFP+ Kablo"], "listPriceUSD": 268.25, "priceUSD": 54, "stock": 85, "active": true, "imageUrl": "", "ports": "Çift Uçlu SFP+ Direct Attach", "throughput": "10 Gbps Tam Çift Yönlü", "power": "< 0.1W Pasif Twinax", "compatible": "Catalyst 9200/9300 & Nexus SFP+", "icon": "cable"}, {"id": 113, "sku": "C9300-STACK-KIT", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti", "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)", "tags": ["480G Stack", "Stack Kablo"], "listPriceUSD": 1644.57, "priceUSD": 620, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Özel Port", "throughput": "480 Gbps Yığınlama Yolu", "power": "Pasif Donanım", "compatible": "Catalyst 9300 Serisi", "icon": "cable"}, {"id": 109, "sku": "C8300-1N1S-4T2X", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)", "spec": "2x 10G SFP+ & 4x 1G WAN · SD-WAN · IPsec Kriptolama", "tags": ["SD-WAN", "10G WAN", "Modüler"], "listPriceUSD": 28943.2, "priceUSD": 3890, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 10G SFP+ + 4x 1G RJ45", "throughput": "5 Gbps+ SD-WAN IPsec", "power": "Dual 250W AC Yedekli", "compatible": "SFP-10G-LR-S Modül", "icon": "router"}, {"id": 110, "sku": "FPR2130-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme", "tags": ["Zero-Trust", "NGFW IPS", "10G SFP+"], "listPriceUSD": 39175.98, "priceUSD": 5950, "stock": 2, "active": true, "imageUrl": "", "ports": "12x 1GbE + 4x 10G SFP+", "throughput": "5.4 Gbps NGFW IPS", "power": "Dual AC Power Supply", "compatible": "SFP-10G-SR-S Fiber Modül", "icon": "shield-check"}, {"id": 115, "sku": "PWR-C1-715WAC-P", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)", "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik", "tags": ["715W PSU", "Hot-Plug", "Yedek Güç"], "listPriceUSD": 1455.3, "priceUSD": 465, "stock": 14, "active": true, "imageUrl": "", "ports": "C13 AC Güç Girişi", "throughput": "715W Kesintisiz Besleme", "power": "80+ Platinum Redundant", "compatible": "Catalyst 9300 Serisi Şasiler", "icon": "box"}, {"id": 116, "sku": "C9200L-24P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 1G SFP Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 370W", "StackWise-80"], "listPriceUSD": 4136.0, "priceUSD": 1390, "stock": 18, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "80 Gbps Stack / 56 Gbps", "power": "370W PoE+ Dahili PSU", "compatible": "GLC-SX-MMD & C9200L-STACK-KIT", "icon": "network"}, {"id": 117, "sku": "C9200L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", "spec": "48x 1G PoE+ (740W) · 4x 10G SFP+ Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 740W", "4x 10G SFP+"], "listPriceUSD": 10963.0, "priceUSD": 2980, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "740W PoE+ AC PSU", "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT", "icon": "network"}, {"id": 118, "sku": "C9200L-48T-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", "spec": "48x 1G Data · 4x 1G SFP Sabit Uplink · Network Essentials · StackWise-80", "tags": ["Catalyst 9200L", "48 Port Data", "StackWise-80"], "listPriceUSD": 4951.0, "priceUSD": 1480, "stock": 21, "active": true, "imageUrl": "", "ports": "48x 1G RJ45 & 4x 1G SFP", "throughput": "104 Gbps Anahtarlama", "power": "125W AC Dahili PSU", "compatible": "GLC-LH-SMD & StackWise-80", "icon": "network"}, {"id": 119, "sku": "C9300L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "24x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "PoE+ 505W", "StackWise-320"], "listPriceUSD": 10121.0, "priceUSD": 2890, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 128 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"}, {"id": 120, "sku": "C9300L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "48x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "4x 10G SFP+", "StackWise-320"], "listPriceUSD": 14878.0, "priceUSD": 4150, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 176 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"}, {"id": 121, "sku": "C9300-24P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", "spec": "24x 1G PoE+ (445W) · Modüler Uplink · StackWise-480", "tags": ["Catalyst 9300", "PoE+ 445W", "StackWise-480"], "listPriceUSD": 8933.0, "priceUSD": 2650, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ + Modüler NM Slot", "throughput": "480 Gbps Stack / 208 Gbps", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & C9300-STACK-KIT", "icon": "network"}, {"id": 122, "sku": "C9500-48Y4C-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch", "spec": "48x 1/10/25G SFP28 + 4x 40/100G QSFP28 · StackWise Virtual · Advantage", "tags": ["Catalyst 9500", "25G/100G Core", "StackWise Virtual"], "listPriceUSD": 38971.0, "priceUSD": 11400, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 25G SFP28 + 4x 100G QSFP28", "throughput": "3.2 Tbps Core Anahtarlama", "power": "2x 650W AC Redundant", "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S", "icon": "network"}, {"id": 123, "sku": "CBS250-48T-4X-EU", "brand": "Cisco", "category": "Switch", "title": "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", "spec": "48x 1G RJ45 · 4x 10G SFP+ Sabit Uplink · Smart L2/L3 Static", "tags": ["Business (CBS)", "4x 10G SFP+", "Smart Switch"], "listPriceUSD": 1058.0, "priceUSD": 485, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 1G GE + 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "Dahili 100-240V AC", "compatible": "SFP-10G-SR-S & SFP-H10GB-CU3M", "icon": "network"}, {"id": 124, "sku": "IE-3300-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch", "spec": "8x 1G PoE+ (240W) · 2x 1G SFP · DIN Ray IP30 Endüstriyel Saha", "tags": ["Endüstriyel (IE)", "PoE+ 240W", "DIN Rail"], "listPriceUSD": 4680.0, "priceUSD": 1690, "stock": 6, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ + 2x 1G SFP", "throughput": "Endüstriyel Ring / PROFINET", "power": "DC Çift Giriş Endüstriyel", "compatible": "GLC-FE-100FX-RGD", "icon": "network"}, {"id": 125, "sku": "S5735-L48P4XE-A-V2", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch", "spec": "48x 1G PoE+ (380W) · 4x 10G SFP+ Uplink · iStack Yığınlama", "tags": ["CloudEngine S5735-L-V2", "PoE+ 380W", "iStack"], "listPriceUSD": 3890.0, "priceUSD": 1240, "stock": 15, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + 4x 10GE SFP+", "throughput": "176 Gbps / iStack", "power": "PoE+ AC Dahili", "compatible": "10G SFP+ Optik & DAC", "icon": "network"}, {"id": 126, "sku": "C8200-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router", "spec": "2x 1G SFP + 2x 1G RJ45 WAN · 1 Gbps IPsec SD-WAN · NIM Slot", "tags": ["Catalyst 8200", "SD-WAN", "Şube WAN"], "listPriceUSD": 9450.0, "priceUSD": 1890, "stock": 11, "active": true, "imageUrl": "", "ports": "2x 1G SFP + 2x 1G RJ45", "throughput": "1 Gbps SD-WAN IPsec", "power": "Dahili AC Güç", "compatible": "GLC-LH-SMD & NIM-4MFT-T1/E1", "icon": "router"}, {"id": 127, "sku": "FPR1120-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme", "tags": ["Secure Firewall 1100", "NGFW IPS", "Zero-Trust"], "listPriceUSD": 7680.0, "priceUSD": 2250, "stock": 8, "active": true, "imageUrl": "", "ports": "8x 1G RJ45 + 4x SFP", "throughput": "2.3 Gbps NGFW Threat IPS", "power": "Dahili AC PSU", "compatible": "GLC-SX-MMD & Smart License", "icon": "shield-check"}, {"id": 128, "sku": "CW9166I-ROW", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point", "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör", "tags": ["Catalyst 9166", "Wi-Fi 6E", "5G mGig"], "listPriceUSD": 2195.0, "priceUSD": 890, "stock": 26, "active": true, "imageUrl": "", "ports": "1x 5G Multigigabit PoE+", "throughput": "7.78 Gbps Tri-Band", "power": "802.3at PoE+", "compatible": "Catalyst 9200/9300 PoE+", "icon": "wifi"}, {"id": 129, "sku": "GLC-LH-SMD", "brand": "Cisco", "category": "SFP", "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül", "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli", "tags": ["1G SFP", "10km Singlemode", "DOM"], "listPriceUSD": 995.0, "priceUSD": 95, "stock": 95, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "1.25 Gbps Hat Hızı", "power": "< 1.0W Optik", "compatible": "Catalyst 9200L/9300/8200 SFP", "icon": "plug-zap"}, {"id": 130, "sku": "SFP-25G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül", "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink", "tags": ["25G SFP28", "850nm MMF", "Core/DC"], "listPriceUSD": 1695.0, "priceUSD": 275, "stock": 54, "active": true, "imageUrl": "", "ports": "LC Duplex SFP28", "throughput": "25.78 Gbps Hat Hızı", "power": "< 1.2W Optik", "compatible": "Catalyst 9500 & Nexus SFP28", "icon": "plug-zap"}, {"id": 131, "sku": "C9300-NM-8X", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı", "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası", "tags": ["Ağ Modülleri", "8x 10G SFP+", "Catalyst 9300"], "listPriceUSD": 3260.0, "priceUSD": 1150, "stock": 12, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler", "throughput": "80 Gbps Tam Hat Hızı", "power": "Şasi Üzerinden Hot-Plug", "compatible": "C9300-24P / C9300-48P Şasiler", "icon": "box"}];
@@ -441,24 +393,139 @@
             }
         } catch (e) {}
 
-        let activeGroupKey = 'accessory';
-        let subKeywordFilter = '';
+        let activeGroupKey = 'switch';
+        let viewMode = 'table'; // Varsayılan: ekran görüntüsündeki profesyonel teknik tablo
+        let displayCurrency = 'USD';
         let searchQuery = '';
-        let showAllMode = false;
+        let stockFilter = 'instock';
+        let selectedSeries = new Set();
+        let selectedBrands = new Set();
+        let priceMin = 0;
+        let priceMax = 0;
+        let compareIds = [];
+        let toastTimer = null;
 
-        // Check URL query param ?kategori=...
         try {
             const kp = new URLSearchParams(window.location.search).get('kategori');
             if (kp) {
-                const found = STORE_GROUPS.find(g => g.key === kp.toLowerCase() || g.label.toLowerCase() === kp.toLowerCase());
+                const low = kp.toLowerCase();
+                const found = CATEGORY_GROUPS.find(g => g.key === low || g.label.toLowerCase().includes(low) || (g.invCats && g.invCats.some(c => c.toLowerCase() === low)));
                 if (found) activeGroupKey = found.key;
-            } else {
-                activeGroupKey = 'switch';
             }
-        } catch (e) { activeGroupKey = 'switch'; }
+        } catch (e) {}
 
         function esc(s) {
-            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function safeImgUrl(u) {
+            const s = String(u || '').trim();
+            if (!s) return '';
+            if (s.startsWith('data:image/') || s.startsWith('https://') || s.startsWith('/')) return s;
+            if (s.startsWith('http://')) return 'https://' + s.slice(7);
+            return '';
+        }
+
+        function detectProductSeries(p) {
+            const sku = String(p.sku || '').toUpperCase();
+            const hay = `${sku} ${p.title || ''} ${(p.tags || []).join(' ')}`;
+            if (/^C9200L/i.test(sku)) return 'Catalyst 9200L';
+            if (/^C9200/i.test(sku)) return 'Catalyst 9200';
+            if (/^C9300L/i.test(sku)) return 'Catalyst 9300L';
+            if (/^C9300/i.test(sku)) return 'Catalyst 9300';
+            if (/^C9500/i.test(sku)) return 'Catalyst 9500';
+            if (/^C9600/i.test(sku)) return 'Catalyst 9600';
+            if (/^N9K/i.test(sku)) return 'Nexus 9000';
+            if (/^IE-/i.test(sku)) return 'Endüstriyel (IE)';
+            if (/^CBS/i.test(sku)) return 'Business (CBS)';
+            if (/^CE68|^CE88/i.test(sku)) return 'CloudEngine DC';
+            if (/^S5735/i.test(sku)) return 'CloudEngine S5735-L-V2';
+            if (/^DGX|^PE-XE/i.test(sku)) return 'AI GPU Sunucu';
+            if (/^CW9176|^AE8771/i.test(sku) || /Wi-Fi 7/i.test(hay)) return 'Wi-Fi 7 (802.11be)';
+            if (/^CW9166/i.test(sku) || /Wi-Fi 6E/i.test(hay)) return 'Wi-Fi 6E';
+            if (/^C8300/i.test(sku)) return 'Catalyst 8300';
+            if (/^C8200/i.test(sku)) return 'Catalyst 8200';
+            if (/^FPR21|^FPR11/i.test(sku)) return 'Secure Firewall';
+            if (/^QSFP-100G/i.test(sku)) return '100G QSFP28';
+            if (/^SFP-25G/i.test(sku)) return '25G SFP28';
+            if (/^SFP-10G/i.test(sku)) return '10G SFP+';
+            if (/^GLC-/i.test(sku)) return '1G SFP';
+            if (/STACK-KIT/i.test(sku)) return 'StackWise Kit';
+            if (/CU\d+M|DAC/i.test(sku)) return 'Twinax DAC Kablo';
+            if (/^PWR-/i.test(sku)) return 'Yedek Güç (PSU)';
+            return p.category || 'Diğer';
+        }
+
+        function extractTechSpecs(p) {
+            const hay = `${p.title || ''} ${p.spec || ''} ${p.ports || ''} ${p.throughput || ''} ${p.power || ''}`;
+            // Port count
+            let port = '—';
+            const pm = hay.match(/\b(48|36|24|16|12|8)\s*(?:-Port|x\s*(?:1G|1\/10|10G|10GE|40\/100G|100G|25G|400G))/i);
+            if (pm) port = pm[1];
+            else if (/1x\s*(?:10G|5G)/i.test(hay)) port = '1 × mGig';
+
+            // PoE Budget
+            let poe = '—';
+            const poem = hay.match(/PoE\+?\s*\(?(\d{3,4})\s*W\)?/i);
+            if (poem) poe = `${poem[1]} W`;
+            else if (/(\d{3,4})\s*W\s*PoE/i.test(hay)) poe = `${hay.match(/(\d{3,4})\s*W\s*PoE/i)[1]} W`;
+
+            // Uplink
+            let uplink = '—';
+            if (/Modüler\s*(?:Uplink|NM)/i.test(hay)) uplink = 'Modüler NM';
+            else if (/4x\s*10G/i.test(hay)) uplink = '4 × 10G sabit';
+            else if (/4x\s*1G/i.test(hay)) uplink = '4 × 1G sabit';
+            else if (/6x\s*(?:40\/)?100G/i.test(hay)) uplink = '6 × 100G QSFP28';
+            else if (/4x\s*40\/100G/i.test(hay)) uplink = '4 × 100G QSFP28';
+            else if (/2x\s*10G/i.test(hay)) uplink = '2 × 10G SFP+';
+            else if (/2x\s*1G/i.test(hay)) uplink = '2 × 1G SFP';
+            else if (/8x\s*400G/i.test(hay)) uplink = '8 × 400G Fabric';
+            else if (/10G\s*mGig/i.test(hay)) uplink = '10G mGig';
+            else if (/5G\s*mGig/i.test(hay)) uplink = '5G mGig';
+
+            // Stack
+            let stack = '—';
+            const sm = hay.match(/(StackWise-(?:480|320|80)|StackWise Virtual|iStack|VXLAN EVPN)/i);
+            if (sm) stack = sm[1];
+
+            return { port, poe, uplink, stack };
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('mg-toast');
+            const tx = document.getElementById('mg-toast-msg');
+            if (!el || !tx) return;
+            tx.textContent = msg;
+            el.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('translate-y-24', 'opacity-0'), 2600);
+        }
+
+        function getSharedCart() {
+            try { return JSON.parse(localStorage.getItem(SHARED_CART_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function updateCartBadge() {
+            const list = getSharedCart();
+            const total = list.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+            const b = document.getElementById('mg-cart-badge');
+            if (b) b.textContent = total;
+        }
+
+        function addStoreProductToCart(pid) {
+            const p = state.inventory.find(x => x.id === pid);
+            if (!p) return;
+            if (Array.isArray(p.configOptions) && p.configOptions.length > 0) {
+                window.location.href = `/?sku=${encodeURIComponent(p.sku)}`;
+                return;
+            }
+            const cart = getSharedCart();
+            const ex = cart.find(c => c.id === p.id || c.sku === p.sku);
+            if (ex) ex.qty = (Number(ex.qty) || 1) + 1;
+            else cart.push({ id: p.id, sku: p.sku, title: p.title, listUSD: p.priceUSD, qty: 1 });
+            try { localStorage.setItem(SHARED_CART_KEY, JSON.stringify(cart)); } catch (e) {}
+            updateCartBadge();
+            showToast(`${p.sku} sepete eklendi. Proforma için sağ üstten Sepet'i açabilirsiniz.`);
         }
 
         function toggleStoreTheme() {
@@ -466,153 +533,497 @@
             try { localStorage.setItem('ecorp_user_theme', isDark ? 'dark' : 'light'); } catch (e) {}
         }
 
-        function countForGroup(g) {
-            return state.inventory.filter(p => p.active && g.invCats.includes(p.category)).length;
+        function setStoreCurrency(curr) {
+            displayCurrency = curr;
+            const u = document.getElementById('mg-curr-usd'), t = document.getElementById('mg-curr-try');
+            if (u && t) {
+                u.className = curr === 'USD' ? 'px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold' : 'px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold';
+                t.className = curr === 'TRY' ? 'px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold' : 'px-2 py-0.5 rounded text-slate-300 hover:text-white font-bold';
+            }
+            renderCatalog();
         }
 
-        function selectGroup(key) {
+        function toggleMobileFilters() {
+            const sb = document.getElementById('mg-filter-sidebar');
+            if (sb) sb.classList.toggle('hidden');
+        }
+
+        function selectCategoryGroup(key) {
             activeGroupKey = key;
-            subKeywordFilter = '';
-            showAllMode = false;
-            renderMegaHub();
-            renderProductCards();
+            selectedSeries.clear();
+            selectedBrands.clear();
+            renderAll();
         }
 
-        function filterBySubSeries(kw) {
-            subKeywordFilter = kw || '';
-            showAllMode = false;
-            renderProductCards();
-            scrollToStoreProducts();
+        function setViewMode(mode) {
+            viewMode = mode;
+            ['grid', 'table', 'list'].forEach(m => {
+                const btn = document.getElementById('vbtn-' + m);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 transition-all'
+                    : 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+            });
+            renderCatalog();
         }
 
-        function selectAllProductsFilter() {
-            showAllMode = true;
-            subKeywordFilter = '';
-            renderProductCards();
-            scrollToStoreProducts();
+        function setStockFilter(val) {
+            stockFilter = val;
+            document.querySelectorAll('input[name="mg-stock-filter"]').forEach(r => { r.checked = (r.value === val); });
+            renderAll();
+        }
+
+        function toggleSeriesFilter(seriesName) {
+            if (selectedSeries.has(seriesName)) selectedSeries.delete(seriesName);
+            else selectedSeries.add(seriesName);
+            renderAll();
+        }
+
+        function toggleBrandFilter(brandName) {
+            if (selectedBrands.has(brandName)) selectedBrands.delete(brandName);
+            else selectedBrands.add(brandName);
+            renderAll();
+        }
+
+        function handlePriceRangeChange() {
+            priceMin = parseFloat(document.getElementById('mg-price-min')?.value) || 0;
+            priceMax = parseFloat(document.getElementById('mg-price-max')?.value) || 0;
+            renderAll();
+        }
+
+        function applyQuickPriceRange(mn, mx) {
+            priceMin = mn;
+            priceMax = mx;
+            const iMin = document.getElementById('mg-price-min');
+            const iMax = document.getElementById('mg-price-max');
+            if (iMin) iMin.value = mn > 0 ? mn : '';
+            if (iMax) iMax.value = mx > 0 ? mx : '';
+            renderAll();
         }
 
         function handleStorefrontSearch(val) {
             searchQuery = val.trim();
-            renderProductCards();
+            renderAll();
         }
 
-        function scrollToStoreProducts() {
-            document.getElementById('mg-products-anchor')?.scrollIntoView({ behavior: 'smooth' });
+        function resetAllFilters() {
+            selectedSeries.clear();
+            selectedBrands.clear();
+            stockFilter = 'all';
+            priceMin = 0;
+            priceMax = 0;
+            searchQuery = '';
+            const sInp = document.getElementById('mg-search'); if (sInp) sInp.value = '';
+            const srInp = document.getElementById('mg-series-search'); if (srInp) srInp.value = '';
+            const iMin = document.getElementById('mg-price-min'); if (iMin) iMin.value = '';
+            const iMax = document.getElementById('mg-price-max'); if (iMax) iMax.value = '';
+            document.querySelectorAll('input[name="mg-stock-filter"]').forEach(r => { r.checked = (r.value === 'all'); });
+            renderAll();
         }
 
-        function renderMegaHub() {
+        function getCategoryBaseItems() {
+            const grp = CATEGORY_GROUPS.find(g => g.key === activeGroupKey) || CATEGORY_GROUPS[0];
+            return state.inventory.filter(p => p.active !== false && (!grp.invCats || grp.invCats.includes(p.category)));
+        }
+
+        function getFilteredItems() {
+            let list = getCategoryBaseItems();
+            if (stockFilter === 'instock') list = list.filter(p => Number(p.stock) > 0);
+            else if (stockFilter === 'critical') list = list.filter(p => Number(p.stock) >= 1 && Number(p.stock) <= 5);
+
+            if (selectedSeries.size > 0) {
+                list = list.filter(p => selectedSeries.has(detectProductSeries(p)));
+            }
+            if (selectedBrands.size > 0) {
+                list = list.filter(p => selectedBrands.has(p.brand));
+            }
+            if (priceMin > 0) list = list.filter(p => Number(p.priceUSD) >= priceMin);
+            if (priceMax > 0) list = list.filter(p => Number(p.priceUSD) <= priceMax);
+
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                list = list.filter(p => `${p.sku} ${p.brand} ${p.category} ${p.title} ${p.spec} ${p.ports || ''} ${detectProductSeries(p)}`.toLowerCase().includes(q));
+            }
+
+            const sortVal = document.getElementById('mg-sort')?.value || 'recommended';
+            if (sortVal === 'price-asc') list.sort((a, b) => Number(a.priceUSD) - Number(b.priceUSD));
+            else if (sortVal === 'price-desc') list.sort((a, b) => Number(b.priceUSD) - Number(a.priceUSD));
+            else if (sortVal === 'stock-desc') list.sort((a, b) => Number(b.stock) - Number(a.stock));
+            else if (sortVal === 'sku-asc') list.sort((a, b) => String(a.sku).localeCompare(String(b.sku)));
+            else if (sortVal === 'discount-desc') {
+                const disc = p => (Number(p.listPriceUSD) > Number(p.priceUSD)) ? (1 - p.priceUSD / p.listPriceUSD) : 0;
+                list.sort((a, b) => disc(b) - disc(a));
+            }
+            return list;
+        }
+
+        function renderHeaderAndTabs() {
             const usd = Number(state.settings?.effectiveUSD) || 51.32;
             const eur = Number(state.settings?.effectiveEUR) || 55.03;
             document.getElementById('mg-top-usd').textContent = `1 USD = ${usd.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
             document.getElementById('mg-top-eur').textContent = `1 EUR = ${eur.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
 
-            const menuEl = document.getElementById('mg-left-menu');
-            menuEl.innerHTML = STORE_GROUPS.map(g => {
-                const isAct = g.key === activeGroupKey && !showAllMode;
-                const cnt = countForGroup(g);
+            const tabsEl = document.getElementById('mg-cat-tabs');
+            tabsEl.innerHTML = CATEGORY_GROUPS.map(g => {
+                const cnt = state.inventory.filter(p => p.active !== false && (!g.invCats || g.invCats.includes(p.category))).length;
+                const isAct = g.key === activeGroupKey;
                 return `
-                    <button type="button" onmouseenter="selectGroup('${g.key}')" onclick="selectGroup('${g.key}')"
-                        class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all ${isAct ? 'bg-white dark:bg-cyber-900 text-[#F97316] shadow-sm font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-cyber-900/50 font-medium'}">
-                        <span class="flex items-center gap-3.5 text-[15px]">
-                            <i data-lucide="${g.icon}" class="w-5 h-5 ${isAct ? 'text-[#F97316]' : 'text-slate-500 dark:text-slate-400'}"></i>
-                            <span>${esc(g.label)}</span>
-                        </span>
-                        <span class="font-mono text-sm ${isAct ? 'text-[#F97316] font-bold' : 'text-slate-400'}">${cnt}</span>
+                    <button type="button" onclick="selectCategoryGroup('${g.key}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all ${isAct ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-cyber-800'}">
+                        <i data-lucide="${g.icon}" class="w-3.5 h-3.5"></i>
+                        <span>${esc(g.label)}</span>
+                        <span class="font-mono text-[10px] ${isAct ? 'text-cyan-300 dark:text-slate-900' : 'text-slate-400'}">${cnt}</span>
                     </button>`;
             }).join('');
 
-            const activeG = STORE_GROUPS.find(g => g.key === activeGroupKey) || STORE_GROUPS[0];
-            document.getElementById('mg-series-heading').textContent = activeG.seriesHeading;
-            document.getElementById('mg-subseries-list').innerHTML = activeG.subItems.map(sub => `
-                <li>
-                    <button type="button" onclick="filterBySubSeries('${esc(sub.filterKw)}')" class="text-left hover:text-[#F97316] transition-colors flex items-center gap-2 group">
-                        <span>${esc(sub.title)}</span>
-                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#F97316] transition-all"></i>
-                    </button>
-                </li>
-            `).join('');
-
-            document.getElementById('mg-view-all-text').textContent = `Tüm ${activeG.label} ürünleri`;
-            document.getElementById('mg-artwork-stage').innerHTML = activeG.svg;
-            document.getElementById('mg-artwork-caption').textContent = activeG.caption;
-
-            if (window.lucide) window.lucide.createIcons();
+            const activeG = CATEGORY_GROUPS.find(g => g.key === activeGroupKey) || CATEGORY_GROUPS[0];
+            document.getElementById('mg-bc-current').textContent = activeG.label;
+            document.getElementById('mg-list-title').textContent = activeG.title;
+            document.getElementById('mg-list-desc').textContent = activeG.desc;
+            document.title = `${activeG.title} | e-corptech B2B Mağaza`;
         }
 
-        function renderProductCards() {
-            const activeG = STORE_GROUPS.find(g => g.key === activeGroupKey) || STORE_GROUPS[0];
+        function renderSeriesFacet() {
+            const base = getCategoryBaseItems();
+            const q = (document.getElementById('mg-series-search')?.value || '').trim().toLowerCase();
+            const counts = {};
+            base.forEach(p => {
+                const s = detectProductSeries(p);
+                counts[s] = (counts[s] || 0) + 1;
+            });
+            const entries = Object.entries(counts)
+                .filter(([name]) => !q || name.toLowerCase().includes(q))
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+            const el = document.getElementById('mg-series-list');
+            if (!entries.length) {
+                el.innerHTML = `<div class="text-slate-400 text-[11px] py-2">Eşleşen seri yok</div>`;
+                return;
+            }
+            el.innerHTML = entries.map(([name, cnt]) => {
+                const chk = selectedSeries.has(name);
+                return `
+                    <label class="flex items-center justify-between gap-2 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-cyber-950 transition-colors">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleSeriesFilter('${esc(name)}')" class="w-4 h-4 rounded border-slate-300 accent-slate-900 dark:accent-cyan-500 shrink-0">
+                            <span class="truncate ${chk ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${esc(name)}</span>
+                        </span>
+                        <span class="font-mono text-[11px] text-slate-400 shrink-0">${cnt}</span>
+                    </label>`;
+            }).join('');
+        }
+
+        function renderBrandAndStockFacets() {
+            const base = getCategoryBaseItems();
+            document.getElementById('cnt-stock-all').textContent = base.length;
+            document.getElementById('cnt-stock-in').textContent = base.filter(p => Number(p.stock) > 0).length;
+            document.getElementById('cnt-stock-crit').textContent = base.filter(p => Number(p.stock) >= 1 && Number(p.stock) <= 5).length;
+
+            const bCounts = {};
+            base.forEach(p => { bCounts[p.brand] = (bCounts[p.brand] || 0) + 1; });
+            const bEntries = Object.entries(bCounts).sort((a, b) => b[1] - a[1]);
+            document.getElementById('mg-brand-list').innerHTML = bEntries.map(([brand, cnt]) => {
+                const chk = selectedBrands.has(brand);
+                return `
+                    <label class="flex items-center justify-between gap-2 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-cyber-950">
+                        <span class="flex items-center gap-2">
+                            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleBrandFilter('${esc(brand)}')" class="w-4 h-4 rounded accent-slate-900 dark:accent-cyan-500">
+                            <span class="${chk ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${esc(brand)}</span>
+                        </span>
+                        <span class="font-mono text-[11px] text-slate-400">${cnt}</span>
+                    </label>`;
+            }).join('');
+        }
+
+        function renderActiveChips() {
+            const chips = [];
+            if (stockFilter === 'instock') chips.push({ label: 'Stoktakiler', action: "setStockFilter('all')" });
+            else if (stockFilter === 'critical') chips.push({ label: 'Kritik Stok', action: "setStockFilter('all')" });
+
+            selectedSeries.forEach(s => chips.push({ label: s, action: `toggleSeriesFilter('${esc(s)}')` }));
+            selectedBrands.forEach(b => chips.push({ label: b, action: `toggleBrandFilter('${esc(b)}')` }));
+            if (priceMin > 0 || priceMax > 0) {
+                chips.push({ label: `Fiyat: $${priceMin || 0} - ${priceMax ? '$' + priceMax : '∞'}`, action: 'applyQuickPriceRange(0, 0)' });
+            }
+            if (searchQuery) {
+                chips.push({ label: `Arama: "${searchQuery}"`, action: "handleStorefrontSearch(''); document.getElementById('mg-search').value='';" });
+            }
+
+            const mCnt = document.getElementById('mg-mobile-filter-cnt');
+            if (mCnt) mCnt.textContent = chips.length;
+
+            document.getElementById('mg-active-chips').innerHTML = chips.map(c => `
+                <button type="button" onclick="${c.action}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 text-xs font-bold hover:opacity-90 transition-opacity">
+                    <span>${esc(c.label)}</span>
+                    <span class="text-slate-400 dark:text-slate-800 font-black">×</span>
+                </button>`).join('') + (chips.length > 1 ? `<button type="button" onclick="resetAllFilters()" class="text-xs font-semibold text-slate-500 hover:text-rose-500 px-2">Tümünü Temizle</button>` : '');
+        }
+
+        function renderThumb(p, cls = 'w-14 h-11 rounded-xl') {
+            const img = safeImgUrl(p.imageUrl);
+            if (img) {
+                return `<div class="${cls} bg-white border border-slate-200 dark:border-cyber-700 flex items-center justify-center overflow-hidden p-1 shrink-0"><img src="${esc(img)}" alt="${esc(p.sku)}" loading="lazy" class="max-w-full max-h-full object-contain"></div>`;
+            }
+            return `<div class="${cls} bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="${esc(p.icon || 'cpu')}" class="w-5 h-5"></i></div>`;
+        }
+
+        function renderStockStatusHtml(p) {
+            const st = Number(p.stock) || 0;
+            if (st <= 0) {
+                return `<span class="inline-flex items-center gap-1.5 text-rose-500 font-semibold text-xs whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Proje siparişi</span>`;
+            }
+            if (st <= 5) {
+                return `<span class="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold text-xs whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Stokta son ${st} adet</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold text-xs whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Stokta, hemen kargoda</span>`;
+        }
+
+        function formatPrimaryAndAltPrice(p) {
             const usd = Number(state.settings?.effectiveUSD) || 51.32;
-            const q = searchQuery.toLowerCase();
-
-            let items = state.inventory.filter(p => p.active);
-            if (!showAllMode && !q) {
-                items = items.filter(p => activeG.invCats.includes(p.category));
+            const pUsd = Number(p.priceUSD) || 0;
+            const pTry = pUsd * usd;
+            if (displayCurrency === 'USD') {
+                return {
+                    primary: `${pUsd.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} <span class="text-[11px] font-semibold text-slate-400">USD</span>`,
+                    alt: `${pTry.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} TL + KDV`
+                };
             }
-            if (subKeywordFilter) {
-                const kw = subKeywordFilter.toLowerCase();
-                items = items.filter(p => `${p.sku} ${p.title} ${p.spec}`.toLowerCase().includes(kw));
-            }
-            if (q) {
-                items = items.filter(p => `${p.sku} ${p.brand} ${p.category} ${p.title} ${p.spec}`.toLowerCase().includes(q));
-            }
+            return {
+                primary: `${pTry.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} <span class="text-[11px] font-semibold text-slate-400">TL</span>`,
+                alt: `$${pUsd.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} USD + KDV`
+            };
+        }
 
-            document.getElementById('mg-list-eyebrow').textContent = q
-                ? `ARAMA SONUÇLARI ("${searchQuery}")`
-                : (showAllMode ? 'TÜM KURUMSAL ENVANTER' : `${activeG.label.toUpperCase()} KATEGORİSİ${subKeywordFilter ? ' · ' + subKeywordFilter.toUpperCase() : ''}`);
-            document.getElementById('mg-list-title').textContent = showAllMode ? 'Tüm B2B Donanım Ürünleri' : `${activeG.label} Ürünleri`;
-            document.getElementById('mg-result-count').textContent = `${items.length} SKU`;
+        function renderCatalog() {
+            const base = getCategoryBaseItems();
+            const items = getFilteredItems();
+            const readyCnt = items.filter(p => Number(p.stock) > 0).length;
+            document.getElementById('mg-summary-pill').textContent = `${items.length} ürün · ${readyCnt} stokta hazır`;
 
-            const grid = document.getElementById('mg-products-grid');
+            const stage = document.getElementById('mg-catalog-stage');
             if (!items.length) {
-                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-12 text-center text-sm text-slate-500">Bu filtreye uygun ürün bulunamadı. <button type="button" onclick="selectAllProductsFilter()" class="text-orange-500 font-bold underline ml-1">Tüm ürünleri göster</button></div>`;
+                stage.innerHTML = `
+                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-12 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-cyber-800 flex items-center justify-center mx-auto text-slate-400"><i data-lucide="search-x" class="w-6 h-6"></i></div>
+                        <h2 class="font-black text-base text-slate-900 dark:text-white">Seçili filtrelere uygun donanım bulunamadı</h2>
+                        <p class="text-xs text-slate-500">Filtreleri daralttıysanız sıfırlayarak tüm stoklu envanteri görebilirsiniz.</p>
+                        <button type="button" onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-bold text-xs">Filtreleri Sıfırla</button>
+                    </div>`;
+                if (window.lucide) window.lucide.createIcons();
                 return;
             }
 
-            grid.innerHTML = items.map(p => {
-                const tryVal = (p.priceUSD * usd).toLocaleString('tr-TR', { maximumFractionDigits: 0 });
-                const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
-                const offPct = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
-                const isCisco = p.brand.toLowerCase() === 'cisco';
-                return `
-                    <article class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 hover:border-orange-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[11px]">${esc(p.brand)}</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 font-mono font-semibold text-[10px]">${esc(p.category)}</span>
-                                </div>
-                                <span class="text-[11px] font-semibold ${p.stock > 5 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}">Stok: ${p.stock}</span>
-                            </div>
-                            <div class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${esc(p.sku)}</div>
-                            <h2 class="font-bold text-sm text-slate-900 dark:text-white mt-1 line-clamp-2">${esc(p.title)}</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${esc(p.spec)}</p>
+            if (viewMode === 'table') {
+                stage.innerHTML = `
+                    <div class="bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyber-800 rounded-3xl overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50/90 dark:bg-cyber-950 border-b border-slate-200 dark:border-cyber-800 text-slate-500 dark:text-slate-400 font-semibold">
+                                        <th class="py-3.5 px-4">Ürün</th>
+                                        <th class="py-3.5 px-3 whitespace-nowrap">Port</th>
+                                        <th class="py-3.5 px-3 whitespace-nowrap">PoE bütçesi</th>
+                                        <th class="py-3.5 px-3 whitespace-nowrap">Uplink</th>
+                                        <th class="py-3.5 px-3 whitespace-nowrap">Stack</th>
+                                        <th class="py-3.5 px-4 text-right whitespace-nowrap">Fiyat</th>
+                                        <th class="py-3.5 px-4 whitespace-nowrap">Durum</th>
+                                        <th class="py-3.5 px-4 text-right"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-cyber-800/80">
+                                    ${items.map(p => {
+                                        const sp = extractTechSpecs(p);
+                                        const pr = formatPrimaryAndAltPrice(p);
+                                        const isCmp = compareIds.includes(p.id);
+                                        const hasCfg = Array.isArray(p.configOptions) && p.configOptions.length > 0;
+                                        return `
+                                            <tr class="hover:bg-slate-50/90 dark:hover:bg-cyber-850/70 transition-colors">
+                                                <td class="py-3.5 px-4 min-w-[270px] max-w-[360px]">
+                                                    <a href="/?sku=${encodeURIComponent(p.sku)}" class="flex items-center gap-3.5 group">
+                                                        ${renderThumb(p, 'w-14 h-11 rounded-xl')}
+                                                        <div class="min-w-0">
+                                                            <div class="font-mono font-extrabold text-[13px] text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">${esc(p.sku)}</div>
+                                                            <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5 leading-snug">${esc(p.title)}</div>
+                                                        </div>
+                                                    </a>
+                                                </td>
+                                                <td class="py-3.5 px-3 font-mono font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${esc(sp.port)}</td>
+                                                <td class="py-3.5 px-3 font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">${esc(sp.poe)}</td>
+                                                <td class="py-3.5 px-3 text-slate-600 dark:text-slate-300 max-w-[115px] leading-snug">${esc(sp.uplink)}</td>
+                                                <td class="py-3.5 px-3 text-slate-600 dark:text-slate-300 max-w-[110px] leading-snug">${esc(sp.stack)}</td>
+                                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                                    <div class="font-mono font-black text-sm text-slate-900 dark:text-white">${pr.primary}</div>
+                                                    <div class="font-mono text-[11px] text-slate-400 mt-0.5">${pr.alt}</div>
+                                                </td>
+                                                <td class="py-3.5 px-4 whitespace-nowrap">${renderStockStatusHtml(p)}</td>
+                                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                                    <div class="inline-flex items-center gap-1.5">
+                                                        <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${esc(p.sku)} karşılaştır"
+                                                            class="w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-600 dark:text-cyan-300' : 'bg-white dark:bg-cyber-950 border-slate-200 dark:border-cyber-700 text-slate-500 hover:border-slate-400'}">
+                                                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                                        </button>
+                                                        <button type="button" onclick="addStoreProductToCart(${p.id})" title="${hasCfg ? 'Konfigüre Et & Sepete Ekle' : 'Sepete Ekle'}" aria-label="${esc(p.sku)} sepete ekle"
+                                                            class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 dark:hover:bg-cyan-400 text-white dark:text-slate-950 flex items-center justify-center transition-colors shadow-sm">
+                                                            <i data-lucide="${hasCfg ? 'sliders-horizontal' : 'shopping-bag'}" class="w-4 h-4"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
                         </div>
-
-                        <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-cyber-800 space-y-3">
+                    </div>`;
+            } else if (viewMode === 'list') {
+                stage.innerHTML = `<div class="space-y-3">${items.map(p => {
+                    const sp = extractTechSpecs(p);
+                    const pr = formatPrimaryAndAltPrice(p);
+                    const isCmp = compareIds.includes(p.id);
+                    const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+                    const offPct = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
+                    return `
+                        <article class="bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyber-800 hover:border-cyan-500/60 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm transition-all">
+                            <div class="flex items-start gap-4 min-w-0 flex-1">
+                                ${renderThumb(p, 'w-20 h-16 rounded-2xl')}
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[10px]">${esc(p.brand)}</span>
+                                        <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono font-bold text-[10px]">${esc(detectProductSeries(p))}</span>
+                                        <a href="/?sku=${encodeURIComponent(p.sku)}" class="font-mono text-xs font-extrabold text-cyan-600 dark:text-cyan-400 hover:underline">${esc(p.sku)}</a>
+                                        ${renderStockStatusHtml(p)}
+                                    </div>
+                                    <h2 class="font-bold text-sm text-slate-900 dark:text-white"><a href="/?sku=${encodeURIComponent(p.sku)}" class="hover:text-cyan-500">${esc(p.title)}</a></h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">${esc(p.spec)}</p>
+                                    <div class="flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px] text-slate-500">
+                                        ${sp.port !== '—' ? `<span>Port: <strong class="text-slate-800 dark:text-slate-200">${esc(sp.port)}</strong></span>` : ''}
+                                        ${sp.poe !== '—' ? `<span>PoE: <strong class="text-slate-800 dark:text-slate-200">${esc(sp.poe)}</strong></span>` : ''}
+                                        ${sp.uplink !== '—' ? `<span>Uplink: <strong class="text-slate-800 dark:text-slate-200">${esc(sp.uplink)}</strong></span>` : ''}
+                                        ${sp.stack !== '—' ? `<span>Stack: <strong class="text-slate-800 dark:text-slate-200">${esc(sp.stack)}</strong></span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex sm:flex-row md:flex-col items-center md:items-end justify-between gap-2.5 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 dark:border-cyber-800">
+                                <div class="text-left md:text-right">
+                                    ${hasGpl ? `<div class="text-[11px] font-mono text-slate-400"><span class="line-through">GPL: $${Number(p.listPriceUSD).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}</span> <span class="text-emerald-500 font-bold">-%${offPct}</span></div>` : ''}
+                                    <div class="font-mono font-black text-lg text-slate-900 dark:text-white">${pr.primary}</div>
+                                    <div class="font-mono text-[11px] text-slate-400">${pr.alt}</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="toggleCompare(${p.id})" class="p-2.5 rounded-xl border ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500'}" title="Karşılaştır"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>
+                                    <button type="button" onclick="addStoreProductToCart(${p.id})" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 text-white dark:text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+                                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Sepete Ekle
+                                    </button>
+                                </div>
+                            </div>
+                        </article>`;
+                }).join('')}</div>`;
+            } else {
+                stage.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">${items.map(p => {
+                    const pr = formatPrimaryAndAltPrice(p);
+                    const isCmp = compareIds.includes(p.id);
+                    const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+                    const offPct = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
+                    const isCisco = String(p.brand || '').toLowerCase() === 'cisco';
+                    return `
+                        <article class="bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyber-800 hover:border-cyan-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-lg">
                             <div>
-                                ${hasGpl ? `<div class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5"><span class="line-through">GPL: $${Number(p.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 text-[9px] font-bold">-%${offPct}</span></div>` : ''}
-                                <div class="flex items-baseline justify-between">
-                                    <span class="text-lg font-black font-mono text-slate-900 dark:text-white">$${Number(p.priceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                    <span class="text-[11px] font-mono text-slate-400">≈ ${tryVal} ₺ +KDV</span>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[10px]">${esc(p.brand)}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono font-semibold text-[10px]">${esc(detectProductSeries(p))}</span>
+                                    </div>
+                                    ${renderStockStatusHtml(p)}
+                                </div>
+                                <a href="/?sku=${encodeURIComponent(p.sku)}" class="block mb-3">
+                                    ${renderThumb(p, 'w-full h-32 rounded-xl')}
+                                </a>
+                                <div class="font-mono text-xs font-extrabold text-cyan-600 dark:text-cyan-400">${esc(p.sku)}</div>
+                                <h2 class="font-bold text-sm text-slate-900 dark:text-white mt-1 line-clamp-2"><a href="/?sku=${encodeURIComponent(p.sku)}" class="hover:text-cyan-500">${esc(p.title)}</a></h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${esc(p.spec)}</p>
+                            </div>
+                            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-cyber-800 space-y-3">
+                                <div>
+                                    ${hasGpl ? `<div class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5"><span class="line-through">GPL: $${Number(p.listPriceUSD).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}</span><span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold">-%${offPct}</span></div>` : ''}
+                                    <div class="font-mono font-black text-lg text-slate-900 dark:text-white">${pr.primary}</div>
+                                    <div class="font-mono text-[11px] text-slate-400">${pr.alt}</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="addStoreProductToCart(${p.id})" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Sepete Ekle
+                                    </button>
+                                    <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" class="p-2.5 rounded-xl border ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500'}">
+                                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                    </button>
+                                    ${isCisco ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="Cisco 3D Stüdyo" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-bold text-xs">3D</a>` : ''}
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <a href="/?sku=${encodeURIComponent(p.sku)}" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-orange-500 hover:bg-orange-600 text-white dark:text-slate-950 font-extrabold text-xs text-center transition-colors">
-                                    Teklif &amp; Detay
-                                </a>
-                                ${isCisco ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="Cisco 3D Stüdyoda İncele" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-bold text-xs transition-colors">3D</a>` : ''}
-                            </div>
-                        </div>
-                    </article>`;
-            }).join('');
+                        </article>`;
+                }).join('')}</div>`;
+            }
             if (window.lucide) window.lucide.createIcons();
         }
 
-        renderMegaHub();
-        renderProductCards();
+        // Karşılaştırma
+        function toggleCompare(pid) {
+            const i = compareIds.indexOf(pid);
+            if (i >= 0) compareIds.splice(i, 1);
+            else if (compareIds.length >= 4) { showToast('En fazla 4 ürünü yan yana karşılaştırabilirsiniz.'); return; }
+            else compareIds.push(pid);
+            renderCompareBar();
+            renderCatalog();
+        }
+        function clearCompareList() { compareIds = []; renderCompareBar(); renderCatalog(); }
+        function renderCompareBar() {
+            const bar = document.getElementById('mg-compare-bar');
+            document.getElementById('mg-cmp-cnt').textContent = compareIds.length;
+            if (!compareIds.length) { bar.classList.add('hidden'); bar.classList.remove('flex'); return; }
+            bar.classList.remove('hidden'); bar.classList.add('flex');
+            document.getElementById('mg-cmp-chips').innerHTML = compareIds.map(id => {
+                const p = state.inventory.find(x => x.id === id);
+                return p ? `<span class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-[11px] inline-flex items-center gap-1 whitespace-nowrap">${esc(p.sku)}<button type="button" onclick="toggleCompare(${id})" class="text-slate-400 hover:text-white">×</button></span>` : '';
+            }).join('');
+        }
+        function openCompareModal() {
+            if (compareIds.length < 2) { showToast('Karşılaştırmak için en az 2 ürün seçin.'); return; }
+            const prods = compareIds.map(id => state.inventory.find(x => x.id === id)).filter(Boolean);
+            const rows = [
+                { k: 'Seri', fn: p => detectProductSeries(p) },
+                { k: 'Marka', fn: p => p.brand },
+                { k: 'Port', fn: p => extractTechSpecs(p).port },
+                { k: 'PoE Bütçesi', fn: p => extractTechSpecs(p).poe },
+                { k: 'Uplink', fn: p => extractTechSpecs(p).uplink },
+                { k: 'Stack', fn: p => extractTechSpecs(p).stack },
+                { k: 'Stok', fn: p => `${p.stock} Adet` },
+                { k: 'Teknik Özet', fn: p => p.spec }
+            ];
+            document.getElementById('mg-compare-body').innerHTML = `
+                <table class="w-full text-left border-collapse min-w-[640px]">
+                    <thead>
+                        <tr>
+                            <th class="p-3 bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 font-mono uppercase text-slate-500 w-36">Özellik</th>
+                            ${prods.map(p => `<th class="p-3 bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 align-top"><div class="font-mono text-cyan-600 dark:text-cyan-400 font-black">${esc(p.sku)}</div><div class="font-bold text-slate-900 dark:text-white mt-0.5">${esc(p.title)}</div><div class="font-mono font-black text-base text-emerald-600 dark:text-emerald-400 mt-1.5">$${Number(p.priceUSD).toLocaleString('tr-TR')} USD</div></th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.map(r => `<tr><td class="p-3 border border-slate-200 dark:border-cyber-800 font-bold bg-slate-50/50 dark:bg-cyber-950/40">${r.k}</td>${prods.map(p => `<td class="p-3 border border-slate-200 dark:border-cyber-800">${esc(r.fn(p))}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>`;
+            const m = document.getElementById('mg-compare-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeCompareModal() { const m = document.getElementById('mg-compare-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-        // Cloudflare D1 Canli Envanter & Kur Senkronizasyonu
+        function renderAll() {
+            renderHeaderAndTabs();
+            renderSeriesFacet();
+            renderBrandAndStockFacets();
+            renderActiveChips();
+            renderCatalog();
+            updateCartBadge();
+        }
+
+        renderAll();
+
+        // Cloudflare D1 Canlı Envanter, Görsel & Kur Senkronizasyonu
         (async function syncMagazaFromD1() {
             if (window.location.protocol === 'file:') return;
             try {
@@ -621,8 +1032,7 @@
                 const data = await res.json();
                 if (data && data.ok && data.d1Bound && data.state && Array.isArray(data.state.inventory)) {
                     state = { settings: { ...state.settings, ...data.state.settings }, inventory: data.state.inventory };
-                    renderMegaHub();
-                    renderProductCards();
+                    renderAll();
                 }
             } catch (e) {}
         })();
