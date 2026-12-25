@@ -1043,7 +1043,10 @@
                             ${visualBox}
                         </div>
 
-                        <div class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}</div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}</span>
+                            ${getResolvedProductConfigOptions(p).length ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-mono text-[9px] font-bold" title="Yedek Power, Stack Kit, SFP gibi uyumlu donanımlar seçilebilir">⚙ ${getResolvedProductConfigOptions(p).length} Aksesuar</span>` : ''}
+                        </div>
                         <h3 class="font-bold text-sm text-slate-900 dark:text-white mt-1 line-clamp-2"><a href="/?sku=${encodeURIComponent(p.sku)}" onclick="openStoreProductModal(${p.id}); return false;" class="hover:text-cyan-500 transition-colors">${escapeAttr(p.title)}</a></h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${escapeAttr(p.spec)}</p>
                     </div>
@@ -1064,8 +1067,8 @@
 
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="addToCart(${p.id}, 1)" class="flex-1 py-2.5 px-3 rounded-xl ${outOfStock ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30' : 'bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 dark:hover:bg-cyan-400 text-white dark:text-slate-950'} font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5">
-                                <i data-lucide="${outOfStock ? 'file-clock' : 'plus'}" class="w-3.5 h-3.5"></i>
-                                ${outOfStock ? 'Proje Teklifi Ekle' : 'Sepete Ekle'}
+                                <i data-lucide="${outOfStock ? 'file-clock' : (getResolvedProductConfigOptions(p).length ? 'sliders-horizontal' : 'plus')}" class="w-3.5 h-3.5"></i>
+                                ${outOfStock ? 'Proje Teklifi Ekle' : (getResolvedProductConfigOptions(p).length ? 'Konfigüre Et & Ekle' : 'Sepete Ekle')}
                             </button>
                             <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${escapeAttr(p.sku)} karşılaştırmaya ekle" class="p-2.5 rounded-xl border transition-colors ${isCompared ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500 hover:text-cyan-500'}">
                                 <i data-lucide="git-compare" class="w-4 h-4"></i>
@@ -1858,8 +1861,15 @@
         function closeCompareModal() { const m = document.getElementById('compare-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
         // Sepet & Proforma
-        function addToCart(pid, qty = 1, silent = false) {
+        function addToCart(pid, qty = 1, silent = false, skipConfig = false) {
             const p = db.inventory.find(x => x.id === pid); if (!p) return;
+            if (!silent && !skipConfig) {
+                const cfgOpts = getResolvedProductConfigOptions(p);
+                if (cfgOpts.length > 0) {
+                    openProductConfigModal(pid, qty);
+                    return;
+                }
+            }
             const ex = cart.find(c => c.id === p.id);
             if (ex) ex.qty += qty; else cart.push({ id: p.id, sku: p.sku, title: p.title, listUSD: p.priceUSD, qty });
             updateCartUI(); if (!silent) showToast(`${qty}x ${p.sku} sepete eklendi.`);
@@ -2211,7 +2221,10 @@
                             <div class="flex items-center gap-3">
                                 ${renderProductThumb(p, 'w-11 h-11 rounded-xl')}
                                 <div class="min-w-0">
-                                    <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${p.sku}</div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${p.sku}</span>
+                                        ${Array.isArray(p.configOptions) && p.configOptions.length ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 font-mono text-[9px] font-bold">⚙ ${p.configOptions.length} Config</span>` : ''}
+                                    </div>
                                     <div class="font-bold text-slate-900 dark:text-white truncate">${p.title}</div>
                                 </div>
                             </div>
@@ -2280,11 +2293,13 @@
                 document.getElementById('ap-compat').value = p.compatible || '';
                 modalImageData = p.imageUrl || '';
                 document.getElementById('ap-image-url').value = modalImageData;
+                initAdminModalConfigEditor(p.configOptions || [], p.sku);
             } else {
                 document.getElementById('adm-prod-modal-title').textContent = 'Yeni Donanım / SKU Tanımla';
                 document.getElementById('ap-id').value = '';
                 document.getElementById('ap-category').value = 'AUTO';
                 modalImageData = '';
+                initAdminModalConfigEditor([], '');
             }
             updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
@@ -2311,6 +2326,7 @@
                 spec,
                 ports: document.getElementById('ap-ports').value.trim() || 'Kurumsal Port',
                 compatible: document.getElementById('ap-compat').value.trim() || 'Orijinal SFP / Kablo',
+                configOptions: getAdminModalConfigDraft().filter(c => c.sku && c.sku.toUpperCase() !== sku),
                 imageUrl: sanitizeImageUrl(modalImageData || document.getElementById('ap-image-url').value),
                 icon: getCategoryIcon(cat),
                 tags: [cat, brand],
@@ -4939,6 +4955,433 @@
                 if (cloudD1.d1Bound) pullCloudState(true, false);
             }, CLOUD_POLL_INTERVAL_MS);
         }
+
+        // =====================================================================
+        // SEPET KONFİGÜRATÖRÜ: ZORUNLU / İSTEĞE BAĞLI UYUMLU DONANIM MOTORU
+        // (Yedek Power / PSU, Stack Kit, SFP, Uplink Modül, DAC Kablo — Bireysel Stoklu)
+        // =====================================================================
+        const DEFAULT_PRODUCT_CONFIG_PRESETS = {
+            'C9300-48P-A': [
+                { sku: 'C9300-NM-8X', group: 'Uplink / Ağ Kartı', required: true, defaultQty: 1, note: 'Modüler 10G SFP+ uplink yuvası için zorunlu ağ modülü' },
+                { sku: 'PWR-C1-715WAC-P', group: 'Yedek Güç (PSU)', required: false, defaultQty: 1, note: '715W Hot-Plug çift yedekli (Redundant) güç beslemesi' },
+                { sku: 'C9300-STACK-KIT', group: 'Stack Kit', required: false, defaultQty: 1, note: '480 Gbps StackWise yığınlama adaptörü ve kablosu' },
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '10G Multimode fiber uplink transceiver' },
+                { sku: 'SFP-H10GB-CU3M', group: 'DAC / Kablo', required: false, defaultQty: 2, note: 'Kabin içi 3m 10G Twinax direkt bağlantı' }
+            ],
+            'C9300-24P-E': [
+                { sku: 'C9300-NM-8X', group: 'Uplink / Ağ Kartı', required: true, defaultQty: 1, note: 'Modüler 10G SFP+ uplink kartı' },
+                { sku: 'PWR-C1-715WAC-P', group: 'Yedek Güç (PSU)', required: false, defaultQty: 1, note: 'Yedek güç kaynağı (Redundant PSU)' },
+                { sku: 'C9300-STACK-KIT', group: 'Stack Kit', required: false, defaultQty: 1, note: 'StackWise-480 yığınlama kiti' },
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '10G fiber uplink modülü' }
+            ],
+            'C9200L-24P-4X-E': [
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '4x10G sabit uplink portları için fiber modül' },
+                { sku: 'SFP-H10GB-CU3M', group: 'DAC / Kablo', required: false, defaultQty: 2, note: 'Kabin içi 10G bakır uplink kablosu' }
+            ],
+            'C9200L-48P-4X-E': [
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '10G fiber uplink transceiver' },
+                { sku: 'SFP-H10GB-CU3M', group: 'DAC / Kablo', required: false, defaultQty: 2, note: 'Kabin içi 10G Twinax DAC kablo' }
+            ],
+            'N9K-C9336C-FX2': [
+                { sku: 'QSFP-100G-SR4-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 4, note: '100G QSFP28 Spine-Leaf optik modül' }
+            ],
+            'C9500-48Y4C-A': [
+                { sku: 'SFP-25G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 4, note: '25G SFP28 Core / Sunucu uplink optik modül' },
+                { sku: 'QSFP-100G-SR4-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '100G QSFP28 omurga optik modül' }
+            ],
+            'CE6881-48S6CQ': [
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 4, note: '10G ToR sunucu erişim optiği' },
+                { sku: 'QSFP-100G-SR4-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '100G Spine uplink optiği' }
+            ],
+            'FPR2130-NGFW-K9': [
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '10G SFP+ omurga bağlantısı için optik modül' },
+                { sku: 'SFP-H10GB-CU3M', group: 'DAC / Kablo', required: false, defaultQty: 2, note: 'Switch-Firewall arası 10G DAC kablo' }
+            ],
+            'C8300-1N1S-4T2X': [
+                { sku: 'SFP-10G-SR-S', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '10G WAN/LAN fiber optik modül' },
+                { sku: 'GLC-LH-SMD', group: 'Optik Modül (SFP/QSFP)', required: false, defaultQty: 2, note: '1G 10km Singlemode WAN fiber modül' }
+            ]
+        };
+
+        function ensureDefaultProductConfigPresets() {
+            if (!db || !db.settings || !Array.isArray(db.inventory)) return;
+            if (db.settings.configDefaultsV10Ready) return;
+            let touched = false;
+            db.inventory.forEach(p => {
+                if ((!Array.isArray(p.configOptions) || p.configOptions.length === 0) && DEFAULT_PRODUCT_CONFIG_PRESETS[p.sku]) {
+                    p.configOptions = DEFAULT_PRODUCT_CONFIG_PRESETS[p.sku].map(x => ({ ...x }));
+                    touched = true;
+                }
+            });
+            db.settings.configDefaultsV10Ready = true;
+            if (touched) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+            }
+        }
+
+        function getResolvedProductConfigOptions(product) {
+            if (!product || !Array.isArray(product.configOptions) || product.configOptions.length === 0) return [];
+            const resolved = [];
+            for (const opt of product.configOptions) {
+                if (!opt || !opt.sku) continue;
+                const linked = db.inventory.find(x => x.sku.toUpperCase() === String(opt.sku).toUpperCase() && x.active !== false);
+                if (!linked || linked.id === product.id) continue;
+                resolved.push({
+                    sku: linked.sku,
+                    product: linked,
+                    group: opt.group || 'Uyumlu Aksesuar',
+                    required: Boolean(opt.required),
+                    defaultQty: Math.max(1, parseInt(opt.defaultQty, 10) || 1),
+                    note: opt.note || linked.spec || ''
+                });
+            }
+            return resolved;
+        }
+
+        // --- ADMİN ÜRÜN EKLE / DÜZENLE MODALI: CONFIG İLİŞKİLENDİRME EDİTÖRÜ ---
+        let _admModalConfigDraft = [];
+
+        function getAdminModalConfigDraft() {
+            return _admModalConfigDraft.map(x => ({ ...x }));
+        }
+
+        function initAdminModalConfigEditor(existingOptions, currentSku) {
+            _admModalConfigDraft = Array.isArray(existingOptions)
+                ? existingOptions.map(x => ({
+                    sku: String(x.sku || '').trim().toUpperCase(),
+                    group: x.group || 'Aksesuar / Lisans',
+                    required: Boolean(x.required),
+                    defaultQty: Math.max(1, parseInt(x.defaultQty, 10) || 1),
+                    note: x.note || ''
+                })).filter(x => x.sku)
+                : [];
+
+            const sel = document.getElementById('ap-cfg-sku-select');
+            if (sel) {
+                const priorityCats = ['Aksesuar', 'DAC Kablo', 'SFP', 'Switch', 'AP', 'Router', 'Güvenlik', 'Server'];
+                const sorted = [...db.inventory]
+                    .filter(p => !currentSku || p.sku.toUpperCase() !== String(currentSku).toUpperCase())
+                    .sort((a, b) => {
+                        const ia = priorityCats.indexOf(a.category);
+                        const ib = priorityCats.indexOf(b.category);
+                        if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+                        return a.sku.localeCompare(b.sku);
+                    });
+
+                sel.innerHTML = sorted.map(p =>
+                    `<option value="${escapeAttr(p.sku)}">[${escapeAttr(p.category)}] ${escapeAttr(p.sku)} — ${escapeAttr(p.title.slice(0, 42))} (Stok: ${p.stock} · $${p.priceUSD})</option>`
+                ).join('');
+            }
+            renderAdminModalConfigDraft();
+        }
+
+        function addAdminModalConfigOption() {
+            const sku = (document.getElementById('ap-cfg-sku-select')?.value || '').trim().toUpperCase();
+            const group = document.getElementById('ap-cfg-group')?.value || 'Aksesuar / Lisans';
+            const required = document.getElementById('ap-cfg-required')?.value === 'required';
+            const defaultQty = Math.max(1, parseInt(document.getElementById('ap-cfg-qty')?.value, 10) || 1);
+            if (!sku) return;
+
+            const existingIdx = _admModalConfigDraft.findIndex(x => x.sku === sku);
+            if (existingIdx >= 0) {
+                _admModalConfigDraft[existingIdx] = { ..._admModalConfigDraft[existingIdx], group, required, defaultQty };
+                showToast(`${sku} config kuralı güncellendi.`);
+            } else {
+                const linked = db.inventory.find(x => x.sku.toUpperCase() === sku);
+                _admModalConfigDraft.push({
+                    sku,
+                    group,
+                    required,
+                    defaultQty,
+                    note: linked ? linked.spec : ''
+                });
+            }
+            renderAdminModalConfigDraft();
+        }
+
+        function toggleAdminModalConfigRequired(idx) {
+            if (!_admModalConfigDraft[idx]) return;
+            _admModalConfigDraft[idx].required = !_admModalConfigDraft[idx].required;
+            renderAdminModalConfigDraft();
+        }
+
+        function updateAdminModalConfigQty(idx, val) {
+            if (!_admModalConfigDraft[idx]) return;
+            _admModalConfigDraft[idx].defaultQty = Math.max(1, parseInt(val, 10) || 1);
+        }
+
+        function removeAdminModalConfigOption(idx) {
+            _admModalConfigDraft.splice(idx, 1);
+            renderAdminModalConfigDraft();
+        }
+
+        function renderAdminModalConfigDraft() {
+            const listEl = document.getElementById('ap-cfg-linked-list');
+            const badgeEl = document.getElementById('ap-cfg-count-badge');
+            if (badgeEl) badgeEl.textContent = `${_admModalConfigDraft.length} Ürün Bağlı`;
+            if (!listEl) return;
+
+            if (!_admModalConfigDraft.length) {
+                listEl.innerHTML = `<div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-cyber-700 text-center text-[11px] text-slate-400">Bu ürünle ilişkilendirilmiş zorunlu veya isteğe bağlı aksesuar yok. Yukarıdan seçip <strong>Ekle</strong> butonuna tıklayın.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = _admModalConfigDraft.map((item, idx) => {
+                const prod = db.inventory.find(x => x.sku.toUpperCase() === item.sku.toUpperCase());
+                const title = prod ? prod.title : '(Katalogda bulunamadı)';
+                const stockTxt = prod ? `Stok: ${prod.stock}` : 'Stok Yok';
+                const priceTxt = prod ? `$${Number(prod.priceUSD).toLocaleString('tr-TR')}` : '—';
+                return `
+                    <div class="p-2.5 rounded-xl bg-white dark:bg-cyber-900 border ${item.required ? 'border-rose-500/40' : 'border-slate-200 dark:border-cyber-700'} flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[9px] ${item.required ? 'bg-rose-500/15 text-rose-500' : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'}">${item.required ? 'ZORUNLU' : 'İSTEĞE BAĞLI'}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono text-[9px] text-slate-600 dark:text-slate-300">${escapeAttr(item.group)}</span>
+                                <strong class="font-mono text-cyan-600 dark:text-cyan-400">${escapeAttr(item.sku)}</strong>
+                                <span class="font-mono text-[10px] text-emerald-500 font-bold">${stockTxt} · ${priceTxt}</span>
+                            </div>
+                            <div class="text-slate-600 dark:text-slate-300 truncate mt-0.5">${escapeAttr(title)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleAdminModalConfigRequired(${idx})" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-amber-500/20 font-mono text-[10px] font-bold" title="Zorunlu / İsteğe Bağlı Değiştir">
+                                ${item.required ? 'Opsiyonel Yap' : 'Zorunlu Yap'}
+                            </button>
+                            <input type="number" min="1" max="48" value="${item.defaultQty}" onchange="updateAdminModalConfigQty(${idx}, this.value)" title="1 ana ürün başına önerilen adet" class="w-12 px-1.5 py-1 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-center text-[11px]">
+                            <button type="button" onclick="removeAdminModalConfigOption(${idx})" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10" title="İlişkiyi Kaldır">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+            safeCreateIcons();
+        }
+
+        // --- VİTRİN SEPETE EKLEME KONFİGÜRATÖRÜ MODALI ---
+        let _activeProductCfg = null;
+
+        function openProductConfigModal(pid, initialQty = 1) {
+            const mainProd = db.inventory.find(x => x.id === pid);
+            if (!mainProd) return;
+            const resolved = getResolvedProductConfigOptions(mainProd);
+            if (!resolved.length) {
+                addToCart(pid, initialQty, false, true);
+                return;
+            }
+            const mainQty = Math.max(1, parseInt(initialQty, 10) || 1);
+            _activeProductCfg = {
+                mainProd,
+                mainQty,
+                options: resolved.map(opt => ({
+                    ...opt,
+                    selected: opt.required,
+                    qty: opt.defaultQty * mainQty
+                }))
+            };
+            const hdr = document.getElementById('pcfg-header-title');
+            if (hdr) hdr.textContent = `${mainProd.sku} — ${mainProd.title}`;
+            renderProductConfigModalBody();
+            const m = document.getElementById('product-config-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            safeCreateIcons();
+        }
+
+        function closeProductConfigModal() {
+            const m = document.getElementById('product-config-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            _activeProductCfg = null;
+        }
+
+        function adjustProductConfigMainQty(delta) {
+            if (!_activeProductCfg) return;
+            const prevQty = _activeProductCfg.mainQty;
+            const nextQty = Math.max(1, prevQty + delta);
+            _activeProductCfg.mainQty = nextQty;
+            _activeProductCfg.options.forEach(opt => {
+                if (opt.required) {
+                    opt.qty = Math.max(opt.defaultQty * nextQty, opt.qty);
+                    if (delta < 0) opt.qty = opt.defaultQty * nextQty;
+                }
+            });
+            renderProductConfigModalBody();
+        }
+
+        function toggleProductConfigOption(idx) {
+            if (!_activeProductCfg || !_activeProductCfg.options[idx]) return;
+            const opt = _activeProductCfg.options[idx];
+            if (opt.required) return;
+            opt.selected = !opt.selected;
+            if (opt.selected && opt.qty < 1) opt.qty = opt.defaultQty * _activeProductCfg.mainQty;
+            renderProductConfigModalBody();
+        }
+
+        function adjustProductConfigOptionQty(idx, delta) {
+            if (!_activeProductCfg || !_activeProductCfg.options[idx]) return;
+            const opt = _activeProductCfg.options[idx];
+            const minQty = opt.required ? (opt.defaultQty * _activeProductCfg.mainQty) : 1;
+            opt.qty = Math.max(minQty, opt.qty + delta);
+            opt.selected = true;
+            renderProductConfigModalBody();
+        }
+
+        function renderProductConfigModalBody() {
+            if (!_activeProductCfg) return;
+            const { mainProd, mainQty, options } = _activeProductCfg;
+            const mainNetUSD = getDealerNetUSD(mainProd.priceUSD);
+            const hasRequired = options.some(o => o.required);
+
+            const renderOptionCard = (opt, idx) => {
+                const p = opt.product;
+                const unitNet = getDealerNetUSD(p.priceUSD);
+                const lineNet = unitNet * opt.qty;
+                const stockOk = p.stock >= opt.qty;
+                const stockBadge = p.stock <= 0
+                    ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 font-mono text-[10px] font-bold">Proje Siparişi (0)</span>`
+                    : (stockOk
+                        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold">Stok: ${p.stock} Adet</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono text-[10px] font-bold">Stok: ${p.stock} (Kısmi)</span>`);
+
+                return `
+                    <div class="p-3.5 rounded-2xl border transition-all ${opt.selected ? (opt.required ? 'border-rose-500/50 bg-rose-500/5' : 'border-cyan-500 bg-cyan-500/5') : 'border-slate-200 dark:border-cyber-800 bg-slate-50/70 dark:bg-cyber-950/70'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <input type="checkbox" ${opt.selected ? 'checked' : ''} ${opt.required ? 'disabled' : ''} onchange="toggleProductConfigOption(${idx})"
+                                aria-label="${escapeAttr(p.sku)} seç" class="mt-1 w-4 h-4 accent-cyan-500 rounded shrink-0 cursor-pointer">
+                            ${renderProductThumb(p, 'w-11 h-11 rounded-xl')}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[9px] ${opt.required ? 'bg-rose-500 text-white' : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'}">${opt.required ? 'ZORUNLU' : 'İSTEĞE BAĞLI'}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-cyber-800 font-mono text-[10px] font-bold text-slate-700 dark:text-slate-300">${escapeAttr(opt.group)}</span>
+                                    <span class="font-mono text-[11px] font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}</span>
+                                    ${stockBadge}
+                                </div>
+                                <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mt-0.5">${escapeAttr(p.title)}</div>
+                                ${opt.note ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeAttr(opt.note)}</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-7 sm:pl-0">
+                            <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900 overflow-hidden font-mono text-xs">
+                                <button type="button" onclick="adjustProductConfigOptionQty(${idx}, -1)" class="px-2.5 py-1.5 hover:bg-slate-100 dark:hover:bg-cyber-800 font-bold">-</button>
+                                <span class="px-3 py-1.5 font-black min-w-[36px] text-center">${opt.qty}</span>
+                                <button type="button" onclick="adjustProductConfigOptionQty(${idx}, 1)" class="px-2.5 py-1.5 hover:bg-slate-100 dark:hover:bg-cyber-800 font-bold">+</button>
+                            </div>
+                            <div class="text-right min-w-[92px]">
+                                <div class="font-mono font-black text-xs sm:text-sm ${opt.selected ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${formatMoney(lineNet)}</div>
+                                <div class="font-mono text-[10px] text-slate-400">Birim: ${formatMoney(unitNet)}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            };
+
+            const requiredIndices = options.map((o, i) => ({ o, i })).filter(x => x.o.required);
+            const optionalIndices = options.map((o, i) => ({ o, i })).filter(x => !x.o.required);
+
+            const bodyEl = document.getElementById('pcfg-body');
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <!-- Ana Donanım Kartı -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-cyber-900 text-white border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${renderProductThumb(mainProd, 'w-14 h-14 rounded-2xl')}
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-mono text-[10px] font-black">ANA DONANIM</span>
+                                    <span class="font-mono text-xs font-bold text-cyan-300">${escapeAttr(mainProd.sku)}</span>
+                                    <span class="font-mono text-[11px] ${mainProd.stock > 0 ? 'text-emerald-400' : 'text-amber-400'}">Stok: ${mainProd.stock} Adet</span>
+                                </div>
+                                <div class="font-black text-sm sm:text-base mt-1">${escapeAttr(mainProd.title)}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(mainProd.spec)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                            <div class="inline-flex items-center rounded-xl border border-slate-700 bg-slate-950 overflow-hidden font-mono text-xs">
+                                <button type="button" onclick="adjustProductConfigMainQty(-1)" class="px-3 py-1.5 hover:bg-slate-800 font-bold">-</button>
+                                <span class="px-3.5 py-1.5 font-black">${mainQty}</span>
+                                <button type="button" onclick="adjustProductConfigMainQty(1)" class="px-3 py-1.5 hover:bg-slate-800 font-bold">+</button>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-black text-base text-cyan-400">${formatMoney(mainNetUSD * mainQty)}</div>
+                                <div class="font-mono text-[10px] text-slate-400">Birim: ${formatMoney(mainNetUSD)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${requiredIndices.length ? `
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono font-extrabold text-[11px] uppercase text-rose-500 flex items-center gap-1.5">
+                                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                                    1. Zorunlu Donanım &amp; Tamamlayıcı Parçalar (${requiredIndices.length})
+                                </span>
+                                <span class="text-[10px] font-mono text-slate-400">Bireysel stoktan sepete otomatik eklenir</span>
+                            </div>
+                            <div class="space-y-2">${requiredIndices.map(x => renderOptionCard(x.o, x.i)).join('')}</div>
+                        </div>` : ''}
+
+                    ${optionalIndices.length ? `
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono font-extrabold text-[11px] uppercase text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+                                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                    ${requiredIndices.length ? '2.' : '1.'} İsteğe Bağlı Uyumlu Aksesuarlar (Yedek Power, Stack Kit, SFP, DAC)
+                                </span>
+                                <span class="text-[10px] font-mono text-slate-400">İhtiyacınıza göre işaretleyin</span>
+                            </div>
+                            <div class="space-y-2">${optionalIndices.map(x => renderOptionCard(x.o, x.i)).join('')}</div>
+                        </div>` : ''}
+                `;
+            }
+
+            const selectedOpts = options.filter(o => o.selected);
+            const totalUSD = (mainNetUSD * mainQty) + selectedOpts.reduce((s, o) => s + getDealerNetUSD(o.product.priceUSD) * o.qty, 0);
+            const totalLines = 1 + selectedOpts.length;
+
+            const tp = document.getElementById('pcfg-total-primary');
+            const ta = document.getElementById('pcfg-total-alt');
+            const lbl = document.getElementById('pcfg-confirm-label');
+            const onlyBtn = document.getElementById('pcfg-only-main-btn');
+            if (tp) tp.textContent = formatMoney(totalUSD);
+            if (ta) ta.textContent = formatAltMoney(totalUSD);
+            if (lbl) lbl.textContent = `Konfigürasyonu Sepete Ekle (${totalLines} Kalem)`;
+            if (onlyBtn) onlyBtn.classList.toggle('hidden', hasRequired);
+            safeCreateIcons();
+        }
+
+        function confirmProductConfigOnlyMain() {
+            if (!_activeProductCfg) return;
+            const { mainProd, mainQty } = _activeProductCfg;
+            addToCart(mainProd.id, mainQty, false, true);
+            closeProductConfigModal();
+        }
+
+        function confirmProductConfigToCart() {
+            if (!_activeProductCfg) return;
+            const { mainProd, mainQty, options } = _activeProductCfg;
+            addToCart(mainProd.id, mainQty, true, true);
+            const selectedOpts = options.filter(o => o.selected && o.qty > 0);
+            selectedOpts.forEach(opt => {
+                addToCart(opt.product.id, opt.qty, true, true);
+            });
+            updateCartUI();
+            closeProductConfigModal();
+            toggleCart(true);
+            showToast(`${mainQty}x ${mainProd.sku}${selectedOpts.length ? ` + ${selectedOpts.length} uyumlu donanım kalemi` : ''} ayrı stok kalemleri olarak sepete eklendi.`);
+        }
+
+        // Migrate / Boot sirasinda varsayilan uyumlu config iliskilerini bir kez tanimla
+        const _origMigrateSchemaForCfg = migrateDatabaseSchema;
+        migrateDatabaseSchema = function (parsed) {
+            const out = _origMigrateSchemaForCfg(parsed);
+            if (out && out.settings && !out.settings.configDefaultsV10Ready && Array.isArray(out.inventory)) {
+                out.inventory.forEach(p => {
+                    if ((!Array.isArray(p.configOptions) || p.configOptions.length === 0) && DEFAULT_PRODUCT_CONFIG_PRESETS[p.sku]) {
+                        p.configOptions = DEFAULT_PRODUCT_CONFIG_PRESETS[p.sku].map(x => ({ ...x }));
+                    }
+                });
+                out.settings.configDefaultsV10Ready = true;
+            }
+            return out;
+        };
+        ensureDefaultProductConfigPresets();
 
         let _ecorpBooted = false;
         function bootEcorpPortal() {

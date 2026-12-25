@@ -3586,9 +3586,50 @@
         </div>
     </div>
 
-    <!-- 4. ADMİN ÜRÜN EKLE / DÜZENLE MODALI (+ GÖRSEL YÜKLEME & URL) -->
+    <!-- 3B. SEPETE EKLEME ÖNCESİ ZORUNLU / İSTEĞE BAĞLI DONANIM KONFİGÜRATÖRÜ MODALI -->
+    <div id="product-config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[55] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-cyber-900 border border-cyan-500/40 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shrink-0">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-mono font-bold uppercase text-cyan-400 tracking-wider">Donanım Konfigüratörü · Bireysel Stoklu Aksesuar Seçimi</div>
+                        <h3 id="pcfg-header-title" class="font-black text-sm sm:text-base text-white truncate">Uyumlu Yedek Power, Stack Kit &amp; SFP Seçimi</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProductConfigModal()" aria-label="Konfigüratörü Kapat" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="pcfg-body" class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 text-xs"></div>
+
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-cyber-950 border-t border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Konfigürasyon Toplamı (KDV Hariç Net):</div>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span id="pcfg-total-primary" class="text-xl sm:text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">$0,00</span>
+                        <span id="pcfg-total-alt" class="text-xs font-mono text-slate-400"></span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="pcfg-only-main-btn" onclick="confirmProductConfigOnlyMain()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-cyber-800 hover:bg-slate-300 dark:hover:bg-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                        Sadece Ana Ürünü Ekle
+                    </button>
+                    <button type="button" id="pcfg-confirm-btn" onclick="confirmProductConfigToCart()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span id="pcfg-confirm-label">Konfigürasyonu Sepete Ekle</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. ADMİN ÜRÜN EKLE / DÜZENLE MODALI (+ GÖRSEL YÜKLEME & UYUMLU CONFIG İLİŞKİLENDİRME) -->
     <div id="admin-product-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-cyber-800 pb-3">
                 <h3 id="adm-prod-modal-title" class="font-black text-lg text-slate-900 dark:text-white">Yeni Donanım / SKU Ekle</h3>
                 <button type="button" onclick="closeAdminProductModal()" aria-label="Ürün Penceresini Kapat" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -3681,6 +3722,54 @@
                         <label class="block font-mono text-slate-500 mb-1">Uyumlu Modül / Aksesuar</label>
                         <input type="text" id="ap-compat" placeholder="SFP-10G-SR-S & Stack Kit" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     </div>
+                </div>
+
+                <!-- Sepet Konfigüratörü: Zorunlu / İsteğe Bağlı Uyumlu Ürün İlişkilendirme (Bireysel Stoklu) -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-mono font-bold text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                                Sepet Konfigüratörü: Uyumlu Zorunlu / İsteğe Bağlı Ürünler
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Katalogdaki bireysel stoklu yedek PSU, Stack Kit, SFP, Uplink veya DAC kablo ürünlerini bu donanımla ilişkilendirin.</p>
+                        </div>
+                        <span id="ap-cfg-count-badge" class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-mono text-[10px] font-bold">0 Ürün Bağlı</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                        <div class="sm:col-span-5">
+                            <label for="ap-cfg-sku-select" class="block text-[10px] font-mono text-slate-500 mb-1">Katalogdan Uyumlu Ürün (Bireysel Stok)</label>
+                            <select id="ap-cfg-sku-select" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold"></select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="ap-cfg-group" class="block text-[10px] font-mono text-slate-500 mb-1">Config Grubu</label>
+                            <select id="ap-cfg-group" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold">
+                                <option value="Yedek Güç (PSU)">Yedek Güç (PSU)</option>
+                                <option value="Stack Kit">Stack Kit</option>
+                                <option value="Optik Modül (SFP/QSFP)">Optik Modül (SFP/QSFP)</option>
+                                <option value="Uplink / Ağ Kartı">Uplink / Ağ Kartı</option>
+                                <option value="DAC / Kablo">DAC / Kablo</option>
+                                <option value="Aksesuar / Lisans">Aksesuar / Lisans</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="ap-cfg-required" class="block text-[10px] font-mono text-slate-500 mb-1">Seçim Türü</label>
+                            <select id="ap-cfg-required" class="w-full px-2 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-bold">
+                                <option value="optional">İsteğe Bağlı</option>
+                                <option value="required">Zorunlu</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2 flex gap-1.5">
+                            <div class="w-14 shrink-0">
+                                <label for="ap-cfg-qty" class="block text-[10px] font-mono text-slate-500 mb-1">Adet</label>
+                                <input type="number" id="ap-cfg-qty" min="1" max="48" value="1" class="w-full px-2 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-center text-[11px]">
+                            </div>
+                            <button type="button" onclick="addAdminModalConfigOption()" class="flex-1 px-2.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] self-end">Ekle</button>
+                        </div>
+                    </div>
+
+                    <div id="ap-cfg-linked-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
 
 

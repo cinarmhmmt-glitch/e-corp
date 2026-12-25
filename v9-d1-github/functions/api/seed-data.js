@@ -38,7 +38,8 @@ export const INITIAL_SEED_DB = {
       "companyLegal": "E-CORPTECH TEKNOLOJİ VE BİLİŞİM A.Ş.",
       "companyTax": "Maslak V.D. 3240918273",
       "companyAddress": "Maslak Teknoloji Kampüsü, Sarıyer / İstanbul"
-    }
+    },
+    "configDefaultsV10Ready": true
   },
   "dealers": [
     {
@@ -103,7 +104,44 @@ export const INITIAL_SEED_DB = {
       "throughput": "480 Gbps Stacking / 256 Gbps Switching",
       "power": "715W AC Platinum",
       "compatible": "C9300-NM-8X & SFP-10G-SR-S",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X",
+          "group": "Uplink / Ağ Kartı",
+          "required": true,
+          "defaultQty": 1,
+          "note": "Modüler 10G SFP+ uplink yuvası için zorunlu ağ modülü"
+        },
+        {
+          "sku": "PWR-C1-715WAC-P",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": "715W Hot-Plug çift yedekli (Redundant) güç beslemesi"
+        },
+        {
+          "sku": "C9300-STACK-KIT",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": "480 Gbps StackWise yığınlama adaptörü ve kablosu"
+        },
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "10G Multimode fiber uplink transceiver"
+        },
+        {
+          "sku": "SFP-H10GB-CU3M",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 2,
+          "note": "Kabin içi 3m 10G Twinax direkt bağlantı"
+        }
+      ]
     },
     {
       "id": 104,
@@ -126,7 +164,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "128 Gbps Anahtarlama",
       "power": "600W AC Dahili PSU",
       "compatible": "SFP-10G-SR-S & Stack Kit",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "4x10G sabit uplink portları için fiber modül"
+        },
+        {
+          "sku": "SFP-H10GB-CU3M",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 2,
+          "note": "Kabin içi 10G bakır uplink kablosu"
+        }
+      ]
     },
     {
       "id": 105,
@@ -149,7 +203,16 @@ export const INITIAL_SEED_DB = {
       "throughput": "7.2 Tbps / 2.4 Bpps",
       "power": "2x 1100W AC Redundant",
       "compatible": "QSFP-100G-SR4-S Optik Modül",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "QSFP-100G-SR4-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 4,
+          "note": "100G QSFP28 Spine-Leaf optik modül"
+        }
+      ]
     },
     {
       "id": 106,
@@ -172,7 +235,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "2.16 Tbps Anahtarlama",
       "power": "Çift Yedekli 600W AC",
       "compatible": "SFP-10G-SR & 100G QSFP28",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 4,
+          "note": "10G ToR sunucu erişim optiği"
+        },
+        {
+          "sku": "QSFP-100G-SR4-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "100G Spine uplink optiği"
+        }
+      ]
     },
     {
       "id": 101,
@@ -378,7 +457,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "5 Gbps+ SD-WAN IPsec",
       "power": "Dual 250W AC Yedekli",
       "compatible": "SFP-10G-LR-S Modül",
-      "icon": "router"
+      "icon": "router",
+      "configOptions": [
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "10G WAN/LAN fiber optik modül"
+        },
+        {
+          "sku": "GLC-LH-SMD",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "1G 10km Singlemode WAN fiber modül"
+        }
+      ]
     },
     {
       "id": 110,
@@ -401,7 +496,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "5.4 Gbps NGFW IPS",
       "power": "Dual AC Power Supply",
       "compatible": "SFP-10G-SR-S Fiber Modül",
-      "icon": "shield-check"
+      "icon": "shield-check",
+      "configOptions": [
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "10G SFP+ omurga bağlantısı için optik modül"
+        },
+        {
+          "sku": "SFP-H10GB-CU3M",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 2,
+          "note": "Switch-Firewall arası 10G DAC kablo"
+        }
+      ]
     },
     {
       "id": 115,
@@ -470,7 +581,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "176 Gbps Anahtarlama",
       "power": "740W PoE+ AC PSU",
       "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "10G fiber uplink transceiver"
+        },
+        {
+          "sku": "SFP-H10GB-CU3M",
+          "group": "DAC / Kablo",
+          "required": false,
+          "defaultQty": 2,
+          "note": "Kabin içi 10G Twinax DAC kablo"
+        }
+      ]
     },
     {
       "id": 118,
@@ -562,7 +689,37 @@ export const INITIAL_SEED_DB = {
       "throughput": "480 Gbps Stack / 208 Gbps",
       "power": "715W AC Platinum",
       "compatible": "C9300-NM-8X & C9300-STACK-KIT",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "C9300-NM-8X",
+          "group": "Uplink / Ağ Kartı",
+          "required": true,
+          "defaultQty": 1,
+          "note": "Modüler 10G SFP+ uplink kartı"
+        },
+        {
+          "sku": "PWR-C1-715WAC-P",
+          "group": "Yedek Güç (PSU)",
+          "required": false,
+          "defaultQty": 1,
+          "note": "Yedek güç kaynağı (Redundant PSU)"
+        },
+        {
+          "sku": "C9300-STACK-KIT",
+          "group": "Stack Kit",
+          "required": false,
+          "defaultQty": 1,
+          "note": "StackWise-480 yığınlama kiti"
+        },
+        {
+          "sku": "SFP-10G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "10G fiber uplink modülü"
+        }
+      ]
     },
     {
       "id": 122,
@@ -585,7 +742,23 @@ export const INITIAL_SEED_DB = {
       "throughput": "3.2 Tbps Core Anahtarlama",
       "power": "2x 650W AC Redundant",
       "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S",
-      "icon": "network"
+      "icon": "network",
+      "configOptions": [
+        {
+          "sku": "SFP-25G-SR-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 4,
+          "note": "25G SFP28 Core / Sunucu uplink optik modül"
+        },
+        {
+          "sku": "QSFP-100G-SR4-S",
+          "group": "Optik Modül (SFP/QSFP)",
+          "required": false,
+          "defaultQty": 2,
+          "note": "100G QSFP28 omurga optik modül"
+        }
+      ]
     },
     {
       "id": 123,
