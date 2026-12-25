@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>
+        (function () {
+            try {
+                var p = window.location.protocol, h = (window.location.hostname || '').toLowerCase();
+                if (p === 'http:' && h && h !== 'localhost' && h !== '127.0.0.1') {
+                    window.location.replace('https://' + window.location.host + window.location.pathname + window.location.search + window.location.hash);
+                    return;
+                }
+                if (h === 'www.e-corptech.com') {
+                    window.location.replace('https://e-corptech.com' + window.location.pathname + window.location.search + window.location.hash);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <title>e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Katalog</title>
+    <meta name="description" content="Cisco, NVIDIA, Huawei ve Dell kurumsal ağ, switch, router, kablosuz Wi-Fi 7, güvenlik duvarı, AI veri merkezi sunucuları, SFP optik modül ve aksesuar B2B kategori mağazası.">
+    <meta name="keywords" content="kurumsal switch mağazası, Cisco Catalyst fiyat listesi, NVIDIA AI sunucu, Wi-Fi 7 access point, 10G SFP+ modül, 100G QSFP28, B2B donanım kataloğu">
+    <meta name="author" content="E-Corptech Teknoloji A.Ş.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#040812">
+    <link rel="canonical" href="https://e-corptech.com/magaza/">
+    <link rel="alternate" hreflang="tr-TR" href="https://e-corptech.com/magaza/">
+    <link rel="alternate" hreflang="x-default" href="https://e-corptech.com/magaza/">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+
+    <!-- Open Graph & Twitter Card -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:site_name" content="e-corptech">
+    <meta property="og:title" content="e-corptech | Kurumsal Donanım Kategori Mağazası &amp; B2B Katalog">
+    <meta property="og:description" content="Cisco Catalyst &amp; Nexus Switch, NVIDIA AI Sunucu, Wi-Fi 7, NGFW Güvenlik ve SFP+ Optik Modüllerde canlı B2B stok ve partner iskontosu.">
+    <meta property="og:url" content="https://e-corptech.com/magaza/">
+    <meta property="og:image" content="https://e-corptech.com/assets/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="e-corptech Kurumsal Donanım Kategori Mağazası">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="e-corptech | Kurumsal Donanım Kategori Mağazası">
+    <meta name="twitter:description" content="Kurumsal ağ ve AI veri merkezi donanımlarında canlı B2B stok ve bayi iskontosu.">
+    <meta name="twitter:image" content="https://e-corptech.com/assets/og-banner.png">
+    <meta name="twitter:image:alt" content="e-corptech Kurumsal Donanım Kategori Mağazası">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": "https://e-corptech.com/magaza/#collection",
+      "name": "e-corptech Kurumsal Donanım Kategori Mağazası",
+      "url": "https://e-corptech.com/magaza/",
+      "inLanguage": "tr-TR",
+      "description": "Cisco, NVIDIA, Huawei ve Dell kurumsal ağ, switch, router, Wi-Fi 7, güvenlik duvarı ve optik SFP B2B envanter mağazası.",
+      "isPartOf": { "@id": "https://e-corptech.com/#website" },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": "https://e-corptech.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Kategori Mağazası", "item": "https://e-corptech.com/magaza/" }
+        ]
+      }
+    }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: { 950: '#040812', 900: '#091020', 850: '#0D162B', 800: '#101B33', 700: '#1B2B4B' }
+                    }
+                }
+            }
+        };
+        if (localStorage.getItem('ecorp_user_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .mega-shadow { box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.08); }
+    </style>
+</head>
+<body class="bg-[#F4F5F7] dark:bg-cyber-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+    <!-- Üst Bilgi Barı -->
+    <div class="bg-slate-900 dark:bg-cyber-900 text-slate-300 text-xs border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-cyan-400 font-bold">TCMB EFEKTİF KUR:</span>
+                <span id="mg-top-usd" class="text-white font-semibold">1 USD = 51,32 ₺</span>
+                <span class="text-slate-600">|</span>
+                <span id="mg-top-eur" class="text-white font-semibold">1 EUR = 55,03 ₺</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="tel:+905531767427" class="hidden md:inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-emerald-400">
+                    <i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i> +905531767427
+                </a>
+                <a href="mailto:Cinar.solutions@gmail.com" class="hidden lg:inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-cyan-400">
+                    <i data-lucide="mail" class="w-3 h-3 text-cyan-400"></i> Cinar.solutions@gmail.com
+                </a>
+                <a href="/simulator/" class="px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono font-bold text-[11px] hover:bg-cyan-500 hover:text-slate-950 transition-colors">
+                    Cisco 3D Stüdyo
+                </a>
+                <button type="button" onclick="toggleStoreTheme()" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono text-[11px]">
+                    Tema Değiştir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mağaza Üst Navigasyon -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-cyber-900/95 backdrop-blur-md border-b border-slate-200 dark:border-cyber-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="/" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 p-[1px]">
+                        <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center text-cyan-400">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white leading-none">e-corp<span class="text-cyan-500">tech</span></span>
+                            <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 rounded">MAĞAZA KATALOĞU</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">Kurumsal Ürün Grupları &amp; B2B Envanter</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="flex-1 max-w-2xl">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="search" id="mg-search" oninput="handleStorefrontSearch(this.value)" placeholder="Bu mağazada SKU, seri veya teknoloji ara..."
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs sm:text-sm focus:outline-none focus:border-orange-500">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="/" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-orange-500 text-white dark:text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    Ana Portala Dön
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
+        <!-- 2. Resimdeki Kurumsal Kategori Mağaza Vitrini (Sol Menü + Orta Alt Seriler + Sağ İllüstrasyon Kartı) -->
+        <section class="bg-white dark:bg-cyber-900 rounded-[28px] border border-slate-200/90 dark:border-cyber-800 mega-shadow overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[470px]">
+                <!-- Sol Kategori Menüsü -->
+                <aside class="lg:col-span-4 bg-[#F8F9FA] dark:bg-cyber-950/80 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-cyber-800 p-3 sm:p-4 flex flex-col justify-between">
+                    <div id="mg-left-menu" class="space-y-1"></div>
+                </aside>
+
+                <!-- Orta Alt Kategori Serileri + Sağ İllüstrasyon Vitrini -->
+                <div class="lg:col-span-8 p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div class="md:col-span-6 space-y-5">
+                        <div id="mg-series-heading" class="text-sm font-medium text-slate-400 dark:text-slate-400">Switch serileri</div>
+                        <ul id="mg-subseries-list" class="space-y-4 text-base sm:text-[17px] text-slate-700 dark:text-slate-200 font-normal"></ul>
+                        <div class="pt-3">
+                            <button type="button" id="mg-view-all-link" onclick="scrollToStoreProducts()" class="inline-flex items-center gap-2 text-[#F97316] hover:text-orange-600 font-bold text-base sm:text-[17px] group">
+                                <span id="mg-view-all-text">Tüm Switch ürünleri</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-6">
+                        <div class="rounded-3xl bg-[#F3F4F6] dark:bg-cyber-950 border border-slate-200/60 dark:border-cyber-800 p-7 sm:p-8 flex flex-col items-center justify-center text-center min-h-[330px]">
+                            <div id="mg-artwork-stage" class="w-full max-w-[250px] h-40 flex items-center justify-center mb-5"></div>
+                            <p id="mg-artwork-caption" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seçili Kategoriye Ait Stoklu Ürünler Listesi -->
+        <section id="mg-products-anchor" class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span id="mg-list-eyebrow" class="text-xs font-mono font-bold uppercase text-orange-600 dark:text-orange-400">SEÇİLİ MAĞAZA KATEGORİSİ</span>
+                    <h1 id="mg-list-title" class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">Switch Donanımları</h1>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <button type="button" onclick="selectAllProductsFilter()" id="mg-show-all-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold hover:border-orange-500 transition-colors">
+                        Tüm Envanteri Listele
+                    </button>
+                    <span id="mg-result-count" class="px-3 py-2 rounded-xl bg-slate-900 text-cyan-400 font-bold">0 SKU</span>
+                </div>
+            </div>
+
+            <div id="mg-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+            <noscript>
+                <div class="p-6 bg-white text-slate-900 rounded-2xl border border-slate-200 mt-4 text-sm">
+                    <strong>e-corptech B2B Kategori Mağazası:</strong> Switch, Router, Wi-Fi 7 Kablosuz Ağ, NGFW Siber Güvenlik, AI Data Center Sunucuları, 10G/25G/100G SFP Optik Modüller ve Yedek Güç/Stack Aksesuarları stoktan teslim sunulmaktadır.
+                </div>
+            </noscript>
+        </section>
+    </main>
+
+    <footer class="bg-white dark:bg-cyber-900 border-t border-slate-200 dark:border-cyber-800 py-7 mt-10 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="font-bold text-slate-800 dark:text-white">&copy; 2026 E-Corptech Teknoloji A.Ş.</span>
+                <span class="mx-2 text-slate-300 dark:text-slate-700">|</span>
+                <a href="tel:+905531767427" class="font-mono hover:text-emerald-500">+905531767427</a>
+                <span class="mx-2 text-slate-300 dark:text-slate-700">|</span>
+                <a href="mailto:Cinar.solutions@gmail.com" class="font-mono hover:text-orange-500">Cinar.solutions@gmail.com</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="/" class="hover:text-orange-500 font-semibold">AI Topoloji Mimarı v2</a>
+                <a href="/simulator/" class="hover:text-cyan-500 font-semibold">Cisco 3D Stüdyo</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Plugin -->
+    <a href="https://wa.me/905531767427?text=Merhaba%2C%20e-corptech%20Kategori%20Ma%C4%9Fazas%C4%B1ndan%20fiyat%20ve%20stok%20bilgisi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Canlı Destek"
+       class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.03]">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-slate-950"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.486 2 2 6.486 2 12c0 1.822.494 3.53 1.352 5.004L2 22l5.132-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2z"/></svg>
+        <span>WhatsApp Destek</span>
+    </a>
+
+    <script>
+        const STORAGE_KEY = 'ecorptech_unified_b2b_v2';
+
+        const STORE_GROUPS = [
+            {
+                key: 'switch',
+                label: 'Switch',
+                icon: 'arrow-left-right',
+                invCats: ['Switch'],
+                seriesHeading: 'Switch serileri',
+                subItems: [
+                    { title: 'Catalyst 9200 & 9300 Kampüs PoE+', filterKw: 'C9' },
+                    { title: 'Nexus 9000 40/100G Spine-Leaf', filterKw: 'N9K' },
+                    { title: 'CloudEngine Veri Merkezi ToR', filterKw: 'CE68' },
+                    { title: 'Layer 3 Yığınlanabilir (StackWise)', filterKw: 'Stack' }
+                ],
+                caption: 'Catalyst kampüs PoE+ anahtarlar, 100G Spine-Leaf ve veri merkezi switch çözümleri',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="102" rx="96" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <polygon points="38,44 62,28 198,28 222,44" fill="#CBD5E1"/>
+                        <rect x="38" y="44" width="184" height="36" rx="4" fill="#1E293B"/>
+                        <rect x="46" y="51" width="112" height="22" rx="2" fill="#0F172A"/>
+                        <g fill="#38BDF8">
+                            <rect x="52" y="55" width="7" height="5" rx="1"/><rect x="63" y="55" width="7" height="5" rx="1"/><rect x="74" y="55" width="7" height="5" rx="1"/><rect x="85" y="55" width="7" height="5" rx="1"/><rect x="96" y="55" width="7" height="5" rx="1"/><rect x="107" y="55" width="7" height="5" rx="1"/><rect x="118" y="55" width="7" height="5" rx="1"/><rect x="129" y="55" width="7" height="5" rx="1"/>
+                            <rect x="52" y="64" width="7" height="5" rx="1"/><rect x="63" y="64" width="7" height="5" rx="1"/><rect x="74" y="64" width="7" height="5" rx="1"/><rect x="85" y="64" width="7" height="5" rx="1"/><rect x="96" y="64" width="7" height="5" rx="1"/><rect x="107" y="64" width="7" height="5" rx="1"/><rect x="118" y="64" width="7" height="5" rx="1"/><rect x="129" y="64" width="7" height="5" rx="1"/>
+                        </g>
+                        <g fill="#F97316">
+                            <rect x="168" y="54" width="11" height="16" rx="2"/><rect x="184" y="54" width="11" height="16" rx="2"/><rect x="200" y="54" width="11" height="16" rx="2"/>
+                        </g>
+                        <circle cx="43" cy="52" r="2" fill="#34D399"/>
+                      </svg>`
+            },
+            {
+                key: 'router',
+                label: 'Router',
+                icon: 'router',
+                invCats: ['Router'],
+                seriesHeading: 'Router serileri',
+                subItems: [
+                    { title: 'Catalyst 8300 & 8200 SD-WAN Edge', filterKw: 'C8300' },
+                    { title: '10G SFP+ Kurumsal WAN Yönlendiriciler', filterKw: '10G' },
+                    { title: 'Donanım Tabanlı IPsec Kriptolama', filterKw: 'IPsec' },
+                    { title: 'Şube & Genel Merkez Sınır Yönlendirme', filterKw: '' }
+                ],
+                caption: 'SD-WAN Edge yönlendiriciler, yüksek hızlı IPsec tünel ve yedekli WAN mimarileri',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="102" rx="92" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <polygon points="44,48 68,32 192,32 216,48" fill="#CBD5E1"/>
+                        <rect x="44" y="48" width="172" height="34" rx="5" fill="#334155"/>
+                        <rect x="56" y="56" width="56" height="18" rx="3" fill="#0F172A"/>
+                        <circle cx="136" cy="65" r="5" fill="#38BDF8"/><circle cx="152" cy="65" r="5" fill="#34D399"/><circle cx="168" cy="65" r="5" fill="#F97316"/>
+                        <rect x="184" y="56" width="20" height="18" rx="2" fill="#0F172A"/>
+                      </svg>`
+            },
+            {
+                key: 'wireless',
+                label: 'Kablosuz',
+                icon: 'wifi',
+                invCats: ['AP'],
+                seriesHeading: 'Kablosuz ağ serileri',
+                subItems: [
+                    { title: 'Cisco Catalyst Wi-Fi 7 (802.11be) 6GHz', filterKw: 'CW9176' },
+                    { title: 'Huawei AirEngine Wi-Fi 7 Akıllı Anten', filterKw: 'AE8771' },
+                    { title: '10G mGig UPOE Yüksek Yoğunluklu AP', filterKw: '10G' },
+                    { title: 'Kampüs & Konferans Salonu Hücreleri', filterKw: '' }
+                ],
+                caption: 'Wi-Fi 7 (802.11be) 6 GHz Tri-Band erişim noktaları ve 10G Multigigabit kampüs kapsama',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="102" rx="80" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <rect x="74" y="42" width="112" height="44" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+                        <circle cx="130" cy="64" r="7" fill="#38BDF8"/>
+                        <path d="M108 30 A32 32 0 0 1 152 30" fill="none" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M96 20 A48 48 0 0 1 164 20" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                      </svg>`
+            },
+            {
+                key: 'security',
+                label: 'Güvenlik',
+                icon: 'shield',
+                invCats: ['Güvenlik'],
+                seriesHeading: 'Siber güvenlik serileri',
+                subItems: [
+                    { title: 'Cisco Secure Firewall 2100 / 3100 NGFW', filterKw: 'FPR' },
+                    { title: 'Zero-Trust IPS & Tehdit Önleme', filterKw: 'NGFW' },
+                    { title: '10G SFP+ Aktif-Aktif HA Güvenlik Duvarı', filterKw: '10G' },
+                    { title: 'Kurumsal VPN & Mikro-Segmentasyon', filterKw: '' }
+                ],
+                caption: 'Yeni nesil NGFW güvenlik duvarları, donanım IPS tehdit önleme ve Zero-Trust sınır koruması',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="104" rx="88" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <rect x="44" y="44" width="172" height="36" rx="5" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+                        <path d="M130 22 L152 30 V48 C152 63 142 74 130 79 C118 74 108 63 108 48 V30 Z" fill="#F97316"/>
+                        <path d="M123 50 L128 55 L139 44" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>`
+            },
+            {
+                key: 'datacenter',
+                label: 'Data Center',
+                icon: 'server',
+                invCats: ['Server'],
+                seriesHeading: 'Data Center & AI serileri',
+                subItems: [
+                    { title: 'NVIDIA DGX B200 Blackwell AI Sistemleri', filterKw: 'DGX' },
+                    { title: 'Dell PowerEdge XE9680 8x H200 Sunucular', filterKw: 'XE9680' },
+                    { title: '400G NDR InfiniBand & RoCEv2 Küme', filterKw: '400G' },
+                    { title: 'Yüksek Yoğunluklu HBM3e LLM Altyapısı', filterKw: '' }
+                ],
+                caption: 'NVIDIA Blackwell ve Hopper GPU tabanlı yapay zeka eğitim/çıkarım sunucuları',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="105" rx="90" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <rect x="52" y="22" width="156" height="72" rx="6" fill="#1E293B"/>
+                        <rect x="60" y="30" width="140" height="16" rx="2" fill="#0F172A"/>
+                        <rect x="60" y="50" width="140" height="16" rx="2" fill="#0F172A"/>
+                        <rect x="60" y="70" width="140" height="16" rx="2" fill="#0F172A"/>
+                        <circle cx="188" cy="38" r="3" fill="#34D399"/><circle cx="188" cy="58" r="3" fill="#38BDF8"/><circle cx="188" cy="78" r="3" fill="#F97316"/>
+                      </svg>`
+            },
+            {
+                key: 'collaboration',
+                label: 'Collaboration & Mimari',
+                icon: 'video',
+                invCats: ['AP', 'Switch'],
+                seriesHeading: 'Kurumsal işbirliği & kampüs paketleri',
+                subItems: [
+                    { title: 'Yüksek Yoğunluklu Toplantı Odası Wi-Fi 7', filterKw: 'Wi-Fi 7' },
+                    { title: 'IP Ses / Video Konferans PoE+ Anahtarlar', filterKw: 'PoE+' },
+                    { title: 'AI Destekli Otomatik Topoloji Paketleri', filterKw: '' },
+                    { title: 'Cisco 3D İnteraktif Cihaz Simülatörü', filterKw: 'Cisco' }
+                ],
+                caption: 'Kurumsal ses, video konferans ve akıllı kampüs işbirliği altyapı donanımları',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="103" rx="84" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <rect x="58" y="34" width="116" height="52" rx="10" fill="#1E293B"/>
+                        <circle cx="116" cy="60" r="14" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+                        <polygon points="178,48 204,36 204,84 178,72" fill="#F97316"/>
+                      </svg>`
+            },
+            {
+                key: 'sfp',
+                label: 'Modül ve SFP',
+                icon: 'plug-zap',
+                invCats: ['SFP'],
+                seriesHeading: 'Optik modül ve SFP serileri',
+                subItems: [
+                    { title: '10GBASE-SR / LR SFP+ Optik Modüller', filterKw: 'SFP-10G' },
+                    { title: '100GBASE-SR4 QSFP28 MPO Veri Merkezi', filterKw: 'QSFP-100G' },
+                    { title: 'DOM Destekli Multimode & Singlemode', filterKw: '' },
+                    { title: 'Catalyst & Nexus Tam Uyumlu Transceiver', filterKw: 'Cisco' }
+                ],
+                caption: 'Orijinal 10G SFP+, 25G SFP28 ve 100G QSFP28 fiber optik transceiver modülleri',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="130" cy="102" rx="86" ry="7" fill="rgba(15,23,42,0.10)"/>
+                        <rect x="64" y="44" width="132" height="34" rx="4" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+                        <rect x="50" y="50" width="18" height="22" rx="3" fill="#F97316"/>
+                        <rect x="156" y="50" width="32" height="22" rx="2" fill="#1E293B"/>
+                        <circle cx="166" cy="61" r="4" fill="#38BDF8"/><circle cx="178" cy="61" r="4" fill="#38BDF8"/>
+                      </svg>`
+            },
+            {
+                key: 'accessory',
+                label: 'Aksesuar',
+                icon: 'plug',
+                invCats: ['Aksesuar', 'DAC Kablo'],
+                seriesHeading: 'Aksesuar serileri',
+                subItems: [
+                    { title: 'Güç kaynakları (Redundant Platinum PSU)', filterKw: 'PWR' },
+                    { title: 'Stack kit ve yığınlama kabloları (480G)', filterKw: 'STACK' },
+                    { title: 'Twinax Direct Attach (DAC) kablolar', filterKw: 'CU3M' },
+                    { title: 'Kablo ve kabin montaj donanımları', filterKw: '' }
+                ],
+                caption: 'Güç kaynakları, StackWise yığınlama kitleri, Twinax DAC kablolar ve montaj aksesuarları',
+                svg: `<svg viewBox="0 0 260 120" class="w-full h-full">
+                        <ellipse cx="135" cy="100" rx="92" ry="6" fill="rgba(15,23,42,0.10)"/>
+                        <path d="M52 64 C52 50, 62 48, 72 48" fill="none" stroke="#F97316" stroke-width="8" stroke-linecap="round"/>
+                        <polygon points="70,46 88,36 202,36 188,46" fill="#CBD5E1"/>
+                        <rect x="70" y="46" width="118" height="32" rx="2" fill="#AEB7C2"/>
+                        <rect x="82" y="53" width="48" height="14" rx="1" fill="#F8FAFC"/>
+                        <line x1="87" y1="58" x2="115" y2="58" stroke="#94A3B8" stroke-width="2.5"/>
+                        <line x1="87" y1="63" x2="108" y2="63" stroke="#94A3B8" stroke-width="2.5"/>
+                        <rect x="172" y="42" width="32" height="38" rx="5" fill="#1E1E1E"/>
+                        <rect x="179" y="52" width="6" height="16" rx="1" fill="#3F3F46"/>
+                        <rect x="190" y="52" width="6" height="16" rx="1" fill="#3F3F46"/>
+                      </svg>`
+            }
+        ];
+
+        const FALLBACK_INVENTORY = [{"id": 103, "sku": "C9300-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", "spec": "48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise", "tags": ["PoE+ 740W", "StackWise-480", "Layer 3"], "listPriceUSD": 15376.8, "priceUSD": 4290, "stock": 24, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ RJ45 + Modüler NM Slot", "throughput": "480 Gbps Stacking / 256 Gbps Switching", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & SFP-10G-SR-S", "icon": "network"}, {"id": 104, "sku": "C9200L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 10G SFP+ Sabit Uplink · Essentials", "tags": ["PoE+ 370W", "4x 10G SFP+", "Kampüs"], "listPriceUSD": 6351.12, "priceUSD": 1850, "stock": 42, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "128 Gbps Anahtarlama", "power": "600W AC Dahili PSU", "compatible": "SFP-10G-SR-S & Stack Kit", "icon": "network"}, {"id": 105, "sku": "N9K-C9336C-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", "spec": "36x 40/100G QSFP28 · 7.2 Tbps · VXLAN EVPN & MACsec", "tags": ["100G QSFP28", "7.2 Tbps", "Spine/Leaf"], "listPriceUSD": 55954.59, "priceUSD": 14900, "stock": 4, "active": true, "imageUrl": "", "ports": "36x 100G QSFP28 Port", "throughput": "7.2 Tbps / 2.4 Bpps", "power": "2x 1100W AC Redundant", "compatible": "QSFP-100G-SR4-S Optik Modül", "icon": "network"}, {"id": 106, "sku": "CE6881-48S6CQ", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch", "spec": "48x 10G SFP+ · 6x 40/100G QSFP28 · Veri Merkezi ToR", "tags": ["10G/100G", "ToR Switch", "RoCEv2"], "listPriceUSD": 12960.0, "priceUSD": 5450, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 10GE SFP+ + 6x 100GE QSFP28", "throughput": "2.16 Tbps Anahtarlama", "power": "Çift Yedekli 600W AC", "compatible": "SFP-10G-SR & 100G QSFP28", "icon": "network"}, {"id": 101, "sku": "DGX-B200-8X-1440G", "brand": "NVIDIA", "category": "Server", "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi", "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR", "tags": ["Blackwell", "1.44TB HBM3e", "400G Fabric"], "listPriceUSD": 445000.0, "priceUSD": 385000, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 400Gb/s OSFP InfiniBand/Eth", "throughput": "72 PFLOPS Eğitim / 144 PFLOPS Çıkarım", "power": "14.3 kW (6x 3000W Redundant PSU)", "compatible": "Mellanox 400G NDR OSFP Optik Kablo", "icon": "server"}, {"id": 102, "sku": "PE-XE9680-H200", "brand": "Dell", "category": "Server", "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server", "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5", "tags": ["8x H200", "6U Rack", "LLM Ready"], "listPriceUSD": 318000.0, "priceUSD": 264000, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 400GbE QSFP-DD + 2x 25GbE", "throughput": "900 GB/s NVLink GPU-to-GPU", "power": "6x 2800W Titanium Hot-Plug", "compatible": "QSFP-100G-SR4-S & Smart PDU", "icon": "server"}, {"id": 107, "sku": "CW9176I-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point", "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink", "tags": ["Wi-Fi 7", "6 GHz", "10G mGig"], "listPriceUSD": 2895.0, "priceUSD": 1390, "stock": 19, "active": true, "imageUrl": "", "ports": "1x 10G Multigigabit RJ45 (PoE++)", "throughput": "18.7 Gbps Tri-Band MLO", "power": "802.3bt UPOE / PoE+", "compatible": "Catalyst 9300 mGig Switch", "icon": "wifi"}, {"id": 108, "sku": "AE8771-WIFI7", "brand": "Huawei", "category": "AP", "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point", "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+", "tags": ["Wi-Fi 7", "10GE SFP+", "Yüksek Yoğunluk"], "listPriceUSD": 2490.0, "priceUSD": 1120, "stock": 3, "active": true, "imageUrl": "", "ports": "1x 10GE RJ45 + 1x 10GE SFP+", "throughput": "18.67 Gbps Kablosuz", "power": "PoE++ (802.3bt)", "compatible": "10G Multimode SFP+", "icon": "wifi"}, {"id": 111, "sku": "SFP-10G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver", "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli", "tags": ["10G SFP+", "850nm MMF", "DOM"], "listPriceUSD": 886.83, "priceUSD": 145, "stock": 160, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "10.3 Gbps Hat Hızı", "power": "< 1.0W Düşük Tüketim", "compatible": "Tüm Catalyst & Nexus SFP+ Portlar", "icon": "plug-zap"}, {"id": 112, "sku": "QSFP-100G-SR4-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül", "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi", "tags": ["100G QSFP28", "MPO-12", "Data Center"], "listPriceUSD": 2527.49, "priceUSD": 590, "stock": 38, "active": true, "imageUrl": "", "ports": "12-Fiber MPO/MTP", "throughput": "4x 25 Gbps (100GbE)", "power": "< 3.5W Optik Modül", "compatible": "Nexus 9336C & CloudEngine", "icon": "plug-zap"}, {"id": 114, "sku": "SFP-H10GB-CU3M", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo", "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı", "tags": ["10G DAC", "3m Twinax", "SFP+ Kablo"], "listPriceUSD": 268.25, "priceUSD": 54, "stock": 85, "active": true, "imageUrl": "", "ports": "Çift Uçlu SFP+ Direct Attach", "throughput": "10 Gbps Tam Çift Yönlü", "power": "< 0.1W Pasif Twinax", "compatible": "Catalyst 9200/9300 & Nexus SFP+", "icon": "cable"}, {"id": 113, "sku": "C9300-STACK-KIT", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti", "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)", "tags": ["480G Stack", "Stack Kablo"], "listPriceUSD": 1644.57, "priceUSD": 620, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Özel Port", "throughput": "480 Gbps Yığınlama Yolu", "power": "Pasif Donanım", "compatible": "Catalyst 9300 Serisi", "icon": "cable"}, {"id": 109, "sku": "C8300-1N1S-4T2X", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)", "spec": "2x 10G SFP+ & 4x 1G WAN · SD-WAN · IPsec Kriptolama", "tags": ["SD-WAN", "10G WAN", "Modüler"], "listPriceUSD": 28943.2, "priceUSD": 3890, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 10G SFP+ + 4x 1G RJ45", "throughput": "5 Gbps+ SD-WAN IPsec", "power": "Dual 250W AC Yedekli", "compatible": "SFP-10G-LR-S Modül", "icon": "router"}, {"id": 110, "sku": "FPR2130-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme", "tags": ["Zero-Trust", "NGFW IPS", "10G SFP+"], "listPriceUSD": 39175.98, "priceUSD": 5950, "stock": 2, "active": true, "imageUrl": "", "ports": "12x 1GbE + 4x 10G SFP+", "throughput": "5.4 Gbps NGFW IPS", "power": "Dual AC Power Supply", "compatible": "SFP-10G-SR-S Fiber Modül", "icon": "shield-check"}, {"id": 115, "sku": "PWR-C1-715WAC-P", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)", "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik", "tags": ["715W PSU", "Hot-Plug", "Yedek Güç"], "listPriceUSD": 1455.3, "priceUSD": 465, "stock": 14, "active": true, "imageUrl": "", "ports": "C13 AC Güç Girişi", "throughput": "715W Kesintisiz Besleme", "power": "80+ Platinum Redundant", "compatible": "Catalyst 9300 Serisi Şasiler", "icon": "box"}, {"id": 116, "sku": "C9200L-24P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 1G SFP Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 370W", "StackWise-80"], "listPriceUSD": 4136.0, "priceUSD": 1390, "stock": 18, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "80 Gbps Stack / 56 Gbps", "power": "370W PoE+ Dahili PSU", "compatible": "GLC-SX-MMD & C9200L-STACK-KIT", "icon": "network"}, {"id": 117, "sku": "C9200L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", "spec": "48x 1G PoE+ (740W) · 4x 10G SFP+ Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 740W", "4x 10G SFP+"], "listPriceUSD": 10963.0, "priceUSD": 2980, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "740W PoE+ AC PSU", "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT", "icon": "network"}, {"id": 118, "sku": "C9200L-48T-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", "spec": "48x 1G Data · 4x 1G SFP Sabit Uplink · Network Essentials · StackWise-80", "tags": ["Catalyst 9200L", "48 Port Data", "StackWise-80"], "listPriceUSD": 4951.0, "priceUSD": 1480, "stock": 21, "active": true, "imageUrl": "", "ports": "48x 1G RJ45 & 4x 1G SFP", "throughput": "104 Gbps Anahtarlama", "power": "125W AC Dahili PSU", "compatible": "GLC-LH-SMD & StackWise-80", "icon": "network"}, {"id": 119, "sku": "C9300L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "24x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "PoE+ 505W", "StackWise-320"], "listPriceUSD": 10121.0, "priceUSD": 2890, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 128 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"}, {"id": 120, "sku": "C9300L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "48x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "4x 10G SFP+", "StackWise-320"], "listPriceUSD": 14878.0, "priceUSD": 4150, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 176 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"}, {"id": 121, "sku": "C9300-24P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", "spec": "24x 1G PoE+ (445W) · Modüler Uplink · StackWise-480", "tags": ["Catalyst 9300", "PoE+ 445W", "StackWise-480"], "listPriceUSD": 8933.0, "priceUSD": 2650, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ + Modüler NM Slot", "throughput": "480 Gbps Stack / 208 Gbps", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & C9300-STACK-KIT", "icon": "network"}, {"id": 122, "sku": "C9500-48Y4C-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch", "spec": "48x 1/10/25G SFP28 + 4x 40/100G QSFP28 · StackWise Virtual · Advantage", "tags": ["Catalyst 9500", "25G/100G Core", "StackWise Virtual"], "listPriceUSD": 38971.0, "priceUSD": 11400, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 25G SFP28 + 4x 100G QSFP28", "throughput": "3.2 Tbps Core Anahtarlama", "power": "2x 650W AC Redundant", "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S", "icon": "network"}, {"id": 123, "sku": "CBS250-48T-4X-EU", "brand": "Cisco", "category": "Switch", "title": "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", "spec": "48x 1G RJ45 · 4x 10G SFP+ Sabit Uplink · Smart L2/L3 Static", "tags": ["Business (CBS)", "4x 10G SFP+", "Smart Switch"], "listPriceUSD": 1058.0, "priceUSD": 485, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 1G GE + 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "Dahili 100-240V AC", "compatible": "SFP-10G-SR-S & SFP-H10GB-CU3M", "icon": "network"}, {"id": 124, "sku": "IE-3300-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch", "spec": "8x 1G PoE+ (240W) · 2x 1G SFP · DIN Ray IP30 Endüstriyel Saha", "tags": ["Endüstriyel (IE)", "PoE+ 240W", "DIN Rail"], "listPriceUSD": 4680.0, "priceUSD": 1690, "stock": 6, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ + 2x 1G SFP", "throughput": "Endüstriyel Ring / PROFINET", "power": "DC Çift Giriş Endüstriyel", "compatible": "GLC-FE-100FX-RGD", "icon": "network"}, {"id": 125, "sku": "S5735-L48P4XE-A-V2", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch", "spec": "48x 1G PoE+ (380W) · 4x 10G SFP+ Uplink · iStack Yığınlama", "tags": ["CloudEngine S5735-L-V2", "PoE+ 380W", "iStack"], "listPriceUSD": 3890.0, "priceUSD": 1240, "stock": 15, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + 4x 10GE SFP+", "throughput": "176 Gbps / iStack", "power": "PoE+ AC Dahili", "compatible": "10G SFP+ Optik & DAC", "icon": "network"}, {"id": 126, "sku": "C8200-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router", "spec": "2x 1G SFP + 2x 1G RJ45 WAN · 1 Gbps IPsec SD-WAN · NIM Slot", "tags": ["Catalyst 8200", "SD-WAN", "Şube WAN"], "listPriceUSD": 9450.0, "priceUSD": 1890, "stock": 11, "active": true, "imageUrl": "", "ports": "2x 1G SFP + 2x 1G RJ45", "throughput": "1 Gbps SD-WAN IPsec", "power": "Dahili AC Güç", "compatible": "GLC-LH-SMD & NIM-4MFT-T1/E1", "icon": "router"}, {"id": 127, "sku": "FPR1120-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme", "tags": ["Secure Firewall 1100", "NGFW IPS", "Zero-Trust"], "listPriceUSD": 7680.0, "priceUSD": 2250, "stock": 8, "active": true, "imageUrl": "", "ports": "8x 1G RJ45 + 4x SFP", "throughput": "2.3 Gbps NGFW Threat IPS", "power": "Dahili AC PSU", "compatible": "GLC-SX-MMD & Smart License", "icon": "shield-check"}, {"id": 128, "sku": "CW9166I-ROW", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point", "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör", "tags": ["Catalyst 9166", "Wi-Fi 6E", "5G mGig"], "listPriceUSD": 2195.0, "priceUSD": 890, "stock": 26, "active": true, "imageUrl": "", "ports": "1x 5G Multigigabit PoE+", "throughput": "7.78 Gbps Tri-Band", "power": "802.3at PoE+", "compatible": "Catalyst 9200/9300 PoE+", "icon": "wifi"}, {"id": 129, "sku": "GLC-LH-SMD", "brand": "Cisco", "category": "SFP", "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül", "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli", "tags": ["1G SFP", "10km Singlemode", "DOM"], "listPriceUSD": 995.0, "priceUSD": 95, "stock": 95, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "1.25 Gbps Hat Hızı", "power": "< 1.0W Optik", "compatible": "Catalyst 9200L/9300/8200 SFP", "icon": "plug-zap"}, {"id": 130, "sku": "SFP-25G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül", "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink", "tags": ["25G SFP28", "850nm MMF", "Core/DC"], "listPriceUSD": 1695.0, "priceUSD": 275, "stock": 54, "active": true, "imageUrl": "", "ports": "LC Duplex SFP28", "throughput": "25.78 Gbps Hat Hızı", "power": "< 1.2W Optik", "compatible": "Catalyst 9500 & Nexus SFP28", "icon": "plug-zap"}, {"id": 131, "sku": "C9300-NM-8X", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı", "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası", "tags": ["Ağ Modülleri", "8x 10G SFP+", "Catalyst 9300"], "listPriceUSD": 3260.0, "priceUSD": 1150, "stock": 12, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler", "throughput": "80 Gbps Tam Hat Hızı", "power": "Şasi Üzerinden Hot-Plug", "compatible": "C9300-24P / C9300-48P Şasiler", "icon": "box"}];
+
+        let state = { settings: { effectiveUSD: 51.32, effectiveEUR: 55.03 }, inventory: FALLBACK_INVENTORY };
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.inventory)) state = parsed;
+            }
+        } catch (e) {}
+
+        let activeGroupKey = 'accessory';
+        let subKeywordFilter = '';
+        let searchQuery = '';
+        let showAllMode = false;
+
+        // Check URL query param ?kategori=...
+        try {
+            const kp = new URLSearchParams(window.location.search).get('kategori');
+            if (kp) {
+                const found = STORE_GROUPS.find(g => g.key === kp.toLowerCase() || g.label.toLowerCase() === kp.toLowerCase());
+                if (found) activeGroupKey = found.key;
+            } else {
+                activeGroupKey = 'switch';
+            }
+        } catch (e) { activeGroupKey = 'switch'; }
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function toggleStoreTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('ecorp_user_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        }
+
+        function countForGroup(g) {
+            return state.inventory.filter(p => p.active && g.invCats.includes(p.category)).length;
+        }
+
+        function selectGroup(key) {
+            activeGroupKey = key;
+            subKeywordFilter = '';
+            showAllMode = false;
+            renderMegaHub();
+            renderProductCards();
+        }
+
+        function filterBySubSeries(kw) {
+            subKeywordFilter = kw || '';
+            showAllMode = false;
+            renderProductCards();
+            scrollToStoreProducts();
+        }
+
+        function selectAllProductsFilter() {
+            showAllMode = true;
+            subKeywordFilter = '';
+            renderProductCards();
+            scrollToStoreProducts();
+        }
+
+        function handleStorefrontSearch(val) {
+            searchQuery = val.trim();
+            renderProductCards();
+        }
+
+        function scrollToStoreProducts() {
+            document.getElementById('mg-products-anchor')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderMegaHub() {
+            const usd = Number(state.settings?.effectiveUSD) || 51.32;
+            const eur = Number(state.settings?.effectiveEUR) || 55.03;
+            document.getElementById('mg-top-usd').textContent = `1 USD = ${usd.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+            document.getElementById('mg-top-eur').textContent = `1 EUR = ${eur.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+
+            const menuEl = document.getElementById('mg-left-menu');
+            menuEl.innerHTML = STORE_GROUPS.map(g => {
+                const isAct = g.key === activeGroupKey && !showAllMode;
+                const cnt = countForGroup(g);
+                return `
+                    <button type="button" onmouseenter="selectGroup('${g.key}')" onclick="selectGroup('${g.key}')"
+                        class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all ${isAct ? 'bg-white dark:bg-cyber-900 text-[#F97316] shadow-sm font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-cyber-900/50 font-medium'}">
+                        <span class="flex items-center gap-3.5 text-[15px]">
+                            <i data-lucide="${g.icon}" class="w-5 h-5 ${isAct ? 'text-[#F97316]' : 'text-slate-500 dark:text-slate-400'}"></i>
+                            <span>${esc(g.label)}</span>
+                        </span>
+                        <span class="font-mono text-sm ${isAct ? 'text-[#F97316] font-bold' : 'text-slate-400'}">${cnt}</span>
+                    </button>`;
+            }).join('');
+
+            const activeG = STORE_GROUPS.find(g => g.key === activeGroupKey) || STORE_GROUPS[0];
+            document.getElementById('mg-series-heading').textContent = activeG.seriesHeading;
+            document.getElementById('mg-subseries-list').innerHTML = activeG.subItems.map(sub => `
+                <li>
+                    <button type="button" onclick="filterBySubSeries('${esc(sub.filterKw)}')" class="text-left hover:text-[#F97316] transition-colors flex items-center gap-2 group">
+                        <span>${esc(sub.title)}</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#F97316] transition-all"></i>
+                    </button>
+                </li>
+            `).join('');
+
+            document.getElementById('mg-view-all-text').textContent = `Tüm ${activeG.label} ürünleri`;
+            document.getElementById('mg-artwork-stage').innerHTML = activeG.svg;
+            document.getElementById('mg-artwork-caption').textContent = activeG.caption;
+
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function renderProductCards() {
+            const activeG = STORE_GROUPS.find(g => g.key === activeGroupKey) || STORE_GROUPS[0];
+            const usd = Number(state.settings?.effectiveUSD) || 51.32;
+            const q = searchQuery.toLowerCase();
+
+            let items = state.inventory.filter(p => p.active);
+            if (!showAllMode && !q) {
+                items = items.filter(p => activeG.invCats.includes(p.category));
+            }
+            if (subKeywordFilter) {
+                const kw = subKeywordFilter.toLowerCase();
+                items = items.filter(p => `${p.sku} ${p.title} ${p.spec}`.toLowerCase().includes(kw));
+            }
+            if (q) {
+                items = items.filter(p => `${p.sku} ${p.brand} ${p.category} ${p.title} ${p.spec}`.toLowerCase().includes(q));
+            }
+
+            document.getElementById('mg-list-eyebrow').textContent = q
+                ? `ARAMA SONUÇLARI ("${searchQuery}")`
+                : (showAllMode ? 'TÜM KURUMSAL ENVANTER' : `${activeG.label.toUpperCase()} KATEGORİSİ${subKeywordFilter ? ' · ' + subKeywordFilter.toUpperCase() : ''}`);
+            document.getElementById('mg-list-title').textContent = showAllMode ? 'Tüm B2B Donanım Ürünleri' : `${activeG.label} Ürünleri`;
+            document.getElementById('mg-result-count').textContent = `${items.length} SKU`;
+
+            const grid = document.getElementById('mg-products-grid');
+            if (!items.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-12 text-center text-sm text-slate-500">Bu filtreye uygun ürün bulunamadı. <button type="button" onclick="selectAllProductsFilter()" class="text-orange-500 font-bold underline ml-1">Tüm ürünleri göster</button></div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(p => {
+                const tryVal = (p.priceUSD * usd).toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+                const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+                const offPct = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
+                const isCisco = p.brand.toLowerCase() === 'cisco';
+                return `
+                    <article class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 hover:border-orange-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[11px]">${esc(p.brand)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 font-mono font-semibold text-[10px]">${esc(p.category)}</span>
+                                </div>
+                                <span class="text-[11px] font-semibold ${p.stock > 5 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}">Stok: ${p.stock}</span>
+                            </div>
+                            <div class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${esc(p.sku)}</div>
+                            <h2 class="font-bold text-sm text-slate-900 dark:text-white mt-1 line-clamp-2">${esc(p.title)}</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${esc(p.spec)}</p>
+                        </div>
+
+                        <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-cyber-800 space-y-3">
+                            <div>
+                                ${hasGpl ? `<div class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5"><span class="line-through">GPL: $${Number(p.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 text-[9px] font-bold">-%${offPct}</span></div>` : ''}
+                                <div class="flex items-baseline justify-between">
+                                    <span class="text-lg font-black font-mono text-slate-900 dark:text-white">$${Number(p.priceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    <span class="text-[11px] font-mono text-slate-400">≈ ${tryVal} ₺ +KDV</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <a href="/?sku=${encodeURIComponent(p.sku)}" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-orange-500 hover:bg-orange-600 text-white dark:text-slate-950 font-extrabold text-xs text-center transition-colors">
+                                    Teklif &amp; Detay
+                                </a>
+                                ${isCisco ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="Cisco 3D Stüdyoda İncele" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-bold text-xs transition-colors">3D</a>` : ''}
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        renderMegaHub();
+        renderProductCards();
+
+        // Cloudflare D1 Canli Envanter & Kur Senkronizasyonu
+        (async function syncMagazaFromD1() {
+            if (window.location.protocol === 'file:') return;
+            try {
+                const res = await fetch('/api/state', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) return;
+                const data = await res.json();
+                if (data && data.ok && data.d1Bound && data.state && Array.isArray(data.state.inventory)) {
+                    state = { settings: { ...state.settings, ...data.state.settings }, inventory: data.state.inventory };
+                    renderMegaHub();
+                    renderProductCards();
+                }
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>

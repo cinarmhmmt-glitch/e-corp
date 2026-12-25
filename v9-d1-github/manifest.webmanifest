@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "e-corptech Kurumsal B2B Bayi Portalı",
+  "short_name": "e-corptech",
+  "description": "Kurumsal AI Sunucu, Cisco & Huawei Switch, Wi-Fi 7 ve Optik SFP B2B Tedarik Portalı",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040812",
+  "theme_color": "#040812",
+  "lang": "tr-TR",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "shopping",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

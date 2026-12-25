@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /magaza/
+Allow: /simulator/
+Allow: /assets/
+Disallow: /panel
+Disallow: /panel/
+Disallow: /simulat%C3%B6r/
+Disallow: /cdn-cgi/
+
+Sitemap: https://e-corptech.com/sitemap.xml

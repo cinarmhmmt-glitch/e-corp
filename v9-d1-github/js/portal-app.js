@@ -1,0 +1,4956 @@
+        const ALLOWED_ADMIN_HOSTS = ['e-corptech.com', 'www.e-corptech.com', 'localhost', '127.0.0.1', ''];
+        const LEGACY_TEST_PANEL_HOSTS = ['test.e-corptech.com', 'www.test.e-corptech.com'];
+        const ADMIN_PANEL_PATH_REGEX = /^\/panel(\/|$|\.|\?)/i;
+        const ADMIN_SESSION_KEY = 'ecorp_adm_sess_v3';
+        const ADMIN_LOCK_KEY = 'ecorp_adm_lock_v3';
+        const ADMIN_IDLE_LIMIT_MS = 30 * 60 * 1000;
+        const ADMIN_MAX_SESSION_MS = 4 * 60 * 60 * 1000;
+        const ADMIN_MAX_ATTEMPTS = 5;
+        const ADMIN_LOCKOUT_MS = 15 * 60 * 1000;
+        const TCMB_SYNC_INTERVAL_MS = 60 * 60 * 1000; // Saatte 1 otomatik TCMB Efektif Satış güncellemesi
+
+        const ADMIN_PBKDF2_SALT = 'ecorptech-b2b-adm-salt-2026-v3';
+        const ADMIN_PBKDF2_ITER = 120000;
+        const ADMIN_USER_DIGEST = 'c0ae6d409aa97cb4f2807b21915f5acba95a0d56f0f45059716823721d4e4973';
+        const ADMIN_PASS_DIGEST = 'a26b4d3e7a56933f6c612dc54610223ca12f5e4a1ab5bc17156cc2aeaee23a8a';
+
+        function safeCreateIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try { window.lucide.createIcons(); } catch (e) {}
+            }
+        }
+
+        function isPanelRoutePath() {
+            const p = window.location.pathname || '';
+            return ADMIN_PANEL_PATH_REGEX.test(p) || /\/panel\/index\.html$/i.test(p);
+        }
+
+        function isAdminHost() {
+            const h = (window.location.hostname || '').toLowerCase();
+            if (LEGACY_TEST_PANEL_HOSTS.includes(h)) return false;
+            const hostAllowed = ALLOWED_ADMIN_HOSTS.includes(h) || h.endsWith('.pages.dev') || h.endsWith('.workers.dev');
+            return hostAllowed && isPanelRoutePath();
+        }
+
+        const STORAGE_KEY = 'ecorptech_unified_b2b_v2';
+        const BASE_TCMB_USD = 51.32;
+        const BASE_TCMB_EUR = 55.03;
+
+        const CATEGORIES = ['Tümü', 'Switch', 'Server', 'AP', 'SFP', 'DAC Kablo', 'Router', 'Güvenlik', 'Aksesuar'];
+        const HARDWARE_GROUP_ORDER = ['Switch', 'Server', 'AP', 'SFP', 'DAC Kablo', 'Router', 'Güvenlik', 'Aksesuar'];
+        const CATEGORY_META = {
+            'Switch':    { title: 'Switch · Kampüs & Veri Merkezi Anahtarları', icon: 'network',      badge: 'L2/L3 & Spine-Leaf' },
+            'Server':    { title: 'Server · Yapay Zeka & Kurumsal Sunucular',   icon: 'server',       badge: 'GPU & Rack Compute' },
+            'AP':        { title: 'AP · Kurumsal Wi-Fi Erişim Noktaları',       icon: 'wifi',         badge: 'Wi-Fi 7 & 6E' },
+            'SFP':       { title: 'SFP · Optik Transceiver Modüller',           icon: 'plug-zap',     badge: '10G / 25G / 100G / 400G' },
+            'DAC Kablo': { title: 'DAC Kablo · Twinax, AOC & Yığınlama Kablo',  icon: 'cable',        badge: 'Direct Attach & Stack' },
+            'Router':    { title: 'Router · SD-WAN & Kurumsal Yönlendiriciler', icon: 'router',       badge: 'WAN & Edge' },
+            'Güvenlik':  { title: 'Güvenlik · Yeni Nesil Firewall (NGFW)',      icon: 'shield-check', badge: 'Zero-Trust IPS' },
+            'Aksesuar':  { title: 'Aksesuar · Yedek Güç, Rack & Donanım Kiti',  icon: 'box',          badge: 'Kurumsal Donanım' }
+        };
+
+        const DEFAULT_AI_CATEGORY_PROMPT = [
+            'Sen e-corptech B2B ağ ve veri merkezi donanım sınıflandırma ajanısın.',
+            'Ürünün SKU (model kodu), marka ve açıklamasını inceleyip aşağıdaki 8 donanım türünden en uygun olanına yerleştir:',
+            '- DAC Kablo: dac, twinax, aoc, direct attach, cu1m, cu2m, cu3m, cu5m, h10gb-cu, h25gb-cu, 100g-cu, stack-kit, stackwise kablo, cab-, patch kablo',
+            '- SFP: sfp, sfp+, sfp28, qsfp, qsfp28, qsfp-dd, osfp, xfp, glc-, transceiver, 10gbase-sr, 10gbase-lr, 100gbase-sr4, 100gbase-lr4, optik modül',
+            '- AP: access point, wi-fi, wifi, 802.11, cw91, c9120, c9130, airengine, ae87, aironet, meraki mr, aruba ap, kablosuz erişim',
+            '- Server: server, sunucu, dgx, hgx, poweredge, xe9680, proliant, thinksystem, ucs, gpu, blackwell, b200, h200, h100, l40s, xeon, epyc',
+            '- Güvenlik: firewall, ngfw, firepower, fpr, asa, fortigate, fg-, palo alto, ips, güvenlik duvarı, zero-trust',
+            '- Router: router, yönlendirici, isr, asr, c8200, c8300, c8500, sd-wan, netengine',
+            '- Switch: switch, anahtar, catalyst, c9200, c9300, c9400, c9500, nexus, n9k, cloudengine, ce68, ce88, s5735, s6730, poe+, spine, tor',
+            '- Aksesuar: psu, pwr-, güç kaynağı, fan, rack, raf, kızak, lisans, smartnet, con-, adaptör'
+        ].join('\n');
+        const ORDER_STATUSES = ['Teklif İnceleniyor', 'Proforma Onaylandı', 'Havale/EFT Bekleniyor', 'Sevkiyatta / Kargoda', 'Teslim Edildi'];
+
+        function getInitialDatabase() {
+            return {
+                settings: {
+                    rateMode: 'auto',
+                    rateBufferPct: 0.0,
+                    tcmbBaseUSD: BASE_TCMB_USD,
+                    tcmbBaseEUR: BASE_TCMB_EUR,
+                    effectiveUSD: 51.32,
+                    effectiveEUR: 55.03,
+                    lastRateSyncAt: 0,
+                    rateSourceLabel: 'TCMB Efektif Satış',
+                    tcmbBulletinDate: '',
+                    tiers: { standard: 3, gold: 8, integrator: 14 },
+                    categoryPrompt: DEFAULT_AI_CATEGORY_PROMPT,
+                    bankName: 'Garanti BBVA Kurumsal — Maslak Ticari Şube',
+                    ibanUSD: 'TR42 0006 2000 4120 0009 0845 12 (USD)',
+                    ibanTRY: 'TR89 0006 2000 4120 0006 2910 44 (TRY)',
+                    salesWhatsapp: '905531767427',
+                    salesEmail: 'Cinar.solutions@gmail.com',
+                    alertWebhookUrl: '',
+                    autoDispatchModal: true
+                },
+                dealers: [
+                    { id: 'd1', username: 'netas', pass: '123456', company: 'Netaş Telekomünikasyon Bilişim A.Ş.', vkn: 'Büyük Mükellefler V.D. / 6310049210', contact: 'Ahmet Karaca (Altyapı Direktörü)', tier: 'integrator' },
+                    { id: 'd2', username: 'kocsistem', pass: '123456', company: 'KoçSistem Bilgi ve İletişim Hizmetleri A.Ş.', vkn: 'Büyük Mükellefler V.D. / 5740021984', contact: 'Hakan Çelik (AI Altyapı Mimarı)', tier: 'gold' },
+                    { id: 'd3', username: 'alfa', pass: '123456', company: 'Alfa Kurumsal Teknoloji Çözümleri Ltd. Şti.', vkn: 'Maslak V.D. / 0490312875', contact: 'Elif Demir (Satınalma Uzmanı)', tier: 'standard' }
+                ],
+                inventory: [
+                    {"id": 103, "sku": "C9300-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", "spec": "48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise", "tags": ["PoE+ 740W", "StackWise-480", "Layer 3"], "listPriceUSD": 15376.8, "priceUSD": 4290, "stock": 24, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ RJ45 + Modüler NM Slot", "throughput": "480 Gbps Stacking / 256 Gbps Switching", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & SFP-10G-SR-S", "icon": "network"},
+                    {"id": 104, "sku": "C9200L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 10G SFP+ Sabit Uplink · Essentials", "tags": ["PoE+ 370W", "4x 10G SFP+", "Kampüs"], "listPriceUSD": 6351.12, "priceUSD": 1850, "stock": 42, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "128 Gbps Anahtarlama", "power": "600W AC Dahili PSU", "compatible": "SFP-10G-SR-S & Stack Kit", "icon": "network"},
+                    {"id": 105, "sku": "N9K-C9336C-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", "spec": "36x 40/100G QSFP28 · 7.2 Tbps · VXLAN EVPN & MACsec", "tags": ["100G QSFP28", "7.2 Tbps", "Spine/Leaf"], "listPriceUSD": 55954.59, "priceUSD": 14900, "stock": 4, "active": true, "imageUrl": "", "ports": "36x 100G QSFP28 Port", "throughput": "7.2 Tbps / 2.4 Bpps", "power": "2x 1100W AC Redundant", "compatible": "QSFP-100G-SR4-S Optik Modül", "icon": "network"},
+                    {"id": 106, "sku": "CE6881-48S6CQ", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch", "spec": "48x 10G SFP+ · 6x 40/100G QSFP28 · Veri Merkezi ToR", "tags": ["10G/100G", "ToR Switch", "RoCEv2"], "listPriceUSD": 12960.0, "priceUSD": 5450, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 10GE SFP+ + 6x 100GE QSFP28", "throughput": "2.16 Tbps Anahtarlama", "power": "Çift Yedekli 600W AC", "compatible": "SFP-10G-SR & 100G QSFP28", "icon": "network"},
+                    {"id": 101, "sku": "DGX-B200-8X-1440G", "brand": "NVIDIA", "category": "Server", "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi", "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR", "tags": ["Blackwell", "1.44TB HBM3e", "400G Fabric"], "listPriceUSD": 445000.0, "priceUSD": 385000, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 400Gb/s OSFP InfiniBand/Eth", "throughput": "72 PFLOPS Eğitim / 144 PFLOPS Çıkarım", "power": "14.3 kW (6x 3000W Redundant PSU)", "compatible": "Mellanox 400G NDR OSFP Optik Kablo", "icon": "server"},
+                    {"id": 102, "sku": "PE-XE9680-H200", "brand": "Dell", "category": "Server", "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server", "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5", "tags": ["8x H200", "6U Rack", "LLM Ready"], "listPriceUSD": 318000.0, "priceUSD": 264000, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 400GbE QSFP-DD + 2x 25GbE", "throughput": "900 GB/s NVLink GPU-to-GPU", "power": "6x 2800W Titanium Hot-Plug", "compatible": "QSFP-100G-SR4-S & Smart PDU", "icon": "server"},
+                    {"id": 107, "sku": "CW9176I-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point", "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink", "tags": ["Wi-Fi 7", "6 GHz", "10G mGig"], "listPriceUSD": 2895.0, "priceUSD": 1390, "stock": 19, "active": true, "imageUrl": "", "ports": "1x 10G Multigigabit RJ45 (PoE++)", "throughput": "18.7 Gbps Tri-Band MLO", "power": "802.3bt UPOE / PoE+", "compatible": "Catalyst 9300 mGig Switch", "icon": "wifi"},
+                    {"id": 108, "sku": "AE8771-WIFI7", "brand": "Huawei", "category": "AP", "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point", "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+", "tags": ["Wi-Fi 7", "10GE SFP+", "Yüksek Yoğunluk"], "listPriceUSD": 2490.0, "priceUSD": 1120, "stock": 3, "active": true, "imageUrl": "", "ports": "1x 10GE RJ45 + 1x 10GE SFP+", "throughput": "18.67 Gbps Kablosuz", "power": "PoE++ (802.3bt)", "compatible": "10G Multimode SFP+", "icon": "wifi"},
+                    {"id": 111, "sku": "SFP-10G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver", "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli", "tags": ["10G SFP+", "850nm MMF", "DOM"], "listPriceUSD": 886.83, "priceUSD": 145, "stock": 160, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "10.3 Gbps Hat Hızı", "power": "< 1.0W Düşük Tüketim", "compatible": "Tüm Catalyst & Nexus SFP+ Portlar", "icon": "plug-zap"},
+                    {"id": 112, "sku": "QSFP-100G-SR4-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül", "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi", "tags": ["100G QSFP28", "MPO-12", "Data Center"], "listPriceUSD": 2527.49, "priceUSD": 590, "stock": 38, "active": true, "imageUrl": "", "ports": "12-Fiber MPO/MTP", "throughput": "4x 25 Gbps (100GbE)", "power": "< 3.5W Optik Modül", "compatible": "Nexus 9336C & CloudEngine", "icon": "plug-zap"},
+                    {"id": 114, "sku": "SFP-H10GB-CU3M", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo", "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı", "tags": ["10G DAC", "3m Twinax", "SFP+ Kablo"], "listPriceUSD": 268.25, "priceUSD": 54, "stock": 85, "active": true, "imageUrl": "", "ports": "Çift Uçlu SFP+ Direct Attach", "throughput": "10 Gbps Tam Çift Yönlü", "power": "< 0.1W Pasif Twinax", "compatible": "Catalyst 9200/9300 & Nexus SFP+", "icon": "cable"},
+                    {"id": 113, "sku": "C9300-STACK-KIT", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti", "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)", "tags": ["480G Stack", "Stack Kablo"], "listPriceUSD": 1644.57, "priceUSD": 620, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Özel Port", "throughput": "480 Gbps Yığınlama Yolu", "power": "Pasif Donanım", "compatible": "Catalyst 9300 Serisi", "icon": "cable"},
+                    {"id": 109, "sku": "C8300-1N1S-4T2X", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)", "spec": "2x 10G SFP+ & 4x 1G WAN · SD-WAN · IPsec Kriptolama", "tags": ["SD-WAN", "10G WAN", "Modüler"], "listPriceUSD": 28943.2, "priceUSD": 3890, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 10G SFP+ + 4x 1G RJ45", "throughput": "5 Gbps+ SD-WAN IPsec", "power": "Dual 250W AC Yedekli", "compatible": "SFP-10G-LR-S Modül", "icon": "router"},
+                    {"id": 110, "sku": "FPR2130-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme", "tags": ["Zero-Trust", "NGFW IPS", "10G SFP+"], "listPriceUSD": 39175.98, "priceUSD": 5950, "stock": 2, "active": true, "imageUrl": "", "ports": "12x 1GbE + 4x 10G SFP+", "throughput": "5.4 Gbps NGFW IPS", "power": "Dual AC Power Supply", "compatible": "SFP-10G-SR-S Fiber Modül", "icon": "shield-check"},
+                    {"id": 115, "sku": "PWR-C1-715WAC-P", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)", "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik", "tags": ["715W PSU", "Hot-Plug", "Yedek Güç"], "listPriceUSD": 1455.3, "priceUSD": 465, "stock": 14, "active": true, "imageUrl": "", "ports": "C13 AC Güç Girişi", "throughput": "715W Kesintisiz Besleme", "power": "80+ Platinum Redundant", "compatible": "Catalyst 9300 Serisi Şasiler", "icon": "box"},
+                    {"id": 116, "sku": "C9200L-24P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 1G SFP Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 370W", "StackWise-80"], "listPriceUSD": 4136.0, "priceUSD": 1390, "stock": 18, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "80 Gbps Stack / 56 Gbps", "power": "370W PoE+ Dahili PSU", "compatible": "GLC-SX-MMD & C9200L-STACK-KIT", "icon": "network"},
+                    {"id": 117, "sku": "C9200L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", "spec": "48x 1G PoE+ (740W) · 4x 10G SFP+ Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 740W", "4x 10G SFP+"], "listPriceUSD": 10963.0, "priceUSD": 2980, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "740W PoE+ AC PSU", "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT", "icon": "network"},
+                    {"id": 118, "sku": "C9200L-48T-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", "spec": "48x 1G Data · 4x 1G SFP Sabit Uplink · Network Essentials · StackWise-80", "tags": ["Catalyst 9200L", "48 Port Data", "StackWise-80"], "listPriceUSD": 4951.0, "priceUSD": 1480, "stock": 21, "active": true, "imageUrl": "", "ports": "48x 1G RJ45 & 4x 1G SFP", "throughput": "104 Gbps Anahtarlama", "power": "125W AC Dahili PSU", "compatible": "GLC-LH-SMD & StackWise-80", "icon": "network"},
+                    {"id": 119, "sku": "C9300L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "24x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "PoE+ 505W", "StackWise-320"], "listPriceUSD": 10121.0, "priceUSD": 2890, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 128 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"},
+                    {"id": 120, "sku": "C9300L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "48x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "4x 10G SFP+", "StackWise-320"], "listPriceUSD": 14878.0, "priceUSD": 4150, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 176 Gbps", "power": "715W AC Platinum PSU", "compatible": "SFP-10G-SR-S & C9300L-STACK-KIT", "icon": "network"},
+                    {"id": 121, "sku": "C9300-24P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", "spec": "24x 1G PoE+ (445W) · Modüler Uplink · StackWise-480", "tags": ["Catalyst 9300", "PoE+ 445W", "StackWise-480"], "listPriceUSD": 8933.0, "priceUSD": 2650, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ + Modüler NM Slot", "throughput": "480 Gbps Stack / 208 Gbps", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & C9300-STACK-KIT", "icon": "network"},
+                    {"id": 122, "sku": "C9500-48Y4C-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch", "spec": "48x 1/10/25G SFP28 + 4x 40/100G QSFP28 · StackWise Virtual · Advantage", "tags": ["Catalyst 9500", "25G/100G Core", "StackWise Virtual"], "listPriceUSD": 38971.0, "priceUSD": 11400, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 25G SFP28 + 4x 100G QSFP28", "throughput": "3.2 Tbps Core Anahtarlama", "power": "2x 650W AC Redundant", "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S", "icon": "network"},
+                    {"id": 123, "sku": "CBS250-48T-4X-EU", "brand": "Cisco", "category": "Switch", "title": "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", "spec": "48x 1G RJ45 · 4x 10G SFP+ Sabit Uplink · Smart L2/L3 Static", "tags": ["Business (CBS)", "4x 10G SFP+", "Smart Switch"], "listPriceUSD": 1058.0, "priceUSD": 485, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 1G GE + 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "Dahili 100-240V AC", "compatible": "SFP-10G-SR-S & SFP-H10GB-CU3M", "icon": "network"},
+                    {"id": 124, "sku": "IE-3300-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch", "spec": "8x 1G PoE+ (240W) · 2x 1G SFP · DIN Ray IP30 Endüstriyel Saha", "tags": ["Endüstriyel (IE)", "PoE+ 240W", "DIN Rail"], "listPriceUSD": 4680.0, "priceUSD": 1690, "stock": 6, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ + 2x 1G SFP", "throughput": "Endüstriyel Ring / PROFINET", "power": "DC Çift Giriş Endüstriyel", "compatible": "GLC-FE-100FX-RGD", "icon": "network"},
+                    {"id": 125, "sku": "S5735-L48P4XE-A-V2", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch", "spec": "48x 1G PoE+ (380W) · 4x 10G SFP+ Uplink · iStack Yığınlama", "tags": ["CloudEngine S5735-L-V2", "PoE+ 380W", "iStack"], "listPriceUSD": 3890.0, "priceUSD": 1240, "stock": 15, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + 4x 10GE SFP+", "throughput": "176 Gbps / iStack", "power": "PoE+ AC Dahili", "compatible": "10G SFP+ Optik & DAC", "icon": "network"},
+                    {"id": 126, "sku": "C8200-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router", "spec": "2x 1G SFP + 2x 1G RJ45 WAN · 1 Gbps IPsec SD-WAN · NIM Slot", "tags": ["Catalyst 8200", "SD-WAN", "Şube WAN"], "listPriceUSD": 9450.0, "priceUSD": 1890, "stock": 11, "active": true, "imageUrl": "", "ports": "2x 1G SFP + 2x 1G RJ45", "throughput": "1 Gbps SD-WAN IPsec", "power": "Dahili AC Güç", "compatible": "GLC-LH-SMD & NIM-4MFT-T1/E1", "icon": "router"},
+                    {"id": 127, "sku": "FPR1120-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme", "tags": ["Secure Firewall 1100", "NGFW IPS", "Zero-Trust"], "listPriceUSD": 7680.0, "priceUSD": 2250, "stock": 8, "active": true, "imageUrl": "", "ports": "8x 1G RJ45 + 4x SFP", "throughput": "2.3 Gbps NGFW Threat IPS", "power": "Dahili AC PSU", "compatible": "GLC-SX-MMD & Smart License", "icon": "shield-check"},
+                    {"id": 128, "sku": "CW9166I-ROW", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point", "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör", "tags": ["Catalyst 9166", "Wi-Fi 6E", "5G mGig"], "listPriceUSD": 2195.0, "priceUSD": 890, "stock": 26, "active": true, "imageUrl": "", "ports": "1x 5G Multigigabit PoE+", "throughput": "7.78 Gbps Tri-Band", "power": "802.3at PoE+", "compatible": "Catalyst 9200/9300 PoE+", "icon": "wifi"},
+                    {"id": 129, "sku": "GLC-LH-SMD", "brand": "Cisco", "category": "SFP", "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül", "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli", "tags": ["1G SFP", "10km Singlemode", "DOM"], "listPriceUSD": 995.0, "priceUSD": 95, "stock": 95, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "1.25 Gbps Hat Hızı", "power": "< 1.0W Optik", "compatible": "Catalyst 9200L/9300/8200 SFP", "icon": "plug-zap"},
+                    {"id": 130, "sku": "SFP-25G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül", "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink", "tags": ["25G SFP28", "850nm MMF", "Core/DC"], "listPriceUSD": 1695.0, "priceUSD": 275, "stock": 54, "active": true, "imageUrl": "", "ports": "LC Duplex SFP28", "throughput": "25.78 Gbps Hat Hızı", "power": "< 1.2W Optik", "compatible": "Catalyst 9500 & Nexus SFP28", "icon": "plug-zap"},
+                    {"id": 131, "sku": "C9300-NM-8X", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı", "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası", "tags": ["Ağ Modülleri", "8x 10G SFP+", "Catalyst 9300"], "listPriceUSD": 3260.0, "priceUSD": 1150, "stock": 12, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler", "throughput": "80 Gbps Tam Hat Hızı", "power": "Şasi Üzerinden Hot-Plug", "compatible": "C9300-24P / C9300-48P Şasiler", "icon": "box"}
+                ],
+                orders: [
+                    {
+                        id: 'ECP-2026-8942', date: '22.12.2026 11:15', dealerId: 'd1',
+                        company: 'Netaş Telekomünikasyon Bilişim A.Ş.', vkn: 'Büyük Mükellefler V.D. / 6310049210',
+                        contact: 'Ahmet Karaca (Altyapı Direktörü)', lockedRate: 51.32, status: 'Havale/EFT Bekleniyor',
+                        items: [
+                            { sku: 'N9K-C9336C-FX2', title: 'Cisco Nexus 9336C-FX2 100G Spine Switch', qty: 2, unitUSD: 12814 },
+                            { sku: 'QSFP-100G-SR4-S', title: 'Cisco 100GBASE-SR4 QSFP28 Optik Modül', qty: 16, unitUSD: 507.4 }
+                        ]
+                    },
+                    {
+                        id: 'ECP-2026-8939', date: '22.12.2026 10:05', dealerId: 'd2',
+                        company: 'KoçSistem Bilgi ve İletişim Hizmetleri A.Ş.', vkn: 'Büyük Mükellefler V.D. / 5740021984',
+                        contact: 'Hakan Çelik (AI Altyapı Mimarı)', lockedRate: 51.32, status: 'Sevkiyatta / Kargoda',
+                        items: [
+                            { sku: 'C9300-48P-A', title: 'Cisco Catalyst 9300 48-Port PoE+ Advantage', qty: 6, unitUSD: 3946.8 },
+                            { sku: 'SFP-10G-SR-S', title: 'Cisco 10GBASE-SR SFP+ Optik Modül', qty: 24, unitUSD: 133.4 }
+                        ]
+                    }
+                ],
+                aiRequests: [
+                    {
+                        id: 'REQ-AI-409', type: '3D AI Rack Yapılandırıcı', dealerId: 'd2',
+                        company: 'KoçSistem Bilgi ve İletişim Hizmetleri A.Ş.', vkn: 'Büyük Mükellefler V.D. / 5740021984',
+                        contact: 'Hakan Çelik (AI Altyapı Mimarı)', title: '8x NVIDIA Blackwell B200 (1.44TB HBM3e) 8U Eğitim Kümesi',
+                        specs: ['8x NVIDIA B200 SXM', '2x EPYC 9754 (256C)', '3.0 TB DDR5 ECC', '245 TB Gen5 NVMe', '4x BlueField-3 400G'],
+                        powerKw: '13.2 kW · 6x 3000W Titanium PSU', baseUSD: 363700, discountPct: 8, engineerApproved: true, converted: false
+                    }
+                ],
+                notifications: [
+                    { id: 1, icon: 'cpu', color: 'text-cyan-400', title: '8x Blackwell B200 Rack Talebi', desc: 'KoçSistem 13.2 kW özel küme yapılandırması gönderdi.', time: 'Az önce', tab: 'ailab' },
+                    { id: 2, icon: 'alert-triangle', color: 'text-rose-500', title: 'Kritik Stok: FPR2130-NGFW-K9', desc: 'Cisco Secure Firewall 2130 stoku 2 adede düştü.', time: '25 dk önce', tab: 'catalog' }
+                ]
+            };
+        }
+
+        let db = loadState();
+        let appMode = 'store';
+        sessionStorage.removeItem('ecorp_admin_auth');
+        let isAdminAuthenticated = false;
+        let activeDealerId = sessionStorage.getItem('ecorp_dealer_id') || null;
+
+        let displayCurrency = 'USD';
+        let storeCategory = 'Switch';
+        let storeSearchQuery = '';
+        let catalogViewMode = 'grid';
+        let cart = [];
+        let compareList = [];
+        let selectedProductIds = new Set();
+        let modalImageData = '';
+
+        let activeAdminTab = 'overview';
+        let chartPeriod = 'monthly';
+        let adminOrderStatusFilter = 'ALL';
+
+
+        function classifyProductByPrompt(item, promptText) {
+            const pText = String(promptText || DEFAULT_AI_CATEGORY_PROMPT);
+            const hay = `${item.sku || ''} ${item.brand || ''} ${item.title || ''} ${item.spec || ''} ${(item.tags || []).join(' ')}`.toLocaleLowerCase('tr-TR');
+            const skuUpper = String(item.sku || '').trim().toUpperCase();
+
+            // 1. Prompt içindeki "- Kategori: kural1, kural2" satırlarını canlı ayrıştır
+            const ruleLines = pText.split(/\r?\n/);
+            let bestCat = null;
+            let bestScore = 0;
+
+            for (const line of ruleLines) {
+                const m = line.match(/^\s*[-*•]?\s*(Switch|Server|AP|SFP|DAC Kablo|Router|Güvenlik|Aksesuar)\s*:\s*(.+)$/i);
+                if (!m) continue;
+                const canonicalCat = HARDWARE_GROUP_ORDER.find(c => c.toLowerCase() === m[1].trim().toLowerCase());
+                if (!canonicalCat) continue;
+                const keywords = m[2].split(/[,;]+/).map(k => k.trim().toLocaleLowerCase('tr-TR')).filter(Boolean);
+                let score = 0;
+                for (const kw of keywords) {
+                    if (!kw) continue;
+                    if (skuUpper.toLocaleLowerCase('tr-TR').startsWith(kw)) score += 35;
+                    else if (skuUpper.toLocaleLowerCase('tr-TR').includes(kw)) score += 24;
+                    else if (hay.includes(kw)) score += 12;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestCat = canonicalCat;
+                }
+            }
+
+            if (bestCat && bestScore > 0) return bestCat;
+
+            // 2. Yedek deterministik SKU deseni kontrolü
+            if (/(CU\d+M|DAC|TWINAX|AOC|STACK-KIT|CAB-)/i.test(skuUpper)) return 'DAC Kablo';
+            if (/^(SFP|QSFP|GLC-|XFP|OSFP)/i.test(skuUpper)) return 'SFP';
+            if (/^(CW91|C91|AE87|AIRENGINE|AIR-AP)/i.test(skuUpper)) return 'AP';
+            if (/^(DGX|HGX|PE-XE|R760|DL380)/i.test(skuUpper)) return 'Server';
+            if (/^(FPR|ASA|FG-)/i.test(skuUpper)) return 'Güvenlik';
+            if (/^(C8300|C8200|C8500|ISR|ASR)/i.test(skuUpper)) return 'Router';
+            if (/^(C9300|C9200|C9500|N9K|CE68|CE88|S57|WS-C)/i.test(skuUpper)) return 'Switch';
+            return 'Aksesuar';
+        }
+
+        function migrateDatabaseSchema(parsed) {
+            const fresh = getInitialDatabase();
+            if (!parsed.settings.categoryPrompt) {
+                parsed.settings.categoryPrompt = DEFAULT_AI_CATEGORY_PROMPT;
+            }
+            if (!parsed.settings.tcmbBaseUSD || Number.isNaN(Number(parsed.settings.tcmbBaseUSD))) parsed.settings.tcmbBaseUSD = Number(parsed.settings.effectiveUSD) || BASE_TCMB_USD;
+            if (!parsed.settings.tcmbBaseEUR || Number.isNaN(Number(parsed.settings.tcmbBaseEUR))) parsed.settings.tcmbBaseEUR = Number(parsed.settings.effectiveEUR) || BASE_TCMB_EUR;
+            if (parsed.settings.lastRateSyncAt === undefined) parsed.settings.lastRateSyncAt = 0;
+            if (!parsed.settings.rateSourceLabel) parsed.settings.rateSourceLabel = 'TCMB Efektif Satış';
+            if (parsed.settings.tcmbBulletinDate === undefined) parsed.settings.tcmbBulletinDate = '';
+            if (!parsed.settings.bankName) parsed.settings.bankName = 'Garanti BBVA Kurumsal — Maslak Ticari Şube';
+            if (!parsed.settings.ibanUSD) parsed.settings.ibanUSD = 'TR42 0006 2000 4120 0009 0845 12 (USD)';
+            if (!parsed.settings.ibanTRY) parsed.settings.ibanTRY = 'TR89 0006 2000 4120 0006 2910 44 (TRY)';
+            if (!parsed.settings.salesWhatsapp || parsed.settings.salesWhatsapp === '905320000000') parsed.settings.salesWhatsapp = '905531767427';
+            if (!parsed.settings.salesEmail || parsed.settings.salesEmail === 'satis@e-corptech.com') parsed.settings.salesEmail = 'Cinar.solutions@gmail.com';
+            if (parsed.settings.alertWebhookUrl === undefined) parsed.settings.alertWebhookUrl = '';
+            if (parsed.settings.autoDispatchModal === undefined) parsed.settings.autoDispatchModal = true;
+            const gplMap = {};
+            fresh.inventory.forEach(fi => { gplMap[fi.sku] = fi.listPriceUSD; });
+
+            parsed.inventory.forEach(p => {
+                if (!HARDWARE_GROUP_ORDER.includes(p.category)) {
+                    p.category = classifyProductByPrompt(p, parsed.settings.categoryPrompt);
+                }
+                if (!p.listPriceUSD && gplMap[p.sku]) {
+                    p.listPriceUSD = gplMap[p.sku];
+                }
+                p.icon = getCategoryIcon(p.category);
+            });
+
+            if (!parsed.settings.schemaV9Ready) {
+                ["SFP-H10GB-CU3M", "PWR-C1-715WAC-P", "C9200L-24P-4G-E", "C9200L-48P-4X-E", "C9200L-48T-4G-E", "C9300L-24P-4X-E", "C9300L-48P-4X-E", "C9300-24P-E", "C9500-48Y4C-A", "CBS250-48T-4X-EU", "IE-3300-8P2S-E", "S5735-L48P4XE-A-V2", "C8200-1N-4T", "FPR1120-NGFW-K9", "CW9166I-ROW", "GLC-LH-SMD", "SFP-25G-SR-S", "C9300-NM-8X"].forEach(reqSku => {
+                    if (!parsed.inventory.some(x => x.sku === reqSku)) {
+                        const sample = fresh.inventory.find(x => x.sku === reqSku);
+                        if (sample) parsed.inventory.push(sample);
+                    }
+                });
+                parsed.settings.schemaV9Ready = true;
+            }
+            if (Array.isArray(parsed.orders)) {
+                parsed.orders.forEach(o => {
+                    if (o.status === 'Ekspres Kuryede') o.status = 'Sevkiyatta / Kargoda';
+                });
+            }
+            delete parsed.settings.expressCourierActive;
+            delete parsed.settings.courierHours;
+            delete parsed.settings.courierMinUSD;
+            return parsed;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ecorptech_unified_b2b_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.inventory && parsed.orders && parsed.settings) {
+                        return migrateDatabaseSchema(parsed);
+                    }
+                }
+            } catch (err) {
+                console.warn('localStorage okunamadı:', err);
+            }
+            const fresh = getInitialDatabase();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+            return fresh;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (err) {
+                showToast('Depolama kotası aşıldı; görsel boyutunu küçültün veya URL kullanın.');
+            }
+            refreshAllUI();
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                db = loadState();
+                refreshAllUI();
+            }
+        });
+
+        function resetDemoDatabase() {
+            db = getInitialDatabase();
+            cart = [];
+            selectedProductIds.clear();
+            saveState();
+            showToast('Tüm katalog, kur ve sipariş verileri fabrika ayarlarına sıfırlandı.');
+        }
+
+        // Görsel & Güvenlik Yardımcıları (HTTPS Zorlama ve XSS Koruması)
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeImageUrl(rawUrl) {
+            const u = String(rawUrl || '').trim();
+            if (!u) return '';
+            if (u.startsWith('data:image/')) {
+                return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(u) ? u : '';
+            }
+            if (u.startsWith('http://')) {
+                return 'https://' + u.slice(7);
+            }
+            if (u.startsWith('https://') || u.startsWith('/')) {
+                return u;
+            }
+            return '';
+        }
+
+        function renderProductThumb(p, cls = 'w-11 h-11 rounded-xl') {
+            const safeImg = p ? sanitizeImageUrl(p.imageUrl) : '';
+            const altText = escapeAttr((p && (p.title || p.sku)) || 'Kurumsal Donanım');
+            const iconName = escapeAttr((p && p.icon) || 'box');
+            if (safeImg) {
+                return `<img src="${escapeAttr(safeImg)}" alt="${altText}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="${cls} object-cover border border-slate-200 dark:border-cyber-700 bg-white shrink-0"><div class="${cls} hidden items-center justify-center bg-slate-100 dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-cyan-500 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
+            }
+            return `<div class="${cls} flex items-center justify-center bg-slate-100 dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-slate-400 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
+        }
+
+        function handleProductImageUrlInput(val) {
+            modalImageData = sanitizeImageUrl(val);
+            updateProductImagePreview();
+        }
+
+        function clearProductImageInput() {
+            modalImageData = '';
+            document.getElementById('ap-image-url').value = '';
+            document.getElementById('ap-image-file').value = '';
+            updateProductImagePreview();
+        }
+
+        function updateProductImagePreview() {
+            const img = document.getElementById('ap-image-preview');
+            const ph = document.getElementById('ap-image-placeholder');
+            if (modalImageData) {
+                img.src = modalImageData;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+            }
+        }
+
+        function handleProductImageFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 480;
+                    let { width, height } = img;
+                    if (width > height && width > maxDim) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else if (height > maxDim) {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    modalImageData = dataUrl;
+                    document.getElementById('ap-image-url').value = dataUrl;
+                    updateProductImagePreview();
+                    showToast('Görsel otomatik optimize edildi.');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Bayi & İskonto
+        function getActiveDealer() {
+            if (!activeDealerId) return null;
+            return db.dealers.find(d => d.id === activeDealerId) || null;
+        }
+
+        function getTierInfo(tierKey) {
+            const t = db.settings.tiers;
+            if (tierKey === 'integrator') return { label: 'SİSTEM ENTEGRATÖRÜ', pct: Number(t.integrator) || 14, color: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40' };
+            if (tierKey === 'gold') return { label: 'GOLD PARTNER', pct: Number(t.gold) || 8, color: 'bg-amber-500/20 text-amber-300 border-amber-400/40' };
+            return { label: 'STANDART KURUMSAL', pct: Number(t.standard) || 3, color: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' };
+        }
+
+        function getDealerNetUSD(listPriceUSD) {
+            const dealer = getActiveDealer();
+            if (!dealer) return listPriceUSD;
+            const { pct } = getTierInfo(dealer.tier);
+            return +(listPriceUSD * (1 - pct / 100)).toFixed(2);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('ecorp_user_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            const metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#040812' : '#F8FAFC');
+        }
+
+        function setCurrency(curr) {
+            displayCurrency = curr;
+            const activeCls = 'px-2.5 py-1 rounded-md font-mono font-bold text-[11px] bg-cyan-500 text-slate-950 transition-all';
+            const idleCls = 'px-2.5 py-1 rounded-md font-mono font-bold text-[11px] text-slate-300 hover:text-white transition-all';
+            document.getElementById('sf-curr-usd').className = curr === 'USD' ? activeCls : idleCls;
+            document.getElementById('sf-curr-try').className = curr === 'TRY' ? activeCls : idleCls;
+            const admActive = 'px-2.5 py-1.5 rounded-lg font-mono font-bold text-xs bg-cyan-500 text-slate-950 shadow-sm transition-all';
+            const admIdle = 'px-2.5 py-1.5 rounded-lg font-mono font-bold text-xs text-slate-600 dark:text-slate-300 transition-all';
+            const admUsd = document.getElementById('adm-curr-usd'), admTry = document.getElementById('adm-curr-try');
+            if (admUsd && admTry) {
+                admUsd.className = curr === 'USD' ? admActive : admIdle;
+                admTry.className = curr === 'TRY' ? admActive : admIdle;
+            }
+            refreshAllUI();
+        }
+
+        function formatMoney(usdAmount, customRate) {
+            const rate = customRate || db.settings.effectiveUSD;
+            if (displayCurrency === 'USD') return '$' + usdAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return (usdAmount * rate).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function formatAltMoney(usdAmount, customRate) {
+            const rate = customRate || db.settings.effectiveUSD;
+            if (displayCurrency === 'USD') return '≈ ' + (usdAmount * rate).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ₺';
+            return '≈ $' + usdAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Auth & e-corptech.com/panel İzole Güvenlik Katmanı
+        function timingSafeEqualHex(a, b) {
+            if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+            let diff = 0;
+            for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+            return diff === 0;
+        }
+
+        async function derivePbkdf2Hex(plain) {
+            const enc = new TextEncoder();
+            const key = await crypto.subtle.importKey('raw', enc.encode(plain), { name: 'PBKDF2' }, false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: enc.encode(ADMIN_PBKDF2_SALT), iterations: ADMIN_PBKDF2_ITER, hash: 'SHA-256' },
+                key,
+                256
+            );
+            return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function isAdminSessionValid() {
+            if (!isAdminHost()) return false;
+            try {
+                const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+                if (!raw) return false;
+                const sess = JSON.parse(raw);
+                const now = Date.now();
+                if (!sess || sess.host !== window.location.hostname.toLowerCase() || sess.route !== '/panel' || !sess.token || sess.token.length !== 64) return false;
+                if (now - sess.createdAt > ADMIN_MAX_SESSION_MS || now - sess.lastActiveAt > ADMIN_IDLE_LIMIT_MS) {
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function touchAdminSession() {
+            if (!isAdminAuthenticated || !isAdminHost()) return;
+            try {
+                const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+                if (!raw) return;
+                const sess = JSON.parse(raw);
+                sess.lastActiveAt = Date.now();
+                sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(sess));
+            } catch (e) {}
+        }
+
+        function createAdminSession() {
+            const bytes = new Uint8Array(32);
+            crypto.getRandomValues(bytes);
+            const token = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+            const now = Date.now();
+            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+                token,
+                host: window.location.hostname.toLowerCase(),
+                route: '/panel',
+                createdAt: now,
+                lastActiveAt: now
+            }));
+            isAdminAuthenticated = true;
+        }
+
+        function getAdminLockState() {
+            try {
+                return JSON.parse(localStorage.getItem(ADMIN_LOCK_KEY) || '{"fails":0,"until":0}');
+            } catch (e) {
+                return { fails: 0, until: 0 };
+            }
+        }
+
+        function openAuthModal() {
+            const dlErr = document.getElementById('dl-error');
+            if (dlErr) dlErr.classList.add('hidden');
+            const m = document.getElementById('auth-modal');
+            if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            safeCreateIcons();
+        }
+        function closeAuthModal() { const m = document.getElementById('auth-modal'); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); }
+        function toggleAdminPassVisibility() { const i = document.getElementById('adm-login-pass'); if (i) i.type = i.type === 'password' ? 'text' : 'password'; }
+
+        async function submitAdminLogin(e) {
+            e.preventDefault();
+            if (!isAdminHost()) return;
+
+            const errEl = document.getElementById('adm-login-error');
+            const btn = document.getElementById('adm-login-submit-btn');
+            const hp = document.getElementById('adm-hp-trap');
+
+            const lock = getAdminLockState();
+            const now = Date.now();
+            if (lock.until > now) {
+                const remainMin = Math.ceil((lock.until - now) / 60000);
+                errEl.textContent = `Çok fazla hatalı deneme. Güvenlik kilidi ${remainMin} dakika sonra açılacak.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+                errEl.textContent = 'Yönetici girişi yalnızca güvenli HTTPS bağlantısı üzerinden yapılabilir.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (hp && hp.value.trim() !== '') {
+                localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify({ fails: ADMIN_MAX_ATTEMPTS, until: now + ADMIN_LOCKOUT_MS }));
+                return;
+            }
+
+            btn.disabled = true;
+            const u = document.getElementById('adm-login-user').value.trim();
+            const p = document.getElementById('adm-login-pass').value;
+
+            const [uHash, pHash] = await Promise.all([derivePbkdf2Hex(u), derivePbkdf2Hex(p)]);
+            const activeUserDigest = (db && db.settings && db.settings.adminAccount && db.settings.adminAccount.userDigest) || ADMIN_USER_DIGEST;
+            const activePassDigest = (db && db.settings && db.settings.adminAccount && db.settings.adminAccount.passDigest) || ADMIN_PASS_DIGEST;
+            const ok = timingSafeEqualHex(uHash, activeUserDigest) && timingSafeEqualHex(pHash, activePassDigest);
+
+            if (ok) {
+                localStorage.removeItem(ADMIN_LOCK_KEY);
+                document.getElementById('adm-login-pass').value = '';
+                errEl.classList.add('hidden');
+                createAdminSession();
+                btn.disabled = false;
+                switchAppMode('admin');
+                showToast('Yönetim Komuta Merkezine güvenli giriş yapıldı.');
+            } else {
+                await new Promise(r => setTimeout(r, 650));
+                const fails = (lock.until && lock.until <= now ? 0 : lock.fails) + 1;
+                const until = fails >= ADMIN_MAX_ATTEMPTS ? now + ADMIN_LOCKOUT_MS : 0;
+                localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify({ fails, until }));
+                errEl.textContent = until
+                    ? '5 hatalı deneme tespit edildi. Giriş 15 dakika süreyle kilitlendi.'
+                    : `Kimlik bilgisi doğrulanamadı. Kalan deneme hakkı: ${ADMIN_MAX_ATTEMPTS - fails}`;
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        function logoutAdmin(reasonMsg) {
+            isAdminAuthenticated = false;
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            document.documentElement.classList.remove('panel-authenticated', 'panel-preview-store');
+            if (isAdminHost()) {
+                appMode = 'gateway';
+                document.getElementById('admin-app')?.classList.add('hidden');
+                document.getElementById('admin-floating-bar')?.classList.add('hidden');
+                document.getElementById('storefront-app')?.classList.add('hidden');
+                const gw = document.getElementById('admin-gateway');
+                if (gw) { gw.classList.remove('hidden'); gw.classList.add('flex'); }
+                showToast(reasonMsg || 'Yönetici oturumu güvenli şekilde kapatıldı.');
+            }
+        }
+
+        function switchAppMode(mode) {
+            if (!isAdminHost()) return;
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu, lütfen yeniden giriş yapın.'); return; }
+            appMode = mode;
+            document.documentElement.classList.add('panel-authenticated');
+            const gw = document.getElementById('admin-gateway');
+            const sf = document.getElementById('storefront-app');
+            const adm = document.getElementById('admin-app');
+            const fb = document.getElementById('admin-floating-bar');
+            if (gw) { gw.classList.add('hidden'); gw.classList.remove('flex'); }
+            if (mode === 'admin') {
+                document.documentElement.classList.remove('panel-preview-store');
+                sf.classList.add('hidden'); fb.classList.add('hidden'); adm.classList.remove('hidden');
+                window.scrollTo({ top: 0 });
+            } else {
+                document.documentElement.classList.add('panel-preview-store');
+                adm.classList.add('hidden'); sf.classList.remove('hidden'); fb.classList.remove('hidden');
+            }
+            refreshAllUI();
+        }
+        function quickLoginDealer(username) {
+            const d = db.dealers.find(x => x.username === username); if (!d) return;
+            activeDealerId = d.id; sessionStorage.setItem('ecorp_dealer_id', d.id);
+            syncCartCompanyWithDealer(); closeAuthModal(); refreshAllUI();
+            const tier = getTierInfo(d.tier);
+            showToast(`${d.company} (${tier.label} · %${tier.pct}) olarak giriş yapıldı.`);
+        }
+        function submitDealerLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('dl-user').value.trim().toLowerCase(), p = document.getElementById('dl-pass').value;
+            const found = db.dealers.find(d => d.username.toLowerCase() === u && d.pass === p);
+            if (!found) { document.getElementById('dl-error').classList.remove('hidden'); return; }
+            activeDealerId = found.id; sessionStorage.setItem('ecorp_dealer_id', found.id);
+            syncCartCompanyWithDealer(); closeAuthModal(); refreshAllUI();
+            showToast(`${found.company} oturumu açıldı.`);
+        }
+        function toggleDealerRegisterForm() {
+            const reg = document.getElementById('dealer-register-form'), log = document.getElementById('dealer-login-form'), btn = document.getElementById('toggle-reg-btn');
+            const h = reg.classList.contains('hidden');
+            reg.classList.toggle('hidden', !h); log.classList.toggle('hidden', h);
+            btn.textContent = h ? '← Mevcut Bayi Hesabıyla Giriş Yap' : 'Yeni Kurumsal Bayi Hesabı Oluştur →';
+        }
+        function submitDealerRegister(e) {
+            e.preventDefault();
+            const newDealer = { id: 'd' + Date.now(), username: document.getElementById('dr-user').value.trim().toLowerCase(), pass: document.getElementById('dr-pass').value, company: document.getElementById('dr-company').value.trim(), vkn: document.getElementById('dr-vkn').value.trim(), contact: document.getElementById('dr-contact').value.trim(), tier: 'standard' };
+            db.dealers.unshift(newDealer);
+            db.notifications.unshift({ id: Date.now(), icon: 'building-2', color: 'text-emerald-400', title: `Yeni B2B Bayi Başvurusu: ${newDealer.company}`, desc: `${newDealer.vkn} · Yetkili: ${newDealer.contact}`, time: 'Az önce', tab: 'settings' });
+            activeDealerId = newDealer.id; sessionStorage.setItem('ecorp_dealer_id', newDealer.id);
+            saveState(); syncCartCompanyWithDealer(); closeAuthModal();
+            showToast(`${newDealer.company} bayi kaydı oluşturuldu.`);
+            notifyDealerRegistrationChannels(newDealer, false);
+        }
+        function logoutDealer() { activeDealerId = null; sessionStorage.removeItem('ecorp_dealer_id'); refreshAllUI(); showToast('Bayi oturumu kapatıldı.'); }
+        function syncCartCompanyWithDealer() {
+            const d = getActiveDealer();
+            if (d) {
+                document.getElementById('cart-comp-name').value = d.company;
+                document.getElementById('cart-comp-vkn').value = d.vkn;
+                document.getElementById('cart-comp-contact').value = d.contact;
+                document.getElementById('cart-dealer-pill').textContent = `%${getTierInfo(d.tier).pct} Bayi İskontolu`;
+            } else document.getElementById('cart-dealer-pill').textContent = '';
+        }
+
+        // Vitrin
+        function renderStoreHeaderAndDealerBanner() {
+            const s = db.settings;
+            const usdStr = s.effectiveUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            const eurStr = s.effectiveEUR.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            document.getElementById('sf-top-usd').textContent = '1 USD = ' + usdStr;
+            document.getElementById('sf-top-eur').textContent = '1 EUR = ' + eurStr;
+            const srcLbl = document.getElementById('sf-rate-source-label');
+            if (srcLbl) srcLbl.textContent = s.rateMode === 'auto' ? 'TCMB EFEKTİF SATIŞ:' : 'SABİT KAMPANYA KURU:';
+            const syncTop = document.getElementById('sf-top-rate-sync');
+            if (syncTop) {
+                if (s.rateMode === 'auto' && s.lastRateSyncAt > 0) {
+                    const dt = new Date(s.lastRateSyncAt);
+                    const hhmm = dt.toTimeString().slice(0, 5);
+                    syncTop.textContent = `TCMB ${hhmm} · Saatlik Oto`;
+                } else if (s.rateMode === 'auto') {
+                    syncTop.textContent = 'TCMB Senkron · Saatlik Oto';
+                } else {
+                    syncTop.textContent = 'Manuel Sabit Kur';
+                }
+            }
+
+            document.getElementById('hero-sku-count').textContent = db.inventory.filter(p => p.active).length + ' SKU';
+            const dealer = getActiveDealer(), slot = document.getElementById('dealer-header-slot'), banner = document.getElementById('dealer-welcome-banner'), heroCta = document.getElementById('hero-dealer-cta');
+            if (dealer) {
+                const tier = getTierInfo(dealer.tier);
+                const myOrders = db.orders.filter(o => o.dealerId === dealer.id || o.company.toLowerCase() === dealer.company.toLowerCase());
+                slot.innerHTML = `<div class="inline-flex items-center gap-1"><button type="button" onclick="openDealerOrdersModal()" class="flex items-center gap-2 px-3 py-2 rounded-l-xl rounded-r-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs" title="Siparişlerim & Proforma"><i data-lucide="building-2" class="w-4 h-4"></i><span class="hidden lg:inline max-w-[125px] truncate">${escapeAttr(dealer.company)}</span><span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-mono text-[10px] font-black">-%${tier.pct}</span></button><button type="button" onclick="openDealerProfileModal()" aria-label="Bayi Hesap ve Şifre Ayarları" title="Hesap Bilgilerim & Şifre Değiştir" class="p-2 rounded-r-xl rounded-l-md bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300"><i data-lucide="user-cog" class="w-4 h-4"></i></button></div>`;
+                banner.classList.remove('hidden');
+                document.getElementById('dw-company').textContent = dealer.company;
+                const tb = document.getElementById('dw-tier-badge'); tb.textContent = tier.label; tb.className = `px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase border ${tier.color}`;
+                document.getElementById('dw-discount-badge').textContent = `%${tier.pct} Net Partner İskontosu Aktif`;
+                document.getElementById('dw-meta').textContent = `${dealer.vkn} · Yetkili: ${dealer.contact}`;
+                document.getElementById('dw-order-count').textContent = myOrders.length;
+                heroCta.innerHTML = `<i data-lucide="file-clock" class="w-4 h-4 text-emerald-500"></i> Siparişlerim & Proforma (${myOrders.length})`;
+                heroCta.setAttribute('onclick', 'openDealerOrdersModal()');
+                syncCartCompanyWithDealer();
+            } else {
+                slot.innerHTML = `<button onclick="openAuthModal('dealer')" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-cyber-800 hover:bg-slate-800 text-white border border-slate-700 font-bold text-xs"><i data-lucide="user-check" class="w-4 h-4 text-cyan-400"></i><span>B2B Bayi Girişi</span></button>`;
+                banner.classList.add('hidden');
+                heroCta.innerHTML = `<i data-lucide="key-round" class="w-4 h-4 text-cyan-500"></i> B2B Bayi Girişi / Başvurusu`;
+                heroCta.setAttribute('onclick', "openAuthModal('dealer')");
+            }
+        }
+
+        function openCategoryStoreWindow(initialGroup) {
+            const url = initialGroup ? `/magaza/?kategori=${encodeURIComponent(initialGroup)}` : '/magaza/';
+            const win = window.open(url, '_blank', 'noopener');
+            if (!win) window.location.href = url;
+        }
+
+        function toggleSideConfigurator(forceOpen) {
+            const body = document.getElementById('side-cfg-body');
+            const lbl = document.getElementById('side-cfg-toggle-label');
+            const btn = document.getElementById('side-cfg-toggle-btn');
+            const icn = document.getElementById('side-cfg-toggle-icon');
+            if (!body) return;
+            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+            if (lbl) lbl.textContent = willOpen ? 'Yan Uygulamayı Küçült' : 'Yan Uygulamayı Aç';
+            if (icn) icn.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (willOpen) updateConfigurator();
+        }
+
+        function openSideConfiguratorAndScroll() {
+            toggleSideConfigurator(true);
+            document.getElementById('ai-configurator')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderStoreCategories() {
+            document.getElementById('nav-categories').innerHTML = CATEGORIES.map(cat => {
+                if (cat === 'Tümü') {
+                    return `<a href="/magaza/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Yeni Pencerede Aç"><span>Tümü (Mağaza)</span><i data-lucide="external-link" class="w-3 h-3"></i></a>`;
+                }
+                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${cat === storeCategory ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${cat}</button>`;
+            }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>Cisco 3D Simülatör</span></a>`;
+
+            document.getElementById('catalog-pills').innerHTML = CATEGORIES.map(cat => {
+                if (cat === 'Tümü') {
+                    return `<a href="/magaza/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Ayrı Mağaza Penceresinde Aç"><span>Tümü · Kategori Mağazası</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`;
+                }
+                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${cat === storeCategory ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${cat}</button>`;
+            }).join('');
+            safeCreateIcons();
+        }
+
+        function setStoreCategory(cat) {
+            if (cat === 'Tümü') {
+                openCategoryStoreWindow();
+                return;
+            }
+            storeCategory = cat;
+            renderStoreCategories();
+            renderStoreCatalog();
+        }
+        function setCatalogViewMode(mode) {
+            catalogViewMode = mode;
+            const bG = document.getElementById('view-btn-grid'), bT = document.getElementById('view-btn-table');
+            if (mode === 'grid') {
+                bG.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition-all';
+                bT.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+            } else {
+                bT.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition-all';
+                bG.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+                document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+            }
+            renderStoreCatalog();
+        }
+        let activeSuggestionIndex = -1;
+
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .toLocaleLowerCase('tr-TR')
+                .replace(/ı/g, 'i')
+                .replace(/ğ/g, 'g')
+                .replace(/ü/g, 'u')
+                .replace(/ş/g, 's')
+                .replace(/ö/g, 'o')
+                .replace(/ç/g, 'c');
+        }
+
+        function scoreInStockProduct(p, rawQuery) {
+            if (!p || !p.active || Number(p.stock) <= 0) return 0;
+            const qNorm = normalizeSearchText(rawQuery).trim();
+            if (!qNorm) return 0;
+            const tokens = qNorm.split(/\s+/).filter(Boolean);
+
+            const skuN = normalizeSearchText(p.sku);
+            const brandN = normalizeSearchText(p.brand);
+            const catN = normalizeSearchText(p.category);
+            const titleN = normalizeSearchText(p.title);
+            const specN = normalizeSearchText(p.spec);
+            const portsN = normalizeSearchText(p.ports);
+            const compatN = normalizeSearchText(p.compatible);
+            const tagsN = normalizeSearchText((p.tags || []).join(' '));
+            const fullHaystack = `${skuN} ${brandN} ${catN} ${titleN} ${specN} ${portsN} ${compatN} ${tagsN}`;
+
+            if (!tokens.every(t => fullHaystack.includes(t))) return 0;
+
+            let score = 10 + Math.min(20, Number(p.stock) || 0);
+            if (skuN === qNorm) score += 1000;
+            else if (skuN.startsWith(qNorm)) score += 600;
+            else if (skuN.includes(qNorm)) score += 350;
+
+            if (brandN.startsWith(qNorm) || titleN.startsWith(qNorm)) score += 220;
+            else if (titleN.includes(qNorm)) score += 150;
+
+            if (catN.includes(qNorm) || tagsN.includes(qNorm)) score += 90;
+            if (specN.includes(qNorm) || portsN.includes(qNorm)) score += 50;
+            return score;
+        }
+
+        function getMatchingInStockProducts(rawQuery) {
+            return db.inventory
+                .map(p => ({ product: p, score: scoreInStockProduct(p, rawQuery) }))
+                .filter(entry => entry.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map(entry => entry.product);
+        }
+
+        function highlightMatchText(text, rawQuery) {
+            const safeText = escapeAttr(text);
+            const cleanQ = String(rawQuery || '').trim();
+            if (!cleanQ) return safeText;
+            const escapedRegex = cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            try {
+                return safeText.replace(new RegExp(`(${escapedRegex})`, 'gi'), '<mark class="bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 rounded px-0.5 font-bold">$1</mark>');
+            } catch (e) {
+                return safeText;
+            }
+        }
+
+        function closeSearchDropdowns() {
+            activeSuggestionIndex = -1;
+            ['desktop-search-dropdown', 'mobile-search-dropdown'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function openSearchSuggestionsIfReady(source) {
+            if (storeSearchQuery.trim().length > 0) {
+                renderSearchSuggestions(source);
+            }
+        }
+
+        function renderSearchSuggestions(source = 'desktop') {
+            const q = storeSearchQuery.trim();
+            const targetId = source === 'mobile' ? 'mobile-search-dropdown' : 'desktop-search-dropdown';
+            const otherId = source === 'mobile' ? 'desktop-search-dropdown' : 'mobile-search-dropdown';
+            const box = document.getElementById(targetId);
+            const otherBox = document.getElementById(otherId);
+            if (otherBox) otherBox.classList.add('hidden');
+            if (!box) return;
+
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const matches = getMatchingInStockProducts(q);
+            const topItems = matches.slice(0, 6);
+
+            if (topItems.length === 0) {
+                box.innerHTML = `
+                    <div class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                        <span class="font-bold text-slate-800 dark:text-slate-200">"${escapeAttr(q)}"</span> ile eşleşen stokta hazır ürün bulunamadı.
+                    </div>`;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            const rowsHtml = topItems.map((p, idx) => {
+                const netUSD = getDealerNetUSD(p.priceUSD);
+                const isSelected = idx === activeSuggestionIndex;
+                const stockBadge = p.stock <= 5
+                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono text-[10px] font-bold">Son ${p.stock} Adet</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold">Stok: ${p.stock}</span>`;
+
+                return `
+                    <div role="option" aria-selected="${isSelected}" onclick="selectSearchSuggestion(${p.id})"
+                         class="cursor-pointer px-3.5 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-cyber-800 transition-colors ${isSelected ? 'bg-cyan-500/10' : 'hover:bg-slate-50 dark:hover:bg-cyber-850'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${renderProductThumb(p, 'w-10 h-10 rounded-xl')}
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${highlightMatchText(p.sku, q)}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">${escapeAttr(p.brand)}</span>
+                                    ${stockBadge}
+                                </div>
+                                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate mt-0.5">${highlightMatchText(p.title, q)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <div class="font-mono text-xs font-black text-slate-900 dark:text-white">${formatMoney(netUSD)}</div>
+                                <div class="text-[10px] font-mono text-slate-400">+KDV</div>
+                            </div>
+                            <button type="button" aria-label="${escapeAttr(p.sku)} Sepete Ekle" onclick="event.stopPropagation(); addToCart(${p.id}, 1);"
+                                class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 transition-colors" title="Hızlı Sepete Ekle">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="px-3.5 py-2 bg-slate-50 dark:bg-cyber-950 border-b border-slate-200 dark:border-cyber-800 flex items-center justify-between text-[10px] font-mono">
+                    <span class="font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> STOKTAKİ ÖNERİLEN ÜRÜNLER
+                    </span>
+                    <span class="text-cyan-600 dark:text-cyan-400 font-bold">${matches.length} Eşleşme</span>
+                </div>
+                <div class="max-h-80 overflow-y-auto">${rowsHtml}</div>
+                <button type="button" onclick="scrollToCatalogResults()"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 dark:bg-cyber-950 dark:hover:bg-cyber-850 text-cyan-600 dark:text-cyan-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <span>Stoktaki ${matches.length} Ürünü Katalogda Gör</span>
+                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                </button>`;
+            box.classList.remove('hidden');
+            safeCreateIcons();
+        }
+
+        function selectSearchSuggestion(productId) {
+            const p = db.inventory.find(x => x.id === productId);
+            if (!p) return;
+            closeSearchDropdowns();
+            openStoreProductModal(p.id);
+        }
+
+        function scrollToCatalogResults() {
+            closeSearchDropdowns();
+            const sec = document.getElementById('catalog-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleSearchKeydown(e, source) {
+            const matches = getMatchingInStockProducts(storeSearchQuery.trim()).slice(0, 6);
+            if (e.key === 'Escape') {
+                closeSearchDropdowns();
+                return;
+            }
+            if (!matches.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeSuggestionIndex = (activeSuggestionIndex + 1) % matches.length;
+                renderSearchSuggestions(source);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeSuggestionIndex = activeSuggestionIndex <= 0 ? matches.length - 1 : activeSuggestionIndex - 1;
+                renderSearchSuggestions(source);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (activeSuggestionIndex >= 0 && matches[activeSuggestionIndex]) {
+                    selectSearchSuggestion(matches[activeSuggestionIndex].id);
+                } else {
+                    scrollToCatalogResults();
+                }
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const dw = document.getElementById('desktop-search-wrap');
+            const mw = document.getElementById('mobile-search-wrap');
+            if ((dw && dw.contains(e.target)) || (mw && mw.contains(e.target))) return;
+            closeSearchDropdowns();
+        });
+
+        function handleStoreSearch(val, source = 'desktop') {
+            storeSearchQuery = val;
+            activeSuggestionIndex = -1;
+            const d = document.getElementById('desktop-search'), m = document.getElementById('mobile-search');
+            if (d && d.value !== val) d.value = val;
+            if (m && m.value !== val) m.value = val;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', val.trim().length === 0);
+
+
+            renderStoreCatalog();
+            if (val.trim().length > 0) renderSearchSuggestions(source);
+            else closeSearchDropdowns();
+        }
+
+        function resetStoreFilters() {
+            storeCategory = 'Switch'; storeSearchQuery = '';
+            document.getElementById('brand-filter').value = 'ALL'; document.getElementById('sort-filter').value = 'featured';
+            closeSearchDropdowns();
+            updatePageSeoMeta(null);
+            if (window.history && window.location.search) {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+            handleStoreSearch(''); renderStoreCategories(); renderStoreCatalog();
+        }
+
+        function renderStoreProductCardHtml(p, dealer, tierInfo) {
+            const isCompared = compareList.includes(p.id), netUSD = getDealerNetUSD(p.priceUSD), outOfStock = p.stock <= 0;
+            const stockLabel = outOfStock ? 'Tükendi (Proje Siparişi)' : (p.stock <= 5 ? `Kritik Stok (${p.stock} Adet)` : `Stokta (${p.stock} Adet)`);
+            const stockCls = outOfStock ? 'text-rose-500' : (p.stock <= 5 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400');
+            const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+            const gplOffPct = hasGpl ? Math.round((1 - p.priceUSD / p.listPriceUSD) * 100) : 0;
+
+            const safeCardImg = sanitizeImageUrl(p.imageUrl);
+            const visualBox = safeCardImg
+                ? `<img src="${escapeAttr(safeCardImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" onerror="this.remove();" class="w-full h-full object-cover">`
+                : `<i data-lucide="${escapeAttr(p.icon || getCategoryIcon(p.category))}" class="w-10 h-10 text-slate-400 dark:text-slate-500 group-hover:text-cyan-500 group-hover:scale-110 transition-all"></i><span class="mt-2 text-[10px] font-mono text-slate-400 group-hover:text-cyan-500">Teknik Detay & Uyumluluk →</span>`;
+
+            return `
+                <article class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 hover:border-cyan-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-cyan-500/5 group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-cyber-800 text-slate-800 dark:text-slate-200 font-mono font-bold text-[11px]">${escapeAttr(p.brand)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono font-semibold text-[10px]">${escapeAttr(p.category)}</span>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${stockCls}">
+                                <span class="w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-rose-500' : (p.stock <= 5 ? 'bg-amber-500' : 'bg-emerald-400')}"></span>
+                                ${stockLabel}
+                            </span>
+                        </div>
+
+                        <div onclick="openStoreProductModal(${p.id})" class="cursor-pointer h-32 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-100 dark:border-cyber-800 flex flex-col items-center justify-center relative overflow-hidden mb-3.5 group-hover:border-cyan-500/30 transition-colors">
+                            ${visualBox}
+                        </div>
+
+                        <div class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}</div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white mt-1 line-clamp-2"><a href="/?sku=${encodeURIComponent(p.sku)}" onclick="openStoreProductModal(${p.id}); return false;" class="hover:text-cyan-500 transition-colors">${escapeAttr(p.title)}</a></h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${escapeAttr(p.spec)}</p>
+                    </div>
+
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-cyber-800">
+                        <div class="flex items-baseline justify-between mb-3">
+                            <div>
+                                ${hasGpl ? `<div class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5"><span class="line-through">List: ${formatMoney(p.listPriceUSD)}</span><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 text-[9px] font-bold">-%${gplOffPct} GPL</span></div>` : ''}
+                                ${dealer ? `<div class="text-[11px] font-mono text-slate-400 line-through">Our Price: ${formatMoney(p.priceUSD)}</div>` : ''}
+                                <div class="text-lg font-black font-mono text-slate-900 dark:text-white flex items-center gap-1.5">
+                                    ${formatMoney(netUSD)}
+                                    ${dealer ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">-%${tierInfo.pct}</span>` : ''}
+                                </div>
+                                <div class="text-[11px] font-mono text-slate-400">${formatAltMoney(netUSD)}</div>
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400">+KDV</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="addToCart(${p.id}, 1)" class="flex-1 py-2.5 px-3 rounded-xl ${outOfStock ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30' : 'bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 dark:hover:bg-cyan-400 text-white dark:text-slate-950'} font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="${outOfStock ? 'file-clock' : 'plus'}" class="w-3.5 h-3.5"></i>
+                                ${outOfStock ? 'Proje Teklifi Ekle' : 'Sepete Ekle'}
+                            </button>
+                            <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${escapeAttr(p.sku)} karşılaştırmaya ekle" class="p-2.5 rounded-xl border transition-colors ${isCompared ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500 hover:text-cyan-500'}">
+                                <i data-lucide="git-compare" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+        }
+
+        function renderStoreTableRowHtml(p, dealer, tierInfo) {
+            const netUSD = getDealerNetUSD(p.priceUSD);
+            const hasGpl = Number(p.listPriceUSD) > Number(p.priceUSD);
+            return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-cyber-850 transition-colors">
+                    <td class="p-3.5">
+                        <div class="flex items-center gap-3">
+                            ${renderProductThumb(p, 'w-11 h-11 rounded-xl')}
+                            <div>
+                                <div onclick="openStoreProductModal(${p.id})" class="cursor-pointer font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline">${escapeAttr(p.sku)}</div>
+                                <div class="font-semibold text-slate-900 dark:text-white">${escapeAttr(p.title)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[10px]">${escapeAttr(p.brand)}</span><div class="text-cyan-600 dark:text-cyan-400 font-mono font-bold text-[11px] mt-0.5">${escapeAttr(p.category)}</div></td>
+                    <td class="p-3.5 font-mono font-bold ${p.stock === 0 ? 'text-rose-500' : (p.stock <= 5 ? 'text-amber-500' : 'text-emerald-500')}">${p.stock === 0 ? 'Tükendi (0)' : p.stock + ' Adet'}</td>
+                    <td class="p-3.5 font-mono text-slate-500">
+                        ${hasGpl ? `<div class="line-through text-[11px] text-slate-400">GPL: ${formatMoney(p.listPriceUSD)}</div>` : ''}
+                        <div class="${dealer ? 'line-through text-xs' : 'font-bold text-slate-900 dark:text-white'}">Our: ${formatMoney(p.priceUSD)}</div>
+                    </td>
+                    <td class="p-3.5 font-mono"><div class="font-black text-slate-900 dark:text-white">${formatMoney(netUSD)}</div>${dealer ? `<span class="text-[10px] text-emerald-500 font-bold">-%${tierInfo.pct} Partner Fiyatı</span>` : `<span class="text-[10px] text-slate-400">Bayi girişiyle indirimli</span>`}</td>
+                    <td class="p-3.5 text-center"><input type="number" min="0" value="0" aria-label="${escapeAttr(p.sku)} sipariş adedi" data-bulk-id="${p.id}" class="bulk-qty-input w-20 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-center"></td>
+                    <td class="p-3.5 text-right"><button type="button" onclick="addToCart(${p.id}, 1)" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-300 hover:text-slate-950 font-bold text-xs">+1 Ekle</button></td>
+                </tr>`;
+        }
+
+        function renderStoreCatalog() {
+            const brandVal = document.getElementById('brand-filter').value, sortVal = document.getElementById('sort-filter').value;
+            const q = storeSearchQuery.trim(), dealer = getActiveDealer(), tierInfo = dealer ? getTierInfo(dealer.tier) : null;
+            let list = db.inventory.filter(p => {
+                if (!p.active) return false;
+                const mCat = q ? true : (storeCategory === 'Tümü' || p.category === storeCategory);
+                const mBrand = brandVal === 'ALL' || p.brand === brandVal;
+                const mQ = !q ? true : (scoreInStockProduct(p, q) > 0);
+                return mCat && mBrand && mQ;
+            });
+
+            if (q && sortVal === 'featured') {
+                list.sort((a, b) => scoreInStockProduct(b, q) - scoreInStockProduct(a, q));
+            } else if (sortVal === 'featured') {
+                list.sort((a, b) => {
+                    const ia = HARDWARE_GROUP_ORDER.indexOf(a.category);
+                    const ib = HARDWARE_GROUP_ORDER.indexOf(b.category);
+                    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+                });
+            }
+            if (sortVal === 'price-asc') list.sort((a, b) => a.priceUSD - b.priceUSD);
+            if (sortVal === 'price-desc') list.sort((a, b) => b.priceUSD - a.priceUSD);
+            if (sortVal === 'stock-desc') list.sort((a, b) => b.stock - a.stock);
+
+            document.getElementById('catalog-count').textContent = list.length;
+            const grid = document.getElementById('products-grid'), tableWrap = document.getElementById('products-b2b-table-wrap'), empty = document.getElementById('empty-state');
+            if (list.length === 0) { grid.classList.add('hidden'); tableWrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden');
+
+            const useGroupedView = (storeCategory === 'Tümü' && !q && sortVal === 'featured');
+
+            if (catalogViewMode === 'grid') {
+                tableWrap.classList.add('hidden'); grid.classList.remove('hidden');
+                if (useGroupedView) {
+                    grid.className = 'space-y-8 mt-3';
+                    grid.innerHTML = HARDWARE_GROUP_ORDER.map(catKey => {
+                        const groupItems = list.filter(p => p.category === catKey);
+                        if (!groupItems.length) return '';
+                        const meta = CATEGORY_META[catKey] || { title: catKey, icon: 'box', badge: 'Kurumsal' };
+                        return `
+                            <div class="space-y-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-cyber-800">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+                                            <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="font-black text-sm sm:text-base text-slate-900 dark:text-white">${escapeAttr(meta.title)}</h3>
+                                            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-cyber-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">${groupItems.length} SKU</span>
+                                            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono text-[10px]">${escapeAttr(meta.badge)}</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="setStoreCategory('${catKey}')" class="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
+                                        <span>Sadece ${escapeAttr(catKey)} Gör</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                                    ${groupItems.map(p => renderStoreProductCardHtml(p, dealer, tierInfo)).join('')}
+                                </div>
+                            </div>`;
+                    }).join('');
+                } else {
+                    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-2';
+                    grid.innerHTML = list.map(p => renderStoreProductCardHtml(p, dealer, tierInfo)).join('');
+                }
+            } else {
+                grid.classList.add('hidden'); tableWrap.classList.remove('hidden');
+                if (useGroupedView) {
+                    document.getElementById('products-b2b-tbody').innerHTML = HARDWARE_GROUP_ORDER.map(catKey => {
+                        const groupItems = list.filter(p => p.category === catKey);
+                        if (!groupItems.length) return '';
+                        const meta = CATEGORY_META[catKey] || { title: catKey, icon: 'box' };
+                        return `
+                            <tr class="bg-slate-100/90 dark:bg-cyber-950 border-y border-slate-200 dark:border-cyber-800">
+                                <td colspan="7" class="px-4 py-2 font-mono font-extrabold text-xs text-cyan-700 dark:text-cyan-300">
+                                    ${escapeAttr(meta.title)} (${groupItems.length} SKU)
+                                </td>
+                            </tr>
+                            ${groupItems.map(p => renderStoreTableRowHtml(p, dealer, tierInfo)).join('')}`;
+                    }).join('');
+                } else {
+                    document.getElementById('products-b2b-tbody').innerHTML = list.map(p => renderStoreTableRowHtml(p, dealer, tierInfo)).join('');
+                }
+            }
+            safeCreateIcons();
+        }
+
+        function addBulkTableItemsToCart() {
+            let added = 0;
+            document.querySelectorAll('.bulk-qty-input').forEach(inp => {
+                const qty = parseInt(inp.value, 10) || 0;
+                if (qty > 0) { addToCart(Number(inp.dataset.bulkId), qty, true); added += qty; inp.value = 0; }
+            });
+            if (!added) { showToast('Lütfen en az bir SKU için adet girin.'); return; }
+            updateCartUI(); toggleCart(true); showToast(`${added} adet donanım toplu olarak sepete eklendi.`);
+        }
+
+        function updatePageSeoMeta(product) {
+            if (isAdminHost()) return;
+            const defaultTitle = 'e-corptech | Kurumsal B2B Bayi Portalı, AI Sunucu & Ağ Donanımları';
+            const defaultDesc = 'E-Corptech.com B2B Bayi Portalı: NVIDIA Blackwell ve Hopper AI sunucular, Cisco Catalyst & Nexus switch, Huawei ağ çözümleri, Wi-Fi 7 ve orijinal SFP modüllerde canlı stok, bayi iskontosu ve anında resmi proforma.';
+            const defaultUrl = 'https://e-corptech.com/';
+
+            const title = product ? `${product.title} (${product.sku}) | e-corptech B2B Stok & Fiyat` : defaultTitle;
+            const desc = product ? `${product.sku} - ${product.title}: ${product.spec}. Stok durumu: ${product.stock > 0 ? product.stock + ' Adet' : 'Proje Siparişi'}. Kurumsal B2B bayi iskontosu ve anında resmi proforma.` : defaultDesc;
+            const url = product ? `https://e-corptech.com/?sku=${encodeURIComponent(product.sku)}` : defaultUrl;
+
+            document.title = title;
+            document.getElementById('dynamic-meta-desc')?.setAttribute('content', desc);
+            document.getElementById('dynamic-canonical')?.setAttribute('href', url);
+            document.getElementById('dynamic-og-title')?.setAttribute('content', title);
+            document.getElementById('dynamic-og-desc')?.setAttribute('content', desc);
+            document.getElementById('dynamic-og-url')?.setAttribute('content', url);
+            document.getElementById('dynamic-tw-title')?.setAttribute('content', title);
+            document.getElementById('dynamic-tw-desc')?.setAttribute('content', desc);
+        }
+
+        function syncDynamicCatalogSchema() {
+            if (isAdminHost()) return;
+            const scriptEl = document.getElementById('dynamic-catalog-schema');
+            if (!scriptEl) return;
+            try {
+                const parsed = JSON.parse(scriptEl.textContent);
+                const activeProds = db.inventory.filter(p => p.active);
+                const catalogNode = parsed['@graph']?.find(n => n['@type'] === 'ItemList');
+                if (catalogNode) {
+                    catalogNode.numberOfItems = activeProds.length;
+                    catalogNode.itemListElement = activeProds.map((p, i) => ({
+                        '@type': 'ListItem',
+                        position: i + 1,
+                        item: {
+                            '@type': 'Product',
+                            '@id': `https://e-corptech.com/?sku=${encodeURIComponent(p.sku)}#product`,
+                            sku: p.sku,
+                            mpn: p.sku,
+                            name: p.title,
+                            description: p.spec,
+                            category: p.category,
+                            image: sanitizeImageUrl(p.imageUrl) || 'https://e-corptech.com/assets/og-banner.png',
+                            brand: { '@type': 'Brand', name: p.brand },
+                            offers: {
+                                '@type': 'Offer',
+                                url: `https://e-corptech.com/?sku=${encodeURIComponent(p.sku)}`,
+                                priceCurrency: 'USD',
+                                price: String(p.priceUSD),
+                                priceValidUntil: '2027-12-31',
+                                itemCondition: 'https://schema.org/NewCondition',
+                                availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                                seller: { '@id': 'https://e-corptech.com/#organization' }
+                            }
+                        }
+                    }));
+                    scriptEl.textContent = JSON.stringify(parsed);
+                }
+            } catch (e) {}
+        }
+
+        function openStoreProductModal(id) {
+            const p = db.inventory.find(x => x.id === id); if (!p) return;
+            updatePageSeoMeta(p);
+            if (!isAdminHost() && window.history) {
+                window.history.replaceState({}, '', `/?sku=${encodeURIComponent(p.sku)}`);
+            }
+            const netUSD = getDealerNetUSD(p.priceUSD), dealer = getActiveDealer();
+            const safeModalImg = sanitizeImageUrl(p.imageUrl);
+            const imgHtml = safeModalImg
+                ? `<div class="mb-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-cyber-800 bg-slate-950 max-h-64 flex items-center justify-center"><img src="${escapeAttr(safeModalImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" class="max-h-64 object-contain"></div>`
+                : '';
+            document.getElementById('store-product-modal-content').innerHTML = `
+                <div class="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-cyber-800 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 font-mono text-xs font-bold">${p.brand}</span>
+                            <span class="font-mono text-xs font-bold text-slate-500">${p.sku}</span>
+                            <span class="font-mono text-xs font-bold ${p.stock > 0 ? 'text-emerald-500' : 'text-rose-500'}">· Stok: ${p.stock} Adet</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white mt-1.5">${p.title}</h3>
+                    </div>
+                    <button onclick="closeStoreProductModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="py-5 space-y-4 text-sm">
+                    ${imgHtml}
+                    <p class="text-slate-600 dark:text-slate-300">${p.spec}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800"><div class="text-slate-400 text-[10px]">PORT / ARABİRİM</div><div class="font-bold text-slate-900 dark:text-white mt-0.5">${p.ports || p.spec}</div></div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800"><div class="text-slate-400 text-[10px]">KAPASİTE / PERFORMANS</div><div class="font-bold text-slate-900 dark:text-white mt-0.5">${p.throughput || 'Kurumsal Hat Hızı'}</div></div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800"><div class="text-slate-400 text-[10px]">GÜÇ & PSU</div><div class="font-bold text-slate-900 dark:text-white mt-0.5">${p.power || 'Redundant Kurumsal PSU'}</div></div>
+                        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30"><div class="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">UYUMLU AKSESUAR</div><div class="font-bold text-slate-900 dark:text-white mt-0.5">${p.compatible || 'Orijinal SFP / Rack Kit'}</div></div>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        ${Number(p.listPriceUSD) > Number(p.priceUSD) ? `<div class="text-xs font-mono text-slate-400 line-through">Global List Price (GPL): ${formatMoney(p.listPriceUSD)}</div>` : ''}${dealer ? `<div class="text-xs font-mono text-slate-400 line-through">Our Price: ${formatMoney(p.priceUSD)}</div>` : ''}
+                        <div class="text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">${formatMoney(netUSD)} <span class="text-xs font-normal text-slate-400">+KDV</span></div>
+                    </div>
+                    <button onclick="addToCart(${p.id}, 1); closeStoreProductModal();" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-sm">Sepete & Teklife Ekle</button>
+                </div>
+            `;
+            const m = document.getElementById('store-product-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+        }
+        function closeStoreProductModal() {
+            const m = document.getElementById('store-product-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            updatePageSeoMeta(null);
+            if (!isAdminHost() && window.history && window.location.search.includes('sku=')) {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+        }
+
+        // Konfigüratör & Topoloji
+        const CFG_DATA = {
+            gpus: [
+                { id: 0, name: '8x NVIDIA Blackwell B200', vram: '1440GB HBM3e', slots: 8, uSize: '8U Liquid/Air', watts: 11500, price: 325000, badge: 'Amiral Gemisi' },
+                { id: 1, name: '8x NVIDIA Hopper H200', vram: '1128GB HBM3e', slots: 8, uSize: '6U Rack', watts: 8400, price: 228000, badge: 'LLM Standart' },
+                { id: 2, name: '4x NVIDIA L40S Ada', vram: '192GB GDDR6', slots: 4, uSize: '4U Rack', watts: 2600, price: 46500, badge: 'RAG & Çıkarım' }
+            ],
+            cpus: [{ name: '2x AMD EPYC 9554 (128C)', watts: 720, price: 0 }, { name: '2x Xeon Platinum 8592+ (128C)', watts: 700, price: 3400 }, { name: '2x AMD EPYC 9754 (256C)', watts: 760, price: 5800 }],
+            rams: [{ name: '512 GB DDR5 ECC', watts: 120, price: 0 }, { name: '1.5 TB DDR5 5600MHz', watts: 240, price: 4200 }, { name: '3.0 TB DDR5 5600MHz', watts: 420, price: 9600 }],
+            storages: [{ name: '15.3 TB (4x 3.84TB NVMe)', bays: 4, watts: 80, price: 0 }, { name: '61.4 TB (8x 7.68TB Gen5)', bays: 8, watts: 160, price: 5100 }, { name: '245 TB (16x 15.36TB Gen5)', bays: 12, watts: 280, price: 14900 }],
+            nics: [{ name: '2x 100GbE RoCEv2', short: '100GbE RoCE', watts: 50, price: 0 }, { name: 'ConnectX-7 400G NDR', short: '400G NDR', watts: 95, price: 2600 }, { name: '4x BlueField-3 400G DPU', short: '4x 400G DPU', watts: 260, price: 8400 }]
+        };
+        let selectedGpuIdx = 0, wizScale = '100', wizUsersCount = 100, wizNeed = 'wifi7';
+        let wizCustomQtyOverrides = {};
+
+        function selectGpu(idx) { selectedGpuIdx = idx; updateConfigurator(); }
+        function applyPreset(type) {
+            if (type === 'llm') { selectedGpuIdx = 0; document.getElementById('cfg-cpu').value = '2'; document.getElementById('cfg-ram').value = '2'; document.getElementById('cfg-storage').value = '2'; document.getElementById('cfg-nic').value = '2'; }
+            else { selectedGpuIdx = 2; document.getElementById('cfg-cpu').value = '0'; document.getElementById('cfg-ram').value = '0'; document.getElementById('cfg-storage').value = '1'; document.getElementById('cfg-nic').value = '0'; }
+            updateConfigurator();
+        }
+        function getCurrentRackBuild() {
+            const gpu = CFG_DATA.gpus[selectedGpuIdx], cpu = CFG_DATA.cpus[Number(document.getElementById('cfg-cpu').value)], ram = CFG_DATA.rams[Number(document.getElementById('cfg-ram').value)], sto = CFG_DATA.storages[Number(document.getElementById('cfg-storage').value)], nic = CFG_DATA.nics[Number(document.getElementById('cfg-nic').value)];
+            const baseUSD = gpu.price + cpu.price + ram.price + sto.price + nic.price;
+            return { gpu, cpu, ram, sto, nic, baseUSD, netUSD: getDealerNetUSD(baseUSD), totalWatts: gpu.watts + cpu.watts + ram.watts + sto.watts + nic.watts };
+        }
+        function updateConfigurator() {
+            const wrap = document.getElementById('cfg-gpu-options'); if (!wrap) return;
+            wrap.innerHTML = CFG_DATA.gpus.map((g, idx) => `<button type="button" onclick="selectGpu(${idx})" class="p-3.5 rounded-2xl border text-left transition-all ${idx === selectedGpuIdx ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-200 dark:border-cyber-700 bg-slate-50 dark:bg-cyber-950'}"><div class="flex items-center justify-between gap-1 mb-1"><span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${idx === selectedGpuIdx ? 'bg-cyan-500 text-slate-950' : 'bg-slate-200 dark:bg-cyber-800 text-slate-500'}">${g.badge}</span><span class="text-[10px] font-mono text-slate-400">${g.uSize}</span></div><div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white mt-1">${g.name}</div><div class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">${g.vram}</div><div class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 mt-2">${formatMoney(getDealerNetUSD(g.price))}</div></button>`).join('');
+            const b = getCurrentRackBuild(), kw = (b.totalWatts / 1000).toFixed(1);
+            document.getElementById('cfg-u-badge').textContent = b.gpu.uSize;
+            document.getElementById('rack-gpu-label').textContent = `${b.gpu.name} (${b.gpu.vram})`;
+            document.getElementById('rack-cpu-label').textContent = b.cpu.name; document.getElementById('rack-ram-label').textContent = b.ram.name; document.getElementById('rack-nic-label').textContent = b.nic.short;
+            document.getElementById('rack-gpu-slots').innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="h-11 rounded border ${i < b.gpu.slots ? 'bg-gradient-to-t from-cyan-600/40 to-cyan-400/20 border-cyan-400' : 'bg-slate-900 border-slate-800 opacity-40'} flex flex-col items-center justify-between py-1"><span class="w-1.5 h-1.5 rounded-full ${i < b.gpu.slots ? 'bg-emerald-400 led-pulse' : 'bg-slate-700'}"></span><span class="text-[8px] font-mono text-slate-300">${i < b.gpu.slots ? 'G' + (i + 1) : '-'}</span></div>`).join('');
+            document.getElementById('rack-nvme-bays').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="w-2.5 h-5 rounded-sm border ${i < b.sto.bays ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-950 border-slate-800'}"></div>`).join('');
+            document.getElementById('cfg-power-text').textContent = `${kw} kW / ${b.gpu.slots === 8 ? '6x 3000W Titanium PSU' : '2x 2400W Titanium PSU'}`;
+            document.getElementById('cfg-power-bar').style.width = Math.min(96, Math.round((b.totalWatts / (b.gpu.slots === 8 ? 16000 : 5000)) * 100)) + '%';
+            document.getElementById('cfg-total-price').textContent = formatMoney(b.netUSD);
+        }
+        function addConfiguredServerToCart() {
+            const b = getCurrentRackBuild();
+            cart.push({ id: 'custom-' + Date.now(), sku: `ECORP-AI-${b.gpu.slots}G-${Date.now().toString().slice(-4)}`, title: `Özel Sunucu: ${b.gpu.name} (${b.gpu.uSize})`, listUSD: b.baseUSD, qty: 1 });
+            updateCartUI(); toggleCart(true); showToast('Özel AI sunucu sepete eklendi.');
+        }
+
+        function resetWizardCustomOverrides() {
+            wizCustomQtyOverrides = {};
+            document.getElementById('wiz-reset-overrides-btn')?.classList.add('hidden');
+        }
+
+        function handleWizardUsersSlider(val) {
+            wizUsersCount = Math.max(25, parseInt(val, 10) || 100);
+            wizScale = String(wizUsersCount);
+            const badge = document.getElementById('wiz-users-badge');
+            if (badge) badge.textContent = `${wizUsersCount} Kullanıcı`;
+            document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
+                const match = Number(btn.dataset.scale) === wizUsersCount;
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+            });
+            resetWizardCustomOverrides();
+            renderWizard();
+        }
+
+        function setWizardScale(s) {
+            wizScale = s;
+            wizUsersCount = s === '1000' ? 1000 : (parseInt(s, 10) || 100);
+            const slider = document.getElementById('wiz-users-slider');
+            if (slider) slider.value = Math.min(1500, wizUsersCount);
+            const badge = document.getElementById('wiz-users-badge');
+            if (badge) badge.textContent = s === '1000' ? '1000+ Kullanıcı' : `${wizUsersCount} Kullanıcı`;
+            document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+            });
+            resetWizardCustomOverrides();
+            renderWizard();
+        }
+
+        function setWizardNeed(n) {
+            wizNeed = n;
+            document.querySelectorAll('.wiz-need-btn').forEach(btn => {
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+            });
+            resetWizardCustomOverrides();
+            renderWizard();
+        }
+
+        function applyArchitectSamplePrompt(presetKey) {
+            const samples = {
+                campus: '4 katlı genel merkez binasında 240 kullanıcı, yoğun Wi-Fi 7 erişim noktası, yedekli Cisco PoE+ switch yığını, firewall ve 10G fiber optik omurga',
+                dc_ai: '8 kabinli yapay zeka veri merkezi, NVIDIA GPU sunucu kümesi, yedekli 100G spine-leaf omurga, QSFP28 fiber ve kabin içi DAC kablo',
+                cctv: '4 katlı üretim tesisinde 160 uç nokta ve yoğun PoE IP kamera sistemi, Huawei Wi-Fi 7, SD-WAN router ve yedekli NGFW güvenlik duvarı'
+            };
+            const inp = document.getElementById('wiz-ai-prompt');
+            if (inp) {
+                inp.value = samples[presetKey] || samples.campus;
+                analyzeArchitectPrompt();
+            }
+        }
+
+        function analyzeArchitectPrompt() {
+            const raw = (document.getElementById('wiz-ai-prompt')?.value || '').trim();
+            if (!raw) { showToast('Lütfen proje gereksiniminizi kısaca yazın.'); return; }
+            const t = raw.toLocaleLowerCase('tr-TR');
+
+            let detectedUsers = 0;
+            const userM = t.match(/(\d+)\s*(kullanıcı|kişi|personel|çalışan|uç|istemci|port)/i);
+            const camM = t.match(/(\d+)\s*(kamera|cctv|ip\s*kamera|telefon|voip)/i);
+            if (userM) detectedUsers += parseInt(userM[1], 10);
+            if (camM) detectedUsers += Math.round(parseInt(camM[1], 10) * 1.2);
+            if (!detectedUsers) {
+                const anyNum = t.match(/\b(\d{2,4})\b/);
+                detectedUsers = anyNum ? parseInt(anyNum[1], 10) : 150;
+            }
+            detectedUsers = Math.min(1500, Math.max(25, Math.round(detectedUsers / 25) * 25));
+
+            const floorM = t.match(/(\d+)\s*(kat|bina|blok|kabin|rack|idf)/i);
+            if (floorM) {
+                const fNum = parseInt(floorM[1], 10);
+                const fVal = fNum >= 12 ? '16' : (fNum >= 6 ? '8' : (fNum >= 3 ? '4' : (fNum >= 2 ? '2' : '1')));
+                const fSel = document.getElementById('wiz-floors');
+                if (fSel) fSel.value = fVal;
+            }
+
+            const poeSel = document.getElementById('wiz-poe-density');
+            if (poeSel) {
+                if (/(kamera|cctv|yoğun poe|ip telefon|voip)/i.test(t)) poeSel.value = 'high';
+                else if (/(veri merkezi|spine|sunucu)/i.test(t)) poeSel.value = 'low';
+                else poeSel.value = 'med';
+            }
+
+            let scenario = 'wifi7';
+            if (/(gpu|blackwell|b200|h200|yapay zeka|ai sunucu|llm|eğitim kümesi)/i.test(t)) scenario = 'ai_cluster';
+            else if (/(genel merkez|uçtan uca|full|hem kampüs hem)/i.test(t)) scenario = 'full_hq';
+            else if (/(100g|spine|leaf|veri merkezi|data center|tor)/i.test(t)) scenario = 'dc';
+            else if (/(kamera|cctv|fabrika|poe\+|ip ses)/i.test(t) && !/(wi-fi 7|wifi 7)/i.test(t)) scenario = 'poe';
+            else if (/(zero-trust|sadece güvenlik|şube|sd-wan|ngfw)/i.test(t) && !/(wi-fi 7|wifi 7|kampüs)/i.test(t)) scenario = 'sec';
+
+            const haSel = document.getElementById('wiz-ha-mode');
+            if (haSel) haSel.value = /(tekil|ekonomik|bütçe|küçük)/i.test(t) ? 'single' : 'ha';
+
+            const brSel = document.getElementById('wiz-brand-pref');
+            if (brSel) {
+                if (/huawei/i.test(t) && !/cisco/i.test(t)) brSel.value = 'Huawei';
+                else if (/cisco/i.test(t) && !/huawei/i.test(t)) brSel.value = 'Cisco';
+                else brSel.value = 'hybrid';
+            }
+
+            const medSel = document.getElementById('wiz-media-pref');
+            if (medSel) {
+                if (/(sadece dac|twinax)/i.test(t)) medSel.value = 'dac';
+                else if (/(tam fiber|10g fiber|fiber omurga)/i.test(t) && !/dac/i.test(t)) medSel.value = 'fiber';
+                else medSel.value = 'mixed';
+            }
+
+            handleWizardUsersSlider(detectedUsers);
+            setWizardNeed(scenario);
+
+            const insight = document.getElementById('wiz-ai-insight');
+            if (insight) {
+                const haTxt = document.getElementById('wiz-ha-mode')?.value === 'ha' ? 'Aktif-Aktif HA Yedekli' : 'Standart Tekil';
+                const brTxt = document.getElementById('wiz-brand-pref')?.value;
+                insight.innerHTML = `<strong>AI Mimari Analiz Özeti:</strong> ~${detectedUsers} uç nokta, ${document.getElementById('wiz-floors')?.value} IDF/Kabin, <strong>${haTxt}</strong> topoloji ve <strong>${brTxt}</strong> donanım stratejisiyle BOM paketi optimize edildi.`;
+                insight.classList.remove('hidden');
+            }
+            showToast('AI Çözüm Mimarı topolojiyi gereksiniminize göre kurguladı.');
+        }
+
+        function findProductByFallback(sku, cat, brandPref) {
+            if (sku) {
+                const exact = db.inventory.find(p => p.active && p.sku === sku);
+                if (exact) return exact;
+            }
+            if (brandPref && brandPref !== 'hybrid') {
+                const byBrand = db.inventory.find(p => p.active && p.category === cat && p.brand === brandPref);
+                if (byBrand) return byBrand;
+            }
+            return db.inventory.find(p => p.active && p.category === cat) || db.inventory[0];
+        }
+
+        function adjustWizardItemQty(sku, delta) {
+            const baseBundle = getWizardBundle(true);
+            const found = baseBundle.items.find(x => x.product.sku === sku);
+            const currentQty = wizCustomQtyOverrides[sku] !== undefined ? wizCustomQtyOverrides[sku] : (found ? found.qty : 1);
+            wizCustomQtyOverrides[sku] = Math.max(0, currentQty + delta);
+            document.getElementById('wiz-reset-overrides-btn')?.classList.remove('hidden');
+            renderWizard();
+        }
+
+        function getWizardBundle(ignoreOverrides = false) {
+            const users = wizUsersCount || 100;
+            const floors = parseInt(document.getElementById('wiz-floors')?.value || '2', 10);
+            const poeDensity = document.getElementById('wiz-poe-density')?.value || 'med';
+            const isHA = (document.getElementById('wiz-ha-mode')?.value || 'ha') === 'ha';
+            const brandPref = document.getElementById('wiz-brand-pref')?.value || 'hybrid';
+            const mediaPref = document.getElementById('wiz-media-pref')?.value || 'mixed';
+
+            const poeFactor = poeDensity === 'high' ? 1.35 : (poeDensity === 'low' ? 0.75 : 1.0);
+            const effectivePorts = Math.ceil(users * poeFactor);
+
+            const sw48 = findProductByFallback('C9300-48P-A', 'Switch', 'Cisco');
+            const sw24 = findProductByFallback('C9200L-24P-4X-E', 'Switch', 'Cisco');
+            const spine100 = findProductByFallback('N9K-C9336C-FX2', 'Switch', 'Cisco');
+            const leafHuawei = findProductByFallback('CE6881-48S6CQ', 'Switch', 'Huawei');
+            const apCisco = findProductByFallback('CW9176I-E', 'AP', 'Cisco');
+            const apHuawei = findProductByFallback('AE8771-WIFI7', 'AP', 'Huawei');
+            const routerSdwan = findProductByFallback('C8300-1N1S-4T2X', 'Router', 'Cisco');
+            const fwNgfw = findProductByFallback('FPR2130-NGFW-K9', 'Güvenlik', 'Cisco');
+            const sfp10 = findProductByFallback('SFP-10G-SR-S', 'SFP', 'Cisco');
+            const qsfp100 = findProductByFallback('QSFP-100G-SR4-S', 'SFP', 'Cisco');
+            const dac10 = findProductByFallback('SFP-H10GB-CU3M', 'DAC Kablo', 'Cisco');
+            const stackKit = findProductByFallback('C9300-STACK-KIT', 'DAC Kablo', 'Cisco');
+            const psu715 = findProductByFallback('PWR-C1-715WAC-P', 'Aksesuar', 'Cisco');
+            const aiSrv = brandPref === 'Cisco' ? findProductByFallback('DGX-B200-8X-1440G', 'Server') : findProductByFallback('PE-XE9680-H200', 'Server');
+
+            const chosenAp = brandPref === 'Huawei' ? apHuawei : (brandPref === 'Cisco' ? apCisco : (users >= 250 ? apHuawei : apCisco));
+            const chosenLeaf = brandPref === 'Cisco' ? spine100 : leafHuawei;
+
+            let title = '', desc = '', rawItems = [], layers = [];
+
+            if (wizNeed === 'wifi7') {
+                const swCount = Math.max(floors, Math.ceil(effectivePorts / 42));
+                const apCount = Math.max(floors * 2, Math.ceil(users / 22));
+                const fwCount = isHA ? 2 : 1;
+                title = `${users} Kullanıcı · ${floors} Kat/IDF Wi-Fi 7 Kampüs Mimarisi`;
+                desc = `${isHA ? 'StackWise-480 & Aktif-Aktif NGFW Yedekli' : 'Optimize Tekil'} kurumsal kablosuz ve PoE+ erişim omurgası`;
+                rawItems.push({ role: 'Güvenlik (NGFW)', product: fwNgfw, qty: fwCount });
+                rawItems.push({ role: 'Erişim PoE+ Switch', product: users <= 60 && !isHA ? sw24 : sw48, qty: swCount });
+                if (isHA && swCount >= 2 && (users > 60 || isHA)) rawItems.push({ role: '480G Stack Yığınlama', product: stackKit, qty: swCount });
+                if (isHA && users > 60) rawItems.push({ role: 'Yedek Hot-Plug PSU', product: psu715, qty: swCount });
+                rawItems.push({ role: 'Wi-Fi 7 Tri-Band AP', product: chosenAp, qty: apCount });
+                if (mediaPref !== 'dac') rawItems.push({ role: '10G Fiber Uplink SFP+', product: sfp10, qty: swCount * (isHA ? 4 : 2) });
+                if (mediaPref !== 'fiber') rawItems.push({ role: 'Kabin İçi 10G Twinax DAC', product: dac10, qty: Math.max(2, fwCount * 2) });
+                layers = [
+                    { layer: '1. GÜVENLİK & WAN', label: `${fwCount}x ${fwNgfw.sku}` },
+                    { layer: '2. KAMPÜS ERİŞİM', label: `${swCount}x ${(users <= 60 && !isHA ? sw24 : sw48).sku}` },
+                    { layer: '3. OPTİK / YIĞIN', label: mediaPref === 'dac' ? '10G DAC + Stack' : '10G SFP+ & 480G Stack' },
+                    { layer: '4. WI-FI 7 HÜCRE', label: `${apCount}x ${chosenAp.sku}` }
+                ];
+            } else if (wizNeed === 'poe') {
+                const sw24Count = Math.max(floors, Math.ceil(effectivePorts / 20));
+                const rtrCount = isHA ? 2 : 1;
+                title = `${effectivePorts} PoE+ Port · CCTV Kamera & IP Ses Altyapısı`;
+                desc = `${floors} saha kabininde kesintisiz PoE+ besleme ve şifreli SD-WAN merkez bağlantısı`;
+                rawItems.push({ role: 'SD-WAN Edge Router', product: routerSdwan, qty: rtrCount });
+                rawItems.push({ role: 'Saha PoE+ Switch', product: poeDensity === 'high' ? sw48 : sw24, qty: sw24Count });
+                if (isHA && poeDensity === 'high') rawItems.push({ role: 'Çift Yedekli PoE PSU', product: psu715, qty: sw24Count });
+                if (mediaPref !== 'dac') rawItems.push({ role: 'Saha Fiber Uplink SFP+', product: sfp10, qty: sw24Count * 2 });
+                if (mediaPref !== 'fiber') rawItems.push({ role: 'Merkez Kabin 10G DAC', product: dac10, qty: rtrCount * 2 });
+                layers = [
+                    { layer: '1. SD-WAN EDGE', label: `${rtrCount}x ${routerSdwan.sku}` },
+                    { layer: '2. SAHA PoE+ KABİN', label: `${sw24Count}x ${(poeDensity === 'high' ? sw48 : sw24).sku}` },
+                    { layer: '3. FİBER RING/UPLINK', label: `${sw24Count * 2}x 10G SFP+/DAC` },
+                    { layer: '4. UÇ NOKTA', label: `~${effectivePorts} Kamera & VoIP` }
+                ];
+            } else if (wizNeed === 'dc') {
+                const spineCount = isHA ? 2 : 1;
+                const leafCount = Math.max(2, Math.min(16, Math.max(floors, Math.ceil(users / 120) * 2)));
+                const qsfpCount = spineCount * leafCount * 2;
+                title = `${spineCount} Spine / ${leafCount} Leaf · 100G VXLAN Veri Merkezi`;
+                desc = 'Düşük gecikmeli RoCEv2 & VXLAN EVPN 100G QSFP28 Spine-Leaf veri merkezi kumaşı';
+                rawItems.push({ role: '100G Spine Omurga', product: spine100, qty: spineCount });
+                rawItems.push({ role: '10G/100G ToR Leaf', product: chosenLeaf, qty: leafCount });
+                rawItems.push({ role: '100G QSFP28 Fabric Optik', product: qsfp100, qty: qsfpCount });
+                if (mediaPref !== 'fiber') rawItems.push({ role: 'Sunucu ToR 10G DAC', product: dac10, qty: leafCount * 8 });
+                else rawItems.push({ role: 'Sunucu 10G SFP+ Optik', product: sfp10, qty: leafCount * 8 });
+                layers = [
+                    { layer: '1. SPINE OMURGA', label: `${spineCount}x ${spine100.sku}` },
+                    { layer: '2. 100G FABRIC', label: `${qsfpCount}x ${qsfp100.sku}` },
+                    { layer: '3. ToR LEAF KABİN', label: `${leafCount}x ${chosenLeaf.sku}` },
+                    { layer: '4. SUNUCU PORTU', label: `${leafCount * 48}x 10G/25G Port` }
+                ];
+            } else if (wizNeed === 'ai_cluster') {
+                const srvCount = users >= 500 ? 4 : (users >= 200 ? 2 : 1);
+                const fabricSwCount = isHA ? 2 : 1;
+                title = `${srvCount}x AI GPU Sunucu & 100G/400G Eğitim Kümesi`;
+                desc = 'Yüksek bant genişlikli GPU düğümleri, kesintisiz 100G Spine anahtarlama ve yönetim ağı';
+                rawItems.push({ role: 'AI GPU Hesaplama Düğümü', product: aiSrv, qty: srvCount });
+                rawItems.push({ role: '100G AI Fabric Switch', product: spine100, qty: fabricSwCount });
+                rawItems.push({ role: '100G QSFP28 Optik Modül', product: qsfp100, qty: srvCount * 8 });
+                rawItems.push({ role: 'OOB Yönetim & DAC', product: dac10, qty: srvCount * 4 });
+                if (isHA) rawItems.push({ role: 'Küme Güvenlik Duvarı', product: fwNgfw, qty: 1 });
+                layers = [
+                    { layer: '1. KÜME GÜVENLİĞİ', label: isHA ? `1x ${fwNgfw.sku}` : 'İzole AI VLAN' },
+                    { layer: '2. GPU FABRIC', label: `${fabricSwCount}x ${spine100.sku}` },
+                    { layer: '3. OPTİK INTERCONNECT', label: `${srvCount * 8}x 100G QSFP28` },
+                    { layer: '4. AI HESAPLAMA', label: `${srvCount}x ${aiSrv.sku}` }
+                ];
+            } else if (wizNeed === 'full_hq') {
+                const unitCount = isHA ? 2 : 1;
+                const accessCount = Math.max(floors, Math.ceil(effectivePorts / 44));
+                const apCount = Math.max(floors * 2, Math.ceil(users / 25));
+                title = `${users} Kullanıcı · Uçtan Uca Genel Merkez (HQ + DC + Wi-Fi 7)`;
+                desc = 'SD-WAN, Aktif-Aktif NGFW, 100G Core, PoE+ Kampüs Yığını ve Wi-Fi 7 tam kurumsal mimari';
+                rawItems.push({ role: 'SD-WAN WAN Router', product: routerSdwan, qty: unitCount });
+                rawItems.push({ role: 'Zero-Trust NGFW', product: fwNgfw, qty: unitCount });
+                rawItems.push({ role: '100G Core / DC Switch', product: chosenLeaf, qty: unitCount });
+                rawItems.push({ role: 'Kampüs PoE+ Switch', product: sw48, qty: accessCount });
+                rawItems.push({ role: 'Wi-Fi 7 Access Point', product: chosenAp, qty: apCount });
+                rawItems.push({ role: '100G Core QSFP28 Optik', product: qsfp100, qty: unitCount * 4 });
+                rawItems.push({ role: '10G IDF Fiber SFP+', product: sfp10, qty: accessCount * 4 });
+                rawItems.push({ role: 'Kabin İçi 10G DAC Kablo', product: dac10, qty: unitCount * 4 });
+                layers = [
+                    { layer: '1. WAN & NGFW', label: `${unitCount}x Router + ${unitCount}x NGFW` },
+                    { layer: '2. 100G CORE OMURGA', label: `${unitCount}x ${chosenLeaf.sku}` },
+                    { layer: '3. KAMPÜS IDF PoE+', label: `${accessCount}x ${sw48.sku}` },
+                    { layer: '4. WI-FI 7 & UÇLAR', label: `${apCount}x ${chosenAp.sku}` }
+                ];
+            } else {
+                const haUnit = isHA ? 2 : 1;
+                const swCount = Math.max(1, Math.ceil(effectivePorts / 44));
+                title = `${users} Kullanıcı · Zero-Trust Güvenlik & SD-WAN Paketi`;
+                desc = 'Yeni nesil IPS tehdit önleme, şifreli SD-WAN ve segmentasyonlu L3 erişim mimarisi';
+                rawItems.push({ role: 'Zero-Trust NGFW Duvarı', product: fwNgfw, qty: haUnit });
+                rawItems.push({ role: 'SD-WAN Kurumsal Router', product: routerSdwan, qty: haUnit });
+                rawItems.push({ role: 'L3 Segmentasyon Switch', product: sw48, qty: swCount });
+                rawItems.push({ role: '10G Kriptolu Uplink SFP+', product: sfp10, qty: (haUnit + swCount) * 2 });
+                if (mediaPref !== 'fiber') rawItems.push({ role: 'HA Heartbeat DAC Kablo', product: dac10, qty: haUnit * 2 });
+                layers = [
+                    { layer: '1. SD-WAN EDGE', label: `${haUnit}x ${routerSdwan.sku}` },
+                    { layer: '2. NGFW KÜMESİ', label: `${haUnit}x ${fwNgfw.sku}` },
+                    { layer: '3. L3 ERİŞİM', label: `${swCount}x ${sw48.sku}` },
+                    { layer: '4. HA BAĞLANTI', label: '10G SFP+ & Heartbeat DAC' }
+                ];
+            }
+
+            const mergedMap = new Map();
+            rawItems.forEach(entry => {
+                if (!entry.product) return;
+                const key = entry.product.sku;
+                if (mergedMap.has(key)) mergedMap.get(key).qty += entry.qty;
+                else mergedMap.set(key, { role: entry.role, product: entry.product, qty: entry.qty });
+            });
+
+            const finalItems = [];
+            mergedMap.forEach((val, sku) => {
+                const effectiveQty = (!ignoreOverrides && wizCustomQtyOverrides[sku] !== undefined) ? wizCustomQtyOverrides[sku] : val.qty;
+                if (effectiveQty > 0) finalItems.push({ ...val, recommendedQty: val.qty, qty: effectiveQty });
+            });
+
+            let accessPorts = 0, uplinkPorts = 0, poeKw = 0, sysKw = 0, fabricTbps = 0, allInStock = true;
+            finalItems.forEach(({ product, qty }) => {
+                if (product.stock < qty) allInStock = false;
+                if (product.sku.includes('48P')) { accessPorts += 48 * qty; uplinkPorts += 4 * qty; poeKw += 0.74 * qty; sysKw += 0.95 * qty; fabricTbps += 0.48 * qty; }
+                else if (product.sku.includes('24P')) { accessPorts += 24 * qty; uplinkPorts += 4 * qty; poeKw += 0.37 * qty; sysKw += 0.55 * qty; fabricTbps += 0.128 * qty; }
+                else if (product.sku.includes('N9K')) { uplinkPorts += 36 * qty; sysKw += 0.85 * qty; fabricTbps += 7.2 * qty; }
+                else if (product.sku.includes('CE6881')) { accessPorts += 48 * qty; uplinkPorts += 6 * qty; sysKw += 0.45 * qty; fabricTbps += 2.16 * qty; }
+                else if (product.category === 'AP') { poeKw += 0.025 * qty; sysKw += 0.025 * qty; }
+                else if (product.category === 'Server') { sysKw += 11.5 * qty; fabricTbps += 3.2 * qty; }
+                else if (product.category === 'Router' || product.category === 'Güvenlik') { uplinkPorts += 4 * qty; sysKw += 0.25 * qty; }
+            });
+
+            return {
+                title, desc, items: finalItems, layers,
+                telemetry: {
+                    portsLabel: `${accessPorts || uplinkPorts} Port / ${uplinkPorts} Uplink`,
+                    powerLabel: poeKw > 0 ? `${poeKw.toFixed(1)} kW PoE (${sysKw.toFixed(1)} kW)` : `${sysKw.toFixed(1)} kW Termal`,
+                    throughputLabel: fabricTbps >= 1 ? `${fabricTbps.toFixed(1)} Tbps Omurga` : `${Math.round(fabricTbps * 1000)} Gbps Hat`,
+                    allInStock
+                }
+            };
+        }
+
+        function renderWizard() {
+            const titleEl = document.getElementById('wiz-package-title');
+            if (!titleEl) return;
+            const b = getWizardBundle(false);
+            titleEl.textContent = b.title;
+            document.getElementById('wiz-package-desc').textContent = b.desc;
+
+            const stockBadge = document.getElementById('wiz-stock-readiness');
+            if (stockBadge) {
+                stockBadge.textContent = b.telemetry.allInStock ? 'Tamamı Stoktan Hemen Sevk' : 'Stok + Proje Tedarik Karma';
+                stockBadge.className = b.telemetry.allInStock
+                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
+                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
+            }
+
+            const layersEl = document.getElementById('wiz-topology-layers');
+            if (layersEl) {
+                layersEl.innerHTML = b.layers.map(l => `
+                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-cyan-500/20">
+                        <div class="text-[9px] text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
+                        <div class="text-[11px] text-white font-semibold truncate mt-0.5">${escapeAttr(l.label)}</div>
+                    </div>`).join('');
+            }
+
+            let totalNetUSD = 0, totalGplUSD = 0;
+            document.getElementById('wiz-items-list').innerHTML = b.items.map(e => {
+                const unitNet = getDealerNetUSD(e.product.priceUSD);
+                const unitGpl = Number(e.product.listPriceUSD) > unitNet ? Number(e.product.listPriceUSD) : e.product.priceUSD;
+                const lineNet = unitNet * e.qty;
+                totalNetUSD += lineNet;
+                totalGplUSD += unitGpl * e.qty;
+                const stockOk = e.product.stock >= e.qty;
+
+                return `
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-cyan-500/30 rounded-xl px-3.5 py-2.5 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${renderProductThumb(e.product, 'w-9 h-9 rounded-lg')}
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
+                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-white hover:text-cyan-400">${escapeAttr(e.product.sku)}</span>
+                                    <span class="font-mono text-[10px] ${stockOk ? 'text-emerald-400' : 'text-amber-400'}">(${stockOk ? `Stok: ${e.product.stock}` : `Stok: ${e.product.stock} / Proje`})</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 truncate max-w-md">${escapeAttr(e.product.title)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 ml-auto shrink-0">
+                            <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs">
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2 py-1 text-slate-400 hover:text-white font-bold">-</button>
+                                <span class="px-2.5 py-1 text-cyan-300 font-black">${e.qty}</span>
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2 py-1 text-slate-400 hover:text-white font-bold">+</button>
+                            </div>
+                            <div class="text-right min-w-[92px]">
+                                <div class="font-mono text-xs font-black text-white">${formatMoney(lineNet)}</div>
+                                <div class="font-mono text-[10px] text-slate-500">${formatMoney(unitNet)} / ad.</div>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const savedPct = totalGplUSD > totalNetUSD ? Math.round((1 - totalNetUSD / totalGplUSD) * 100) : 0;
+            const kPorts = document.getElementById('wiz-kpi-ports');
+            const kPower = document.getElementById('wiz-kpi-power');
+            const kTp = document.getElementById('wiz-kpi-throughput');
+            const kSav = document.getElementById('wiz-kpi-savings');
+            if (kPorts) kPorts.textContent = b.telemetry.portsLabel;
+            if (kPower) kPower.textContent = b.telemetry.powerLabel;
+            if (kTp) kTp.textContent = b.telemetry.throughputLabel;
+            if (kSav) kSav.textContent = savedPct > 0 ? `-%${savedPct} GPL Avantajı` : 'Net B2B Fiyat';
+
+            const gplEl = document.getElementById('wiz-gpl-total');
+            if (gplEl) gplEl.textContent = totalGplUSD > totalNetUSD ? `GPL: ${formatMoney(totalGplUSD)}` : '';
+            document.getElementById('wiz-total-price').textContent = formatMoney(totalNetUSD);
+            const altEl = document.getElementById('wiz-total-alt');
+            if (altEl) altEl.textContent = formatAltMoney(totalNetUSD);
+            safeCreateIcons();
+        }
+
+        function exportWizardBomCsv() {
+            const b = getWizardBundle(false);
+            if (!b.items.length) { showToast('İndirilecek BOM kalemi yok.'); return; }
+            const header = 'Katman_Rolu,SKU,Marka,Urun_Adi,Adet,GPL_Liste_USD,Birim_Net_USD,Satir_Toplam_USD,Stok_Durumu';
+            const rows = b.items.map(e => {
+                const net = getDealerNetUSD(e.product.priceUSD);
+                const gpl = e.product.listPriceUSD || e.product.priceUSD;
+                return `"${e.role}","${e.product.sku}","${e.product.brand}","${e.product.title.replace(/"/g, '""')}",${e.qty},${gpl.toFixed(2)},${net.toFixed(2)},${(net * e.qty).toFixed(2)},"Stok: ${e.product.stock}"`;
+            });
+            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ecorptech_topoloji_BOM_${Date.now().toString().slice(-5)}.csv`;
+            a.click();
+            showToast('Teknik malzeme listesi (BOM CSV) indirildi.');
+        }
+
+        function createDirectWizardProforma() {
+            const b = getWizardBundle(false);
+            if (!b.items.length) { showToast('Paket boş.'); return; }
+            const dealer = getActiveDealer();
+            const orderId = 'ECP-2026-' + Math.floor(8950 + Math.random() * 999);
+            const items = b.items.map(e => ({
+                sku: e.product.sku,
+                title: `${e.product.title} [${e.role}]`,
+                qty: e.qty,
+                unitUSD: getDealerNetUSD(e.product.priceUSD)
+            }));
+            db.orders.unshift({
+                id: orderId,
+                date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5),
+                dealerId: dealer ? dealer.id : null,
+                company: dealer ? dealer.company : 'Kurumsal Proje Müşterisi (AI Çözüm Mimarı)',
+                vkn: dealer ? dealer.vkn : 'Kurumsal Vergi Mükellefi',
+                contact: dealer ? dealer.contact : 'BT Altyapı & Satınalma',
+                projectRef: b.title,
+                lockedRate: db.settings.effectiveUSD,
+                status: 'Proforma Onaylandı',
+                items
+            });
+            db.notifications.unshift({ id: Date.now(), icon: 'file-spreadsheet', color: 'text-amber-400', title: `Topoloji Proforması: ${orderId}`, desc: `${db.orders[0].company} · ${items.length} kalem BOM`, time: 'Az önce', tab: 'orders' });
+            saveState();
+            triggerBackgroundWebhookAlert('Yeni Topoloji Proforması (' + orderId + ')', buildOrderSummaryText(db.orders[0]), db.orders[0]);
+            openProformaPreview(orderId);
+            showToast(`${orderId} numaralı resmi topoloji proforması oluşturuldu.`);
+        }
+
+        function addWizardBundleToCart() {
+            const b = getWizardBundle(false);
+            if (!b.items.length) { showToast('Pakette eklenecek donanım yok.'); return; }
+            b.items.forEach(e => addToCart(e.product.id, e.qty, true));
+            updateCartUI();
+            toggleCart(true);
+            showToast(`${b.items.length} kalem doğrulanmış topoloji paketi sepete eklendi.`);
+        }
+
+        function submitPreSalesRequest(source) {
+            const dealer = getActiveDealer(), comp = dealer ? dealer.company : 'Kurumsal B2B Portal Ziyaretçisi', vkn = dealer ? dealer.vkn : 'B2B Portal', contact = dealer ? dealer.contact : 'Satın Alma', defaultDisc = dealer ? getTierInfo(dealer.tier).pct : 5;
+            let req;
+            if (source === 'rack') {
+                const b = getCurrentRackBuild();
+                req = { id: 'REQ-AI-' + Math.floor(420 + Math.random() * 500), type: '3D AI Rack Yapılandırıcı', dealerId: dealer ? dealer.id : null, company: comp, vkn, contact, title: `${b.gpu.name} (${b.gpu.uSize}) Özel AI Kümesi`, specs: [b.gpu.name, b.cpu.name, b.ram.name, b.sto.name, b.nic.short], powerKw: `${(b.totalWatts / 1000).toFixed(1)} kW`, baseUSD: b.baseUSD, discountPct: defaultDisc, engineerApproved: false, converted: false };
+            } else {
+                const b = getWizardBundle(false);
+                req = {
+                    id: 'REQ-TOP-' + Math.floor(420 + Math.random() * 500),
+                    type: 'AI Çözüm & Topoloji Mimarı',
+                    dealerId: dealer ? dealer.id : null,
+                    company: comp, vkn, contact,
+                    title: b.title,
+                    specs: b.items.map(e => `${e.qty}x ${e.product.sku} (${e.role})`),
+                    bomItems: b.items.map(e => ({ sku: e.product.sku, title: `${e.product.title} [${e.role}]`, qty: e.qty, listUnitUSD: e.product.priceUSD })),
+                    powerKw: `${b.telemetry.portsLabel} · ${b.telemetry.powerLabel}`,
+                    baseUSD: b.items.reduce((s, e) => s + e.product.priceUSD * e.qty, 0),
+                    discountPct: defaultDisc,
+                    engineerApproved: false,
+                    converted: false
+                };
+            }
+            db.aiRequests.unshift(req);
+            db.notifications.unshift({ id: Date.now(), icon: 'cpu', color: 'text-cyan-400', title: `Yeni Pre-Sales Talebi: ${req.id}`, desc: `${comp} özel mimari proje talebi gönderdi.`, time: 'Az önce', tab: 'ailab' });
+            saveState();
+            showToast(`${req.id} Yönetim Komuta Merkezine iletildi.`);
+            notifyAiRequestChannels(req, false);
+        }
+
+        // Karşılaştırma
+        function toggleCompare(id) { const i = compareList.indexOf(id); if (i > -1) compareList.splice(i, 1); else if (compareList.length >= 4) { showToast('En fazla 4 ürün karşılaştırabilirsiniz.'); return; } else compareList.push(id); updateCompareBar(); renderStoreCatalog(); }
+        function clearCompare() { compareList = []; updateCompareBar(); renderStoreCatalog(); }
+        function updateCompareBar() {
+            const bar = document.getElementById('compare-bar'), badge = document.getElementById('header-compare-badge');
+            compareList = compareList.filter(id => db.inventory.some(p => p.id === id && p.active));
+            document.getElementById('compare-count').textContent = compareList.length; badge.textContent = compareList.length;
+            if (compareList.length > 0 && appMode === 'store') {
+                badge.classList.remove('hidden'); bar.classList.remove('translate-y-full');
+                document.getElementById('compare-chips').innerHTML = compareList.map(id => { const p = db.inventory.find(x => x.id === id); return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-xs whitespace-nowrap">${p.sku}<button onclick="toggleCompare(${p.id})" class="text-slate-400 hover:text-white">×</button></span>`; }).join('');
+            } else { if (!compareList.length) badge.classList.add('hidden'); bar.classList.add('translate-y-full'); }
+        }
+        function openCompareModal() {
+            if (compareList.length < 2) { showToast('En az 2 ürün seçin.'); return; }
+            const items = compareList.map(id => db.inventory.find(p => p.id === id)).filter(Boolean);
+            document.getElementById('compare-modal-body').innerHTML = `<table class="w-full text-left border-collapse min-w-[640px] text-xs"><thead><tr><th class="p-3 bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 font-mono uppercase text-slate-500 w-40">Kriter</th>${items.map(p => `<th class="p-3 bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 align-top"><div class="flex items-center gap-2 mb-1.5">${renderProductThumb(p, 'w-10 h-10 rounded-lg')}<div class="font-mono text-cyan-600 dark:text-cyan-400 font-bold">${p.sku}</div></div><div class="font-bold text-slate-900 dark:text-white text-sm">${p.title}</div><div class="font-mono font-black text-base text-emerald-600 dark:text-emerald-400 mt-2">${formatMoney(getDealerNetUSD(p.priceUSD))}</div></th>`).join('')}</tr></thead><tbody>${['brand', 'stock', 'spec'].map(k => `<tr><td class="p-3 border border-slate-200 dark:border-cyber-800 font-bold uppercase">${k}</td>${items.map(p => `<td class="p-3 border border-slate-200 dark:border-cyber-800">${k === 'stock' ? p.stock + ' Adet' : p[k]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            const m = document.getElementById('compare-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+        }
+        function closeCompareModal() { const m = document.getElementById('compare-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        // Sepet & Proforma
+        function addToCart(pid, qty = 1, silent = false) {
+            const p = db.inventory.find(x => x.id === pid); if (!p) return;
+            const ex = cart.find(c => c.id === p.id);
+            if (ex) ex.qty += qty; else cart.push({ id: p.id, sku: p.sku, title: p.title, listUSD: p.priceUSD, qty });
+            updateCartUI(); if (!silent) showToast(`${qty}x ${p.sku} sepete eklendi.`);
+        }
+        function changeCartQty(id, delta) {
+            const it = cart.find(c => String(c.id) === String(id)); if (!it) return;
+            it.qty += delta; if (it.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
+            updateCartUI();
+        }
+        function getCartItemNetUSD(item) { const live = db.inventory.find(p => p.id === item.id); return getDealerNetUSD(live ? live.priceUSD : item.listUSD); }
+        function updateCartUI() {
+            try { localStorage.setItem('ecorp_shared_cart_v1', JSON.stringify(cart)); } catch (e) {}
+            document.getElementById('cart-count-badge').textContent = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cart-rate-subtitle').textContent = `1 USD = ${db.settings.effectiveUSD.toFixed(2)} ₺ · %20 KDV`;
+            const c = document.getElementById('cart-items-container');
+            if (!cart.length) c.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400"><i data-lucide="package-open" class="w-12 h-12 mb-3 opacity-40"></i><p class="font-bold text-sm">Sepetiniz Boş</p></div>`;
+            else c.innerHTML = cart.map(item => {
+                const prod = db.inventory.find(p => p.id === item.id);
+                return `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5">${renderProductThumb(prod, 'w-10 h-10 rounded-lg')}<div><span class="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">${item.sku}</span><h4 class="font-bold text-xs text-slate-900 dark:text-white line-clamp-1">${item.title}</h4></div></div><button onclick="changeCartQty('${item.id}', -999)" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div><div class="flex items-center justify-between pt-1"><div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-cyber-700 overflow-hidden font-mono text-xs"><button onclick="changeCartQty('${item.id}', -1)" class="px-2.5 py-1 bg-white dark:bg-cyber-900 font-bold">-</button><span class="px-3 py-1 font-bold">${item.qty}</span><button onclick="changeCartQty('${item.id}', 1)" class="px-2.5 py-1 bg-white dark:bg-cyber-900 font-bold">+</button></div><div class="font-mono font-bold text-xs sm:text-sm">${formatMoney(getCartItemNetUSD(item) * item.qty)}</div></div></div>`;
+            }).join('');
+            const sub = cart.reduce((s, i) => s + getCartItemNetUSD(i) * i.qty, 0), tax = sub * 0.20, grand = sub + tax;
+            document.getElementById('cart-sub-primary').textContent = formatMoney(sub); document.getElementById('cart-tax-primary').textContent = formatMoney(tax);
+            document.getElementById('cart-total-usd').textContent = '$' + grand.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('cart-total-try').textContent = '≈ ' + (grand * db.settings.effectiveUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            safeCreateIcons();
+        }
+        function toggleCart(open) {
+            const ov = document.getElementById('cart-overlay'), dr = document.getElementById('cart-drawer');
+            if (open) { syncCartCompanyWithDealer(); updateCartUI(); ov.classList.remove('hidden'); setTimeout(() => dr.classList.remove('translate-x-full'), 10); }
+            else { dr.classList.add('translate-x-full'); setTimeout(() => ov.classList.add('hidden'), 280); }
+        }
+        function toggleCartQuickOrderPad() {
+            document.getElementById('cart-quick-pad')?.classList.toggle('hidden');
+        }
+
+        function applyCartQuickOrderPad() {
+            const raw = (document.getElementById('cart-quick-textarea')?.value || '').trim();
+            if (!raw) { showToast('Lütfen her satıra SKU ve Adet girin.'); return; }
+            let addedLines = 0, missed = [];
+            raw.split(/\r?\n/).forEach(line => {
+                const clean = line.trim();
+                if (!clean) return;
+                const parts = clean.split(/[\t;,]|\s+x\s+|\s+/i).map(s => s.trim()).filter(Boolean);
+                if (!parts.length) return;
+                const skuQ = parts[0].toUpperCase();
+                const qty = Math.max(1, parseInt(parts[1], 10) || 1);
+                const found = db.inventory.find(p => p.active && (p.sku.toUpperCase() === skuQ || p.sku.toUpperCase().includes(skuQ)));
+                if (found) {
+                    addToCart(found.id, qty, true);
+                    addedLines++;
+                } else {
+                    missed.push(skuQ);
+                }
+            });
+            updateCartUI();
+            if (addedLines > 0) {
+                document.getElementById('cart-quick-textarea').value = '';
+                document.getElementById('cart-quick-pad')?.classList.add('hidden');
+                showToast(`${addedLines} SKU kalemi sepete aktarıldı${missed.length ? ` (Bulunamayan: ${missed.join(', ')})` : ''}.`);
+            } else {
+                showToast(`Eşleşen aktif SKU bulunamadı: ${missed.join(', ')}`);
+            }
+        }
+
+        function submitCartOrder(openPrintable) {
+            if (!cart.length) { showToast('Sepetiniz boş.'); return; }
+            const comp = document.getElementById('cart-comp-name').value.trim();
+            if (!comp) { showToast('Firma Ünvanı girin.'); return; }
+            const dealer = getActiveDealer(), orderId = 'ECP-2026-' + Math.floor(8950 + Math.random() * 999);
+            const projRef = document.getElementById('cart-project-ref')?.value.trim() || '';
+            const items = cart.map(item => {
+                const inv = db.inventory.find(p => p.id === item.id);
+                if (inv && inv.stock > 0) inv.stock = Math.max(0, inv.stock - item.qty);
+                return { sku: item.sku, title: item.title, qty: item.qty, unitUSD: getCartItemNetUSD(item) };
+            });
+            db.orders.unshift({
+                id: orderId,
+                date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5),
+                dealerId: dealer ? dealer.id : null,
+                company: comp,
+                vkn: document.getElementById('cart-comp-vkn').value.trim() || 'Kurumsal',
+                contact: document.getElementById('cart-comp-contact').value.trim() || 'Satın Alma',
+                projectRef: projRef,
+                lockedRate: db.settings.effectiveUSD,
+                status: openPrintable ? 'Havale/EFT Bekleniyor' : 'Teklif İnceleniyor',
+                items
+            });
+            const createdOrder = db.orders[0];
+            db.notifications.unshift({ id: Date.now(), icon: 'shopping-bag', color: 'text-cyan-400', title: `Yeni B2B Sipariş: ${orderId}`, desc: `${comp} · ${items.length} kalem`, time: 'Az önce', tab: 'orders' });
+            cart = [];
+            if (document.getElementById('cart-project-ref')) document.getElementById('cart-project-ref').value = '';
+            saveState(); toggleCart(false);
+            const summaryTxt = buildOrderSummaryText(createdOrder);
+            triggerBackgroundWebhookAlert(`Yeni B2B Sipariş (${orderId})`, summaryTxt, createdOrder);
+            if (openPrintable) {
+                openProformaPreview(orderId);
+            } else if (db.settings.autoDispatchModal !== false) {
+                openDispatchAlertModal(`B2B Sipariş Kaydedildi (${orderId})`, `e-corptech Yeni B2B Sipariş - ${orderId} (${comp})`, summaryTxt);
+            }
+            showToast(`${orderId} kurumsal sipariş sistemine kaydedildi.`);
+        }
+
+        function openDealerOrdersModal() {
+            const dealer = getActiveDealer(); if (!dealer) { openAuthModal('dealer'); return; }
+            const myOrders = db.orders.filter(o => o.dealerId === dealer.id || o.company.toLowerCase() === dealer.company.toLowerCase());
+            document.getElementById('dealer-orders-body').innerHTML = myOrders.length ? myOrders.map(o => `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><div class="flex items-center gap-2"><span class="font-mono font-black text-sm text-cyan-600 dark:text-cyan-400">${o.id}</span>${renderStatusBadge(o.status)}</div><div class="text-xs text-slate-500 mt-1">${o.items.map(i => `${i.qty}x ${i.sku}`).join(' · ')}</div></div><div class="flex items-center gap-3"><div class="font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</div><button type="button" onclick="openProformaPreview('${o.id}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Proforma</button></div></div>`).join('') : `<div class="py-12 text-center text-slate-400">Sipariş bulunamadı.</div>`;
+            const m = document.getElementById('dealer-orders-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+        }
+        function closeDealerOrdersModal() { const m = document.getElementById('dealer-orders-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        let currentOpenProformaId = null;
+        function openProformaPreview(orderId) {
+            const ord = db.orders.find(o => o.id === orderId); if (!ord) return;
+            currentOpenProformaId = ord.id;
+            const sub = ord.items.reduce((s, i) => s + i.qty * i.unitUSD, 0), tax = sub * 0.20, grand = sub + tax;
+            const bankName = db.settings.bankName || 'Garanti BBVA Kurumsal — Maslak Ticari Şube';
+            const ibanUSD = db.settings.ibanUSD || 'TR42 0006 2000 4120 0009 0845 12 (USD)';
+            const ibanTRY = db.settings.ibanTRY || 'TR89 0006 2000 4120 0006 2910 44 (TRY)';
+
+            document.getElementById('proforma-printable').innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-900 pb-5">
+                    <div>
+                        <div class="text-2xl font-black text-slate-900 tracking-tight">e-corp<span class="text-cyan-600">tech</span></div>
+                        <div class="text-xs font-bold text-slate-800 mt-0.5">${escapeAttr(db.settings.adminAccount?.companyLegal || 'E-CORPTECH TEKNOLOJİ VE BİLİŞİM A.Ş.')}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeAttr(db.settings.adminAccount?.companyAddress || 'Maslak Teknoloji Kampüsü, Sarıyer / İstanbul')} · ${escapeAttr(db.settings.adminAccount?.companyTax || 'Maslak V.D. 3240918273')}</div>
+                        <div class="text-[11px] font-mono text-slate-700 mt-0.5">Tel / WhatsApp: +${normalizeWhatsappPhone(db.settings.salesWhatsapp)} · E-posta: ${escapeAttr(db.settings.salesEmail || 'Cinar.solutions@gmail.com')}</div>
+                    </div>
+                    <div class="sm:text-right font-mono text-xs space-y-1">
+                        <div class="inline-block px-3 py-1 bg-slate-900 text-white font-bold rounded">RESMİ B2B PROFORMA FATURA</div>
+                        <div>Belge No: <strong>${escapeAttr(ord.id)}</strong> · Tarih: <strong>${escapeAttr(ord.date)}</strong></div>
+                        <div>Sabitlenen Kur: <strong>1 USD = ${ord.lockedRate.toFixed(2)} TL</strong> (24 Saat Opsiyonlu)</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="text-[10px] font-mono uppercase text-slate-400 font-bold">MÜŞTERİ / BAYİ CARİ BİLGİLERİ</div>
+                        <strong class="text-sm text-slate-900 block mt-0.5">${escapeAttr(ord.company)}</strong>
+                        <div class="font-mono text-slate-600 mt-0.5">${escapeAttr(ord.vkn)}</div>
+                        <div class="text-slate-600 mt-0.5">İlgili: ${escapeAttr(ord.contact)}</div>
+                    </div>
+                    <div class="sm:text-right">
+                        <div class="text-[10px] font-mono uppercase text-slate-400 font-bold">SEVKIYAT &amp; REFERANS</div>
+                        <div class="font-bold text-cyan-700 mt-0.5">${escapeAttr(ord.status)}</div>
+                        ${ord.projectRef ? `<div class="font-mono text-slate-700 mt-0.5">Ref: ${escapeAttr(ord.projectRef)}</div>` : ''}
+                        <div class="text-[11px] text-slate-500 mt-0.5">%100 Orijinal Kapalı Kutu · Distribütör Garantili</div>
+                    </div>
+                </div>
+
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-900 text-white font-mono text-[11px]">
+                            <th class="p-2.5">SKU / MODEL</th>
+                            <th class="p-2.5">DONANIM AÇIKLAMASI</th>
+                            <th class="p-2.5 text-center">ADET</th>
+                            <th class="p-2.5 text-right">BİRİM NET ($)</th>
+                            <th class="p-2.5 text-right">SATIR TOPLAM ($)</th>
+                            <th class="p-2.5 text-right">TL KARŞILIĞI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 border border-slate-200">
+                        ${ord.items.map(it => {
+                            const prod = db.inventory.find(p => p.sku === it.sku);
+                            const lUSD = it.qty * it.unitUSD;
+                            return `<tr>
+                                <td class="p-2.5 font-mono font-bold">
+                                    <div class="flex items-center gap-2">
+                                        ${prod && sanitizeImageUrl(prod.imageUrl) ? `<img src="${escapeAttr(sanitizeImageUrl(prod.imageUrl))}" alt="${escapeAttr(it.title)}" class="w-7 h-7 rounded object-cover">` : ''}
+                                        <span>${escapeAttr(it.sku)}</span>
+                                    </div>
+                                </td>
+                                <td class="p-2.5">${escapeAttr(it.title)}</td>
+                                <td class="p-2.5 text-center font-mono font-bold">${it.qty}</td>
+                                <td class="p-2.5 text-right font-mono">$${it.unitUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2.5 text-right font-mono font-bold">$${lUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="p-2.5 text-right font-mono">${(lUSD * ord.lockedRate).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                    <div class="sm:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 text-[11px] space-y-1.5">
+                        <div class="font-mono font-bold text-slate-800 uppercase">Kurumsal Banka Havale / EFT Bilgileri</div>
+                        <div class="font-semibold text-slate-700">${escapeAttr(bankName)} · Alıcı: E-Corptech Teknoloji A.Ş.</div>
+                        <div class="font-mono text-slate-700">USD: <strong>${escapeAttr(ibanUSD)}</strong></div>
+                        <div class="font-mono text-slate-700">TRY: <strong>${escapeAttr(ibanTRY)}</strong></div>
+                        <div class="text-slate-500 pt-1 border-t border-slate-200">Açıklama kısmına <strong>${escapeAttr(ord.id)}</strong> belge numarasını yazınız. Stoklu ürünler ödeme onayıyla aynı gün sevk edilir.</div>
+                    </div>
+                    <div class="sm:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 font-mono text-xs space-y-1.5">
+                        <div class="flex justify-between"><span>Ara Toplam (Net):</span><strong>$${sub.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                        <div class="flex justify-between"><span>KDV (%20):</span><strong>$${tax.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                        <div class="border-t border-slate-300 pt-2 flex justify-between text-sm font-black text-slate-900"><span>GENEL TOPLAM:</span><span>$${grand.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                        <div class="flex justify-between text-cyan-700 font-bold"><span>SABİT KUR TOPLAM:</span><span>${(grand * ord.lockedRate).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 pt-4 border-t border-slate-200 text-[11px] text-slate-500">
+                    <div><strong>E-Corptech Teknoloji A.Ş.</strong><div class="mt-6 border-t border-dashed border-slate-300 pt-1">Satış &amp; Pre-Sales Onayı / Kaşe</div></div>
+                    <div class="text-right"><strong>${escapeAttr(ord.company)}</strong><div class="mt-6 border-t border-dashed border-slate-300 pt-1">Müşteri Sipariş Onayı / Kaşe &amp; İmza</div></div>
+                </div>
+            `;
+            const m = document.getElementById('proforma-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+        }
+        function closeProformaModal() { const m = document.getElementById('proforma-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        // Admin
+        function toggleAdminMobileSidebar(open) { const sb = document.getElementById('adm-sidebar'), ov = document.getElementById('adm-sidebar-overlay'); ov.classList.toggle('hidden', !open); sb.classList.toggle('-translate-x-full', !open); }
+        function switchAdminTab(tabId) {
+            activeAdminTab = tabId;
+            document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('adm-tab-' + tabId).classList.remove('hidden');
+            document.querySelectorAll('.adm-nav-btn').forEach(btn => btn.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-all border border-transparent');
+            const ab = document.getElementById('adm-nav-' + tabId);
+            if (ab) ab.className = 'adm-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-cyan-500/15 to-blue-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30';
+            toggleAdminMobileSidebar(false); renderAdminAll();
+        }
+        function handleAdminGlobalSearch(q) {
+            const val = q.trim();
+            if (val.length > 1) {
+                const mo = db.orders.some(o => o.id.toLowerCase().includes(val.toLowerCase()) || o.company.toLowerCase().includes(val.toLowerCase()));
+                if (mo && activeAdminTab !== 'orders') switchAdminTab('orders');
+                else if (!mo && activeAdminTab !== 'catalog') switchAdminTab('catalog');
+            }
+            if (document.getElementById('adm-cat-search') && activeAdminTab === 'catalog') document.getElementById('adm-cat-search').value = val;
+            renderAdminAll();
+        }
+        function calcOrderGrandUSD(o) { return o.items.reduce((s, i) => s + i.qty * i.unitUSD, 0) * 1.20; }
+        function renderStatusBadge(st) {
+            const map = { 'Teklif İnceleniyor': 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30', 'Proforma Onaylandı': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30', 'Havale/EFT Bekleniyor': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30', 'Sevkiyatta / Kargoda': 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30', 'Teslim Edildi': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' };
+            return `<span class="px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold whitespace-nowrap ${map[st] || map['Teklif İnceleniyor']}">${st}</span>`;
+        }
+
+        const CHART_SERIES = { monthly: { labels: ['Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], valuesUSD: [410000, 485000, 530000, 620000, 790000, 945000] }, weekly: { labels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], valuesUSD: [142000, 198000, 165000, 248000, 312000, 115000] } };
+        const CATEGORY_SHARES = [{ name: 'AI GPU Sunucular', pct: 54, color: 'bg-cyan-400' }, { name: 'Cisco & Huawei Switch', pct: 24, color: 'bg-blue-500' }, { name: 'Firewall & Güvenlik', pct: 13, color: 'bg-emerald-400' }, { name: 'Optik SFP', pct: 9, color: 'bg-amber-400' }];
+
+        function renderAdminOverview() {
+            const s = db.settings, usdStr = s.effectiveUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            document.getElementById('adm-header-usd').textContent = usdStr; document.getElementById('adm-sidebar-rate').textContent = '1 USD = ' + usdStr;
+            const syncClock = s.lastRateSyncAt ? new Date(s.lastRateSyncAt).toTimeString().slice(0, 5) : 'Saatlik Oto';
+            document.getElementById('adm-sidebar-buffer').textContent = s.rateMode === 'auto'
+                ? `TCMB Efektif (${(s.tcmbBaseUSD || BASE_TCMB_USD).toFixed(2)}₺) + %${Number(s.rateBufferPct).toFixed(2)} · ${syncClock}`
+                : 'Manuel Sabitlenmiş Kur';
+            document.getElementById('adm-notif-dot').textContent = db.notifications.length;
+            const pill = document.getElementById('adm-sidebar-rate-mode-pill');
+            if (pill) {
+                pill.textContent = s.rateMode === 'auto' ? 'TCMB Saatlik' : 'Manuel Kur';
+                pill.className = s.rateMode === 'auto' ? 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px]' : 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[9px]';
+            }
+            const totalOrdersUSD = db.orders.reduce((sum, o) => sum + calcOrderGrandUSD(o), 0) + 860000;
+            document.getElementById('kpi-revenue').textContent = formatMoney(totalOrdersUSD); document.getElementById('kpi-revenue-sec').textContent = formatAltMoney(totalOrdersUSD);
+            const pending = db.orders.filter(o => o.status !== 'Teslim Edildi');
+            document.getElementById('kpi-proforma').textContent = formatMoney(pending.reduce((sum, o) => sum + calcOrderGrandUSD(o), 0));
+            document.getElementById('kpi-proforma-count').textContent = `${pending.length} açık B2B sipariş`;
+            const activeAi = db.aiRequests.filter(r => !r.converted);
+            document.getElementById('kpi-ailab').textContent = `${activeAi.length} Aktif Proje`; document.getElementById('kpi-dealers').textContent = `${db.dealers.length} Kurumsal Bayi`;
+            document.getElementById('adm-badge-catalog').textContent = db.inventory.length; document.getElementById('adm-badge-orders').textContent = pending.length; document.getElementById('adm-badge-ailab').textContent = activeAi.length;
+            const series = CHART_SERIES[chartPeriod], maxVal = Math.max(...series.valuesUSD);
+            document.getElementById('revenue-bars-container').innerHTML = series.valuesUSD.map((v, i) => `<div class="flex-1 flex flex-col items-center justify-end h-full group relative"><div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1.5 px-2 py-1 rounded bg-slate-900 text-white font-mono text-[10px] whitespace-nowrap shadow-lg pointer-events-none">${formatMoney(v)}</div><div style="height:${Math.max(14, Math.round((v / maxVal) * 100))}%" class="bar-grow w-full max-w-[44px] rounded-t-xl ${i === series.valuesUSD.length - 1 ? 'bg-gradient-to-t from-cyan-600 to-cyan-400' : 'bg-slate-200 dark:bg-cyber-800'}"></div></div>`).join('');
+            document.getElementById('revenue-labels-container').innerHTML = series.labels.map(l => `<span class="flex-1 text-center">${l}</span>`).join('');
+            document.getElementById('category-share-list').innerHTML = CATEGORY_SHARES.map(c => `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold">${c.name}</span><span class="font-mono font-bold">%${c.pct}</span></div><div class="w-full h-2 rounded-full bg-slate-200 dark:bg-cyber-800 overflow-hidden"><div class="h-full ${c.color}" style="width:${c.pct}%"></div></div></div>`).join('');
+            const tierSummaryEl = document.getElementById('overview-partner-tier-summary');
+            if (tierSummaryEl) {
+                const cntStd = db.dealers.filter(d => d.tier === 'standard').length;
+                const cntGold = db.dealers.filter(d => d.tier === 'gold').length;
+                const cntEnt = db.dealers.filter(d => d.tier === 'integrator').length;
+                tierSummaryEl.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs font-mono">
+                        <span class="text-slate-400">TCMB USD / EUR:</span>
+                        <strong class="text-cyan-300">${s.effectiveUSD.toFixed(2)} ₺ / ${s.effectiveEUR.toFixed(2)} ₺</strong>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
+                        <div><div class="font-bold text-cyan-400">Sistem Entegratörü</div><div class="text-[11px] text-slate-400">${cntEnt} kayıtlı partner</div></div>
+                        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono font-black text-xs">-%${s.tiers.integrator}</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
+                        <div><div class="font-bold text-amber-400">Gold Partner</div><div class="text-[11px] text-slate-400">${cntGold} kayıtlı partner</div></div>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-mono font-black text-xs">-%${s.tiers.gold}</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
+                        <div><div class="font-bold text-emerald-400">Standart Kurumsal</div><div class="text-[11px] text-slate-400">${cntStd} kayıtlı partner</div></div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono font-black text-xs">-%${s.tiers.standard}</span>
+                    </div>`;
+            }
+            const low = db.inventory.filter(p => p.stock <= 5);
+            document.getElementById('critical-stock-list').innerHTML = low.length ? low.slice(0, 5).map(p => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-mono font-bold text-xs">${p.sku} <span class="text-amber-500">(${p.stock})</span></div><p class="text-xs text-slate-500 truncate">${p.title}</p></div><button onclick="quickRestockItem(${p.id})" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 text-cyan-600 dark:text-cyan-400 font-bold text-xs shrink-0">+15</button></div>`).join('') : `<div class="p-6 text-center text-xs text-emerald-500 font-bold">Kritik stok yok.</div>`;
+            document.getElementById('overview-orders-tbody').innerHTML = db.orders.slice(0, 5).map(o => `<tr class="hover:bg-slate-50 dark:hover:bg-cyber-850"><td class="py-3 pr-3 font-mono font-bold text-cyan-600 dark:text-cyan-400">${o.id}</td><td class="py-3 px-3 font-semibold">${o.company}</td><td class="py-3 px-3 font-mono font-bold">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td><td class="py-3 px-3">${renderStatusBadge(o.status)}</td><td class="py-3 pl-3 text-right"><button onclick="openProformaPreview('${o.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 font-semibold text-xs">Proforma</button></td></tr>`).join('');
+        }
+        function setChartPeriod(p) { chartPeriod = p; document.getElementById('chart-btn-monthly').className = p === 'monthly' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300'; document.getElementById('chart-btn-weekly').className = p === 'weekly' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300'; renderAdminOverview(); }
+        function quickRestockItem(id) { const p = db.inventory.find(x => x.id === id); if (!p) return; p.stock += 15; saveState(); showToast(`${p.sku} +15 stok eklendi.`); }
+
+        // Admin Katalog + Toplu Seçim
+        function toggleSelectProduct(id, checked) {
+            if (checked) selectedProductIds.add(id); else selectedProductIds.delete(id);
+            updateBulkActionsBar();
+        }
+        function toggleSelectAllCatalog(checked) {
+            const rows = document.querySelectorAll('.adm-row-check');
+            rows.forEach(cb => {
+                const id = Number(cb.dataset.id);
+                cb.checked = checked;
+                if (checked) selectedProductIds.add(id); else selectedProductIds.delete(id);
+            });
+            updateBulkActionsBar();
+        }
+        function updateBulkActionsBar() {
+            const bar = document.getElementById('bulk-actions-bar');
+            document.getElementById('bulk-selected-count').textContent = selectedProductIds.size;
+            bar.classList.toggle('hidden', selectedProductIds.size === 0);
+        }
+        function applyBulkPricePct() {
+            const pct = parseFloat(document.getElementById('bulk-price-pct').value) || 0;
+            db.inventory.forEach(p => { if (selectedProductIds.has(p.id)) p.priceUSD = Math.max(1, +(p.priceUSD * (1 + pct / 100)).toFixed(2)); });
+            saveState(); showToast(`${selectedProductIds.size} SKU fiyatına %${pct} uygulandı.`);
+        }
+        function applyBulkStockDelta() {
+            const delta = parseInt(document.getElementById('bulk-stock-delta').value, 10) || 0;
+            db.inventory.forEach(p => { if (selectedProductIds.has(p.id)) p.stock = Math.max(0, p.stock + delta); });
+            saveState(); showToast(`${selectedProductIds.size} SKU stoğu ${delta >= 0 ? '+' : ''}${delta} güncellendi.`);
+        }
+        function applyBulkPublish(active) {
+            db.inventory.forEach(p => { if (selectedProductIds.has(p.id)) p.active = active; });
+            saveState(); showToast(`${selectedProductIds.size} SKU ${active ? 'yayına alındı' : 'gizlendi'}.`);
+        }
+        function applyBulkDelete() {
+            const count = selectedProductIds.size;
+            db.inventory = db.inventory.filter(p => !selectedProductIds.has(p.id));
+            selectedProductIds.clear();
+            saveState(); showToast(`${count} SKU silindi.`);
+        }
+
+        function renderAdminCatalogTable() {
+            const q = (document.getElementById('adm-cat-search')?.value || '').toLowerCase().trim(), brand = document.getElementById('adm-cat-brand')?.value || 'ALL', cat = document.getElementById('adm-cat-category')?.value || 'ALL', stockF = document.getElementById('adm-cat-stock')?.value || 'ALL';
+            const filtered = db.inventory.filter(p => {
+                const mQ = !q || p.sku.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q);
+                const mB = brand === 'ALL' || p.brand === brand, mC = cat === 'ALL' || p.category === cat;
+                let mS = true; if (stockF === 'instock') mS = p.stock > 5; if (stockF === 'critical') mS = p.stock >= 1 && p.stock <= 5; if (stockF === 'out') mS = p.stock === 0;
+                return mQ && mB && mC && mS;
+            });
+            const tbody = document.getElementById('adm-catalog-tbody');
+            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center text-slate-400">Eşleşen donanım bulunamadı.</td></tr>`; return; }
+            tbody.innerHTML = filtered.map(p => {
+                const tl = (p.priceUSD * db.settings.effectiveUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+                const checked = selectedProductIds.has(p.id) ? 'checked' : '';
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850 transition-colors ${!p.active ? 'opacity-50' : ''}">
+                        <td class="p-4"><input type="checkbox" ${checked} data-id="${p.id}" onchange="toggleSelectProduct(${p.id}, this.checked)" class="adm-row-check w-4 h-4 accent-cyan-500 rounded"></td>
+                        <td class="p-4 max-w-xs">
+                            <div class="flex items-center gap-3">
+                                ${renderProductThumb(p, 'w-11 h-11 rounded-xl')}
+                                <div class="min-w-0">
+                                    <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${p.sku}</div>
+                                    <div class="font-bold text-slate-900 dark:text-white truncate">${p.title}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[11px]">${p.brand}</span><div class="text-slate-500 mt-1">${p.category}</div></td>
+                        <td class="p-4"><div class="inline-flex items-center gap-1.5"><button onclick="adjustStock(${p.id}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-cyber-800 font-mono font-bold">-</button><span class="px-2 py-1 rounded-lg border font-mono font-bold min-w-[40px] text-center">${p.stock}</span><button onclick="adjustStock(${p.id}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-cyber-800 font-mono font-bold">+</button></div></td>
+                        <td class="p-4">
+                            <div class="text-[10px] font-mono text-slate-400 mb-1">GPL: ${p.listPriceUSD ? '$' + Number(p.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) : '—'}</div>
+                            <div class="flex items-center gap-1"><span class="text-[10px] font-mono text-cyan-500 font-bold">Our:</span><input type="number" step="1" value="${p.priceUSD}" onchange="inlineUpdatePrice(${p.id}, this.value)" class="w-24 px-2 py-1 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold"></div>
+                        </td>
+                        <td class="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">${tl}</td>
+                        <td class="p-4 text-center"><button onclick="toggleProductActive(${p.id})" class="w-10 h-5 rounded-full p-0.5 inline-flex items-center ${p.active ? 'bg-emerald-500 justify-end' : 'bg-slate-400 dark:bg-cyber-700 justify-start'}"><span class="w-4 h-4 rounded-full bg-white shadow"></span></button></td>
+                        <td class="p-4 text-right"><div class="inline-flex items-center gap-1"><button onclick="openAdminProductModal(${p.id})" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-cyber-800 text-slate-500 hover:text-cyan-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="deleteAdminProduct(${p.id})" class="p-2 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
+                    </tr>
+                `;
+            }).join('');
+            updateBulkActionsBar();
+            safeCreateIcons();
+        }
+
+        function adjustStock(id, d) { const p = db.inventory.find(x => x.id === id); if (!p) return; p.stock = Math.max(0, p.stock + d); saveState(); }
+        function inlineUpdatePrice(id, val) { const p = db.inventory.find(x => x.id === id), n = parseFloat(val); if (p && n > 0) { p.priceUSD = n; saveState(); showToast(`${p.sku} fiyatı güncellendi.`); } }
+        function toggleProductActive(id) { const p = db.inventory.find(x => x.id === id); if (!p) return; p.active = !p.active; saveState(); }
+        function deleteAdminProduct(id) { db.inventory = db.inventory.filter(x => x.id !== id); selectedProductIds.delete(id); saveState(); showToast('SKU silindi.'); }
+        function getCategoryIcon(cat) {
+            return {
+                'Switch': 'network',
+                'Server': 'server',
+                'AP': 'wifi',
+                'SFP': 'plug-zap',
+                'DAC Kablo': 'cable',
+                'Router': 'router',
+                'Güvenlik': 'shield-check',
+                'Aksesuar': 'box'
+            }[cat] || 'box';
+        }
+
+        function autoDetectModalCategory() {
+            const sku = document.getElementById('ap-sku')?.value.trim() || '';
+            const brand = document.getElementById('ap-brand')?.value || '';
+            const title = document.getElementById('ap-title')?.value.trim() || '';
+            const spec = document.getElementById('ap-spec')?.value.trim() || '';
+            const detected = classifyProductByPrompt({ sku, brand, title, spec }, db.settings.categoryPrompt);
+            const sel = document.getElementById('ap-category');
+            if (sel) sel.value = detected;
+            showToast(`AI Kategori Ajanı: "${detected}" türü seçildi.`);
+            return detected;
+        }
+
+        function openAdminProductModal(editId) {
+            const m = document.getElementById('admin-product-modal');
+            document.getElementById('adm-product-form').reset();
+            if (editId) {
+                const p = db.inventory.find(x => x.id === editId); if (!p) return;
+                document.getElementById('adm-prod-modal-title').textContent = `SKU Düzenle: ${p.sku}`;
+                document.getElementById('ap-id').value = p.id;
+                document.getElementById('ap-sku').value = p.sku;
+                document.getElementById('ap-brand').value = p.brand;
+                document.getElementById('ap-title').value = p.title;
+                document.getElementById('ap-category').value = HARDWARE_GROUP_ORDER.includes(p.category) ? p.category : 'AUTO';
+                document.getElementById('ap-list-price').value = p.listPriceUSD || '';
+                document.getElementById('ap-price').value = p.priceUSD;
+                document.getElementById('ap-stock').value = p.stock;
+                document.getElementById('ap-spec').value = p.spec;
+                document.getElementById('ap-ports').value = p.ports || '';
+                document.getElementById('ap-compat').value = p.compatible || '';
+                modalImageData = p.imageUrl || '';
+                document.getElementById('ap-image-url').value = modalImageData;
+            } else {
+                document.getElementById('adm-prod-modal-title').textContent = 'Yeni Donanım / SKU Tanımla';
+                document.getElementById('ap-id').value = '';
+                document.getElementById('ap-category').value = 'AUTO';
+                modalImageData = '';
+            }
+            updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+        }
+        function closeAdminProductModal() { const m = document.getElementById('admin-product-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        function saveAdminProductForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('ap-id').value;
+            const sku = document.getElementById('ap-sku').value.trim().toUpperCase();
+            const brand = document.getElementById('ap-brand').value;
+            const title = document.getElementById('ap-title').value.trim();
+            const spec = document.getElementById('ap-spec').value.trim();
+            let cat = document.getElementById('ap-category').value;
+            if (!cat || cat === 'AUTO' || !HARDWARE_GROUP_ORDER.includes(cat)) {
+                cat = classifyProductByPrompt({ sku, brand, title, spec }, db.settings.categoryPrompt);
+            }
+            const priceUSD = parseFloat(document.getElementById('ap-price').value) || 100;
+            const listPriceUSD = parseFloat(document.getElementById('ap-list-price').value) || 0;
+
+            const payload = {
+                sku, brand, title, category: cat,
+                listPriceUSD, priceUSD,
+                stock: parseInt(document.getElementById('ap-stock').value, 10) || 0,
+                spec,
+                ports: document.getElementById('ap-ports').value.trim() || 'Kurumsal Port',
+                compatible: document.getElementById('ap-compat').value.trim() || 'Orijinal SFP / Kablo',
+                imageUrl: sanitizeImageUrl(modalImageData || document.getElementById('ap-image-url').value),
+                icon: getCategoryIcon(cat),
+                tags: [cat, brand],
+                active: true
+            };
+            if (editId) {
+                const idx = db.inventory.findIndex(x => String(x.id) === String(editId));
+                if (idx > -1) db.inventory[idx] = { ...db.inventory[idx], ...payload };
+                showToast(`${payload.sku} (${cat}) güncellendi.`);
+            } else {
+                db.inventory.unshift({ id: Date.now(), ...payload });
+                showToast(`${payload.sku} otomatik olarak "${cat}" kategorisine eklendi.`);
+            }
+            saveState(); closeAdminProductModal(); switchAdminTab('catalog');
+        }
+
+        // AI Kategori Prompt Çekmecesi Kontrolleri
+        function toggleCategoryPromptDrawer(forceOpen) {
+            const dr = document.getElementById('ai-category-prompt-drawer');
+            if (!dr) return;
+            const inp = document.getElementById('adm-category-prompt-input');
+            if (inp) inp.value = db.settings.categoryPrompt || DEFAULT_AI_CATEGORY_PROMPT;
+            if (typeof forceOpen === 'boolean') dr.classList.toggle('hidden', !forceOpen);
+            else dr.classList.toggle('hidden');
+            safeCreateIcons();
+        }
+
+        function resetCategoryPromptDefault() {
+            db.settings.categoryPrompt = DEFAULT_AI_CATEGORY_PROMPT;
+            const inp = document.getElementById('adm-category-prompt-input');
+            if (inp) inp.value = DEFAULT_AI_CATEGORY_PROMPT;
+            saveState();
+            showToast('AI kategori promptu varsayılan kurallara sıfırlandı.');
+        }
+
+        function saveCategoryPromptOnly() {
+            const inp = document.getElementById('adm-category-prompt-input');
+            if (inp && inp.value.trim()) {
+                db.settings.categoryPrompt = inp.value.trim();
+                saveState();
+                showToast('AI Otomatik Kategori Promptu kaydedildi.');
+            }
+        }
+
+        function runAutoCategorizeAllInventory() {
+            const inp = document.getElementById('adm-category-prompt-input');
+            if (inp && inp.value.trim()) {
+                db.settings.categoryPrompt = inp.value.trim();
+            }
+            const promptText = db.settings.categoryPrompt || DEFAULT_AI_CATEGORY_PROMPT;
+            const dist = {};
+            db.inventory.forEach(p => {
+                const aiCat = classifyProductByPrompt(p, promptText);
+                p.category = aiCat;
+                p.icon = getCategoryIcon(aiCat);
+                dist[aiCat] = (dist[aiCat] || 0) + 1;
+            });
+            saveState();
+            const summary = Object.entries(dist).map(([k, v]) => `${k}: ${v}`).join(' · ');
+            showToast(`Katalog otomatik kategorize edildi (${summary})`);
+        }
+
+        // Toplu CSV / JSON İçe-Dışa Aktarma
+        function openBulkImportModal() { document.getElementById('bulk-import-report').classList.add('hidden'); const m = document.getElementById('bulk-import-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons(); }
+        function closeBulkImportModal() { const m = document.getElementById('bulk-import-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function fillSampleBulkText() {
+            document.getElementById('bulk-import-textarea').value = [
+                'sku,brand,category,title,listPriceUSD,priceUSD,stock,spec,imageUrl,active',
+                'C9300-48P-A,Cisco,AUTO,Cisco Catalyst 9300 48-Port PoE+ Switch,15376.80,4350,30,48x 1G PoE+ StackWise-480,,true,true',
+                'SFP-H25GB-CU2M,Cisco,AUTO,Cisco 25GBASE-CU SFP28 2 Metre Twinax DAC Kablo,340.00,69,40,25G SFP28 Pasif Twinax DAC 2m,,true,true',
+                'GLC-LH-SMD,Cisco,AUTO,Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül,995.00,115,55,1G SFP LC Duplex DOM,,true,true'
+            ].join('\n');
+        }
+        function downloadSampleCsv() {
+            const csv = 'sku,brand,category,title,listPriceUSD,priceUSD,stock,spec,imageUrl,express,active\nC9300-48P-A,Cisco,AUTO,Cisco Catalyst 9300 48-Port PoE+ Switch,15376.80,4350,30,48x 1G PoE+ StackWise-480,,true,true\n';
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ecorptech_urun_sablonu.csv'; a.click();
+        }
+        function exportCatalogJson() {
+            const blob = new Blob([JSON.stringify(db.inventory, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ecorptech_katalog.json'; a.click();
+        }
+        function handleBulkFileUpload(input) {
+            const f = input.files && input.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { document.getElementById('bulk-import-textarea').value = ev.target.result; };
+            r.readAsText(f, 'UTF-8');
+        }
+        function parseCsvLine(line, sep) {
+            const out = []; let cur = '', q = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') { q = !q; continue; }
+                if (ch === sep && !q) { out.push(cur.trim()); cur = ''; continue; }
+                cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+        function runBulkImport() {
+            const raw = document.getElementById('bulk-import-textarea').value.trim();
+            if (!raw) { showToast('CSV veya JSON verisi girin.'); return; }
+            const useAiCat = document.getElementById('bulk-auto-categorize')?.checked ?? true;
+            let rows = [];
+            try {
+                if (raw.startsWith('[')) {
+                    rows = JSON.parse(raw);
+                } else {
+                    const lines = raw.split(/\r?\n/).filter(Boolean);
+                    const sep = lines[0].includes(';') ? ';' : ',';
+                    const headers = parseCsvLine(lines[0], sep).map(h => h.toLowerCase());
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCsvLine(lines[i], sep);
+                        const obj = {};
+                        headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+                        rows.push(obj);
+                    }
+                }
+            } catch (e) {
+                showToast('Veri ayrıştırılamadı: ' + e.message);
+                return;
+            }
+            let added = 0, updated = 0, skipped = 0;
+            rows.forEach(r => {
+                const sku = String(r.sku || '').trim().toUpperCase();
+                if (!sku) { skipped++; return; }
+                const existing = db.inventory.find(p => p.sku.toUpperCase() === sku);
+                const priceUSD = parseFloat(r.priceUSD ?? r.priceusd ?? r.price ?? (existing ? existing.priceUSD : 100));
+                const listPriceUSD = parseFloat(r.listPriceUSD ?? r.listpriceusd ?? r.gpl ?? (existing ? existing.listPriceUSD || 0 : 0));
+                const stock = parseInt(r.stock ?? (existing ? existing.stock : 0), 10);
+                const imageUrl = sanitizeImageUrl(r.imageUrl ?? r.imageurl ?? r.image_url ?? (existing ? existing.imageUrl : ''));
+                const active = r.active !== undefined ? String(r.active).toLowerCase() !== 'false' && r.active !== '0' : (existing ? existing.active : true);
+                const rawCat = String(r.category || '').trim();
+                const resolvedCat = (useAiCat || !rawCat || rawCat.toUpperCase() === 'AUTO' || !HARDWARE_GROUP_ORDER.includes(rawCat))
+                    ? classifyProductByPrompt({ sku, brand: r.brand || (existing && existing.brand), title: r.title || (existing && existing.title), spec: r.spec || (existing && existing.spec) }, db.settings.categoryPrompt)
+                    : rawCat;
+
+                if (existing) {
+                    existing.brand = r.brand || existing.brand;
+                    existing.category = resolvedCat;
+                    existing.icon = getCategoryIcon(resolvedCat);
+                    existing.title = r.title || existing.title;
+                    existing.spec = r.spec || existing.spec;
+                    if (!Number.isNaN(listPriceUSD) && listPriceUSD > 0) existing.listPriceUSD = listPriceUSD;
+                    if (!Number.isNaN(priceUSD) && priceUSD > 0) existing.priceUSD = priceUSD;
+                    if (!Number.isNaN(stock) && stock >= 0) existing.stock = stock;
+                    if (imageUrl) existing.imageUrl = imageUrl;
+                    existing.active = active;
+                    updated++;
+                } else {
+                    db.inventory.unshift({
+                        id: Date.now() + Math.floor(Math.random() * 10000),
+                        sku,
+                        brand: r.brand || 'Cisco',
+                        category: resolvedCat,
+                        title: r.title || sku,
+                        spec: r.spec || 'Kurumsal Donanım',
+                        listPriceUSD: Number.isNaN(listPriceUSD) ? 0 : listPriceUSD,
+                        priceUSD: Number.isNaN(priceUSD) ? 100 : priceUSD,
+                        stock: Number.isNaN(stock) ? 0 : stock,
+                        imageUrl,
+                        active,
+                        icon: getCategoryIcon(resolvedCat),
+                        tags: [resolvedCat, r.brand || 'Cisco']
+                    });
+                    added++;
+                }
+            });
+            saveState();
+            const rep = document.getElementById('bulk-import-report');
+            rep.textContent = `Tamamlandı: ${added} yeni ürün eklendi, ${updated} ürün güncellendi (AI Kategori Promptu aktif), ${skipped} satır atlandı.`;
+            rep.classList.remove('hidden');
+            showToast(`Toplu işlem: +${added} eklendi, ${updated} güncellendi.`);
+        }
+
+        // Siparişler & AI Lab & Ayarlar
+        function renderAdminOrders() {
+            document.getElementById('adm-order-status-pills').innerHTML = ['ALL', ...ORDER_STATUSES].map(st => `<button type="button" onclick="setAdminOrderStatusFilter('${st}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border ${st === adminOrderStatusFilter ? 'bg-cyan-500 text-slate-950 border-cyan-500' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800'}">${st === 'ALL' ? `Tümü (${db.orders.length})` : `${st} (${db.orders.filter(o => o.status === st).length})`}</button>`).join('');
+            const q = (document.getElementById('global-admin-search')?.value || '').toLowerCase().trim();
+            const list = db.orders.filter(o => (adminOrderStatusFilter === 'ALL' || o.status === adminOrderStatusFilter) && (!q || o.id.toLowerCase().includes(q) || o.company.toLowerCase().includes(q)));
+            document.getElementById('adm-orders-tbody').innerHTML = list.map(o => `<tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850"><td class="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(o.id)}<div class="text-[10px] text-slate-400">${escapeAttr(o.date)}</div></td><td class="p-4 font-bold">${escapeAttr(o.company)}<div class="text-[10px] font-mono text-slate-500">${escapeAttr(o.vkn)}</div></td><td class="p-4 font-mono text-[11px]">${o.items.map(i => `${i.qty}x ${escapeAttr(i.sku)}`).join('<br>')}</td><td class="p-4 font-mono">1$ = ${o.lockedRate.toFixed(2)} ₺</td><td class="p-4 font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td><td class="p-4"><select onchange="updateOrderStatus('${escapeAttr(o.id)}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">${ORDER_STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select></td><td class="p-4 text-right"><div class="inline-flex items-center justify-end gap-1.5"><button type="button" onclick="sendOrderWhatsapp('${escapeAttr(o.id)}')" title="WhatsApp Özeti Gönder" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" onclick="sendOrderEmail('${escapeAttr(o.id)}')" title="E-posta Özeti Gönder" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-400 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button><button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold text-xs">Proforma</button></div></td></tr>`).join('');
+            safeCreateIcons();
+        }
+        function setAdminOrderStatusFilter(st) { adminOrderStatusFilter = st; renderAdminOrders(); }
+        function updateOrderStatus(id, st) { const o = db.orders.find(x => x.id === id); if (!o) return; o.status = st; saveState(); showToast(`${id} -> ${st}`); }
+        function openManualOrderModal() { document.getElementById('mo-product').innerHTML = db.inventory.map(p => `<option value="${p.id}">${p.sku} — ${p.title}</option>`).join(''); const m = document.getElementById('manual-order-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeManualOrderModal() { const m = document.getElementById('manual-order-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function createManualAdminProforma(e) {
+            e.preventDefault();
+            const prod = db.inventory.find(p => p.id === Number(document.getElementById('mo-product').value)) || db.inventory[0];
+            const qty = Math.max(1, parseInt(document.getElementById('mo-qty').value, 10) || 1), id = 'ECP-2026-' + Math.floor(8950 + Math.random() * 999);
+            db.orders.unshift({ id, date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5), dealerId: null, company: document.getElementById('mo-company').value.trim(), vkn: document.getElementById('mo-vkn').value.trim(), contact: document.getElementById('mo-contact').value.trim(), lockedRate: db.settings.effectiveUSD, status: 'Proforma Onaylandı', items: [{ sku: prod.sku, title: prod.title, qty, unitUSD: prod.priceUSD }] });
+            saveState(); closeManualOrderModal(); switchAdminTab('orders'); openProformaPreview(id);
+        }
+
+        function renderAdminAiLab() {
+            document.getElementById('adm-ailab-grid').innerHTML = db.aiRequests.map(req => {
+                const net = req.baseUSD * (1 - req.discountPct / 100);
+                return `<div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-cyan-500 text-xs">${escapeAttr(req.id)}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono text-[10px] text-slate-500">${escapeAttr(req.type || 'Pre-Sales')}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="sendAiReqWhatsapp('${escapeAttr(req.id)}')" title="WhatsApp ile İlet" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="sendAiReqEmail('${escapeAttr(req.id)}')" title="E-posta Özeti" class="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-500 hover:bg-cyan-500 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button>
+                            ${req.engineerApproved ? `<span class="text-emerald-500 font-mono text-xs font-bold">Onaylı</span>` : `<button type="button" onclick="approveAiRequest('${escapeAttr(req.id)}')" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">Onayla</button>`}
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">${escapeAttr(req.title)}</h3>
+                        <p class="text-xs text-slate-500 font-mono mt-0.5">${escapeAttr(req.company)} · ${escapeAttr(req.contact || '')} · ${escapeAttr(req.powerKw || '')}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${(req.specs || []).map(sp => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 font-mono text-[10px]">${escapeAttr(sp)}</span>`).join('')}</div>
+                    <div class="flex justify-between items-center pt-3 border-t border-slate-200 dark:border-cyber-800">
+                        <div class="flex items-center gap-1.5 text-xs font-mono"><span class="text-slate-400">Özel İskonto %:</span><input type="number" value="${req.discountPct}" onchange="updateAiDiscount('${escapeAttr(req.id)}', this.value)" class="w-16 px-2 py-1 rounded bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold text-xs text-center"></div>
+                        <span class="font-mono font-black text-base text-cyan-500">${formatMoney(net)}</span>
+                    </div>
+                    ${req.converted ? `<div class="text-center text-emerald-500 font-bold text-xs py-2">Proformaya Dönüştürüldü ✓</div>` : `<button type="button" onclick="convertAiReqToProforma('${escapeAttr(req.id)}')" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">Resmi Proformaya Dönüştür</button>`}
+                </div>`;
+            }).join('');
+            safeCreateIcons();
+        }
+        function approveAiRequest(id) { const r = db.aiRequests.find(x => x.id === id); if (r) { r.engineerApproved = true; saveState(); } }
+        function updateAiDiscount(id, v) { const r = db.aiRequests.find(x => x.id === id); if (r) { r.discountPct = Math.min(40, Math.max(0, parseFloat(v) || 0)); saveState(); } }
+        function convertAiReqToProforma(id) {
+            const r = db.aiRequests.find(x => x.id === id); if (!r) return;
+            r.engineerApproved = true; r.converted = true;
+            const pid = 'ECP-2026-' + Math.floor(9000 + Math.random() * 900);
+            const proformaItems = (Array.isArray(r.bomItems) && r.bomItems.length > 0)
+                ? r.bomItems.map(bi => ({
+                    sku: bi.sku,
+                    title: bi.title,
+                    qty: bi.qty,
+                    unitUSD: +(bi.listUnitUSD * (1 - r.discountPct / 100)).toFixed(2)
+                }))
+                : [{ sku: r.id, title: r.title, qty: 1, unitUSD: +(r.baseUSD * (1 - r.discountPct / 100)).toFixed(2) }];
+
+            db.orders.unshift({
+                id: pid,
+                date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5),
+                dealerId: r.dealerId || null,
+                company: r.company,
+                vkn: r.vkn,
+                contact: r.contact,
+                projectRef: r.id + ' · ' + r.title,
+                lockedRate: db.settings.effectiveUSD,
+                status: 'Proforma Onaylandı',
+                items: proformaItems
+            });
+            saveState(); openProformaPreview(pid);
+        }
+
+        // =====================================================================
+        // TCMB EFEKTİF SATIŞ (BanknoteSelling) CANLI & SAATLİK OTOMATİK MOTORU
+        // =====================================================================
+        let _tcmbSyncInFlight = false;
+        let _tcmbHourlyTimer = null;
+
+        function parseTcmbTodayXml(xmlText) {
+            if (!xmlText || !xmlText.includes('<Currency')) return null;
+            const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+            if (doc.querySelector('parsererror')) return null;
+
+            const rootEl = doc.querySelector('Tarih_Date');
+            const bulletinDate = rootEl ? (rootEl.getAttribute('Tarih') || rootEl.getAttribute('Date') || '') : '';
+
+            function extractEffectiveSelling(code) {
+                const node = doc.querySelector(`Currency[Kod="${code}"], Currency[CurrencyCode="${code}"]`);
+                if (!node) return null;
+                const unitTxt = (node.querySelector('Unit')?.textContent || '1').trim();
+                const unit = Math.max(1, parseFloat(unitTxt.replace(',', '.')) || 1);
+                // Öncelik 1: TCMB Efektif Satış (BanknoteSelling) -> Öncelik 2: Döviz Satış (ForexSelling)
+                const rawBanknote = (node.querySelector('BanknoteSelling')?.textContent || '').trim();
+                const rawForex = (node.querySelector('ForexSelling')?.textContent || '').trim();
+                const rawVal = rawBanknote || rawForex;
+                if (!rawVal) return null;
+                const parsed = parseFloat(rawVal.replace(',', '.'));
+                if (Number.isNaN(parsed) || parsed <= 1) return null;
+                return +(parsed / unit).toFixed(4);
+            }
+
+            const usdEff = extractEffectiveSelling('USD');
+            const eurEff = extractEffectiveSelling('EUR');
+            if (!usdEff || !eurEff) return null;
+            return {
+                usd: usdEff,
+                eur: eurEff,
+                bulletinDate,
+                source: 'TCMB Efektif Satış (today.xml)'
+            };
+        }
+
+        async function fetchWithTimeoutText(url, timeoutMs = 4800) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const resp = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!resp.ok) return null;
+                return await resp.text();
+            } catch (e) {
+                clearTimeout(timer);
+                return null;
+            }
+        }
+
+        async function fetchLiveTcmbEffectiveRates() {
+            const cacheBust = Math.floor(Date.now() / 60000);
+            const tcmbUrl = `https://www.tcmb.gov.tr/kurlar/today.xml?t=${cacheBust}`;
+
+            // Katman 1 & 2: Resmi TCMB today.xml Efektif Satış (BanknoteSelling) CORS röleleri
+            const xmlRelays = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(tcmbUrl)}`,
+                `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://www.tcmb.gov.tr/kurlar/today.xml')}`
+            ];
+
+            for (const relay of xmlRelays) {
+                const xmlTxt = await fetchWithTimeoutText(relay, 4800);
+                const parsed = parseTcmbTodayXml(xmlTxt);
+                if (parsed) return parsed;
+            }
+
+            // Katman 3: Truncgil Finans TCMB Efektif Satış JSON aynası
+            const truncgilTxt = await fetchWithTimeoutText(`https://finans.truncgil.com/v4/today.json?t=${cacheBust}`, 4200);
+            if (truncgilTxt) {
+                try {
+                    const tj = JSON.parse(truncgilTxt);
+                    const usdObj = tj.USD || tj.usd;
+                    const eurObj = tj.EUR || tj.eur;
+                    const parseTrNum = (v) => {
+                        if (typeof v === 'number') return v;
+                        if (!v) return NaN;
+                        const s = String(v).trim();
+                        if (s.includes(',') && s.includes('.')) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+                        return parseFloat(s.replace(',', '.'));
+                    };
+                    const uVal = parseTrNum(usdObj?.EfektifSatis || usdObj?.Selling || usdObj?.Satis);
+                    const eVal = parseTrNum(eurObj?.EfektifSatis || eurObj?.Selling || eurObj?.Satis);
+                    if (!Number.isNaN(uVal) && uVal > 1 && !Number.isNaN(eVal) && eVal > 1) {
+                        return {
+                            usd: +uVal.toFixed(4),
+                            eur: +eVal.toFixed(4),
+                            bulletinDate: tj.Update_Date || '',
+                            source: 'TCMB Efektif Satış (Finans Aynası)'
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // Katman 4: Frankfurter (ECB Merkez Bankası Kurları + Efektif Satış Makası +%0.35)
+            const [ecbUsdTxt, ecbEurTxt] = await Promise.all([
+                fetchWithTimeoutText('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY', 4000),
+                fetchWithTimeoutText('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=TRY', 4000)
+            ]);
+            if (ecbUsdTxt && ecbEurTxt) {
+                try {
+                    const uj = JSON.parse(ecbUsdTxt);
+                    const ej = JSON.parse(ecbEurTxt);
+                    const uMid = Number(uj?.rates?.TRY);
+                    const eMid = Number(ej?.rates?.TRY);
+                    if (uMid > 1 && eMid > 1) {
+                        return {
+                            usd: +(uMid * 1.0035).toFixed(4),
+                            eur: +(eMid * 1.0035).toFixed(4),
+                            bulletinDate: uj.date || '',
+                            source: 'Merkez Bankası Parite + Efektif Satış Makası'
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // Katman 5: Open ER-API Yedek Parite
+            const erTxt = await fetchWithTimeoutText('https://open.er-api.com/v6/latest/USD', 4000);
+            if (erTxt) {
+                try {
+                    const erj = JSON.parse(erTxt);
+                    const uTry = Number(erj?.rates?.TRY);
+                    const uEur = Number(erj?.rates?.EUR);
+                    if (uTry > 1 && uEur > 0) {
+                        const eTry = uTry / uEur;
+                        return {
+                            usd: +(uTry * 1.0035).toFixed(4),
+                            eur: +(eTry * 1.0035).toFixed(4),
+                            bulletinDate: '',
+                            source: 'Küresel Bankalararası Efektif Satış Yedeği'
+                        };
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function recomputeAutoEffectiveRates() {
+            const s = db.settings;
+            const baseU = Number(s.tcmbBaseUSD) || BASE_TCMB_USD;
+            const baseE = Number(s.tcmbBaseEUR) || BASE_TCMB_EUR;
+            const buf = Number(s.rateBufferPct) || 0;
+            if (s.rateMode === 'auto') {
+                s.effectiveUSD = +(baseU * (1 + buf / 100)).toFixed(2);
+                s.effectiveEUR = +(baseE * (1 + buf / 100)).toFixed(2);
+            }
+        }
+
+        async function syncTcmbEffectiveRates(forceManual = false) {
+            if (_tcmbSyncInFlight) return;
+            const s = db.settings;
+            const now = Date.now();
+            const ageMs = now - (Number(s.lastRateSyncAt) || 0);
+
+            if (!forceManual && ageMs < TCMB_SYNC_INTERVAL_MS && Number(s.tcmbBaseUSD) > 1 && s.lastRateSyncAt > 0) {
+                updateTcmbCountdownLabels();
+                return;
+            }
+
+            _tcmbSyncInFlight = true;
+            const btn = document.getElementById('tcmb-sync-now-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+            }
+
+            const result = await fetchLiveTcmbEffectiveRates();
+            _tcmbSyncInFlight = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+
+            if (result) {
+                s.tcmbBaseUSD = result.usd;
+                s.tcmbBaseEUR = result.eur;
+                s.lastRateSyncAt = Date.now();
+                s.rateSourceLabel = result.source;
+                s.tcmbBulletinDate = result.bulletinDate || '';
+                recomputeAutoEffectiveRates();
+                saveState();
+                if (forceManual) {
+                    showToast(`TCMB Efektif Satış güncellendi: 1 USD = ${s.tcmbBaseUSD.toFixed(4)} ₺ (${s.rateSourceLabel})`);
+                }
+            } else {
+                updateTcmbCountdownLabels();
+                if (forceManual) {
+                    showToast('Canlı kur servislerine şu an erişilemedi; son doğrulanmış kur korunuyor.');
+                }
+            }
+        }
+
+        function updateTcmbCountdownLabels() {
+            const s = db.settings;
+            const lastEl = document.getElementById('tcmb-last-sync-text');
+            const nextEl = document.getElementById('tcmb-next-sync-text');
+            const srcEl = document.getElementById('tcmb-sync-source-badge');
+            if (srcEl) {
+                srcEl.textContent = `Kaynak: ${s.rateSourceLabel || 'TCMB Efektif Satış'}${s.tcmbBulletinDate ? ' (' + s.tcmbBulletinDate + ')' : ''}`;
+            }
+            if (lastEl) {
+                if (s.lastRateSyncAt > 0) {
+                    const dt = new Date(s.lastRateSyncAt);
+                    lastEl.textContent = dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                } else {
+                    lastEl.textContent = 'Bekleniyor...';
+                }
+            }
+            if (nextEl) {
+                if (s.lastRateSyncAt > 0) {
+                    const remainMs = Math.max(0, TCMB_SYNC_INTERVAL_MS - (Date.now() - s.lastRateSyncAt));
+                    const remainMin = Math.max(1, Math.ceil(remainMs / 60000));
+                    nextEl.textContent = `${remainMin} dk sonra`;
+                } else {
+                    nextEl.textContent = 'Şimdi';
+                }
+            }
+        }
+
+        function startHourlyTcmbRateScheduler() {
+            if (_tcmbHourlyTimer) clearInterval(_tcmbHourlyTimer);
+            // İlk açılışta 1 saatten eskiyse veya henüz çekilmediyse hemen TCMB Efektif Satış kurunu çek
+            syncTcmbEffectiveRates(false);
+            // Her 60 saniyede bir yaş kontrolü yap; 60 dakika dolduğunda saatlik otomatik güncelle
+            _tcmbHourlyTimer = setInterval(() => {
+                const age = Date.now() - (Number(db.settings.lastRateSyncAt) || 0);
+                if (age >= TCMB_SYNC_INTERVAL_MS) {
+                    syncTcmbEffectiveRates(false);
+                } else {
+                    updateTcmbCountdownLabels();
+                }
+            }, 60 * 1000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    const age = Date.now() - (Number(db.settings.lastRateSyncAt) || 0);
+                    if (age >= TCMB_SYNC_INTERVAL_MS) syncTcmbEffectiveRates(false);
+                    else updateTcmbCountdownLabels();
+                }
+            });
+        }
+
+        function renderAdminSettings() {
+            const s = db.settings;
+            const autoBtn = document.getElementById('rate-mode-auto');
+            const manBtn = document.getElementById('rate-mode-manual');
+            if (autoBtn && manBtn) {
+                autoBtn.className = s.rateMode === 'auto'
+                    ? 'p-3.5 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 text-left transition-all'
+                    : 'p-3.5 rounded-2xl border border-slate-200 dark:border-cyber-700 bg-slate-50 dark:bg-cyber-950 text-left transition-all';
+                manBtn.className = s.rateMode === 'manual'
+                    ? 'p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-left transition-all'
+                    : 'p-3.5 rounded-2xl border border-slate-200 dark:border-cyber-700 bg-slate-50 dark:bg-cyber-950 text-left transition-all';
+            }
+
+            const baseU = Number(s.tcmbBaseUSD) || BASE_TCMB_USD;
+            const baseE = Number(s.tcmbBaseEUR) || BASE_TCMB_EUR;
+            const autoSub = document.getElementById('rate-mode-auto-sub');
+            if (autoSub) autoSub.textContent = `Efektif: ${baseU.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ₺ + Marj`;
+            const liveU = document.getElementById('tcmb-live-base-usd');
+            const liveE = document.getElementById('tcmb-live-base-eur');
+            if (liveU) liveU.textContent = `${baseU.toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ₺`;
+            if (liveE) liveE.textContent = `${baseE.toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ₺`;
+            updateTcmbCountdownLabels();
+
+            document.getElementById('auto-rate-controls').classList.toggle('hidden', s.rateMode !== 'auto');
+            document.getElementById('manual-rate-controls').classList.toggle('hidden', s.rateMode === 'auto');
+            document.getElementById('rate-buffer-slider').value = s.rateBufferPct;
+            document.getElementById('buffer-val-label').textContent = '+%' + Number(s.rateBufferPct).toFixed(2);
+            const manUsdInp = document.getElementById('manual-usd-input');
+            const manEurInp = document.getElementById('manual-eur-input');
+            if (manUsdInp && document.activeElement !== manUsdInp) manUsdInp.value = s.effectiveUSD;
+            if (manEurInp && document.activeElement !== manEurInp) manEurInp.value = s.effectiveEUR;
+
+            document.getElementById('settings-applied-rate').textContent = `1 USD = ${s.effectiveUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+            const appEur = document.getElementById('settings-applied-eur-rate');
+            if (appEur) appEur.textContent = `1 EUR = ${s.effectiveEUR.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+
+            document.getElementById('tier-std').value = s.tiers.standard; document.getElementById('tier-gold').value = s.tiers.gold; document.getElementById('tier-ent').value = s.tiers.integrator;
+            if (document.getElementById('set-bank-name')) document.getElementById('set-bank-name').value = s.bankName || '';
+            if (document.getElementById('set-iban-usd')) document.getElementById('set-iban-usd').value = s.ibanUSD || '';
+            if (document.getElementById('set-iban-try')) document.getElementById('set-iban-try').value = s.ibanTRY || '';
+            if (document.getElementById('set-sales-wa')) document.getElementById('set-sales-wa').value = s.salesWhatsapp || '';
+            if (document.getElementById('set-sales-email')) document.getElementById('set-sales-email').value = s.salesEmail || '';
+            if (document.getElementById('set-alert-webhook')) document.getElementById('set-alert-webhook').value = s.alertWebhookUrl || '';
+            if (document.getElementById('set-auto-dispatch-modal')) document.getElementById('set-auto-dispatch-modal').checked = s.autoDispatchModal !== false;
+            document.getElementById('adm-dealers-list').innerHTML = db.dealers.map(d => `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex items-center justify-between gap-3 text-xs"><div class="min-w-0"><div class="font-bold truncate">${escapeAttr(d.company)}</div><div class="font-mono text-[10px] text-slate-500 truncate">${escapeAttr(d.username)} · ${escapeAttr(d.vkn)}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="notifyDealerRegistrationChannelsById('${escapeAttr(d.id)}')" title="Bayi Bilgisini WhatsApp / E-posta İlet" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><select onchange="changeDealerTier('${d.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold text-xs"><option value="standard" ${d.tier === 'standard' ? 'selected' : ''}>Standart</option><option value="gold" ${d.tier === 'gold' ? 'selected' : ''}>Gold</option><option value="integrator" ${d.tier === 'integrator' ? 'selected' : ''}>Entegratör</option></select></div></div>`).join('');
+            safeCreateIcons();
+        }
+        function setRateMode(m) {
+            db.settings.rateMode = m;
+            if (m === 'manual') {
+                const manUsdInp = document.getElementById('manual-usd-input');
+                const manEurInp = document.getElementById('manual-eur-input');
+                if (manUsdInp) manUsdInp.value = db.settings.effectiveUSD;
+                if (manEurInp) manEurInp.value = db.settings.effectiveEUR;
+            }
+            handleRateControlsInput();
+            if (m === 'auto') syncTcmbEffectiveRates(false);
+        }
+        function handleRateControlsInput() {
+            const s = db.settings;
+            if (s.rateMode === 'auto') {
+                s.rateBufferPct = parseFloat(document.getElementById('rate-buffer-slider').value) || 0;
+                recomputeAutoEffectiveRates();
+            } else {
+                const baseU = Number(s.tcmbBaseUSD) || BASE_TCMB_USD;
+                const baseE = Number(s.tcmbBaseEUR) || BASE_TCMB_EUR;
+                s.effectiveUSD = Math.max(1, parseFloat(document.getElementById('manual-usd-input').value) || baseU);
+                s.effectiveEUR = Math.max(1, parseFloat(document.getElementById('manual-eur-input').value) || baseE);
+            }
+            saveState();
+        }
+        function saveTierDiscounts() { db.settings.tiers = { standard: +document.getElementById('tier-std').value || 0, gold: +document.getElementById('tier-gold').value || 0, integrator: +document.getElementById('tier-ent').value || 0 }; saveState(); showToast('Bayi iskonto oranları kaydedildi.'); }
+        function changeDealerTier(id, tier) { const d = db.dealers.find(x => x.id === id); if (d) { d.tier = tier; saveState(); } }
+
+        function saveBankAndProformaSettings() {
+            db.settings.bankName = document.getElementById('set-bank-name')?.value.trim() || db.settings.bankName;
+            db.settings.ibanUSD = document.getElementById('set-iban-usd')?.value.trim() || db.settings.ibanUSD;
+            db.settings.ibanTRY = document.getElementById('set-iban-try')?.value.trim() || db.settings.ibanTRY;
+            saveState();
+            showToast('Kurumsal banka ve proforma bilgileri güncellendi.');
+        }
+
+        // =====================================================================
+        // WHATSAPP, E-POSTA & WEBHOOK KURUMSAL BİLDİRİM OTOMASYONU
+        // =====================================================================
+        let _lastDispatchSummary = '';
+
+        function normalizeWhatsappPhone(raw) {
+            const digits = String(raw || '').replace(/\D+/g, '');
+            if (!digits) return '905531767427';
+            if (digits.startsWith('0') && digits.length === 11) return '9' + digits;
+            if (digits.length === 10 && digits.startsWith('5')) return '90' + digits;
+            return digits;
+        }
+
+        function saveAlertChannelSettings() {
+            const waInp = document.getElementById('set-sales-wa');
+            const emInp = document.getElementById('set-sales-email');
+            const whInp = document.getElementById('set-alert-webhook');
+            const mdInp = document.getElementById('set-auto-dispatch-modal');
+            if (waInp) db.settings.salesWhatsapp = normalizeWhatsappPhone(waInp.value);
+            if (emInp) db.settings.salesEmail = emInp.value.trim() || 'Cinar.solutions@gmail.com';
+            if (whInp) db.settings.alertWebhookUrl = whInp.value.trim();
+            if (mdInp) db.settings.autoDispatchModal = Boolean(mdInp.checked);
+            saveState();
+            showToast('WhatsApp, E-posta ve Webhook bildirim ayarları kaydedildi.');
+        }
+
+        function buildWhatsappUrl(summaryText) {
+            const phone = normalizeWhatsappPhone(db.settings.salesWhatsapp || '905531767427');
+            return `https://wa.me/${phone}?text=${encodeURIComponent(summaryText)}`;
+        }
+
+        function buildMailtoUrl(subject, summaryText) {
+            const email = (db.settings.salesEmail || 'Cinar.solutions@gmail.com').trim();
+            return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryText)}`;
+        }
+
+        async function triggerBackgroundWebhookAlert(eventTitle, summaryText, rawData) {
+            const url = (db.settings.alertWebhookUrl || '').trim();
+            if (!url || !/^https:\/\//i.test(url)) return;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        _subject: `[e-corptech B2B] ${eventTitle}`,
+                        event: eventTitle,
+                        text: summaryText,
+                        content: summaryText,
+                        message: summaryText,
+                        timestamp: new Date().toISOString(),
+                        data: rawData || {}
+                    })
+                });
+            } catch (e) {}
+        }
+
+        function openDispatchAlertModal(modalTitle, mailSubject, summaryText) {
+            _lastDispatchSummary = summaryText;
+            const m = document.getElementById('dispatch-alert-modal');
+            if (!m) return;
+            document.getElementById('dispatch-modal-title').textContent = modalTitle;
+            document.getElementById('dispatch-modal-preview').textContent = summaryText;
+            document.getElementById('dispatch-wa-link').setAttribute('href', buildWhatsappUrl(summaryText));
+            document.getElementById('dispatch-mail-link').setAttribute('href', buildMailtoUrl(mailSubject, summaryText));
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeDispatchAlertModal() {
+            const m = document.getElementById('dispatch-alert-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function copyDispatchSummaryText() {
+            if (!_lastDispatchSummary) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(_lastDispatchSummary).then(() => showToast('Talep özeti panoya kopyalandı.'));
+            }
+        }
+
+        function buildOrderSummaryText(ord) {
+            if (!ord) return '';
+            const sub = ord.items.reduce((s, i) => s + i.qty * i.unitUSD, 0);
+            const tax = sub * 0.20;
+            const grandUSD = sub + tax;
+            const grandTRY = grandUSD * ord.lockedRate;
+            const lines = [
+                `*e-corptech B2B Sipariş / Proforma Bildirimi*`,
+                `Belge No: ${ord.id}`,
+                `Tarih: ${ord.date}`,
+                `Firma: ${ord.company}`,
+                `VKN / VD: ${ord.vkn}`,
+                `Yetkili: ${ord.contact}`,
+                ord.projectRef ? `Proje / PO Ref: ${ord.projectRef}` : null,
+                `Durum: ${ord.status}`,
+                `Sabitlenen Kur: 1 USD = ${ord.lockedRate.toFixed(2)} TL`,
+                `--- Donanım Kalemleri ---`,
+                ...ord.items.map(it => `• ${it.qty}x ${it.sku} (${it.title}) — Birim: $${it.unitUSD.toFixed(2)}`),
+                `-------------------------`,
+                `KDV Dahil Toplam: $${grandUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (≈ ${grandTRY.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL)`
+            ].filter(Boolean);
+            return lines.join('\n');
+        }
+
+        function sendOrderWhatsapp(orderId) {
+            const ord = db.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            window.open(buildWhatsappUrl(buildOrderSummaryText(ord)), '_blank', 'noopener');
+        }
+
+        function sendOrderEmail(orderId) {
+            const ord = db.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            window.location.href = buildMailtoUrl(`e-corptech B2B Proforma / Sipariş - ${ord.id} (${ord.company})`, buildOrderSummaryText(ord));
+        }
+
+        function sendCurrentProformaWhatsapp() {
+            if (currentOpenProformaId) sendOrderWhatsapp(currentOpenProformaId);
+        }
+
+        function sendCurrentProformaEmail() {
+            if (currentOpenProformaId) sendOrderEmail(currentOpenProformaId);
+        }
+
+        function buildAiReqSummaryText(req) {
+            if (!req) return '';
+            const netUSD = req.baseUSD * (1 - (req.discountPct || 0) / 100);
+            return [
+                `*e-corptech Pre-Sales Mimari Proje Talebi*`,
+                `Talep Kodu: ${req.id} (${req.type || 'Pre-Sales'})`,
+                `Firma: ${req.company}`,
+                `VKN / Yetkili: ${req.vkn || '-'} · ${req.contact || '-'}`,
+                `Mimari Başlık: ${req.title}`,
+                `Kapasite / Güç: ${req.powerKw || '-'}`,
+                `--- Bileşenler / BOM ---`,
+                ...(req.specs || []).map(s => `• ${s}`),
+                `------------------------`,
+                `Liste Toplamı: $${req.baseUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                `Önerilen Net (%${req.discountPct} İskonto): $${netUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} + KDV`
+            ].join('\n');
+        }
+
+        function notifyAiRequestChannels(req, forceOpen) {
+            const summary = buildAiReqSummaryText(req);
+            triggerBackgroundWebhookAlert(`Yeni Pre-Sales Talebi (${req.id})`, summary, req);
+            if (forceOpen || db.settings.autoDispatchModal !== false) {
+                openDispatchAlertModal(`Pre-Sales Proje Talebi (${req.id})`, `e-corptech Pre-Sales Proje İskonto Talebi - ${req.id}`, summary);
+            }
+        }
+
+        function sendAiReqWhatsapp(reqId) {
+            const req = db.aiRequests.find(r => r.id === reqId);
+            if (!req) return;
+            window.open(buildWhatsappUrl(buildAiReqSummaryText(req)), '_blank', 'noopener');
+        }
+
+        function sendAiReqEmail(reqId) {
+            const req = db.aiRequests.find(r => r.id === reqId);
+            if (!req) return;
+            window.location.href = buildMailtoUrl(`e-corptech Pre-Sales Proje Talebi - ${req.id} (${req.company})`, buildAiReqSummaryText(req));
+        }
+
+        function notifyDealerRegistrationChannels(dealer, forceOpen) {
+            if (!dealer) return;
+            const tier = getTierInfo(dealer.tier);
+            const summary = [
+                `*e-corptech Yeni B2B Kurumsal Bayi Kaydı*`,
+                `Firma Ünvanı: ${dealer.company}`,
+                `Vergi Dairesi / VKN: ${dealer.vkn}`,
+                `Yetkili: ${dealer.contact}`,
+                `Kullanıcı Adı: ${dealer.username}`,
+                `Başlangıç Kademesi: ${tier.label} (-%${tier.pct})`
+            ].join('\n');
+            triggerBackgroundWebhookAlert(`Yeni B2B Bayi Başvurusu (${dealer.company})`, summary, { company: dealer.company, vkn: dealer.vkn, contact: dealer.contact, username: dealer.username, tier: dealer.tier });
+            if (forceOpen || db.settings.autoDispatchModal !== false) {
+                openDispatchAlertModal('Kurumsal Bayi Kaydınız Tamamlandı', `e-corptech Yeni B2B Bayi Başvurusu - ${dealer.company}`, summary);
+            }
+        }
+
+        function notifyDealerRegistrationChannelsById(dealerId) {
+            const d = db.dealers.find(x => x.id === dealerId);
+            if (d) notifyDealerRegistrationChannels(d, true);
+        }
+
+        function sendTestAlertNotification() {
+            saveAlertChannelSettings();
+            const sampleSummary = [
+                `*e-corptech Bildirim Otomasyonu Testi*`,
+                `Portal: https://e-corptech.com/panel`,
+                `Aktif TCMB Efektif Kur: 1 USD = ${db.settings.effectiveUSD.toFixed(2)} TL`,
+                `WhatsApp Hattı: +${normalizeWhatsappPhone(db.settings.salesWhatsapp)}`,
+                `Satış E-posta: ${db.settings.salesEmail}`,
+                `Durum: Sipariş, Proforma, Topoloji ve Bayi bildirim kanalları aktif.`
+            ].join('\n');
+            triggerBackgroundWebhookAlert('Test Bildirimi', sampleSummary, { test: true });
+            openDispatchAlertModal('Bildirim Kanalları Test Özeti', 'e-corptech B2B Bildirim Testi', sampleSummary);
+        }
+
+        function exportOrdersCsv() {
+            if (!db.orders.length) { showToast('Dışa aktarılacak sipariş yok.'); return; }
+            const header = 'Belge_No,Tarih,Firma_Unvani,VKN,Yetkili,Sabit_Kur_TL,KDV_Dahil_USD,KDV_Dahil_TL,Durum,Kalemler';
+            const rows = db.orders.map(o => {
+                const grandUSD = calcOrderGrandUSD(o);
+                const grandTRY = grandUSD * o.lockedRate;
+                const itemsTxt = o.items.map(i => `${i.qty}x ${i.sku}`).join(' | ');
+                return `"${o.id}","${o.date}","${o.company.replace(/"/g, '""')}","${o.vkn.replace(/"/g, '""')}","${o.contact.replace(/"/g, '""')}",${o.lockedRate.toFixed(2)},${grandUSD.toFixed(2)},${grandTRY.toFixed(2)},"${o.status}","${itemsTxt.replace(/"/g, '""')}"`;
+            });
+            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ecorptech_siparisler_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            showToast('B2B sipariş ve proforma raporu (CSV) indirildi.');
+        }
+
+        function exportFullSystemBackup() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                platform: 'e-corptech-b2b-v2',
+                database: db
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ecorptech_tam_sistem_yedegi_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            showToast('Tam sistem yedeği (.json) indirildi.');
+        }
+
+        function importFullSystemBackup(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const candidate = parsed.database || parsed;
+                    if (!candidate || !Array.isArray(candidate.inventory) || !candidate.settings) {
+                        showToast('Geçersiz yedek dosyası formatı.');
+                        return;
+                    }
+                    db = migrateDatabaseSchema(candidate);
+                    saveState();
+                    showToast(`Sistem yedeği yüklendi (${db.inventory.length} SKU, ${db.orders.length} sipariş).`);
+                } catch (err) {
+                    showToast('Yedek okunamadı: ' + err.message);
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function toggleNotifications(open) { const ov = document.getElementById('notif-overlay'), dr = document.getElementById('notif-drawer'); if (open) { renderNotifications(); ov.classList.remove('hidden'); setTimeout(() => dr.classList.remove('translate-x-full'), 10); } else { dr.classList.add('translate-x-full'); setTimeout(() => ov.classList.add('hidden'), 280); } }
+        function renderNotifications() { document.getElementById('notif-list').innerHTML = db.notifications.map(n => `<div onclick="toggleNotifications(false); switchAdminTab('${n.tab}');" class="cursor-pointer p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-1"><div class="font-bold flex items-center gap-1.5"><i data-lucide="${n.icon}" class="w-3.5 h-3.5 ${n.color}"></i>${n.title}</div><p class="text-slate-500">${n.desc}</p></div>`).join(''); safeCreateIcons(); }
+
+        let toastTimer;
+        function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('translate-y-24', 'opacity-0'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3400); }
+
+        // =====================================================================
+        // ITPRICE.COM YAPAY ZEKA FİYAT ANALİZ & TOPLU SENKRONİZASYON AJANI
+        // =====================================================================
+        const ITPRICE_VERIFIED_2026_REF = {
+            'C9300-48P-A':      { sku: 'C9300-48P-A',      listPriceUSD: 15376.80, ourPriceUSD: 4351.00,  discountPct: 72, desc: 'Catalyst 9300 48-port PoE+, Network Advantage', url: 'https://itprice.com/cisco-gpl/c9300-48p-a' },
+            'C9200L-24P-4X-E':  { sku: 'C9200L-24P-4X-E',  listPriceUSD: 6351.12,  ourPriceUSD: 2154.00,  discountPct: 66, desc: 'Catalyst 9200L 24-port PoE+, 4 x 10G, Network Essentials', url: 'https://itprice.com/cisco-gpl/c9200l-24p-4x-e' },
+            'N9K-C9336C-FX2':   { sku: 'N9K-C9336C-FX2',   listPriceUSD: 55954.59, ourPriceUSD: 11052.00, discountPct: 80, desc: 'Nexus 9300 Series, 36p 40/100G QSFP28', url: 'https://itprice.com/cisco-gpl/n9k-c9336c-fx2' },
+            'CE6881-48S6CQ':    { sku: 'CE6881-48S6CQ-F',  listPriceUSD: 12960.00, ourPriceUSD: 6324.00,  discountPct: 51, desc: 'Huawei CE6881-48S6CQ 48*10G SFP+, 6*100G QSFP28', url: 'https://itprice.com/huawei-price-list/ce6881-48s6cq.html' },
+            'CW9176I-E':        { sku: 'CW9176I-E',        listPriceUSD: 2895.00,  ourPriceUSD: 1448.00,  discountPct: 50, desc: 'Cisco Catalyst CW9176I Wi-Fi 7 Tri-Band Access Point', url: 'https://itprice.com/cisco-gpl/cw9176i' },
+            'AE8771-WIFI7':     { sku: 'AIRENGINE8771-X1T',listPriceUSD: 2490.00,  ourPriceUSD: 1195.00,  discountPct: 52, desc: 'Huawei AirEngine 8771-X1T Wi-Fi 7 Access Point', url: 'https://itprice.com/huawei-price-list/8771.html' },
+            'C8300-1N1S-4T2X':  { sku: 'C8300-1N1S-4T2X',  listPriceUSD: 28943.20, ourPriceUSD: 7204.00,  discountPct: 75, desc: 'Cisco Catalyst C8300-1N1S-4T2X SD-WAN Router', url: 'https://itprice.com/cisco-gpl/c8300-1n1s-4t2x' },
+            'FPR2130-NGFW-K9':  { sku: 'FPR2130-NGFW-K9',  listPriceUSD: 39175.98, ourPriceUSD: 11959.00, discountPct: 69, desc: 'Cisco Firepower 2130 NGFW Appliance, 1U', url: 'https://itprice.com/cisco-gpl/fpr2130-ngfw-k9' },
+            'SFP-10G-SR-S':     { sku: 'SFP-10G-SR-S',     listPriceUSD: 886.83,   ourPriceUSD: 101.00,   discountPct: 89, desc: '10GBASE-SR SFP Module, Enterprise-Class', url: 'https://itprice.com/cisco-gpl/sfp-10g-sr-s' },
+            'QSFP-100G-SR4-S':  { sku: 'QSFP-100G-SR4-S',  listPriceUSD: 2527.49,  ourPriceUSD: 327.00,   discountPct: 87, desc: '100GBASE SR4 QSFP Transceiver, MPO, 100m over OM4 MMF', url: 'https://itprice.com/cisco-gpl/qsfp-100g-sr4-s' },
+            'SFP-H10GB-CU3M':   { sku: 'SFP-H10GB-CU3M',   listPriceUSD: 268.25,   ourPriceUSD: 51.00,    discountPct: 81, desc: '10GBASE-CU SFP+ Cable 3 Meter Twinax DAC', url: 'https://itprice.com/cisco-gpl/sfp-h10gb-cu3m' },
+            'C9300-STACK-KIT':  { sku: 'C9300-STACK-KIT',  listPriceUSD: 1644.57,  ourPriceUSD: 558.00,   discountPct: 66, desc: 'Cisco Catalyst 9300 Stacking Kit', url: 'https://itprice.com/cisco-gpl/c9300-stack-kit' },
+            'PWR-C1-715WAC-P':  { sku: 'PWR-C1-715WAC-P',  listPriceUSD: 1455.30,  ourPriceUSD: 448.00,   discountPct: 69, desc: '715W AC 80+ Platinum Config 1 Power Supply', url: 'https://itprice.com/cisco-gpl/pwr-c1-715wac-p' }
+        };
+
+        let itPriceMatrix = [];
+        let itPriceLastSnapshot = null;
+
+        function chooseBestItPriceRow(targetSku, rows, excludeRf = true) {
+            if (!Array.isArray(rows) || !rows.length) return null;
+            const normTarget = targetSku.trim().toUpperCase();
+            const isTargetLic = /^(CON-|DNA-|SV\d-|SUB-)/.test(normTarget);
+
+            const scored = rows.map(r => {
+                const cand = String(r.sku || '').trim().toUpperCase();
+                if (excludeRf && r.isReman) return { r, score: -1 };
+                if (!isTargetLic && r.isLicenseOrSupport) return { r, score: -1 };
+
+                let score = 10;
+                if (cand === normTarget) score += 1000;
+                else if (cand === normTarget + '=') score += 860;
+                else if (cand.startsWith(normTarget + '-')) score += 640;
+                else if (cand.includes(normTarget) || normTarget.includes(cand)) score += 350;
+
+                if (r.ourPriceUSD && r.ourPriceUSD > 0) score += 80;
+                if (!r.isReman) score += 50;
+                return { r, score };
+            }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+            return scored.length ? scored[0].r : null;
+        }
+
+        function buildItPriceVendorUrl(sku, brand) {
+            const s = String(sku || '').trim().toUpperCase();
+            const slug = encodeURIComponent(String(sku || '').trim().toLowerCase());
+            const b = String(brand || 'AUTO').toUpperCase();
+            if (b.includes('HUAWEI') || /^(CE\d|S57|S67|AE\d|AIRENGINE|0235)/.test(s)) {
+                return `https://itprice.com/huawei-price-list/${slug}.html`;
+            }
+            if (b.includes('JUNIPER') || /^(EX\d|MX\d|SRX|QFX)/.test(s)) {
+                return `https://itprice.com/juniper-price-list/${slug}.html`;
+            }
+            if (b.includes('FORTINET') || /^(FG-|FC-|FGT)/.test(s)) {
+                return `https://itprice.com/fortinet-price-list/${slug}.html`;
+            }
+            if (b.includes('HPE') || b.includes('HP')) {
+                return `https://itprice.com/hp-price-list/${slug}.html`;
+            }
+            if (b.includes('DELL') || /^(PE-|R7\d|XE\d)/.test(s)) {
+                return `https://itprice.com/dell-price-list/${slug}.html`;
+            }
+            return `https://itprice.com/cisco-gpl/${slug}`;
+        }
+
+        function parseItPriceHtmlInBrowser(rawHtml, fallbackSku, sourceUrl) {
+            const rows = [];
+            if (!rawHtml) return rows;
+            const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+            const priceRe = /(?:US\$|\$)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/gi;
+            const offRe = /\((\d{1,2})%\s*OFF\)/i;
+            const kvMap = {};
+
+            doc.querySelectorAll('tr').forEach(tr => {
+                const cells = Array.from(tr.querySelectorAll('td, th')).map(td => (td.textContent || '').replace(/\s+/g, ' ').trim());
+                if (cells.length === 2) {
+                    kvMap[cells[0].toLowerCase()] = cells[1];
+                    return;
+                }
+                if (cells.length < 4) return;
+                if (/^(#no|product|produit)/i.test(cells[0]) || /list price/i.test(cells.join(' '))) return;
+
+                let firstPriceIdx = -1;
+                const prices = [];
+                let discountPct = null;
+
+                cells.forEach((cell, idx) => {
+                    const matches = [...cell.matchAll(priceRe)];
+                    if (matches.length) {
+                        if (firstPriceIdx === -1) firstPriceIdx = idx;
+                        matches.forEach(m => {
+                            const val = parseFloat(m[1].replace(/,/g, ''));
+                            if (!Number.isNaN(val) && val > 0) prices.push(val);
+                        });
+                    }
+                    const offM = cell.match(offRe);
+                    if (offM) discountPct = parseInt(offM[1], 10);
+                });
+
+                if (firstPriceIdx < 1 || !prices.length) return;
+                let pre = cells.slice(0, firstPriceIdx);
+                if (/^#?\d+\.?$/.test(pre[0])) pre = pre.slice(1);
+                if (!pre.length) return;
+
+                const rowSku = (pre.length >= 3 ? pre[1] : pre[0]).trim();
+                const desc = (pre.length >= 3 ? pre[2] : (pre[1] || '')).trim();
+                const listPriceUSD = prices[0];
+                const ourPriceUSD = (prices.length > 1 && prices[1] <= listPriceUSD) ? prices[1] : null;
+                if (discountPct === null && ourPriceUSD && listPriceUSD > 0) {
+                    discountPct = Math.max(0, Math.round((1 - ourPriceUSD / listPriceUSD) * 100));
+                }
+                const upperAll = `${rowSku} ${desc}`.toUpperCase();
+                rows.push({
+                    sku: rowSku,
+                    description: desc,
+                    listPriceUSD,
+                    ourPriceUSD,
+                    discountPct,
+                    isReman: /(-RF\b|REMANUFACTURED|REMAN\b)/i.test(upperAll),
+                    isSpare: rowSku.endsWith('='),
+                    isLicenseOrSupport: /^(CON-|SV\d-|PA\d-|PAR-|SUB-)|(\bDNA\b|\bLICENSE\b|\bSNTC\b)/i.test(upperAll),
+                    sourceUrl
+                });
+            });
+
+            if (!rows.length) {
+                const prodSku = kvMap['product'] || kvMap['product number'] || fallbackSku;
+                const rawList = kvMap['global price in usd'] || kvMap['list price'] || '';
+                const listM = rawList.match(/(?:US\$|\$)\s*([0-9,]+(?:\.[0-9]+)?)/i);
+                if (listM) {
+                    const listPriceUSD = parseFloat(listM[1].replace(/,/g, ''));
+                    const bodyTxt = (doc.body && doc.body.textContent) || '';
+                    const heroOurM = bodyTxt.match(/US\$\s*([0-9,]+(?:\.[0-9]+)?)\s*(\d{1,2})%\s*OFF/i);
+                    const ourPriceUSD = heroOurM ? parseFloat(heroOurM[1].replace(/,/g, '')) : null;
+                    const discountPct = heroOurM ? parseInt(heroOurM[2], 10) : null;
+                    if (listPriceUSD > 0) {
+                        rows.push({
+                            sku: prodSku.trim(),
+                            description: (kvMap['product description'] || kvMap['description'] || '').trim(),
+                            listPriceUSD,
+                            ourPriceUSD,
+                            discountPct,
+                            isReman: /(-RF\b|REMANUFACTURED)/i.test(prodSku),
+                            isSpare: prodSku.trim().endsWith('='),
+                            isLicenseOrSupport: false,
+                            sourceUrl
+                        });
+                    }
+                }
+            }
+            return rows.slice(0, 35);
+        }
+
+        async function fetchSingleItPriceBrowser(sku, brand) {
+            const targetUrl = buildItPriceVendorUrl(sku, brand);
+            const relayUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 3800);
+            try {
+                const resp = await fetch(relayUrl, { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!resp.ok) return null;
+                const htmlTxt = await resp.text();
+                const rows = parseItPriceHtmlInBrowser(htmlTxt, sku, targetUrl);
+                if (rows.length > 0) {
+                    return { ok: true, source: 'live', sourceUrl: targetUrl, rows };
+                }
+            } catch (e) {
+                clearTimeout(timer);
+            }
+            return null;
+        }
+
+        async function queryItPriceBatch(items) {
+            const out = {};
+            const useLiveWeb = document.getElementById('itp-live-browser-fetch')?.checked ?? true;
+
+            if (useLiveWeb && items.length <= 20) {
+                await Promise.all(items.map(async (it) => {
+                    const key = it.sku.trim().toUpperCase();
+                    // Eğer doğrulanmış 2026 GPL referansında yoksa veya tekil serbest aramaysa canlı web taramasını çalıştır
+                    if (items.length === 1 || !ITPRICE_VERIFIED_2026_REF[key]) {
+                        const liveRes = await fetchSingleItPriceBrowser(it.sku, it.brand);
+                        if (liveRes) out[it.sku] = liveRes;
+                    }
+                }));
+            }
+
+            items.forEach(it => {
+                const cur = out[it.sku];
+                if (!cur || !cur.ok || !cur.rows || !cur.rows.length) {
+                    const key = it.sku.trim().toUpperCase();
+                    const ref = ITPRICE_VERIFIED_2026_REF[key] || Object.values(ITPRICE_VERIFIED_2026_REF).find(x => x.sku.includes(key) || key.includes(x.sku));
+                    if (ref) {
+                        out[it.sku] = {
+                            ok: true,
+                            source: 'ref2026',
+                            sourceUrl: ref.url,
+                            rows: [{
+                                sku: ref.sku,
+                                description: ref.desc,
+                                listPriceUSD: ref.listPriceUSD,
+                                ourPriceUSD: ref.ourPriceUSD,
+                                discountPct: ref.discountPct,
+                                isReman: false,
+                                isSpare: false,
+                                isLicenseOrSupport: false,
+                                sourceUrl: ref.url
+                            }]
+                        };
+                    }
+                }
+            });
+            return out;
+        }
+
+        function roundByRule(val, mode) {
+            if (!val || val <= 0) return 0;
+            if (mode === 'int') return Math.max(1, Math.round(val));
+            if (mode === 'five') return Math.max(5, Math.round(val / 5) * 5);
+            return +val.toFixed(2);
+        }
+
+        function computeProposedPrices(prod, matchRow) {
+            const listRule = document.getElementById('itp-rule-list')?.value || 'apply_gpl';
+            const ourRule = document.getElementById('itp-rule-our')?.value || 'hybrid';
+            const marginPct = parseFloat(document.getElementById('itp-our-margin')?.value) || 0;
+            const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
+            const rounding = document.getElementById('itp-rounding')?.value || 'int';
+
+            const curList = Number(prod.listPriceUSD) || 0;
+            const curOur = Number(prod.priceUSD) || 0;
+
+            if (!matchRow) {
+                return { newListUSD: curList, newOurUSD: curOur, diagnosis: 'itprice Eşleşmesi Yok', diagCls: 'bg-slate-500/15 text-slate-400' };
+            }
+
+            const newListUSD = (listRule === 'apply_gpl' && matchRow.listPriceUSD > 0)
+                ? roundByRule(matchRow.listPriceUSD, 'cent')
+                : curList;
+
+            let newOurUSD = curOur;
+            if (ourRule === 'hybrid') {
+                if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
+                    newOurUSD = roundByRule(matchRow.ourPriceUSD * (1 + marginPct / 100), rounding);
+                } else if (matchRow.listPriceUSD > 0) {
+                    newOurUSD = roundByRule(matchRow.listPriceUSD * (1 - gplDiscPct / 100), rounding);
+                }
+            } else if (ourRule === 'only_it_our') {
+                if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
+                    newOurUSD = roundByRule(matchRow.ourPriceUSD * (1 + marginPct / 100), rounding);
+                }
+            } else if (ourRule === 'from_gpl') {
+                if (matchRow.listPriceUSD > 0) {
+                    newOurUSD = roundByRule(matchRow.listPriceUSD * (1 - gplDiscPct / 100), rounding);
+                }
+            }
+
+            let diagnosis = 'GPL Senkron Hazır';
+            let diagCls = 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300';
+            if (matchRow.ourPriceUSD && matchRow.ourPriceUSD > 0) {
+                const diffPct = ((curOur - matchRow.ourPriceUSD) / matchRow.ourPriceUSD) * 100;
+                if (diffPct > 5) {
+                    diagnosis = `Piyasa Üstü (+%${diffPct.toFixed(1)} Pahalı)`;
+                    diagCls = 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+                } else if (diffPct < -5) {
+                    diagnosis = `Piyasa Altı (%${diffPct.toFixed(1)} Kâr Fırsatı)`;
+                    diagCls = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+                } else {
+                    diagnosis = `Rekabetçi (${diffPct >= 0 ? '+' : ''}%${diffPct.toFixed(1)})`;
+                    diagCls = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                }
+            } else {
+                diagnosis = `Sadece GPL (-%${gplDiscPct} Hesaplandı)`;
+            }
+
+            return { newListUSD, newOurUSD, diagnosis, diagCls };
+        }
+
+        async function runItPriceCatalogScan(onlySelected = false) {
+            const excludeRf = document.getElementById('itp-exclude-rf')?.checked ?? true;
+            const statusEl = document.getElementById('itp-scan-status');
+            const targetProducts = onlySelected && selectedProductIds.size > 0
+                ? db.inventory.filter(p => selectedProductIds.has(p.id))
+                : db.inventory;
+
+            if (statusEl) statusEl.textContent = `${targetProducts.length} SKU itprice.com üzerinde taranıyor...`;
+
+            const batchRes = await queryItPriceBatch(targetProducts.map(p => ({ sku: p.sku, brand: p.brand })));
+
+            itPriceMatrix = targetProducts.map(p => {
+                const res = batchRes[p.sku];
+                const bestRow = res && res.ok ? chooseBestItPriceRow(p.sku, res.rows, excludeRf) : null;
+                const prop = computeProposedPrices(p, bestRow);
+                return {
+                    productId: p.id,
+                    sku: p.sku,
+                    category: p.category,
+                    brand: p.brand,
+                    title: p.title,
+                    selected: Boolean(bestRow),
+                    source: res ? res.source : 'none',
+                    sourceUrl: (bestRow && bestRow.sourceUrl) || (res && res.sourceUrl) || 'https://itprice.com/',
+                    matchRow: bestRow,
+                    newListUSD: prop.newListUSD,
+                    newOurUSD: prop.newOurUSD,
+                    diagnosis: prop.diagnosis,
+                    diagCls: prop.diagCls
+                };
+            });
+
+            if (statusEl) statusEl.textContent = `Son analiz: ${new Date().toLocaleTimeString('tr-TR')}`;
+            renderItPriceMatrix();
+        }
+
+        function recalculateItPriceProposals() {
+            itPriceMatrix.forEach(row => {
+                const prod = db.inventory.find(p => p.id === row.productId);
+                if (!prod) return;
+                const prop = computeProposedPrices(prod, row.matchRow);
+                row.newListUSD = prop.newListUSD;
+                row.newOurUSD = prop.newOurUSD;
+                row.diagnosis = prop.diagnosis;
+                row.diagCls = prop.diagCls;
+            });
+            renderItPriceMatrix();
+        }
+
+        function setItPriceQuickPreset(margin, gplDisc) {
+            document.getElementById('itp-our-margin').value = margin;
+            document.getElementById('itp-gpl-disc').value = gplDisc;
+            document.getElementById('itp-rule-our').value = 'hybrid';
+            recalculateItPriceProposals();
+        }
+
+        function renderItPriceMatrix() {
+            const tbody = document.getElementById('itp-matrix-tbody');
+            if (!tbody || !itPriceMatrix.length) return;
+
+            let matched = 0, underCount = 0, overCount = 0, deltaSum = 0, selCount = 0;
+
+            tbody.innerHTML = itPriceMatrix.map((row, idx) => {
+                const prod = db.inventory.find(p => p.id === row.productId);
+                if (!prod) return '';
+                const m = row.matchRow;
+                if (m) {
+                    matched++;
+                    if (m.ourPriceUSD > 0) {
+                        const diffPct = ((prod.priceUSD - m.ourPriceUSD) / m.ourPriceUSD) * 100;
+                        if (diffPct < -5) underCount++;
+                        if (diffPct > 5) overCount++;
+                    }
+                }
+                if (row.selected) {
+                    selCount++;
+                    deltaSum += (Number(row.newOurUSD) - Number(prod.priceUSD));
+                }
+                const srcBadge = row.source === 'live'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[9px] font-bold">Canlı Edge</span>'
+                    : (row.source === 'pasted'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-mono text-[9px] font-bold">Tablo</span>'
+                        : (m ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-mono text-[9px] font-bold">GPL Ref</span>' : ''));
+
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850">
+                        <td class="p-3.5"><input type="checkbox" ${row.selected ? 'checked' : ''} onchange="itPriceMatrix[${idx}].selected=this.checked;renderItPriceMatrix();" class="w-4 h-4 accent-cyan-500 rounded"></td>
+                        <td class="p-3.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(row.sku)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono text-[9px] font-bold">${escapeAttr(prod.category)}</span>
+                                ${srcBadge}
+                                <a href="${escapeAttr(row.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-cyan-400" title="itprice.com sayfasını aç">↗</a>
+                            </div>
+                            <div class="text-[11px] text-slate-500 truncate max-w-[230px]">${escapeAttr(row.title)}</div>
+                        </td>
+                        <td class="p-3.5 font-mono">
+                            <div class="text-[11px] text-slate-400">List: ${prod.listPriceUSD ? '$' + Number(prod.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) : '—'}</div>
+                            <div class="font-bold text-slate-900 dark:text-white">Our: $${Number(prod.priceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</div>
+                        </td>
+                        <td class="p-3.5 font-mono">
+                            ${m ? `
+                                <div class="text-[11px] text-slate-500">GPL: <strong>$${m.listPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</strong></div>
+                                <div class="font-bold text-emerald-600 dark:text-emerald-400">${m.ourPriceUSD ? `Our: $${m.ourPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} (-%${m.discountPct || 0})` : 'Get Discount (Sadece GPL)'}</div>
+                            ` : '<span class="text-slate-400">itprice Eşleşmesi Yok</span>'}
+                        </td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold ${row.diagCls}">${escapeAttr(row.diagnosis)}</span></td>
+                        <td class="p-3.5"><input type="number" step="0.01" aria-label="${escapeAttr(row.sku)} yeni List Price" value="${row.newListUSD}" onchange="itPriceMatrix[${idx}].newListUSD=parseFloat(this.value)||0" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold"></td>
+                        <td class="p-3.5"><input type="number" step="0.01" aria-label="${escapeAttr(row.sku)} yeni Our Price" value="${row.newOurUSD}" onchange="itPriceMatrix[${idx}].newOurUSD=parseFloat(this.value)||0" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/50 font-mono font-black text-cyan-600 dark:text-cyan-400"></td>
+                        <td class="p-3.5 text-right">
+                            <button type="button" onclick="applySingleItPriceRow(${idx})" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-300 hover:text-slate-950 font-bold text-xs transition-colors">Uygula</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            document.getElementById('itp-kpi-matched').textContent = `${matched} / ${itPriceMatrix.length}`;
+            document.getElementById('itp-kpi-under').textContent = `${underCount} SKU`;
+            document.getElementById('itp-kpi-over').textContent = `${overCount} SKU`;
+            document.getElementById('itp-kpi-delta').textContent = (deltaSum >= 0 ? '+$' : '-$') + Math.abs(deltaSum).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('itp-selected-count').textContent = selCount;
+        }
+
+        function toggleItPriceSelectAll(checked) {
+            itPriceMatrix.forEach(r => { r.selected = checked; });
+            renderItPriceMatrix();
+        }
+
+        function saveItPriceUndoSnapshot() {
+            itPriceLastSnapshot = db.inventory.map(p => ({ id: p.id, priceUSD: p.priceUSD, listPriceUSD: p.listPriceUSD || 0 }));
+            document.getElementById('itp-undo-btn')?.classList.remove('hidden');
+        }
+
+        function undoLastItPriceSync() {
+            if (!itPriceLastSnapshot) return;
+            itPriceLastSnapshot.forEach(snap => {
+                const p = db.inventory.find(x => x.id === snap.id);
+                if (p) { p.priceUSD = snap.priceUSD; p.listPriceUSD = snap.listPriceUSD; }
+            });
+            itPriceLastSnapshot = null;
+            document.getElementById('itp-undo-btn')?.classList.add('hidden');
+            saveState();
+            renderItPriceMatrix();
+            showToast('Son toplu fiyat güncellemesi geri alındı.');
+        }
+
+        function applySingleItPriceRow(idx) {
+            const row = itPriceMatrix[idx];
+            if (!row) return;
+            const prod = db.inventory.find(p => p.id === row.productId);
+            if (!prod) return;
+            saveItPriceUndoSnapshot();
+            if (row.newListUSD > 0) prod.listPriceUSD = row.newListUSD;
+            if (row.newOurUSD > 0) prod.priceUSD = row.newOurUSD;
+            saveState();
+            renderItPriceMatrix();
+            showToast(`${prod.sku} List Price ve Our Price güncellendi.`);
+        }
+
+        function applyBulkItPriceUpdates(mode) {
+            const selectedRows = itPriceMatrix.filter(r => r.selected);
+            if (!selectedRows.length) { showToast('Lütfen en az bir SKU seçin.'); return; }
+            saveItPriceUndoSnapshot();
+            let count = 0;
+            selectedRows.forEach(row => {
+                const prod = db.inventory.find(p => p.id === row.productId);
+                if (!prod) return;
+                if ((mode === 'both' || mode === 'list_only') && row.newListUSD > 0) prod.listPriceUSD = row.newListUSD;
+                if ((mode === 'both' || mode === 'our_only') && row.newOurUSD > 0) prod.priceUSD = row.newOurUSD;
+                count++;
+            });
+            saveState();
+            renderItPriceMatrix();
+            showToast(`${count} ürünün fiyatları vitrine canlı olarak uygulandı.`);
+        }
+
+        function openItPriceAgentForSelection() {
+            switchAdminTab('itprice');
+            runItPriceCatalogScan(selectedProductIds.size > 0);
+        }
+
+        async function searchItPriceFreeQuery() {
+            const q = document.getElementById('itp-free-query')?.value.trim();
+            const brand = document.getElementById('itp-free-brand')?.value || 'AUTO';
+            const box = document.getElementById('itp-free-results');
+            if (!q || !box) return;
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="text-xs font-mono text-cyan-500 py-2">itprice.com üzerinde "${escapeAttr(q)}" aranıyor...</div>`;
+
+            const resMap = await queryItPriceBatch([{ sku: q, brand }]);
+            const res = resMap[q];
+            if (!res || !res.rows || !res.rows.length) {
+                box.innerHTML = `<div class="text-xs text-slate-400 py-2">Sonuç bulunamadı. itprice.com tablosundan satır kopyalayıp "itprice Tablo Yapıştır" alanını kullanabilirsiniz.</div>`;
+                return;
+            }
+            window._lastFreeItPriceRows = res.rows;
+            box.innerHTML = res.rows.slice(0, 10).map((r, i) => {
+                const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
+                return `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(r.sku)}</span>
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-mono text-[10px] font-bold">AI Tür: ${escapeAttr(autoCat)}</span>
+                            ${r.isReman ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-[10px] font-bold">REMAN (-RF)</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[10px] font-bold">ORİJİNAL</span>'}
+                        </div>
+                        <div class="text-slate-500 truncate max-w-md mt-0.5">${escapeAttr(r.description)}</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right font-mono">
+                            <div class="text-[11px] text-slate-400">List: $${r.listPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</div>
+                            <div class="font-black text-slate-900 dark:text-white">${r.ourPriceUSD ? `Our: $${r.ourPriceUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}` : 'Sadece GPL'}</div>
+                        </div>
+                        <button type="button" onclick="importFreeItPriceRowToCatalog(${i})" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">Kataloğa Aktar / Güncelle</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function importFreeItPriceRowToCatalog(idx) {
+            const r = (window._lastFreeItPriceRows || [])[idx];
+            if (!r) return;
+            const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
+            const ourUSD = r.ourPriceUSD && r.ourPriceUSD > 0 ? r.ourPriceUSD : Math.round(r.listPriceUSD * (1 - gplDiscPct / 100));
+            const brandSel = document.getElementById('itp-free-brand')?.value;
+            const brand = brandSel && brandSel !== 'AUTO' ? brandSel : (/^(CE|S57|AE|AIRENGINE)/i.test(r.sku) ? 'Huawei' : 'Cisco');
+            const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
+
+            const existing = db.inventory.find(p => p.sku.toUpperCase() === r.sku.toUpperCase());
+            if (existing) {
+                existing.listPriceUSD = r.listPriceUSD;
+                existing.priceUSD = ourUSD;
+                existing.category = autoCat;
+                existing.icon = getCategoryIcon(autoCat);
+                if (r.description) existing.spec = r.description;
+                saveState();
+                showToast(`${existing.sku} fiyatları ve "${autoCat}" türü güncellendi.`);
+            } else {
+                db.inventory.unshift({
+                    id: Date.now(),
+                    sku: r.sku.toUpperCase(),
+                    brand,
+                    category: autoCat,
+                    title: r.description || r.sku,
+                    spec: r.description || 'Kurumsal Donanım',
+                    listPriceUSD: r.listPriceUSD,
+                    priceUSD: ourUSD,
+                    stock: 5,
+                    active: true,
+                    imageUrl: '',
+                    icon: getCategoryIcon(autoCat),
+                    tags: [autoCat, brand, 'GPL Sync']
+                });
+                saveState();
+                showToast(`${r.sku} otomatik olarak "${autoCat}" kategorisine eklendi.`);
+            }
+        }
+
+        function toggleItPricePasteBox() {
+            document.getElementById('itp-paste-box')?.classList.toggle('hidden');
+        }
+
+        function parsePastedItPriceData(addNewToCatalog = false) {
+            const raw = document.getElementById('itp-paste-textarea')?.value.trim();
+            if (!raw) { showToast('Lütfen itprice tablosundan satır yapıştırın.'); return; }
+            const priceRe = /(?:US\$|\$)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/gi;
+            const offRe = /\((\d{1,2})%\s*OFF\)/i;
+            const parsedRows = [];
+
+            raw.split(/\r?\n/).forEach(line => {
+                const t = line.trim();
+                if (!t) return;
+                const cells = t.startsWith('|') ? t.replace(/^\||\|$/g, '').split('|').map(c => c.trim()) : t.split(/\t|\s{2,}/).map(c => c.trim());
+                if (cells.length < 2) return;
+                const firstPriceIdx = cells.findIndex(c => /\$/.test(c));
+                if (firstPriceIdx < 1) return;
+                const prices = [];
+                cells.slice(firstPriceIdx).forEach(c => {
+                    for (const m of c.matchAll(priceRe)) prices.push(parseFloat(m[1].replace(/,/g, '')));
+                });
+                if (!prices.length) return;
+                let pre = cells.slice(0, firstPriceIdx);
+                if (/^#?\d+\.?$/.test(pre[0])) pre = pre.slice(1);
+                if (!pre.length) return;
+                const sku = (pre.length >= 3 ? pre[1] : pre[0]).trim();
+                const description = (pre.length >= 3 ? pre[2] : (pre[1] || '')).trim();
+                const offM = t.match(offRe);
+                parsedRows.push({
+                    sku,
+                    description,
+                    listPriceUSD: prices[0],
+                    ourPriceUSD: prices.length > 1 ? prices[1] : null,
+                    discountPct: offM ? parseInt(offM[1], 10) : null,
+                    isReman: /(-RF\b|REMANUFACTURED)/i.test(`${sku} ${description}`),
+                    isSpare: sku.endsWith('='),
+                    isLicenseOrSupport: false,
+                    sourceUrl: 'https://itprice.com/'
+                });
+            });
+
+            if (!parsedRows.length) { showToast('Geçerli fiyat satırı ayrıştırılamadı.'); return; }
+
+            let addedNew = 0;
+            if (addNewToCatalog) {
+                const gplDiscPct = parseFloat(document.getElementById('itp-gpl-disc')?.value) || 65;
+                parsedRows.forEach(r => {
+                    if (r.isReman) return;
+                    const exists = db.inventory.some(p => p.sku.toUpperCase() === r.sku.toUpperCase());
+                    if (!exists) {
+                        const brand = /^(CE|S57|AE|AIRENGINE)/i.test(r.sku) ? 'Huawei' : 'Cisco';
+                        const autoCat = classifyProductByPrompt({ sku: r.sku, brand, title: r.description, spec: r.description }, db.settings.categoryPrompt);
+                        const ourUSD = r.ourPriceUSD && r.ourPriceUSD > 0 ? r.ourPriceUSD : Math.round(r.listPriceUSD * (1 - gplDiscPct / 100));
+                        db.inventory.unshift({
+                            id: Date.now() + Math.floor(Math.random() * 10000),
+                            sku: r.sku.toUpperCase(),
+                            brand,
+                            category: autoCat,
+                            title: r.description || r.sku,
+                            spec: r.description || 'Kurumsal Donanım',
+                            listPriceUSD: r.listPriceUSD,
+                            priceUSD: ourUSD,
+                            stock: 5,
+                                    active: true,
+                            imageUrl: '',
+                            icon: getCategoryIcon(autoCat),
+                            tags: [autoCat, brand]
+                        });
+                        addedNew++;
+                    }
+                });
+                if (addedNew > 0) saveState();
+            }
+
+            const excludeRf = document.getElementById('itp-exclude-rf')?.checked ?? true;
+            itPriceMatrix = db.inventory.map(p => {
+                const bestRow = chooseBestItPriceRow(p.sku, parsedRows, excludeRf);
+                const prop = computeProposedPrices(p, bestRow);
+                return {
+                    productId: p.id, sku: p.sku, category: p.category, brand: p.brand, title: p.title,
+                    selected: Boolean(bestRow), source: bestRow ? 'pasted' : 'none',
+                    sourceUrl: 'https://itprice.com/', matchRow: bestRow,
+                    newListUSD: prop.newListUSD, newOurUSD: prop.newOurUSD,
+                    diagnosis: prop.diagnosis, diagCls: prop.diagCls
+                };
+            });
+            toggleItPricePasteBox();
+            renderItPriceMatrix();
+            showToast(`${parsedRows.length} itprice satırı analiz edildi${addedNew ? `, +${addedNew} yeni SKU otomatik kategorize edildi` : ''}.`);
+        }
+
+        function renderAdminAll() {
+            if (!isAdminHost() || !isAdminAuthenticated || !document.getElementById('admin-app')) return;
+            renderAdminOverview(); renderAdminCatalogTable(); renderAdminOrders(); renderAdminAiLab(); renderAdminSettings();
+            if (activeAdminTab === 'itprice' && !itPriceMatrix.length) {
+                runItPriceCatalogScan(false);
+            }
+        }
+        function refreshAllUI() {
+            renderStoreHeaderAndDealerBanner(); renderStoreCategories(); renderStoreCatalog(); updateConfigurator(); renderWizard(); updateCartUI(); updateCompareBar(); syncDynamicCatalogSchema(); renderAdminAll(); safeCreateIcons();
+        }
+
+        function handleInitialSeoUrlParams() {
+            if (isAdminHost()) return;
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const skuParam = params.get('sku');
+                const qParam = params.get('q');
+                const catParam = params.get('cat');
+
+                if (catParam && CATEGORIES.includes(catParam) && catParam !== 'Tümü') {
+                    storeCategory = catParam;
+                    renderStoreCategories();
+                    renderStoreCatalog();
+                    setTimeout(() => document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }), 120);
+                }
+                if (window.location.hash === '#ai-configurator') {
+                    toggleSideConfigurator(true);
+                }
+                if (qParam) {
+                    storeSearchQuery = qParam;
+                    const d = document.getElementById('desktop-search'), m = document.getElementById('mobile-search');
+                    if (d) d.value = qParam;
+                    if (m) m.value = qParam;
+                    document.getElementById('clear-search-btn')?.classList.remove('hidden');
+                    renderStoreCatalog();
+                    document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
+                }
+                try {
+                    const extCart = JSON.parse(localStorage.getItem('ecorp_shared_cart_v1') || '[]');
+                    if (Array.isArray(extCart) && extCart.length > 0 && cart.length === 0) {
+                        extCart.forEach(ec => {
+                            const prod = db.inventory.find(p => p.sku === ec.sku || p.id === ec.id);
+                            const q = Math.max(1, Number(ec.qty) || 1);
+                            if (prod) addToCart(prod.id, q, true);
+                            else if (ec.sku) cart.push({ id: ec.id || ('sim-' + ec.sku), sku: ec.sku, title: ec.title || ec.sku, listUSD: Number(ec.listUSD) || 0, qty: q });
+                        });
+                        updateCartUI();
+                    }
+                } catch (e) {}
+                if (params.get('openCart') === '1') {
+                    setTimeout(() => toggleCart(true), 150);
+                }
+                if (skuParam) {
+                    const targetProd = db.inventory.find(p => p.active && p.sku.toLowerCase() === skuParam.trim().toLowerCase());
+                    if (targetProd) openStoreProductModal(targetProd.id);
+                }
+            } catch (e) {}
+        }
+
+        function initHostSecurityRouting() {
+            const curHost = (window.location.hostname || '').toLowerCase();
+            if (LEGACY_TEST_PANEL_HOSTS.includes(curHost) && isPanelRoutePath()) {
+                window.location.replace('https://e-corptech.com/panel' + (window.location.search || ''));
+                return;
+            }
+            if (!isAdminHost()) {
+                document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.remove();
+                });
+                if (isPanelRoutePath()) {
+                    window.location.replace('/');
+                }
+                return;
+            }
+            document.documentElement.classList.add('is-panel-route');
+
+            if (window.location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+                window.location.replace('https://' + window.location.host + window.location.pathname + window.location.search);
+                return;
+            }
+            document.title = 'e-corptech | Yönetim Komuta Merkezi';
+            const robotsMeta = document.querySelector('meta[name="robots"]');
+            if (robotsMeta) robotsMeta.setAttribute('content', 'noindex, nofollow, noarchive, nosnippet');
+            const gbotMeta = document.querySelector('meta[name="googlebot"]');
+            if (gbotMeta) gbotMeta.setAttribute('content', 'noindex, nofollow, noarchive, nosnippet');
+
+            ['mousedown', 'keydown', 'touchstart'].forEach(evt => {
+                window.addEventListener(evt, touchAdminSession, { passive: true });
+            });
+            setInterval(() => {
+                if (isAdminAuthenticated && !isAdminSessionValid()) {
+                    logoutAdmin('30 dakika hareketsizlik nedeniyle oturum otomatik sonlandırıldı.');
+                }
+            }, 30000);
+
+            if (isAdminSessionValid()) {
+                isAdminAuthenticated = true;
+                switchAppMode('admin');
+            } else {
+                document.getElementById('storefront-app')?.classList.add('hidden');
+                const gw = document.getElementById('admin-gateway');
+                if (gw) { gw.classList.remove('hidden'); gw.classList.add('flex'); }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                const target = (isAdminHost() && appMode === 'admin') ? document.getElementById('global-admin-search') : document.getElementById('desktop-search');
+                if (target) target.focus();
+            }
+        });
+
+
+        function toggleWhatsappWidget(forceState) {
+            const pop = document.getElementById('ecorp-wa-popup');
+            if (!pop) return;
+            const willOpen = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+            pop.classList.toggle('hidden', !willOpen);
+            const telEl = document.getElementById('ecorp-wa-tel-link');
+            const mailEl = document.getElementById('ecorp-wa-mail-link');
+            const activeWa = normalizeWhatsappPhone(db?.settings?.salesWhatsapp || '905531767427');
+            const activeMail = (db?.settings?.salesEmail || 'Cinar.solutions@gmail.com').trim();
+            if (telEl) {
+                telEl.href = 'tel:+' + activeWa;
+                telEl.innerHTML = `<i data-lucide="phone" class="w-3 h-3"></i> +${activeWa}`;
+            }
+            if (mailEl) {
+                mailEl.href = 'mailto:' + activeMail;
+                mailEl.textContent = activeMail;
+            }
+            safeCreateIcons();
+        }
+
+        function setWhatsappQuickTopic(msg) {
+            const box = document.getElementById('ecorp-wa-message');
+            if (box) {
+                box.value = msg;
+                box.focus();
+            }
+        }
+
+        function launchWhatsappWidgetChat() {
+            const msg = (document.getElementById('ecorp-wa-message')?.value || '').trim() || 'Merhaba, e-corptech B2B portalı üzerinden bilgi almak istiyorum.';
+            const url = buildWhatsappUrl(msg);
+            window.open(url, '_blank', 'noopener');
+            toggleWhatsappWidget(false);
+        }
+
+        // =====================================================================
+        // PANEL YÖNETİCİ & B2B BAYİ KİMLİK, ŞİFRE VE BİLGİ YÖNETİMİ MODÜLÜ
+        // =====================================================================
+        const DEALER_HASH_SALT = 'ecorptech-b2b-dealer-salt-2026-v1';
+
+        async function hashDealerPassword(plain) {
+            const raw = DEALER_HASH_SALT + '::' + String(plain || '');
+            if (window.crypto && window.crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h1 = 0xdeadbeef ^ raw.length, h2 = 0x41c6ce57 ^ raw.length;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        }
+
+        async function verifyDealerPassword(dealer, plainInput) {
+            if (!dealer) return false;
+            if (dealer.passHash) {
+                const candidate = await hashDealerPassword(plainInput);
+                return timingSafeEqualHex(candidate, dealer.passHash);
+            }
+            return dealer.pass === plainInput;
+        }
+
+        function ensureAccountSchemaDefaults() {
+            if (!db.settings.adminAccount) {
+                db.settings.adminAccount = {
+                    displayName: 'Sistem Yöneticisi',
+                    roleTitle: 'Tam Yetkili Komuta',
+                    companyLegal: 'E-CORPTECH TEKNOLOJİ VE BİLİŞİM A.Ş.',
+                    companyTax: 'Maslak V.D. 3240918273',
+                    companyAddress: 'Maslak Teknoloji Kampüsü, Sarıyer / İstanbul',
+                    userDigest: ADMIN_USER_DIGEST,
+                    passDigest: ADMIN_PASS_DIGEST
+                };
+            }
+            if (db.settings.showDemoQuickLogin === undefined) {
+                db.settings.showDemoQuickLogin = true;
+            }
+            if (Array.isArray(db.dealers)) {
+                db.dealers.forEach(d => {
+                    if (d.active === undefined) d.active = true;
+                    if (d.email === undefined) d.email = '';
+                    if (d.phone === undefined) d.phone = '';
+                    if (d.address === undefined) d.address = '';
+                });
+            }
+        }
+
+        function syncDemoQuickLoginBox() {
+            ensureAccountSchemaDefaults();
+            const qBox = document.getElementById('dealer-demo-quickbox');
+            if (qBox) qBox.classList.toggle('hidden', db.settings.showDemoQuickLogin === false);
+        }
+
+        function toggleDemoQuickLoginSetting(checked) {
+            ensureAccountSchemaDefaults();
+            db.settings.showDemoQuickLogin = Boolean(checked);
+            saveState();
+            syncDemoQuickLoginBox();
+            showToast(checked ? 'Demo hızlı giriş kutusu aktif edildi.' : 'Demo hızlı giriş kutusu gizlendi.');
+        }
+
+        const _origOpenAuthModal = openAuthModal;
+        openAuthModal = function () {
+            syncDemoQuickLoginBox();
+            _origOpenAuthModal();
+        };
+
+        quickLoginDealer = function (keyOrId) {
+            ensureAccountSchemaDefaults();
+            const d = db.dealers.find(x => x.id === keyOrId || x.username === keyOrId);
+            if (!d) {
+                showToast('Demo bayi hesabı bulunamadı.');
+                return;
+            }
+            if (d.active === false) {
+                showToast('Bu bayi hesabı yönetici tarafından pasife alınmıştır.');
+                return;
+            }
+            activeDealerId = d.id;
+            sessionStorage.setItem('ecorp_dealer_id', d.id);
+            syncCartCompanyWithDealer();
+            closeAuthModal();
+            refreshAllUI();
+            const tier = getTierInfo(d.tier);
+            showToast(`${d.company} (${tier.label} · %${tier.pct}) olarak giriş yapıldı.`);
+        };
+
+        submitDealerLogin = async function (e) {
+            e.preventDefault();
+            ensureAccountSchemaDefaults();
+            const u = document.getElementById('dl-user').value.trim().toLowerCase();
+            const p = document.getElementById('dl-pass').value;
+            const errBox = document.getElementById('dl-error');
+            const found = db.dealers.find(d => d.username.toLowerCase() === u || (d.email && d.email.toLowerCase() === u));
+            if (!found || found.active === false) {
+                errBox.textContent = found && found.active === false
+                    ? 'Bu bayi hesabı pasif durumdadır. Lütfen kurumsal satış masamızla iletişime geçin.'
+                    : 'Bayi kullanıcı adı veya parola hatalı.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            const valid = await verifyDealerPassword(found, p);
+            if (!valid) {
+                errBox.textContent = 'Bayi kullanıcı adı veya parola hatalı.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (!found.passHash && found.pass) {
+                found.passHash = await hashDealerPassword(p);
+                delete found.pass;
+                saveState();
+            }
+            errBox.classList.add('hidden');
+            document.getElementById('dl-pass').value = '';
+            activeDealerId = found.id;
+            sessionStorage.setItem('ecorp_dealer_id', found.id);
+            syncCartCompanyWithDealer();
+            closeAuthModal();
+            refreshAllUI();
+            showToast(`${found.company} oturumu güvenli şekilde açıldı.`);
+        };
+
+        submitDealerRegister = async function (e) {
+            e.preventDefault();
+            ensureAccountSchemaDefaults();
+            const desiredUser = document.getElementById('dr-user').value.trim().toLowerCase();
+            if (desiredUser.length < 3) {
+                showToast('Kullanıcı adı en az 3 karakter olmalıdır.');
+                return;
+            }
+            if (db.dealers.some(d => d.username.toLowerCase() === desiredUser)) {
+                showToast('Bu kullanıcı adı zaten kayıtlı. Lütfen farklı bir kullanıcı adı seçin.');
+                return;
+            }
+            const rawPass = document.getElementById('dr-pass').value;
+            if (rawPass.length < 6) {
+                showToast('Parola en az 6 karakter olmalıdır.');
+                return;
+            }
+            const passHash = await hashDealerPassword(rawPass);
+            const newDealer = {
+                id: 'd' + Date.now(),
+                username: desiredUser,
+                passHash,
+                company: document.getElementById('dr-company').value.trim(),
+                vkn: document.getElementById('dr-vkn').value.trim(),
+                contact: document.getElementById('dr-contact').value.trim(),
+                email: (document.getElementById('dr-email')?.value || '').trim(),
+                phone: (document.getElementById('dr-phone')?.value || '').trim(),
+                address: '',
+                tier: 'standard',
+                active: true
+            };
+            db.dealers.unshift(newDealer);
+            db.notifications.unshift({
+                id: Date.now(),
+                icon: 'building-2',
+                color: 'text-emerald-400',
+                title: `Yeni B2B Bayi Başvurusu: ${newDealer.company}`,
+                desc: `${newDealer.vkn} · Yetkili: ${newDealer.contact}`,
+                time: 'Az önce',
+                tab: 'settings'
+            });
+            activeDealerId = newDealer.id;
+            sessionStorage.setItem('ecorp_dealer_id', newDealer.id);
+            saveState();
+            syncCartCompanyWithDealer();
+            closeAuthModal();
+            showToast(`${newDealer.company} bayi kaydı oluşturuldu.`);
+            notifyDealerRegistrationChannels(newDealer, false);
+        };
+
+        // --- BAYİ SELF-SERVİS HESAP, CARİ BİLGİ & ŞİFRE GÜNCELLEME ---
+        function openDealerProfileModal() {
+            ensureAccountSchemaDefaults();
+            const d = getActiveDealer();
+            if (!d) { openAuthModal('dealer'); return; }
+            const tier = getTierInfo(d.tier);
+            document.getElementById('dp-tier-label').textContent = `${tier.label} · %${tier.pct} Net Partner İskontosu`;
+            document.getElementById('dp-company').value = d.company || '';
+            document.getElementById('dp-vkn').value = d.vkn || '';
+            document.getElementById('dp-contact').value = d.contact || '';
+            document.getElementById('dp-email').value = d.email || '';
+            document.getElementById('dp-phone').value = d.phone || '';
+            document.getElementById('dp-address').value = d.address || '';
+            document.getElementById('dp-username').value = d.username || '';
+            document.getElementById('dp-cur-pass').value = '';
+            document.getElementById('dp-new-pass').value = '';
+            document.getElementById('dp-new-pass2').value = '';
+            const fb = document.getElementById('dp-feedback');
+            if (fb) fb.classList.add('hidden');
+            const m = document.getElementById('dealer-profile-modal');
+            if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeDealerProfileModal() {
+            const m = document.getElementById('dealer-profile-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        async function submitDealerSelfProfileUpdate(e) {
+            e.preventDefault();
+            ensureAccountSchemaDefaults();
+            const d = getActiveDealer();
+            if (!d) return;
+            const fb = document.getElementById('dp-feedback');
+            const showFb = (msg, ok) => {
+                if (!fb) return;
+                fb.textContent = msg;
+                fb.className = `p-3 rounded-xl font-semibold text-xs ${ok ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-500' : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'}`;
+                fb.classList.remove('hidden');
+            };
+
+            const newUsername = document.getElementById('dp-username').value.trim().toLowerCase();
+            const curPass = document.getElementById('dp-cur-pass').value;
+            const newPass = document.getElementById('dp-new-pass').value;
+            const newPass2 = document.getElementById('dp-new-pass2').value;
+
+            if (newUsername.length < 3) {
+                showFb('Kullanıcı adı en az 3 karakter olmalıdır.', false);
+                return;
+            }
+            if (db.dealers.some(x => x.id !== d.id && x.username.toLowerCase() === newUsername)) {
+                showFb('Bu kullanıcı adı başka bir kurumsal bayi tarafından kullanılıyor.', false);
+                return;
+            }
+
+            const usernameChanged = newUsername !== d.username.toLowerCase();
+            if (usernameChanged || newPass) {
+                if (!curPass) {
+                    showFb('Kullanıcı adı veya parola değişikliği için mevcut şifrenizi girmelisiniz.', false);
+                    return;
+                }
+                const passOk = await verifyDealerPassword(d, curPass);
+                if (!passOk) {
+                    showFb('Mevcut şifreniz doğrulanamadı.', false);
+                    return;
+                }
+                if (newPass) {
+                    if (newPass.length < 6) {
+                        showFb('Yeni şifre en az 6 karakter olmalıdır.', false);
+                        return;
+                    }
+                    if (newPass !== newPass2) {
+                        showFb('Yeni şifre ile şifre tekrarı eşleşmiyor.', false);
+                        return;
+                    }
+                    d.passHash = await hashDealerPassword(newPass);
+                    delete d.pass;
+                }
+                d.username = newUsername;
+            }
+
+            d.company = document.getElementById('dp-company').value.trim();
+            d.vkn = document.getElementById('dp-vkn').value.trim();
+            d.contact = document.getElementById('dp-contact').value.trim();
+            d.email = document.getElementById('dp-email').value.trim();
+            d.phone = document.getElementById('dp-phone').value.trim();
+            d.address = document.getElementById('dp-address').value.trim();
+
+            saveState();
+            syncCartCompanyWithDealer();
+            showToast('Bayi hesap, cari ve giriş bilgileriniz güncellendi.');
+            closeDealerProfileModal();
+        }
+
+        // --- ADMİN PANELİ YÖNETİCİ PROFİLİ, KURUMSAL KİMLİK & PBKDF2 ŞİFRE DEĞİŞTİRME ---
+        function openAdminProfileSettingsSection() {
+            switchAdminTab('settings');
+            setTimeout(() => {
+                document.getElementById('adm-account-settings-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 80);
+        }
+
+        function toggleAdminCredsPassVisibility() {
+            ['adm-chg-cur-pass', 'adm-chg-new-pass', 'adm-chg-new-pass2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.type = el.type === 'password' ? 'text' : 'password';
+            });
+        }
+
+        function syncAdminAccountUI() {
+            ensureAccountSchemaDefaults();
+            const adm = db.settings.adminAccount;
+            const setValIfIdle = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && document.activeElement !== el) el.value = val || '';
+            };
+            setValIfIdle('set-adm-display', adm.displayName);
+            setValIfIdle('set-adm-role', adm.roleTitle);
+            setValIfIdle('set-comp-legal', adm.companyLegal);
+            setValIfIdle('set-comp-tax', adm.companyTax);
+            setValIfIdle('set-comp-addr', adm.companyAddress);
+
+            const demoChk = document.getElementById('set-show-demo-quicklogin');
+            if (demoChk) demoChk.checked = db.settings.showDemoQuickLogin !== false;
+
+            const sbUser = document.getElementById('adm-sidebar-user-label');
+            const sbRole = document.getElementById('adm-sidebar-role-label');
+            const sbAvatar = document.getElementById('adm-sidebar-avatar');
+            if (sbUser) sbUser.textContent = adm.displayName || 'Sistem Yöneticisi';
+            if (sbRole) sbRole.textContent = adm.roleTitle || 'Tam Yetkili Komuta';
+            if (sbAvatar) {
+                const parts = String(adm.displayName || 'AD').trim().split(/\s+/);
+                sbAvatar.textContent = (parts[0]?.[0] || 'A').toUpperCase() + (parts[1]?.[0] || (parts[0]?.[1] || 'D')).toUpperCase();
+            }
+        }
+
+        function saveAdminProfileInfo() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            ensureAccountSchemaDefaults();
+            const adm = db.settings.adminAccount;
+            adm.displayName = document.getElementById('set-adm-display')?.value.trim() || adm.displayName;
+            adm.roleTitle = document.getElementById('set-adm-role')?.value.trim() || adm.roleTitle;
+            adm.companyLegal = document.getElementById('set-comp-legal')?.value.trim() || adm.companyLegal;
+            adm.companyTax = document.getElementById('set-comp-tax')?.value.trim() || adm.companyTax;
+            adm.companyAddress = document.getElementById('set-comp-addr')?.value.trim() || adm.companyAddress;
+            saveState();
+            syncAdminAccountUI();
+            showToast('Panel yönetici profili ve proforma resmi firma bilgileri kaydedildi.');
+        }
+
+        async function changeAdminCredentials(e) {
+            e.preventDefault();
+            if (!isAdminSessionValid()) { logoutAdmin('Güvenlik oturumu sona erdi.'); return; }
+            ensureAccountSchemaDefaults();
+
+            const fb = document.getElementById('adm-chg-feedback');
+            const showFb = (msg, ok) => {
+                if (!fb) return;
+                fb.textContent = msg;
+                fb.className = `p-2.5 rounded-xl font-semibold text-xs ${ok ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-500' : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'}`;
+                fb.classList.remove('hidden');
+            };
+
+            const curPass = document.getElementById('adm-chg-cur-pass').value;
+            const newUser = document.getElementById('adm-chg-new-user').value.trim();
+            const newPass = document.getElementById('adm-chg-new-pass').value;
+            const newPass2 = document.getElementById('adm-chg-new-pass2').value;
+
+            if (!newUser && !newPass) {
+                showFb('Güncellemek için yeni bir yönetici kullanıcı adı veya yeni bir parola girin.', false);
+                return;
+            }
+            if (newUser && newUser.length < 3) {
+                showFb('Yeni yönetici kullanıcı adı en az 3 karakter olmalıdır.', false);
+                return;
+            }
+            if (newPass) {
+                if (newPass.length < 8) {
+                    showFb('Yeni yönetici parolası en az 8 karakter olmalıdır.', false);
+                    return;
+                }
+                if (newPass !== newPass2) {
+                    showFb('Yeni yönetici parolası ile parola tekrarı eşleşmiyor.', false);
+                    return;
+                }
+            }
+
+            const curPassHash = await derivePbkdf2Hex(curPass);
+            const activePassDigest = db.settings.adminAccount.passDigest || ADMIN_PASS_DIGEST;
+            if (!timingSafeEqualHex(curPassHash, activePassDigest)) {
+                showFb('Mevcut yönetici parolası hatalı! Lütfen mevcut parolanızı kontrol edin.', false);
+                return;
+            }
+
+            if (newUser) {
+                db.settings.adminAccount.userDigest = await derivePbkdf2Hex(newUser);
+            }
+            if (newPass) {
+                db.settings.adminAccount.passDigest = await derivePbkdf2Hex(newPass);
+            }
+            db.settings.adminAccount.updatedAt = new Date().toISOString();
+            saveState();
+
+            document.getElementById('adm-chg-cur-pass').value = '';
+            document.getElementById('adm-chg-new-user').value = '';
+            document.getElementById('adm-chg-new-pass').value = '';
+            document.getElementById('adm-chg-new-pass2').value = '';
+            showFb('Yönetici giriş bilgileriniz PBKDF2-SHA256 ile güvenli şekilde güncellendi.', true);
+            showToast('Panel yönetici kullanıcı adı / şifresi güncellendi.');
+        }
+
+        // --- ADMİN PANELİ BAYİ EKLE / DÜZENLE / ŞİFRE SIFIRLA ---
+        const _origRenderAdminSettings = renderAdminSettings;
+        renderAdminSettings = function () {
+            ensureAccountSchemaDefaults();
+            _origRenderAdminSettings();
+            syncAdminAccountUI();
+            syncDemoQuickLoginBox();
+            const listEl = document.getElementById('adm-dealers-list');
+            if (listEl) {
+                listEl.innerHTML = db.dealers.map(d => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border ${d.active === false ? 'border-rose-500/40 opacity-75' : 'border-slate-200 dark:border-cyber-800'} flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold truncate text-slate-900 dark:text-white">${escapeAttr(d.company)}</span>
+                                ${d.active === false ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono text-[9px] font-bold">PASİF</span>' : ''}
+                            </div>
+                            <div class="font-mono text-[10px] text-slate-500 truncate mt-0.5">
+                                Kullanıcı: <strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(d.username)}</strong> · ${escapeAttr(d.vkn)} · Yetkili: ${escapeAttr(d.contact || '—')}
+                            </div>
+                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openAdminDealerEditModal('${escapeAttr(d.id)}')" title="Bayi Bilgilerini, Kullanıcı Adını & Şifresini Düzenle" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 font-bold transition-colors flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
+                            </button>
+                            <button type="button" onclick="notifyDealerRegistrationChannelsById('${escapeAttr(d.id)}')" title="WhatsApp / E-posta İlet" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-slate-950 transition-colors">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <select onchange="changeDealerTier('${escapeAttr(d.id)}', this.value)" aria-label="Bayi Kademesi" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-bold text-xs">
+                                <option value="standard" ${d.tier === 'standard' ? 'selected' : ''}>Standart</option>
+                                <option value="gold" ${d.tier === 'gold' ? 'selected' : ''}>Gold</option>
+                                <option value="integrator" ${d.tier === 'integrator' ? 'selected' : ''}>Entegratör</option>
+                            </select>
+                        </div>
+                    </div>
+                `).join('');
+                safeCreateIcons();
+            }
+        };
+
+        function openAdminDealerEditModal(dealerId) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            ensureAccountSchemaDefaults();
+            const isEdit = Boolean(dealerId);
+            const d = isEdit ? db.dealers.find(x => x.id === dealerId) : null;
+            document.getElementById('adm-dl-modal-title').textContent = isEdit ? `Bayi Düzenle: ${d?.company || ''}` : 'Yeni Kurumsal B2B Bayi Ekle';
+            document.getElementById('adm-dl-id').value = d ? d.id : '';
+            document.getElementById('adm-dl-company').value = d ? d.company : '';
+            document.getElementById('adm-dl-vkn').value = d ? d.vkn : '';
+            document.getElementById('adm-dl-contact').value = d ? d.contact : '';
+            document.getElementById('adm-dl-email').value = d ? (d.email || '') : '';
+            document.getElementById('adm-dl-phone').value = d ? (d.phone || '') : '';
+            document.getElementById('adm-dl-address').value = d ? (d.address || '') : '';
+            document.getElementById('adm-dl-tier').value = d ? d.tier : 'standard';
+            document.getElementById('adm-dl-active').value = d && d.active === false ? 'false' : 'true';
+            document.getElementById('adm-dl-user').value = d ? d.username : '';
+            const passInput = document.getElementById('adm-dl-pass');
+            passInput.value = '';
+            passInput.required = !isEdit;
+            passInput.placeholder = isEdit ? 'Değiştirmemek için boş bırakın' : 'İlk giriş parolası (en az 6 karakter)';
+            document.getElementById('adm-dl-delete-btn').classList.toggle('hidden', !isEdit);
+
+            const m = document.getElementById('admin-dealer-edit-modal');
+            if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeAdminDealerEditModal() {
+            const m = document.getElementById('admin-dealer-edit-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        async function saveAdminDealerForm(e) {
+            e.preventDefault();
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            ensureAccountSchemaDefaults();
+
+            const id = document.getElementById('adm-dl-id').value;
+            const username = document.getElementById('adm-dl-user').value.trim().toLowerCase();
+            const rawPass = document.getElementById('adm-dl-pass').value;
+
+            if (username.length < 3) {
+                showToast('Bayi kullanıcı adı en az 3 karakter olmalıdır.');
+                return;
+            }
+            if (db.dealers.some(x => x.id !== id && x.username.toLowerCase() === username)) {
+                showToast('Bu kullanıcı adı başka bir bayide tanımlı!');
+                return;
+            }
+
+            if (id) {
+                const d = db.dealers.find(x => x.id === id);
+                if (!d) return;
+                if (rawPass && rawPass.length < 6) {
+                    showToast('Yeni bayi parolası en az 6 karakter olmalıdır.');
+                    return;
+                }
+                d.company = document.getElementById('adm-dl-company').value.trim();
+                d.vkn = document.getElementById('adm-dl-vkn').value.trim();
+                d.contact = document.getElementById('adm-dl-contact').value.trim();
+                d.email = document.getElementById('adm-dl-email').value.trim();
+                d.phone = document.getElementById('adm-dl-phone').value.trim();
+                d.address = document.getElementById('adm-dl-address').value.trim();
+                d.tier = document.getElementById('adm-dl-tier').value;
+                d.active = document.getElementById('adm-dl-active').value === 'true';
+                d.username = username;
+                if (rawPass) {
+                    d.passHash = await hashDealerPassword(rawPass);
+                    delete d.pass;
+                }
+                if (!d.active && activeDealerId === d.id) {
+                    activeDealerId = null;
+                    sessionStorage.removeItem('ecorp_dealer_id');
+                }
+                showToast(`${d.company} bilgileri güncellendi.`);
+            } else {
+                if (!rawPass || rawPass.length < 6) {
+                    showToast('Yeni bayi için en az 6 karakterli bir parola girin.');
+                    return;
+                }
+                const passHash = await hashDealerPassword(rawPass);
+                db.dealers.unshift({
+                    id: 'd' + Date.now(),
+                    username,
+                    passHash,
+                    company: document.getElementById('adm-dl-company').value.trim(),
+                    vkn: document.getElementById('adm-dl-vkn').value.trim(),
+                    contact: document.getElementById('adm-dl-contact').value.trim(),
+                    email: document.getElementById('adm-dl-email').value.trim(),
+                    phone: document.getElementById('adm-dl-phone').value.trim(),
+                    address: document.getElementById('adm-dl-address').value.trim(),
+                    tier: document.getElementById('adm-dl-tier').value,
+                    active: document.getElementById('adm-dl-active').value === 'true'
+                });
+                showToast('Yeni B2B bayi hesabı oluşturuldu.');
+            }
+            saveState();
+            closeAdminDealerEditModal();
+        }
+
+        function deleteAdminDealer() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const id = document.getElementById('adm-dl-id').value;
+            if (!id) return;
+            const d = db.dealers.find(x => x.id === id);
+            if (!d) return;
+            if (!confirm(`${d.company} bayi kaydını silmek istediğinize emin misiniz?`)) return;
+            db.dealers = db.dealers.filter(x => x.id !== id);
+            if (activeDealerId === id) {
+                activeDealerId = null;
+                sessionStorage.removeItem('ecorp_dealer_id');
+            }
+            saveState();
+            closeAdminDealerEditModal();
+            showToast('Bayi kaydı silindi.');
+        }
+
+        // =====================================================================
+        // CLOUDFLARE D1 + PAGES FUNCTIONS CANLI BULUT SENKRONİZASYON MOTORU
+        // =====================================================================
+        const CLOUD_ADMIN_TOKEN_KEY = 'ecorp_cloud_adm_tok_v1';
+        const CLOUD_DEALER_TOKEN_KEY = 'ecorp_cloud_dlr_tok_v1';
+        const GUEST_ORDERS_SESSION_KEY = 'ecorp_guest_orders_v1';
+        const CLOUD_POLL_INTERVAL_MS = 15000;
+
+        let cloudD1 = { checked: false, d1Bound: false, syncing: false, version: 0, role: 'guest', lastSyncAt: 0 };
+        let _suppressCloudPush = false;
+        let _cloudPushTimer = null;
+        let _cloudPollTimer = null;
+
+        function getCloudAdminToken() { try { return sessionStorage.getItem(CLOUD_ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; } }
+        function setCloudAdminToken(tok) { try { if (tok) sessionStorage.setItem(CLOUD_ADMIN_TOKEN_KEY, tok); else sessionStorage.removeItem(CLOUD_ADMIN_TOKEN_KEY); } catch (e) {} }
+        function getCloudDealerToken() { try { return sessionStorage.getItem(CLOUD_DEALER_TOKEN_KEY) || ''; } catch (e) { return ''; } }
+        function setCloudDealerToken(tok) { try { if (tok) sessionStorage.setItem(CLOUD_DEALER_TOKEN_KEY, tok); else sessionStorage.removeItem(CLOUD_DEALER_TOKEN_KEY); } catch (e) {} }
+        function getGuestSessionOrders() { try { return JSON.parse(sessionStorage.getItem(GUEST_ORDERS_SESSION_KEY) || '[]'); } catch (e) { return []; } }
+        function rememberGuestSessionOrder(ord) {
+            if (!ord || !ord.id) return;
+            try {
+                const list = getGuestSessionOrders().filter(x => x.id !== ord.id);
+                list.unshift(ord);
+                sessionStorage.setItem(GUEST_ORDERS_SESSION_KEY, JSON.stringify(list.slice(0, 20)));
+            } catch (e) {}
+        }
+
+        async function cloudApiFetch(path, method = 'GET', bodyObj = null, timeoutMs = 8000) {
+            if (window.location.protocol === 'file:') return { ok: false, d1Bound: false, offlineFile: true };
+            const headers = { 'Accept': 'application/json' };
+            const admTok = getCloudAdminToken(), dlrTok = getCloudDealerToken();
+            if (admTok) headers['X-Admin-Token'] = admTok;
+            if (dlrTok) headers['X-Dealer-Token'] = dlrTok;
+            if (bodyObj !== null) headers['Content-Type'] = 'application/json';
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const res = await fetch(path, { method, headers, body: bodyObj !== null ? JSON.stringify(bodyObj) : undefined, signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!(res.headers.get('content-type') || '').includes('application/json')) return { ok: false, d1Bound: false, status: res.status, notJson: true };
+                const data = await res.json();
+                data._httpStatus = res.status;
+                return data;
+            } catch (err) {
+                clearTimeout(timer);
+                return { ok: false, networkError: true, message: String(err?.message || err) };
+            }
+        }
+
+        function updateCloudD1StatusUI() {
+            const pill = document.getElementById('adm-d1-sync-pill');
+            const dot = document.getElementById('adm-d1-sync-dot');
+            const lbl = document.getElementById('adm-d1-sync-label');
+            const setBadge = document.getElementById('settings-d1-badge');
+            const setDesc = document.getElementById('settings-d1-desc');
+
+            if (cloudD1.syncing) {
+                if (pill) pill.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 font-mono text-[11px] font-bold text-cyan-600 dark:text-cyan-300 transition-all';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+                if (lbl) lbl.textContent = 'D1 Kaydediliyor...';
+                if (setBadge) { setBadge.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 font-mono text-[10px] font-bold'; setBadge.textContent = 'D1 SENKRONİZE EDİLİYOR...'; }
+                return;
+            }
+            if (cloudD1.d1Bound) {
+                const timeTxt = cloudD1.lastSyncAt ? new Date(cloudD1.lastSyncAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'Canlı';
+                if (pill) pill.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-300 transition-all';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (lbl) lbl.textContent = 'D1 Canlı Bulut';
+                if (setBadge) { setBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 font-mono text-[10px] font-bold'; setBadge.textContent = `CLOUDFLARE D1 AKTİF · ${timeTxt}`; }
+                if (setDesc) setDesc.textContent = `Cloudflare D1 bulut veritabanı aktif (${db.inventory.length} SKU, ${db.dealers.length} Bayi, ${db.orders.length} Sipariş). Yaptığınız tüm değişiklikler tüm cihazlarda anında yayınlanır.`;
+            } else {
+                if (pill) pill.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300 transition-all';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (lbl) lbl.textContent = 'Yerel Mod (D1 Bağlayın)';
+                if (setBadge) { setBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-mono text-[10px] font-bold'; setBadge.textContent = 'YEREL MOD · D1 BAĞLANTISI BEKLENİYOR'; }
+                if (setDesc) setDesc.textContent = 'Cloudflare Pages -> Settings -> Bindings menüsünden DB adıyla D1 veritabanınızı bağladığınızda tüm cihazlarda gerçek zamanlı bulut senkronizasyonu otomatik devreye girer.';
+            }
+        }
+
+        function applyCloudStateToLocal(remoteState, version, role) {
+            if (!remoteState || !remoteState.inventory || !remoteState.settings) return;
+            _suppressCloudPush = true;
+            try {
+                const merged = {
+                    settings: { ...db.settings, ...remoteState.settings, schemaV9Ready: true },
+                    inventory: remoteState.inventory,
+                    dealers: Array.isArray(remoteState.dealers) ? remoteState.dealers : [],
+                    orders: Array.isArray(remoteState.orders) ? remoteState.orders : [],
+                    aiRequests: Array.isArray(remoteState.aiRequests) ? remoteState.aiRequests : [],
+                    notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : []
+                };
+                if (role === 'guest') {
+                    getGuestSessionOrders().forEach(go => { if (!merged.orders.some(x => x.id === go.id)) merged.orders.push(go); });
+                }
+                db = migrateDatabaseSchema(merged);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+                cloudD1.version = Number(version) || Date.now();
+                cloudD1.role = role || 'guest';
+                cloudD1.lastSyncAt = Date.now();
+                refreshAllUI();
+                updateCloudD1StatusUI();
+            } finally {
+                _suppressCloudPush = false;
+            }
+        }
+
+        async function pullCloudState(onlyIfChanged = false, manualToast = false) {
+            if (cloudD1.syncing || _cloudPushTimer) return false;
+            const expectedRole = (isAdminHost() && isAdminAuthenticated && getCloudAdminToken()) ? 'admin' : (activeDealerId && getCloudDealerToken() ? 'dealer' : 'guest');
+            const qs = onlyIfChanged && cloudD1.version > 0 ? `?since=${encodeURIComponent(cloudD1.version)}&role=${encodeURIComponent(expectedRole)}` : '';
+            const res = await cloudApiFetch(`/api/state${qs}`, 'GET');
+            cloudD1.checked = true;
+
+            if (!res || res.networkError || res.notJson || res.offlineFile) {
+                updateCloudD1StatusUI();
+                if (manualToast) showToast('Bulut API uç noktasına erişilemedi (Yerel mod aktif).');
+                return false;
+            }
+            if (res.d1Bound === false) {
+                cloudD1.d1Bound = false;
+                updateCloudD1StatusUI();
+                if (manualToast) showToast('Cloudflare D1 (DB) henüz bağlanmamış. Pages Settings -> Bindings üzerinden DB bağlayın.');
+                return false;
+            }
+            cloudD1.d1Bound = true;
+
+            if (isAdminHost() && isAdminAuthenticated && getCloudAdminToken() && res.role !== 'admin') {
+                setCloudAdminToken('');
+                logoutAdmin('Bulut yönetici oturumunuzun süresi doldu, lütfen yeniden giriş yapın.');
+                return false;
+            }
+            if (!isAdminHost() && activeDealerId && getCloudDealerToken() && res.role !== 'dealer') {
+                setCloudDealerToken('');
+                activeDealerId = null;
+                sessionStorage.removeItem('ecorp_dealer_id');
+            }
+            if (res.ok && !res.unchanged && res.state) {
+                applyCloudStateToLocal(res.state, res.version, res.role);
+                if (manualToast) showToast('Cloudflare D1 bulut veritabanından en güncel veriler çekildi.');
+            } else {
+                cloudD1.lastSyncAt = Date.now();
+                updateCloudD1StatusUI();
+                if (manualToast) showToast('Verileriniz Cloudflare D1 bulut veritabanı ile zaten güncel.');
+            }
+            return true;
+        }
+
+        async function pushAdminStateToD1Now(manualToast = false) {
+            if (!cloudD1.d1Bound || !getCloudAdminToken() || !isAdminSessionValid()) {
+                if (manualToast && !cloudD1.d1Bound) showToast('Önce Cloudflare Pages -> Settings -> Bindings üzerinden DB (D1) bağlayın.');
+                return false;
+            }
+            cloudD1.syncing = true;
+            updateCloudD1StatusUI();
+            const res = await cloudApiFetch('/api/admin/state', 'PUT', { state: db }, 15000);
+            cloudD1.syncing = false;
+
+            if (res && res.ok && res.d1Bound) {
+                cloudD1.version = Number(res.version) || Date.now();
+                cloudD1.lastSyncAt = Date.now();
+                updateCloudD1StatusUI();
+                if (manualToast) showToast('Tüm envanter, kur, bayi ve sipariş verileri Cloudflare D1 bulutuna yazıldı.');
+                return true;
+            }
+            if (res && res._httpStatus === 401) {
+                setCloudAdminToken('');
+                logoutAdmin('Yönetici oturumu sona erdi, lütfen yeniden giriş yapın.');
+                return false;
+            }
+            updateCloudD1StatusUI();
+            if (manualToast) showToast('D1 bulut kaydı sırasında bağlantı hatası oluştu.');
+            return false;
+        }
+
+        function forcePushLocalStateToD1() { pushAdminStateToD1Now(true); }
+
+        function scheduleAdminCloudPush() {
+            if (_suppressCloudPush || !cloudD1.d1Bound || !isAdminHost() || !isAdminSessionValid() || !getCloudAdminToken()) return;
+            if (_cloudPushTimer) clearTimeout(_cloudPushTimer);
+            cloudD1.syncing = true;
+            updateCloudD1StatusUI();
+            _cloudPushTimer = setTimeout(async () => {
+                _cloudPushTimer = null;
+                await pushAdminStateToD1Now(false);
+            }, 240);
+        }
+
+        const _localSaveStateOrig = saveState;
+        saveState = function () { _localSaveStateOrig(); scheduleAdminCloudPush(); };
+
+        const _localSubmitAdminLoginOrig = submitAdminLogin;
+        submitAdminLogin = async function (e) {
+            e.preventDefault();
+            if (!isAdminHost()) return;
+            const errEl = document.getElementById('adm-login-error');
+            const btn = document.getElementById('adm-login-submit-btn');
+            const hp = document.getElementById('adm-hp-trap');
+            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+                errEl.textContent = 'Yönetici girişi yalnızca güvenli HTTPS bağlantısı üzerinden yapılabilir.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
+            const u = document.getElementById('adm-login-user').value.trim();
+            const p = document.getElementById('adm-login-pass').value;
+            const [uHash, pHash] = await Promise.all([derivePbkdf2Hex(u), derivePbkdf2Hex(p)]);
+            const cloudRes = await cloudApiFetch('/api/admin/login', 'POST', { uHash, pHash, hp: hp ? hp.value : '' });
+            if (cloudRes && cloudRes.d1Bound === true) {
+                cloudD1.checked = true;
+                cloudD1.d1Bound = true;
+                btn.disabled = false;
+                if (cloudRes.ok && cloudRes.adminToken) {
+                    localStorage.removeItem(ADMIN_LOCK_KEY);
+                    document.getElementById('adm-login-pass').value = '';
+                    errEl.classList.add('hidden');
+                    setCloudAdminToken(cloudRes.adminToken);
+                    createAdminSession();
+                    if (cloudRes.state) applyCloudStateToLocal(cloudRes.state, cloudRes.version, 'admin');
+                    switchAppMode('admin');
+                    updateCloudD1StatusUI();
+                    showToast('Yönetim Komuta Merkezine (Cloudflare D1 Canlı Bulut) giriş yapıldı.');
+                } else {
+                    errEl.textContent = cloudRes.error || 'Kimlik bilgisi doğrulanamadı.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            btn.disabled = false;
+            return _localSubmitAdminLoginOrig(e);
+        };
+
+        const _localLogoutAdminOrig = logoutAdmin;
+        logoutAdmin = function (reasonMsg) {
+            if (getCloudAdminToken()) { cloudApiFetch('/api/admin/logout', 'POST', {}); setCloudAdminToken(''); }
+            _localLogoutAdminOrig(reasonMsg);
+        };
+
+        const _localChangeAdminCredentialsOrig = changeAdminCredentials;
+        changeAdminCredentials = async function (e) {
+            if (!cloudD1.d1Bound || !getCloudAdminToken()) return _localChangeAdminCredentialsOrig(e);
+            e.preventDefault();
+            if (!isAdminSessionValid()) { logoutAdmin('Güvenlik oturumu sona erdi.'); return; }
+            const fb = document.getElementById('adm-chg-feedback');
+            const showFb = (msg, ok) => {
+                if (!fb) return;
+                fb.textContent = msg;
+                fb.className = `p-2.5 rounded-xl font-semibold text-xs ${ok ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-500' : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'}`;
+                fb.classList.remove('hidden');
+            };
+            const curPass = document.getElementById('adm-chg-cur-pass').value;
+            const newUser = document.getElementById('adm-chg-new-user').value.trim();
+            const newPass = document.getElementById('adm-chg-new-pass').value;
+            const newPass2 = document.getElementById('adm-chg-new-pass2').value;
+            if (!newUser && !newPass) { showFb('Yeni bir kullanıcı adı veya parola girin.', false); return; }
+            if (newUser && newUser.length < 3) { showFb('Kullanıcı adı en az 3 karakter olmalıdır.', false); return; }
+            if (newPass && (newPass.length < 8 || newPass !== newPass2)) { showFb('Yeni parola en az 8 karakter olmalı ve tekrarıyla eşleşmelidir.', false); return; }
+
+            const res = await cloudApiFetch('/api/admin/credentials', 'POST', {
+                curPassHash: await derivePbkdf2Hex(curPass),
+                newUserDigest: newUser ? await derivePbkdf2Hex(newUser) : '',
+                newPassDigest: newPass ? await derivePbkdf2Hex(newPass) : ''
+            });
+            if (res && res.ok) {
+                ['adm-chg-cur-pass', 'adm-chg-new-user', 'adm-chg-new-pass', 'adm-chg-new-pass2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+                showFb('Yönetici giriş bilgileriniz Cloudflare D1 veritabanında PBKDF2-SHA256 ile güncellendi.', true);
+                showToast('Bulut yönetici kullanıcı adı / şifresi güncellendi.');
+            } else {
+                showFb((res && res.error) || 'Mevcut yönetici parolası doğrulanamadı!', false);
+            }
+        };
+
+        const _localSubmitDealerLoginOrig = submitDealerLogin;
+        submitDealerLogin = async function (e) {
+            if (!cloudD1.d1Bound) return _localSubmitDealerLoginOrig(e);
+            e.preventDefault();
+            const u = document.getElementById('dl-user').value.trim().toLowerCase();
+            const p = document.getElementById('dl-pass').value;
+            const errBox = document.getElementById('dl-error');
+            const res = await cloudApiFetch('/api/dealer/login', 'POST', { username: u, password: p });
+            if (!res || !res.ok) {
+                errBox.textContent = (res && res.error) || 'Bayi kullanıcı adı veya parola hatalı.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+            document.getElementById('dl-pass').value = '';
+            setCloudDealerToken(res.dealerToken);
+            activeDealerId = res.dealer.id;
+            sessionStorage.setItem('ecorp_dealer_id', res.dealer.id);
+            if (res.state) applyCloudStateToLocal(res.state, res.version, 'dealer');
+            syncCartCompanyWithDealer(); closeAuthModal(); refreshAllUI();
+            showToast(`${res.dealer.company} kurumsal oturumu açıldı.`);
+        };
+
+        const _localQuickLoginDealerOrig = quickLoginDealer;
+        quickLoginDealer = async function (keyOrId) {
+            if (!cloudD1.d1Bound) return _localQuickLoginDealerOrig(keyOrId);
+            const res = await cloudApiFetch('/api/dealer/quick-login', 'POST', { keyOrId });
+            if (!res || !res.ok) { showToast((res && res.error) || 'Demo bayi girişi yapılamadı.'); return; }
+            setCloudDealerToken(res.dealerToken);
+            activeDealerId = res.dealer.id;
+            sessionStorage.setItem('ecorp_dealer_id', res.dealer.id);
+            if (res.state) applyCloudStateToLocal(res.state, res.version, 'dealer');
+            syncCartCompanyWithDealer(); closeAuthModal(); refreshAllUI();
+            const tier = getTierInfo(res.dealer.tier);
+            showToast(`${res.dealer.company} (${tier.label} · %${tier.pct}) olarak giriş yapıldı.`);
+        };
+
+        const _localSubmitDealerRegisterOrig = submitDealerRegister;
+        submitDealerRegister = async function (e) {
+            if (!cloudD1.d1Bound) return _localSubmitDealerRegisterOrig(e);
+            e.preventDefault();
+            const res = await cloudApiFetch('/api/dealer/register', 'POST', {
+                username: document.getElementById('dr-user').value.trim().toLowerCase(),
+                password: document.getElementById('dr-pass').value,
+                company: document.getElementById('dr-company').value.trim(),
+                vkn: document.getElementById('dr-vkn').value.trim(),
+                contact: document.getElementById('dr-contact').value.trim(),
+                email: (document.getElementById('dr-email')?.value || '').trim(),
+                phone: (document.getElementById('dr-phone')?.value || '').trim()
+            });
+            if (!res || !res.ok) { showToast((res && res.error) || 'Bayi kaydı oluşturulamadı.'); return; }
+            setCloudDealerToken(res.dealerToken);
+            activeDealerId = res.dealer.id;
+            sessionStorage.setItem('ecorp_dealer_id', res.dealer.id);
+            if (res.state) applyCloudStateToLocal(res.state, res.version, 'dealer');
+            syncCartCompanyWithDealer(); closeAuthModal(); refreshAllUI();
+            showToast(`${res.dealer.company} bayi kaydı Cloudflare D1 bulutuna kaydedildi.`);
+            notifyDealerRegistrationChannels(res.dealer, false);
+        };
+
+        const _localSubmitDealerSelfProfileOrig = submitDealerSelfProfileUpdate;
+        submitDealerSelfProfileUpdate = async function (e) {
+            if (!cloudD1.d1Bound || !getCloudDealerToken()) return _localSubmitDealerSelfProfileOrig(e);
+            e.preventDefault();
+            const fb = document.getElementById('dp-feedback');
+            const showFb = (msg, ok) => {
+                if (!fb) return;
+                fb.textContent = msg;
+                fb.className = `p-3 rounded-xl font-semibold text-xs ${ok ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-500' : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'}`;
+                fb.classList.remove('hidden');
+            };
+            const newPass = document.getElementById('dp-new-pass').value;
+            const newPass2 = document.getElementById('dp-new-pass2').value;
+            if (newPass && newPass !== newPass2) { showFb('Yeni şifre ile şifre tekrarı eşleşmiyor.', false); return; }
+            const res = await cloudApiFetch('/api/dealer/profile', 'PUT', {
+                company: document.getElementById('dp-company').value.trim(),
+                vkn: document.getElementById('dp-vkn').value.trim(),
+                contact: document.getElementById('dp-contact').value.trim(),
+                email: document.getElementById('dp-email').value.trim(),
+                phone: document.getElementById('dp-phone').value.trim(),
+                address: document.getElementById('dp-address').value.trim(),
+                username: document.getElementById('dp-username').value.trim().toLowerCase(),
+                currentPassword: document.getElementById('dp-cur-pass').value,
+                newPassword: newPass
+            });
+            if (!res || !res.ok) { showFb((res && res.error) || 'Bilgiler güncellenemedi.', false); return; }
+            const idx = db.dealers.findIndex(x => x.id === res.dealer.id);
+            if (idx >= 0) db.dealers[idx] = res.dealer; else db.dealers.unshift(res.dealer);
+            cloudD1.version = Number(res.version) || cloudD1.version;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (err) {}
+            syncCartCompanyWithDealer(); refreshAllUI();
+            showToast('Bayi hesap, cari ve şifre bilgileriniz Cloudflare D1 veritabanında güncellendi.');
+            closeDealerProfileModal();
+        };
+
+        const _localLogoutDealerOrig = logoutDealer;
+        logoutDealer = function () {
+            if (getCloudDealerToken()) { cloudApiFetch('/api/dealer/logout', 'POST', {}); setCloudDealerToken(''); }
+            _localLogoutDealerOrig();
+            if (cloudD1.d1Bound) pullCloudState(false, false);
+        };
+
+        const _localSubmitCartOrderOrig = submitCartOrder;
+        submitCartOrder = function (openPrintable) {
+            const prevTopId = db.orders[0]?.id;
+            _localSubmitCartOrderOrig(openPrintable);
+            const created = db.orders[0];
+            if (created && created.id !== prevTopId) {
+                if (!getActiveDealer()) rememberGuestSessionOrder(created);
+                if (cloudD1.d1Bound) {
+                    cloudApiFetch('/api/orders', 'POST', { order: created, deductStock: true }).then(r => { if (r && r.ok && r.version) cloudD1.version = Number(r.version); });
+                }
+            }
+        };
+
+        const _localCreateDirectWizardProformaOrig = createDirectWizardProforma;
+        createDirectWizardProforma = function () {
+            const prevTopId = db.orders[0]?.id;
+            _localCreateDirectWizardProformaOrig();
+            const created = db.orders[0];
+            if (created && created.id !== prevTopId) {
+                if (!getActiveDealer()) rememberGuestSessionOrder(created);
+                if (cloudD1.d1Bound) {
+                    cloudApiFetch('/api/orders', 'POST', { order: created, deductStock: false }).then(r => { if (r && r.ok && r.version) cloudD1.version = Number(r.version); });
+                }
+            }
+        };
+
+        const _localSubmitPreSalesRequestOrig = submitPreSalesRequest;
+        submitPreSalesRequest = function (source) {
+            const prevTopId = db.aiRequests[0]?.id;
+            _localSubmitPreSalesRequestOrig(source);
+            const created = db.aiRequests[0];
+            if (created && created.id !== prevTopId && cloudD1.d1Bound) {
+                cloudApiFetch('/api/ai-requests', 'POST', { aiRequest: created }).then(r => { if (r && r.ok && r.version) cloudD1.version = Number(r.version); });
+            }
+        };
+
+        const _localSyncTcmbOrig = syncTcmbEffectiveRates;
+        syncTcmbEffectiveRates = async function (forceManual = false) {
+            if (cloudD1.d1Bound) {
+                const ageMs = Date.now() - (Number(db.settings.lastRateSyncAt) || 0);
+                if (!forceManual && ageMs < TCMB_SYNC_INTERVAL_MS && Number(db.settings.lastRateSyncAt) > 0) {
+                    updateTcmbCountdownLabels();
+                    return;
+                }
+                const btn = document.getElementById('tcmb-sync-now-btn');
+                if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+                const res = await cloudApiFetch('/api/rates/sync', 'POST', {});
+                if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+                if (res && res.ok && res.settings) {
+                    _suppressCloudPush = true;
+                    Object.assign(db.settings, {
+                        tcmbBaseUSD: res.settings.tcmbBaseUSD,
+                        tcmbBaseEUR: res.settings.tcmbBaseEUR,
+                        effectiveUSD: res.settings.effectiveUSD,
+                        effectiveEUR: res.settings.effectiveEUR,
+                        lastRateSyncAt: res.settings.lastRateSyncAt,
+                        rateSourceLabel: res.settings.rateSourceLabel,
+                        tcmbBulletinDate: res.settings.tcmbBulletinDate
+                    });
+                    cloudD1.version = Number(res.version) || cloudD1.version;
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+                    refreshAllUI();
+                    _suppressCloudPush = false;
+                    if (forceManual) showToast(`TCMB Efektif Kur Bulutta Güncellendi: 1 USD = ${Number(db.settings.tcmbBaseUSD).toFixed(4)} ₺`);
+                    return;
+                }
+            }
+            return _localSyncTcmbOrig(forceManual);
+        };
+
+        async function initCloudD1SyncEngine() {
+            await pullCloudState(false, false);
+            if (_cloudPollTimer) clearInterval(_cloudPollTimer);
+            _cloudPollTimer = setInterval(() => {
+                if (document.visibilityState !== 'visible') return;
+                const activeTag = document.activeElement?.tagName || '';
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) && isAdminHost()) return;
+                if (cloudD1.d1Bound) pullCloudState(true, false);
+            }, CLOUD_POLL_INTERVAL_MS);
+        }
+
+        let _ecorpBooted = false;
+        function bootEcorpPortal() {
+            if (_ecorpBooted) return;
+            _ecorpBooted = true;
+            initHostSecurityRouting();
+            refreshAllUI();
+            handleInitialSeoUrlParams();
+            initCloudD1SyncEngine().finally(() => {
+                startHourlyTcmbRateScheduler();
+            });
+        }
+        document.addEventListener('DOMContentLoaded', bootEcorpPortal);
+        window.addEventListener('load', bootEcorpPortal);
+    
