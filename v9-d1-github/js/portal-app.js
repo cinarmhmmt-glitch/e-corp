@@ -2423,21 +2423,153 @@
             showToast(`Katalog otomatik kategorize edildi (${summary})`);
         }
 
-        // Toplu CSV / JSON İçe-Dışa Aktarma
-        function openBulkImportModal() { document.getElementById('bulk-import-report').classList.add('hidden'); const m = document.getElementById('bulk-import-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons(); }
-        function closeBulkImportModal() { const m = document.getElementById('bulk-import-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        // Toplu CSV / JSON İçe-Dışa Aktarma (Tekil Ürün Formuyla %100 Birebir Uyumlu)
+        const BULK_CSV_HEADERS = [
+            'sku', 'brand', 'title', 'category', 'listPriceUSD', 'priceUSD',
+            'stock', 'spec', 'ports', 'compatible', 'imageUrl', 'configOptions', 'active'
+        ];
+
+        function csvEscapeCell(val, sep = ';') {
+            const s = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+            if (s.includes(sep) || s.includes('"') || s.includes('\n')) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        function serializeConfigOptionsForCsv(opts) {
+            if (!Array.isArray(opts) || !opts.length) return '';
+            return opts
+                .filter(o => o && o.sku)
+                .map(o => `${String(o.sku).trim().toUpperCase()}|${String(o.group || 'Aksesuar / Lisans').replace(/[|;]/g, ' ').trim()}|${o.required ? 'required' : 'optional'}|${Math.max(1, parseInt(o.defaultQty, 10) || 1)}`)
+                .join(' || ');
+        }
+
+        function parseConfigOptionsFromCsv(rawVal, ownSku) {
+            const raw = String(rawVal || '').trim();
+            if (!raw) return null;
+            if (raw.startsWith('[')) {
+                try {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        return arr.filter(x => x && x.sku && String(x.sku).toUpperCase() !== ownSku).map(x => ({
+                            sku: String(x.sku).trim().toUpperCase(),
+                            group: String(x.group || 'Aksesuar / Lisans').trim(),
+                            required: Boolean(x.required),
+                            defaultQty: Math.max(1, parseInt(x.defaultQty, 10) || 1),
+                            note: String(x.note || '')
+                        }));
+                    }
+                } catch (e) {}
+            }
+            const parts = raw.split(/\s*\|\|\s*/).map(s => s.trim()).filter(Boolean);
+            const parsed = [];
+            for (const part of parts) {
+                const segs = part.split('|').map(s => s.trim());
+                const accSku = String(segs[0] || '').toUpperCase();
+                if (!accSku || accSku === ownSku) continue;
+                const grp = segs[1] || 'Aksesuar / Lisans';
+                const reqRaw = String(segs[2] || 'optional').toLowerCase();
+                const required = reqRaw === 'required' || reqRaw === 'zorunlu' || reqRaw === 'true' || reqRaw === '1';
+                const defaultQty = Math.max(1, parseInt(segs[3], 10) || 1);
+                const linked = db.inventory.find(x => x.sku.toUpperCase() === accSku);
+                parsed.push({
+                    sku: accSku,
+                    group: grp,
+                    required,
+                    defaultQty,
+                    note: linked ? linked.spec : ''
+                });
+            }
+            return parsed;
+        }
+
+        function parseBulkNumber(rawVal, fallback = NaN) {
+            if (rawVal === undefined || rawVal === null) return fallback;
+            let s = String(rawVal).trim();
+            if (!s) return fallback;
+            s = s.replace(/[$₺€\s]/g, '');
+            // Hem "15.376,80" (TR) hem "15,376.80" (US) hem "4290,50" formatlarını hatasız ayrıştır
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+            } else if (s.includes(',')) {
+                const afterComma = s.split(',').pop();
+                s = afterComma.length <= 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+            }
+            const num = parseFloat(s);
+            return Number.isFinite(num) ? num : fallback;
+        }
+
+        function buildSampleCsvText() {
+            const sep = ';';
+            const rows = [
+                BULK_CSV_HEADERS.join(sep),
+                [
+                    'C9300-48P-A', 'Cisco', 'Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch', 'Switch',
+                    '15376.80', '4290', '24', '48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise',
+                    '48x 1G PoE+ RJ45 + Modüler NM Slot', 'C9300-NM-8X & SFP-10G-SR-S', '',
+                    'C9300-NM-8X|Uplink / Ağ Kartı|required|1 || PWR-C1-715WAC-P|Yedek Güç (PSU)|optional|1 || C9300-STACK-KIT|Stack Kit|optional|1 || SFP-10G-SR-S|Optik Modül (SFP/QSFP)|optional|2',
+                    'true'
+                ].map(v => csvEscapeCell(v, sep)).join(sep),
+                [
+                    'SFP-H25GB-CU2M', 'Cisco', 'Cisco 25GBASE-CU SFP28 2 Metre Twinax DAC Kablo', 'AUTO',
+                    '340.00', '69', '40', '25G SFP28 Pasif Bakır Twinax DAC · 2m Uzunluk',
+                    'Çift Uçlu SFP28 Direct Attach', 'Catalyst 9500 & Nexus SFP28 Portlar', '', '', 'true'
+                ].map(v => csvEscapeCell(v, sep)).join(sep),
+                [
+                    'GLC-LH-SMD', 'Cisco', 'Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül', 'SFP',
+                    '995.00', '95', '95', '1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli',
+                    'LC Duplex Optik', 'Catalyst 9200L/9300/8200 SFP Portlar', '', '', 'true'
+                ].map(v => csvEscapeCell(v, sep)).join(sep)
+            ];
+            return rows.join('\r\n');
+        }
+
+        function openBulkImportModal() {
+            document.getElementById('bulk-import-report').classList.add('hidden');
+            const m = document.getElementById('bulk-import-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            safeCreateIcons();
+        }
+        function closeBulkImportModal() {
+            const m = document.getElementById('bulk-import-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
         function fillSampleBulkText() {
-            document.getElementById('bulk-import-textarea').value = [
-                'sku,brand,category,title,listPriceUSD,priceUSD,stock,spec,imageUrl,active',
-                'C9300-48P-A,Cisco,AUTO,Cisco Catalyst 9300 48-Port PoE+ Switch,15376.80,4350,30,48x 1G PoE+ StackWise-480,,true,true',
-                'SFP-H25GB-CU2M,Cisco,AUTO,Cisco 25GBASE-CU SFP28 2 Metre Twinax DAC Kablo,340.00,69,40,25G SFP28 Pasif Twinax DAC 2m,,true,true',
-                'GLC-LH-SMD,Cisco,AUTO,Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül,995.00,115,55,1G SFP LC Duplex DOM,,true,true'
-            ].join('\n');
+            document.getElementById('bulk-import-textarea').value = buildSampleCsvText();
+            showToast('Tekil ürün formuyla birebir uyumlu 13 sütunlu örnek CSV dolduruldu.');
         }
         function downloadSampleCsv() {
-            const csv = 'sku,brand,category,title,listPriceUSD,priceUSD,stock,spec,imageUrl,express,active\nC9300-48P-A,Cisco,AUTO,Cisco Catalyst 9300 48-Port PoE+ Switch,15376.80,4350,30,48x 1G PoE+ StackWise-480,,true,true\n';
+            const csv = '\uFEFF' + buildSampleCsvText() + '\r\n';
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ecorptech_urun_sablonu.csv'; a.click();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ecorptech_urun_yukleme_sablonu.csv';
+            a.click();
+            showToast('Excel uyumlu örnek CSV şablonu indirildi.');
+        }
+        function exportCurrentCatalogCsv() {
+            const sep = ';';
+            const lines = [BULK_CSV_HEADERS.join(sep)];
+            db.inventory.forEach(p => {
+                lines.push([
+                    p.sku, p.brand, p.title, p.category,
+                    p.listPriceUSD || 0, p.priceUSD || 0, p.stock || 0,
+                    p.spec || '', p.ports || '', p.compatible || '',
+                    p.imageUrl || '', serializeConfigOptionsForCsv(p.configOptions),
+                    p.active !== false ? 'true' : 'false'
+                ].map(v => csvEscapeCell(v, sep)).join(sep));
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ecorptech_mevcut_katalog.csv';
+            a.click();
+            showToast(`${db.inventory.length} ürünlü mevcut katalog Excel uyumlu CSV olarak indirildi.`);
         }
         function exportCatalogJson() {
             const blob = new Blob([JSON.stringify(db.inventory, null, 2)], { type: 'application/json' });
@@ -2446,22 +2578,48 @@
         function handleBulkFileUpload(input) {
             const f = input.files && input.files[0]; if (!f) return;
             const r = new FileReader();
-            r.onload = ev => { document.getElementById('bulk-import-textarea').value = ev.target.result; };
+            r.onload = ev => {
+                document.getElementById('bulk-import-textarea').value = String(ev.target.result || '').replace(/^\uFEFF/, '');
+                showToast(`${f.name} yüklendi. Şimdi "İçe Aktar & Güncelle" butonuna basın.`);
+            };
             r.readAsText(f, 'UTF-8');
         }
         function parseCsvLine(line, sep) {
             const out = []; let cur = '', q = false;
             for (let i = 0; i < line.length; i++) {
                 const ch = line[i];
-                if (ch === '"') { q = !q; continue; }
+                if (ch === '"') {
+                    if (q && line[i + 1] === '"') { cur += '"'; i++; continue; }
+                    q = !q;
+                    continue;
+                }
                 if (ch === sep && !q) { out.push(cur.trim()); cur = ''; continue; }
                 cur += ch;
             }
             out.push(cur.trim());
             return out;
         }
+        function normalizeBulkHeaderKey(rawHeader) {
+            const h = String(rawHeader || '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/[\s_\-\(\)\*]+/g, '');
+            const map = {
+                'sku': 'sku', 'modelkodu': 'sku', 'skumodelkodu': 'sku', 'kod': 'sku', 'partnumber': 'sku',
+                'brand': 'brand', 'marka': 'brand',
+                'title': 'title', 'uruntambasligi': 'title', 'ürünadı': 'title', 'urunadi': 'title', 'baslik': 'title', 'başlık': 'title', 'name': 'title',
+                'category': 'category', 'kategori': 'category', 'donanimturu': 'category', 'donanımtürü': 'category', 'tur': 'category', 'tür': 'category',
+                'listpriceusd': 'listpriceusd', 'gpl': 'listpriceusd', 'gpllistprice': 'listpriceusd', 'listefiyati': 'listpriceusd', 'listprice': 'listpriceusd',
+                'priceusd': 'priceusd', 'price': 'priceusd', 'ourprice': 'priceusd', 'fiyat': 'priceusd', 'satisfiyati': 'priceusd',
+                'stock': 'stock', 'stok': 'stock', 'stokadedi': 'stock', 'adet': 'stock', 'qty': 'stock',
+                'spec': 'spec', 'kisateknikozet': 'spec', 'kısatekniközet': 'spec', 'teknikozet': 'spec', 'aciklama': 'spec', 'açıklama': 'spec', 'description': 'spec',
+                'ports': 'ports', 'port': 'ports', 'portarabirim': 'ports', 'arabirim': 'ports',
+                'compatible': 'compatible', 'compat': 'compatible', 'uyumlumodulaksesuar': 'compatible', 'uyumluaksesuar': 'compatible', 'uyumlu': 'compatible',
+                'imageurl': 'imageurl', 'image': 'imageurl', 'gorsel': 'imageurl', 'görsel': 'imageurl', 'gorselurl': 'imageurl', 'urungorseli': 'imageurl',
+                'configoptions': 'configoptions', 'config': 'configoptions', 'konfigurator': 'configoptions', 'aksesuarbaglantisi': 'configoptions',
+                'active': 'active', 'yayin': 'active', 'yayın': 'active', 'yayinda': 'active', 'aktif': 'active'
+            };
+            return map[h] || h;
+        }
         function runBulkImport() {
-            const raw = document.getElementById('bulk-import-textarea').value.trim();
+            const raw = String(document.getElementById('bulk-import-textarea').value || '').replace(/^\uFEFF/, '').trim();
             if (!raw) { showToast('CSV veya JSON verisi girin.'); return; }
             const useAiCat = document.getElementById('bulk-auto-categorize')?.checked ?? true;
             let rows = [];
@@ -2469,13 +2627,22 @@
                 if (raw.startsWith('[')) {
                     rows = JSON.parse(raw);
                 } else {
-                    const lines = raw.split(/\r?\n/).filter(Boolean);
-                    const sep = lines[0].includes(';') ? ';' : ',';
-                    const headers = parseCsvLine(lines[0], sep).map(h => h.toLowerCase());
+                    const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) {
+                        showToast('En az 1 başlık satırı ve 1 ürün satırı gereklidir.');
+                        return;
+                    }
+                    const headerLine = lines[0];
+                    const sep = headerLine.includes('\t') ? '\t' : (headerLine.includes(';') ? ';' : ',');
+                    const headers = parseCsvLine(headerLine, sep).map(normalizeBulkHeaderKey);
+                    if (!headers.includes('sku')) {
+                        showToast('Hata: Başlık satırında "sku" sütunu bulunamadı. Lütfen Örnek CSV şablonunu kullanın.');
+                        return;
+                    }
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCsvLine(lines[i], sep);
                         const obj = {};
-                        headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+                        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
                         rows.push(obj);
                     }
                 }
@@ -2483,57 +2650,90 @@
                 showToast('Veri ayrıştırılamadı: ' + e.message);
                 return;
             }
+
             let added = 0, updated = 0, skipped = 0;
-            rows.forEach(r => {
+            const warnings = [];
+            rows.forEach((r, rowIdx) => {
                 const sku = String(r.sku || '').trim().toUpperCase();
-                if (!sku) { skipped++; return; }
+                if (!sku) {
+                    skipped++;
+                    warnings.push(`Satır ${rowIdx + 2}: SKU boş olduğu için atlandı.`);
+                    return;
+                }
                 const existing = db.inventory.find(p => p.sku.toUpperCase() === sku);
-                const priceUSD = parseFloat(r.priceUSD ?? r.priceusd ?? r.price ?? (existing ? existing.priceUSD : 100));
-                const listPriceUSD = parseFloat(r.listPriceUSD ?? r.listpriceusd ?? r.gpl ?? (existing ? existing.listPriceUSD || 0 : 0));
-                const stock = parseInt(r.stock ?? (existing ? existing.stock : 0), 10);
-                const imageUrl = sanitizeImageUrl(r.imageUrl ?? r.imageurl ?? r.image_url ?? (existing ? existing.imageUrl : ''));
-                const active = r.active !== undefined ? String(r.active).toLowerCase() !== 'false' && r.active !== '0' : (existing ? existing.active : true);
+                const brand = String(r.brand || (existing ? existing.brand : 'Cisco')).trim() || 'Cisco';
+                const title = String(r.title || (existing ? existing.title : sku)).trim() || sku;
+                const spec = String(r.spec || (existing ? existing.spec : 'Kurumsal B2B Donanım')).trim() || 'Kurumsal B2B Donanım';
+                const ports = String(r.ports || (existing ? existing.ports : 'Kurumsal Port')).trim() || 'Kurumsal Port';
+                const compatible = String(r.compatible || (existing ? existing.compatible : 'Orijinal SFP / Kablo')).trim() || 'Orijinal SFP / Kablo';
+
+                const parsedPrice = parseBulkNumber(r.priceUSD ?? r.priceusd, existing ? existing.priceUSD : 100);
+                const priceUSD = (!Number.isNaN(parsedPrice) && parsedPrice > 0) ? parsedPrice : (existing ? existing.priceUSD : 100);
+                const parsedGpl = parseBulkNumber(r.listPriceUSD ?? r.listpriceusd, existing ? (existing.listPriceUSD || 0) : 0);
+                const listPriceUSD = (!Number.isNaN(parsedGpl) && parsedGpl >= 0) ? parsedGpl : (existing ? (existing.listPriceUSD || 0) : 0);
+                const parsedStock = parseBulkNumber(r.stock, existing ? existing.stock : 0);
+                const stock = (!Number.isNaN(parsedStock) && parsedStock >= 0) ? Math.round(parsedStock) : (existing ? existing.stock : 0);
+
+                const rawImg = r.imageUrl ?? r.imageurl ?? '';
+                const imageUrl = rawImg ? sanitizeImageUrl(rawImg) : (existing ? existing.imageUrl : '');
+                const rawActive = r.active;
+                const active = (rawActive !== undefined && String(rawActive).trim() !== '')
+                    ? !['false', '0', 'hayır', 'hayir', 'pasif', 'no'].includes(String(rawActive).trim().toLowerCase())
+                    : (existing ? existing.active : true);
+
                 const rawCat = String(r.category || '').trim();
-                const resolvedCat = (useAiCat || !rawCat || rawCat.toUpperCase() === 'AUTO' || !HARDWARE_GROUP_ORDER.includes(rawCat))
-                    ? classifyProductByPrompt({ sku, brand: r.brand || (existing && existing.brand), title: r.title || (existing && existing.title), spec: r.spec || (existing && existing.spec) }, db.settings.categoryPrompt)
-                    : rawCat;
+                const hasValidExplicitCat = HARDWARE_GROUP_ORDER.some(c => c.toLowerCase() === rawCat.toLowerCase());
+                const canonicalExplicitCat = hasValidExplicitCat ? HARDWARE_GROUP_ORDER.find(c => c.toLowerCase() === rawCat.toLowerCase()) : '';
+                const resolvedCat = (canonicalExplicitCat && rawCat.toUpperCase() !== 'AUTO')
+                    ? canonicalExplicitCat
+                    : ((useAiCat || !canonicalExplicitCat)
+                        ? classifyProductByPrompt({ sku, brand, title, spec }, db.settings.categoryPrompt)
+                        : (existing ? existing.category : 'Aksesuar'));
+
+                const parsedConfig = parseConfigOptionsFromCsv(r.configOptions ?? r.configoptions, sku);
 
                 if (existing) {
-                    existing.brand = r.brand || existing.brand;
+                    existing.brand = brand;
                     existing.category = resolvedCat;
                     existing.icon = getCategoryIcon(resolvedCat);
-                    existing.title = r.title || existing.title;
-                    existing.spec = r.spec || existing.spec;
-                    if (!Number.isNaN(listPriceUSD) && listPriceUSD > 0) existing.listPriceUSD = listPriceUSD;
-                    if (!Number.isNaN(priceUSD) && priceUSD > 0) existing.priceUSD = priceUSD;
-                    if (!Number.isNaN(stock) && stock >= 0) existing.stock = stock;
-                    if (imageUrl) existing.imageUrl = imageUrl;
+                    existing.title = title;
+                    existing.spec = spec;
+                    existing.ports = ports;
+                    existing.compatible = compatible;
+                    existing.listPriceUSD = listPriceUSD;
+                    existing.priceUSD = priceUSD;
+                    existing.stock = stock;
+                    if (rawImg) existing.imageUrl = imageUrl;
+                    if (parsedConfig !== null) existing.configOptions = parsedConfig;
                     existing.active = active;
                     updated++;
                 } else {
                     db.inventory.unshift({
-                        id: Date.now() + Math.floor(Math.random() * 10000),
+                        id: Date.now() + Math.floor(Math.random() * 10000) + rowIdx,
                         sku,
-                        brand: r.brand || 'Cisco',
+                        brand,
                         category: resolvedCat,
-                        title: r.title || sku,
-                        spec: r.spec || 'Kurumsal Donanım',
-                        listPriceUSD: Number.isNaN(listPriceUSD) ? 0 : listPriceUSD,
-                        priceUSD: Number.isNaN(priceUSD) ? 100 : priceUSD,
-                        stock: Number.isNaN(stock) ? 0 : stock,
+                        title,
+                        spec,
+                        ports,
+                        compatible,
+                        listPriceUSD,
+                        priceUSD,
+                        stock,
                         imageUrl,
+                        configOptions: parsedConfig || [],
                         active,
                         icon: getCategoryIcon(resolvedCat),
-                        tags: [resolvedCat, r.brand || 'Cisco']
+                        tags: [resolvedCat, brand]
                     });
                     added++;
                 }
             });
             saveState();
             const rep = document.getElementById('bulk-import-report');
-            rep.textContent = `Tamamlandı: ${added} yeni ürün eklendi, ${updated} ürün güncellendi (AI Kategori Promptu aktif), ${skipped} satır atlandı.`;
+            rep.textContent = `✓ Tamamlandı: ${added} yeni ürün eklendi, ${updated} ürün güncellendi, ${skipped} satır atlandı.` + (warnings.length ? `\n${warnings.slice(0, 5).join('\n')}` : '');
             rep.classList.remove('hidden');
-            showToast(`Toplu işlem: +${added} eklendi, ${updated} güncellendi.`);
+            showToast(`Toplu yükleme tamamlandı: +${added} eklendi, ${updated} güncellendi.`);
         }
 
         // Siparişler & AI Lab & Ayarlar
