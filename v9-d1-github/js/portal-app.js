@@ -1243,7 +1243,7 @@
                             name: p.title,
                             description: p.spec,
                             category: p.category,
-                            image: sanitizeImageUrl(p.imageUrl) || 'https://e-corptech.com/assets/og-banner.png',
+                            image: (function(u){ return !u ? 'https://e-corptech.com/assets/og-banner.png' : (u.startsWith('/') ? 'https://e-corptech.com' + u : u); })(sanitizeImageUrl(p.imageUrl)),
                             brand: { '@type': 'Brand', name: p.brand },
                             offers: {
                                 '@type': 'Offer',
@@ -2301,7 +2301,7 @@
                 modalImageData = '';
                 initAdminModalConfigEditor([], '');
             }
-            updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+            const rsBox = document.getElementById('ap-rs-candidates'); if (rsBox) { rsBox.classList.add('hidden'); rsBox.innerHTML = ''; } updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
         function closeAdminProductModal() { const m = document.getElementById('admin-product-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
@@ -3866,7 +3866,7 @@
             }
             if (!isAdminHost()) {
                 document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
-                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'rs-image-agent-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.remove();
                 });
@@ -5382,6 +5382,342 @@
             return out;
         };
         ensureDefaultProductConfigPresets();
+
+        // =====================================================================
+        // ROUTER-SWITCH.COM AI GÖRSEL AJANI (CLOUDFLARE EDGE + BROWSER FALLBACK)
+        // =====================================================================
+        let _rsBulkResults = [];
+        let _rsScanCancelled = false;
+        let _rsScanRunning = false;
+
+        function parseRsImagesFromRawHtmlClient(html, pageUrl, sku, title) {
+            if (!html || html.length < 300) return [];
+            const skuClean = String(sku || '').trim().toLowerCase();
+            const skuTokens = skuClean.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+            const titleTokens = String(title || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3);
+            const results = [];
+            const seen = new Set();
+
+            const pushUrl = (raw, baseScore, source) => {
+                let u = String(raw || '').trim().replace(/\\\//g, '/').replace(/&amp;/g, '&');
+                if (u.startsWith('//')) u = 'https:' + u;
+                else if (u.startsWith('/')) u = 'https://www.router-switch.com' + u;
+                if (u.startsWith('http://')) u = 'https://' + u.slice(7);
+                if (!/^https:\/\/([a-z0-9-]+\.)?router-switch\.com\/.*\/media\/catalog\/product\/.*\.(jpg|jpeg|png|webp)/i.test(u)) return;
+                if (/(placeholder|logo|icon|banner|flag|swatch|loading|spinner)/i.test(u)) return;
+                const k = u.split('?')[0].toLowerCase();
+                if (seen.has(k)) return;
+                seen.add(k);
+                let score = baseScore;
+                const hay = u.toLowerCase();
+                if (skuClean && hay.includes(skuClean)) score += 30;
+                else if (skuTokens.length) score += Math.round((skuTokens.filter(t => hay.includes(t)).length / skuTokens.length) * 20);
+                score += Math.min(10, titleTokens.filter(t => hay.includes(t)).length * 2);
+                results.push({
+                    imageUrl: u,
+                    proxyUrl: `/api/image-proxy?url=${encodeURIComponent(u)}`,
+                    productUrl: pageUrl || `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`,
+                    productTitle: title || sku,
+                    score: Math.min(98, score),
+                    source
+                });
+            };
+
+            const ogM = html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/gi);
+            for (const m of ogM) pushUrl(m[1] || m[2], 70, 'router-switch og:image (Fallback)');
+
+            const galM = html.matchAll(/"(?:full|img|main)"\s*:\s*"(https?:\\?\/\\?\/[^"]*router-switch\.com\\?\/media\\?\/catalog\\?\/product\\?\/[^"]+)"/gi);
+            for (const m of galM) pushUrl(m[1], 72, 'router-switch Galeri (Fallback)');
+
+            const imgM = html.matchAll(/<img[^>]+(?:data-original|data-src|src)=["']([^"']*\/media\/catalog\/product\/[^"']+)["']/gi);
+            for (const m of imgM) pushUrl(m[1], 58, 'router-switch Katalog (Fallback)');
+
+            return results.sort((a, b) => b.score - a.score).slice(0, 6);
+        }
+
+        async function fetchRsImagesViaBrowserProxyFallback(sku, title) {
+            const slug = String(sku || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            const targets = [];
+            if (slug) targets.push(`https://www.router-switch.com/${slug}.html`);
+            targets.push(`https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`);
+
+            for (const tUrl of targets) {
+                const proxies = [
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(tUrl)}`,
+                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(tUrl)}`
+                ];
+                for (const pUrl of proxies) {
+                    try {
+                        const txt = await fetchWithTimeoutText(pUrl, 6000);
+                        if (txt && txt.includes('/media/catalog/product/')) {
+                            const cands = parseRsImagesFromRawHtmlClient(txt, tUrl, sku, title);
+                            if (cands.length > 0) return cands;
+                        }
+                    } catch (e) {}
+                }
+            }
+            return [];
+        }
+
+        async function queryRouterSwitchImagesAI(sku, title, brand) {
+            const searchUrl = `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(sku || title)}`;
+            // 1. Oncelikle Cloudflare Edge API uzerinden dene
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const res = await cloudApiFetch('/api/admin/rs-image-search', 'POST', { sku, title, brand }, 12000);
+                if (res && res.ok && Array.isArray(res.candidates) && res.candidates.length > 0) {
+                    return { candidates: res.candidates, searchUrl: res.searchUrl || searchUrl, via: 'Cloudflare Edge AI' };
+                }
+            }
+            // 2. Fallback: Tarayici CORS Proxy uzerinden router-switch.com taramasi
+            const fbCands = await fetchRsImagesViaBrowserProxyFallback(sku, title);
+            return { candidates: fbCands, searchUrl, via: 'Tarayıcı Ajanı' };
+        }
+
+        function getPreferredRsCandidateUrl(cand) {
+            const useProxyEl = document.getElementById('rs-use-edge-proxy');
+            const useProxy = useProxyEl ? useProxyEl.checked : Boolean(cloudD1.d1Bound);
+            if (useProxy && cloudD1.d1Bound && cand.proxyUrl) return cand.proxyUrl;
+            return cand.imageUrl;
+        }
+
+        // --- TEKİL ÜRÜN MODALI: router-switch.com'dan Çek (AI) ---
+        async function fetchRouterSwitchImageForModal() {
+            const sku = (document.getElementById('ap-sku')?.value || '').trim();
+            const title = (document.getElementById('ap-title')?.value || '').trim();
+            const brand = (document.getElementById('ap-brand')?.value || '').trim();
+            if (!sku && !title) {
+                showToast('Önce SKU veya Ürün Başlığı alanını doldurun.');
+                return;
+            }
+            const btn = document.getElementById('ap-rs-fetch-btn');
+            const box = document.getElementById('ap-rs-candidates');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Aranıyor...'; safeCreateIcons(); }
+            if (box) {
+                box.classList.remove('hidden');
+                box.innerHTML = `<div class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">router-switch.com üzerinde <strong>${escapeAttr(sku || title)}</strong> aranıyor...</div>`;
+            }
+
+            const res = await queryRouterSwitchImagesAI(sku, title, brand);
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="sparkles" class="w-3 h-3"></i> router-switch\'ten Çek (AI)'; safeCreateIcons(); }
+
+            if (!res.candidates.length) {
+                if (box) {
+                    box.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-600 dark:text-amber-400">
+                            <span>Otomatik eşleşme bulunamadı veya site doğrulama istedi.</span>
+                            <a href="${escapeAttr(res.searchUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold underline text-cyan-500">router-switch.com'da Elle Ara ↗</a>
+                        </div>`;
+                }
+                return;
+            }
+
+            // Ilk en yuksek skoru onizle ve tum adaylari secilebilir kutu olarak listele
+            window._modalRsCandidates = res.candidates;
+            selectModalRsCandidate(0);
+
+            if (box) {
+                box.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                        <span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ ${res.candidates.length} görsel adayı bulundu (${escapeAttr(res.via)}) — Seçmek için tıklayın:</span>
+                        <a href="${escapeAttr(res.searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-cyan-500 hover:underline">Sayfayı Aç ↗</a>
+                    </div>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        ${res.candidates.map((c, idx) => {
+                            const srcUrl = getPreferredRsCandidateUrl(c);
+                            return `
+                                <button type="button" onclick="selectModalRsCandidate(${idx})" class="group relative rounded-xl border border-slate-200 dark:border-cyber-700 hover:border-emerald-500 bg-white p-1 flex flex-col items-center overflow-hidden transition-all" title="${escapeAttr(c.productTitle)} (%${c.score})">
+                                    <img src="${escapeAttr(srcUrl)}" alt="${escapeAttr(sku)}" loading="lazy" class="w-full h-14 object-contain">
+                                    <span class="mt-0.5 text-[9px] font-mono font-bold text-slate-600">%${c.score}</span>
+                                </button>`;
+                        }).join('')}
+                    </div>`;
+            }
+            safeCreateIcons();
+        }
+
+        function selectModalRsCandidate(idx) {
+            const c = window._modalRsCandidates && window._modalRsCandidates[idx];
+            if (!c) return;
+            const chosenUrl = getPreferredRsCandidateUrl(c);
+            modalImageData = chosenUrl;
+            const inp = document.getElementById('ap-image-url');
+            if (inp) inp.value = chosenUrl;
+            updateProductImagePreview();
+            showToast(`router-switch.com görseli seçildi (%${c.score} eşleşme).`);
+        }
+
+        // --- TOPLU ROUTER-SWITCH.COM AI GÖRSEL AJANI MODALI ---
+        function openRouterSwitchImageAgentModal() {
+            const missingCnt = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl)).length;
+            const selCnt = selectedProductIds.size;
+            const mEl = document.getElementById('rs-missing-count');
+            const sEl = document.getElementById('rs-selected-count');
+            if (mEl) mEl.textContent = missingCnt;
+            if (sEl) sEl.textContent = selCnt;
+            const proxyChk = document.getElementById('rs-use-edge-proxy');
+            if (proxyChk) proxyChk.checked = Boolean(cloudD1.d1Bound);
+            const m = document.getElementById('rs-image-agent-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            safeCreateIcons();
+        }
+
+        function closeRouterSwitchImageAgentModal() {
+            _rsScanCancelled = true;
+            const m = document.getElementById('rs-image-agent-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function stopRouterSwitchBulkScan() {
+            _rsScanCancelled = true;
+            showToast('Tarama durduruluyor...');
+        }
+
+        async function runRouterSwitchBulkScan(mode = 'missing') {
+            if (_rsScanRunning) return;
+            let targets = [];
+            if (mode === 'missing') targets = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl));
+            else if (mode === 'selected') targets = db.inventory.filter(p => selectedProductIds.has(p.id));
+            else targets = [...db.inventory];
+
+            if (!targets.length) {
+                showToast(mode === 'selected' ? 'Önce katalog tablosundan en az bir SKU seçin.' : 'Görselsiz ürün bulunamadı; tüm ürünlerde görsel mevcut.');
+                return;
+            }
+
+            _rsScanRunning = true;
+            _rsScanCancelled = false;
+            _rsBulkResults = [];
+
+            const progWrap = document.getElementById('rs-progress-wrap');
+            const progBar = document.getElementById('rs-progress-bar');
+            const progTxt = document.getElementById('rs-progress-text');
+            const progPct = document.getElementById('rs-progress-pct');
+            const stopBtn = document.getElementById('rs-stop-scan-btn');
+            if (progWrap) progWrap.classList.remove('hidden');
+            if (stopBtn) stopBtn.classList.remove('hidden');
+
+            for (let i = 0; i < targets.length; i++) {
+                if (_rsScanCancelled) break;
+                const p = targets[i];
+                const pct = Math.round(((i + 1) / targets.length) * 100);
+                if (progTxt) progTxt.textContent = `Taranıyor (${i + 1}/${targets.length}): ${p.sku} — ${p.title.slice(0, 45)}`;
+                if (progPct) progPct.textContent = `${pct}%`;
+                if (progBar) progBar.style.width = `${pct}%`;
+
+                const res = await queryRouterSwitchImagesAI(p.sku, p.title, p.brand);
+                _rsBulkResults.push({
+                    productId: p.id,
+                    sku: p.sku,
+                    title: p.title,
+                    brand: p.brand,
+                    candidates: res.candidates,
+                    chosenIdx: 0,
+                    approved: res.candidates.length > 0,
+                    searchUrl: res.searchUrl
+                });
+                renderRouterSwitchBulkGrid();
+                await new Promise(r => setTimeout(r, 180));
+            }
+
+            _rsScanRunning = false;
+            if (stopBtn) stopBtn.classList.add('hidden');
+            const foundCnt = _rsBulkResults.filter(r => r.candidates.length > 0).length;
+            if (progTxt) progTxt.textContent = _rsScanCancelled ? `Tarama durduruldu (${foundCnt} görsel bulundu).` : `Tarama tamamlandı: ${foundCnt} / ${_rsBulkResults.length} ürün için router-switch.com görseli bulundu.`;
+            renderRouterSwitchBulkGrid();
+        }
+
+        function toggleRsBulkApprove(idx, checked) {
+            if (!_rsBulkResults[idx]) return;
+            _rsBulkResults[idx].approved = Boolean(checked);
+            updateRsApprovedCount();
+        }
+
+        function cycleRsBulkCandidate(idx, delta) {
+            const row = _rsBulkResults[idx];
+            if (!row || !row.candidates.length) return;
+            row.chosenIdx = (row.chosenIdx + delta + row.candidates.length) % row.candidates.length;
+            row.approved = true;
+            renderRouterSwitchBulkGrid();
+        }
+
+        function updateRsApprovedCount() {
+            const cnt = _rsBulkResults.filter(r => r.approved && r.candidates[r.chosenIdx]).length;
+            const el = document.getElementById('rs-approved-count');
+            if (el) el.textContent = cnt;
+        }
+
+        function renderRouterSwitchBulkGrid() {
+            const grid = document.getElementById('rs-results-grid');
+            if (!grid) return;
+            if (!_rsBulkResults.length) return;
+
+            grid.innerHTML = _rsBulkResults.map((row, idx) => {
+                const cand = row.candidates[row.chosenIdx];
+                if (!cand) {
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col justify-between gap-2 opacity-80">
+                            <div>
+                                <div class="font-mono text-xs font-bold text-slate-500">${escapeAttr(row.sku)}</div>
+                                <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 line-clamp-1">${escapeAttr(row.title)}</div>
+                            </div>
+                            <div class="py-4 text-center text-[11px] text-amber-500 font-mono">Otomatik görsel bulunamadı</div>
+                            <a href="${escapeAttr(row.searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-center py-1.5 rounded-lg bg-slate-200 dark:bg-cyber-800 text-cyan-600 dark:text-cyan-400 font-mono font-bold text-[10px] hover:underline">router-switch.com'da Elle Ara ↗</a>
+                        </div>`;
+                }
+                const imgSrc = getPreferredRsCandidateUrl(cand);
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-cyber-950 border ${row.approved ? 'border-emerald-500/60' : 'border-slate-200 dark:border-cyber-800 opacity-60'} flex flex-col justify-between gap-2.5 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-xs font-black text-cyan-600 dark:text-cyan-400">${escapeAttr(row.sku)}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">%${cand.score}</span>
+                                </div>
+                                <div class="text-[11px] font-semibold text-slate-800 dark:text-slate-200 line-clamp-1 mt-0.5">${escapeAttr(row.title)}</div>
+                            </div>
+                            <input type="checkbox" ${row.approved ? 'checked' : ''} onchange="toggleRsBulkApprove(${idx}, this.checked)" class="w-4 h-4 accent-emerald-500 rounded shrink-0 mt-0.5 cursor-pointer" title="Bu görseli onayla">
+                        </div>
+
+                        <div class="h-32 rounded-xl bg-white border border-slate-200 dark:border-cyber-800 flex items-center justify-center overflow-hidden p-2 relative">
+                            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(row.sku)}" loading="lazy" class="max-h-28 max-w-full object-contain">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                            <div class="flex items-center gap-1">
+                                ${row.candidates.length > 1 ? `
+                                    <button type="button" onclick="cycleRsBulkCandidate(${idx}, -1)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-cyan-500/20 font-bold">◀</button>
+                                    <span class="text-slate-500">${row.chosenIdx + 1}/${row.candidates.length}</span>
+                                    <button type="button" onclick="cycleRsBulkCandidate(${idx}, 1)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-cyan-500/20 font-bold">▶</button>
+                                ` : '<span class="text-slate-400">1 Aday</span>'}
+                            </div>
+                            <a href="${escapeAttr(cand.productUrl)}" target="_blank" rel="noopener noreferrer" class="text-cyan-600 dark:text-cyan-400 hover:underline">Kaynak ↗</a>
+                        </div>
+                    </div>`;
+            }).join('');
+            updateRsApprovedCount();
+        }
+
+        function applyApprovedRouterSwitchImages() {
+            const approved = _rsBulkResults.filter(r => r.approved && r.candidates[r.chosenIdx]);
+            if (!approved.length) {
+                showToast('Kaydedilecek onaylı görsel bulunamadı.');
+                return;
+            }
+            let updated = 0;
+            approved.forEach(row => {
+                const p = db.inventory.find(x => x.id === row.productId);
+                const cand = row.candidates[row.chosenIdx];
+                if (p && cand) {
+                    p.imageUrl = getPreferredRsCandidateUrl(cand);
+                    updated++;
+                }
+            });
+            if (updated > 0) {
+                saveState();
+                closeRouterSwitchImageAgentModal();
+                showToast(`${updated} ürünün görseli router-switch.com üzerinden atandı ve D1 bulutuna kaydedildi.`);
+            }
+        }
 
         let _ecorpBooted = false;
         function bootEcorpPortal() {

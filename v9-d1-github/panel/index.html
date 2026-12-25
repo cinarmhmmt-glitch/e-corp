@@ -2659,6 +2659,9 @@
                             <button type="button" onclick="openItPriceAgentForSelection()" class="px-3.5 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-extrabold text-xs flex items-center gap-1.5">
                                 <i data-lucide="bot" class="w-4 h-4"></i> itprice AI Analiz
                             </button>
+                            <button type="button" onclick="openRouterSwitchImageAgentModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs flex items-center gap-1.5">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i> router-switch Görsel AI
+                            </button>
                             <button onclick="openBulkImportModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
                                 <i data-lucide="upload-cloud" class="w-4 h-4"></i> Toplu İçe Aktar (CSV/JSON)
                             </button>
@@ -3658,22 +3661,28 @@
                     <input type="text" id="ap-title" required placeholder="Örn: Cisco Catalyst 9300 48-Port PoE+ Switch" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                 </div>
 
-                <!-- Ürün Görseli (URL + Dosya Yükleme + Önizleme) -->
+                <!-- Ürün Görseli (router-switch.com AI Ajanı + URL + Dosya Yükleme) -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <label class="font-mono font-bold text-slate-600 dark:text-slate-300">Ürün Görseli (URL veya Dosya Yükle)</label>
-                        <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline">Görseli Temizle</button>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="font-mono font-bold text-slate-600 dark:text-slate-300">Ürün Görseli (router-switch.com AI · URL · Dosya)</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="ap-rs-fetch-btn" onclick="fetchRouterSwitchImageForModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] flex items-center gap-1 transition-colors">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> router-switch'ten Çek (AI)
+                            </button>
+                            <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline">Temizle</button>
+                        </div>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="w-16 h-16 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 flex items-center justify-center overflow-hidden shrink-0">
-                            <img id="ap-image-preview" src="" alt="Önizleme" class="hidden w-full h-full object-cover">
+                            <img id="ap-image-preview" src="" alt="Önizleme" class="hidden w-full h-full object-contain p-0.5">
                             <i id="ap-image-placeholder" data-lucide="image" class="w-6 h-6 text-slate-400"></i>
                         </div>
                         <div class="flex-1 space-y-2">
-                            <input type="text" id="ap-image-url" oninput="handleProductImageUrlInput(this.value)" placeholder="https://... veya data:image/..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
+                            <input type="text" id="ap-image-url" oninput="handleProductImageUrlInput(this.value)" placeholder="https://www.router-switch.com/media/... veya /api/image-proxy?url=..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
                             <input type="file" id="ap-image-file" accept="image/*" onchange="handleProductImageFile(this)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-cyan-500/15 file:text-cyan-600 dark:file:text-cyan-300 file:font-bold">
                         </div>
                     </div>
+                    <div id="ap-rs-candidates" class="hidden pt-2 border-t border-slate-200 dark:border-cyber-800 space-y-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3778,6 +3787,83 @@
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold">Kaydet & Vitrine Yayınla</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- 4A. ROUTER-SWITCH.COM YAPAY ZEKA OTOMATİK GÖRSEL AJANI MODALI -->
+    <div id="rs-image-agent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[56] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-cyber-900 border border-emerald-500/40 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="image-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-mono font-bold uppercase text-emerald-400 tracking-wider">router-switch.com Otomatik Ürün Görsel Ajanı</div>
+                        <h3 class="font-black text-base text-white truncate">SKU &amp; Ürün Adından Otomatik Görsel Tarama ve Toplu Atama</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRouterSwitchImageAgentModal()" aria-label="Görsel Ajanını Kapat" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 text-xs">
+                <!-- Tekil Hızlı Test & Tarama Kontrolleri -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="rs-scan-missing-btn" onclick="runRouterSwitchBulkScan('missing')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
+                                <i data-lucide="radar" class="w-4 h-4"></i> Görselsiz Ürünleri Tara (<span id="rs-missing-count">0</span>)
+                            </button>
+                            <button type="button" id="rs-scan-selected-btn" onclick="runRouterSwitchBulkScan('selected')" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
+                                Seçili SKU'ları Tara (<span id="rs-selected-count">0</span>)
+                            </button>
+                            <button type="button" id="rs-scan-all-btn" onclick="runRouterSwitchBulkScan('all')" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-cyber-900 hover:bg-slate-100 dark:hover:bg-cyber-800 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                                Tüm Kataloğu Yeniden Tara
+                            </button>
+                            <button type="button" id="rs-stop-scan-btn" onclick="stopRouterSwitchBulkScan()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-500 font-bold text-xs">
+                                Taramayı Durdur
+                            </button>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 cursor-pointer" title="Cloudflare Edge Proxy üzerinden görsel sunarak hotlink engellerini aşar ve hızlı önbellekler">
+                            <input type="checkbox" id="rs-use-edge-proxy" checked class="w-4 h-4 accent-emerald-500">
+                            <span>Cloudflare Edge Proxy (Hotlink Koruması)</span>
+                        </label>
+                    </div>
+
+                    <!-- İlerleme Çubuğu -->
+                    <div id="rs-progress-wrap" class="hidden space-y-1.5 pt-1">
+                        <div class="flex items-center justify-between font-mono text-[11px]">
+                            <span id="rs-progress-text" class="text-cyan-600 dark:text-cyan-400 font-bold">Hazırlanıyor...</span>
+                            <span id="rs-progress-pct" class="font-black text-slate-700 dark:text-slate-200">0%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-cyber-800 overflow-hidden">
+                            <div id="rs-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulunan Görsel Adayları Izgarası -->
+                <div id="rs-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <div class="col-span-full py-12 text-center text-slate-400 border border-dashed border-slate-300 dark:border-cyber-700 rounded-2xl">
+                        Yukarıdan <strong>"Görselsiz Ürünleri Tara"</strong> butonuna tıklayın; AI ajanınız her SKU ve ürün adını <code>router-switch.com</code> üzerinde arayıp en uygun donanım görsellerini onayınıza sunacaktır.
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 dark:bg-cyber-950 border-t border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    Onaylı Görsel: <strong id="rs-approved-count" class="text-emerald-600 dark:text-emerald-400">0</strong> SKU
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeRouterSwitchImageAgentModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-cyber-800 text-slate-700 dark:text-slate-200 font-bold text-xs">Kapat</button>
+                    <button type="button" id="rs-apply-all-btn" onclick="applyApprovedRouterSwitchImages()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg">
+                        <i data-lucide="check-check" class="w-4 h-4"></i>
+                        Onaylanan Görselleri Kataloğa &amp; D1'e Kaydet
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 

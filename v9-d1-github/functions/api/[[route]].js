@@ -424,10 +424,281 @@ async function persistFullAdminState(d1, incoming) {
   return now;
 }
 
+// =====================================================================
+// ROUTER-SWITCH.COM AI GORSEL ARAMA & EDGE PROXY MOTORU
+// =====================================================================
+const RS_BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9,tr;q=0.8'
+};
+
+function isAllowedRouterSwitchHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  return h === 'router-switch.com' || h.endsWith('.router-switch.com');
+}
+
+function normalizeRsUrl(rawUrl) {
+  let u = String(rawUrl || '').trim().replace(/\\\//g, '/').replace(/&amp;/g, '&');
+  if (!u) return '';
+  if (u.startsWith('//')) u = 'https:' + u;
+  else if (u.startsWith('/')) u = 'https://www.router-switch.com' + u;
+  if (u.startsWith('http://www.router-switch.com') || u.startsWith('http://router-switch.com')) {
+    u = 'https://' + u.slice(7);
+  }
+  return u;
+}
+
+function isValidRsProductImage(url) {
+  const u = normalizeRsUrl(url);
+  if (!u || !u.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(u);
+    if (!isAllowedRouterSwitchHost(parsed.hostname)) return false;
+    const p = parsed.pathname.toLowerCase();
+    if (!p.includes('/media/catalog/product/')) return false;
+    if (!/\.(jpg|jpeg|png|webp)(\?|$)/i.test(p)) return false;
+    if (/(placeholder|logo|icon|banner|flag|swatch|loading|spinner|small_icon|payment|watermark)/i.test(p)) return false;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function stripMagentoCacheSize(url) {
+  // Keep original URL intact, just normalize
+  return normalizeRsUrl(url);
+}
+
+function extractRsImagesFromHtml(html, pageUrl, targetSku, targetTitle) {
+  if (!html || html.length < 300) return [];
+  const results = [];
+  const seen = new Set();
+  const skuClean = String(targetSku || '').trim().toLowerCase();
+  const skuTokens = skuClean.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+  const titleTokens = String(targetTitle || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3);
+
+  const pageTitleMatch = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const pageTitle = pageTitleMatch ? pageTitleMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+
+  const addCandidate = (rawImg, baseScore, sourceLabel, candTitle = '', candPage = '') => {
+    const imgUrl = stripMagentoCacheSize(rawImg);
+    if (!isValidRsProductImage(imgUrl)) return;
+    const key = imgUrl.split('?')[0].toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    let score = baseScore;
+    const hay = `${imgUrl} ${candTitle || pageTitle} ${candPage || pageUrl}`.toLowerCase();
+    if (skuClean && hay.includes(skuClean)) score += 35;
+    else {
+      const matchedSkuToks = skuTokens.filter(t => hay.includes(t)).length;
+      if (skuTokens.length > 0) score += Math.round((matchedSkuToks / skuTokens.length) * 25);
+    }
+    const matchedTitleToks = titleTokens.filter(t => hay.includes(t)).length;
+    score += Math.min(12, matchedTitleToks * 3);
+    if (imgUrl.toLowerCase().includes('/cache/')) score -= 2; // Prefer full-res over resized cache if both exist
+
+    results.push({
+      imageUrl: imgUrl,
+      proxyUrl: `/api/image-proxy?url=${encodeURIComponent(imgUrl)}`,
+      productUrl: candPage || pageUrl || 'https://www.router-switch.com/',
+      productTitle: (candTitle || pageTitle || targetSku || '').slice(0, 120),
+      score: Math.min(99, Math.max(40, score)),
+      source: sourceLabel
+    });
+  };
+
+  // 1. og:image meta tag
+  const ogMatches = html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/gi);
+  for (const m of ogMatches) addCandidate(m[1] || m[2], 70, 'router-switch og:image');
+
+  // 2. Magento Fotorama / Gallery JSON ("full": "..." or "img": "...")
+  const galMatches = html.matchAll(/"(?:full|img|main)"\s*:\s*"(https?:\\?\/\\?\/[^"]*router-switch\.com\\?\/media\\?\/catalog\\?\/product\\?\/[^"]+)"/gi);
+  for (const m of galMatches) addCandidate(m[1], 72, 'router-switch Galeri');
+
+  // 3. JSON-LD Product image
+  const ldMatches = html.matchAll(/"image"\s*:\s*"(https?:\\?\/\\?\/[^"]*router-switch\.com\\?\/media\\?\/catalog\\?\/product\\?\/[^"]+)"/gi);
+  for (const m of ldMatches) addCandidate(m[1], 68, 'router-switch Schema');
+
+  // 4. Direct <img src / data-src / data-original>
+  const imgTagMatches = html.matchAll(/<img[^>]+(?:data-original|data-src|src)=["']([^"']*\/media\/catalog\/product\/[^"']+)["'][^>]*>/gi);
+  for (const m of imgTagMatches) {
+    const tag = m[0];
+    const altM = tag.match(/alt=["']([^"']+)["']/i);
+    addCandidate(m[1], 58, 'router-switch Katalog', altM ? altM[1] : '');
+  }
+
+  return results.sort((a, b) => b.score - a.score);
+}
+
+function extractRsSearchProductLinks(html, targetSku, targetTitle) {
+  if (!html) return [];
+  const skuClean = String(targetSku || '').trim().toLowerCase();
+  const skuTokens = skuClean.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+  const titleTokens = String(targetTitle || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3);
+  const links = [];
+  const seen = new Set();
+
+  const aMatches = html.matchAll(/<a[^>]+href=["'](https?:\/\/(?:www\.)?router-switch\.com\/[a-z0-9\-_]+\.html(?:\?[^"']*)?)["'][^>]*>([\s\S]*?)<\/a>/gi);
+  for (const m of aMatches) {
+    const href = normalizeRsUrl(m[1]).split('?')[0];
+    if (seen.has(href)) continue;
+    if (/(customer|checkout|catalogsearch|privacy|contact|about|blog|faq|warranty|shipping|wishlist)/i.test(href)) continue;
+    seen.add(href);
+    const label = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const hay = `${href} ${label}`.toLowerCase();
+    let score = 10;
+    if (skuClean && href.toLowerCase().includes(`/${skuClean}.html`)) score += 100;
+    else if (skuClean && hay.includes(skuClean)) score += 75;
+    else {
+      const mSku = skuTokens.filter(t => hay.includes(t)).length;
+      if (skuTokens.length) score += Math.round((mSku / skuTokens.length) * 55);
+    }
+    const mTitle = titleTokens.filter(t => hay.includes(t)).length;
+    score += Math.min(20, mTitle * 4);
+    links.push({ url: href, label, score });
+  }
+  return links.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+async function fetchRsHtmlWithTimeout(targetUrl, timeoutMs = 5500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(targetUrl, {
+      method: 'GET',
+      headers: RS_BROWSER_HEADERS,
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { ok: false, status: res.status, html: '', finalUrl: targetUrl };
+    const html = await res.text();
+    const blocked = /Just a moment|cf-browser-verification|Access Denied/i.test(html) && !html.includes('/media/catalog/product/');
+    return { ok: !blocked, status: res.status, blocked, html, finalUrl: res.url || targetUrl };
+  } catch (e) {
+    clearTimeout(timer);
+    return { ok: false, status: 0, html: '', finalUrl: targetUrl };
+  }
+}
+
+async function searchRouterSwitchProductImages(sku, title, brand) {
+  const cleanSku = String(sku || '').trim();
+  const cleanTitle = String(title || '').trim();
+  const cleanBrand = String(brand || '').trim();
+  const slug = cleanSku.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const brandSlug = cleanBrand.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+  let allCandidates = [];
+  let blockedCount = 0;
+
+  // 1. Direct Product Page lookup (fastest & cleanest high-res image)
+  const directUrls = [];
+  if (slug) {
+    directUrls.push(`https://www.router-switch.com/${slug}.html`);
+    if (brandSlug && !slug.startsWith(brandSlug)) {
+      directUrls.push(`https://www.router-switch.com/${brandSlug}-${slug}.html`);
+    }
+  }
+
+  for (const dUrl of directUrls) {
+    const r = await fetchRsHtmlWithTimeout(dUrl, 4800);
+    if (r.blocked) blockedCount++;
+    if (r.ok && r.html) {
+      const cands = extractRsImagesFromHtml(r.html, r.finalUrl, cleanSku, cleanTitle);
+      allCandidates.push(...cands);
+      if (allCandidates.length >= 3) break;
+    }
+  }
+
+  // 2. Catalog Search on router-switch.com if direct page had < 2 images
+  if (allCandidates.length < 2) {
+    const searchQueries = [];
+    if (cleanSku) searchQueries.push(cleanSku);
+    if (cleanTitle) {
+      const shortTitle = cleanTitle.split(/\s+/).slice(0, 5).join(' ');
+      if (shortTitle && shortTitle.toLowerCase() !== cleanSku.toLowerCase()) searchQueries.push(shortTitle);
+    }
+
+    for (const q of searchQueries) {
+      const sUrl = `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(q)}`;
+      const r = await fetchRsHtmlWithTimeout(sUrl, 5200);
+      if (r.blocked) blockedCount++;
+      if (r.ok && r.html) {
+        const searchImgs = extractRsImagesFromHtml(r.html, r.finalUrl, cleanSku, cleanTitle);
+        allCandidates.push(...searchImgs);
+
+        const topLinks = extractRsSearchProductLinks(r.html, cleanSku, cleanTitle);
+        if (topLinks.length > 0 && allCandidates.length < 3) {
+          const prodRes = await fetchRsHtmlWithTimeout(topLinks[0].url, 4800);
+          if (prodRes.ok && prodRes.html) {
+            const pImgs = extractRsImagesFromHtml(prodRes.html, prodRes.finalUrl, cleanSku, cleanTitle);
+            allCandidates.push(...pImgs);
+          }
+        }
+        if (allCandidates.length >= 2) break;
+      }
+    }
+  }
+
+  // Deduplicate & sort top 6
+  const uniq = [];
+  const seen = new Set();
+  allCandidates.sort((a, b) => b.score - a.score);
+  for (const c of allCandidates) {
+    const k = c.imageUrl.split('?')[0].toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    uniq.push(c);
+    if (uniq.length >= 6) break;
+  }
+
+  return {
+    candidates: uniq,
+    blocked: blockedCount > 0 && uniq.length === 0,
+    searchUrl: `https://www.router-switch.com/catalogsearch/result/?q=${encodeURIComponent(cleanSku || cleanTitle)}`
+  };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = request.method.toUpperCase();
   if (method === 'OPTIONS') return new Response(null, { status: 204 });
+
+  const reqUrlObj = new URL(request.url);
+  const earlySubPath = reqUrlObj.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+
+  // Public Hotlink-Safe Image Proxy (strictly whitelisted to router-switch.com product images)
+  if (earlySubPath === 'image-proxy' && method === 'GET') {
+    const rawTarget = reqUrlObj.searchParams.get('url') || '';
+    if (!isValidRsProductImage(rawTarget)) {
+      return new Response('Invalid image source', { status: 400 });
+    }
+    try {
+      const imgRes = await fetch(normalizeRsUrl(rawTarget), {
+        headers: {
+          'User-Agent': RS_BROWSER_HEADERS['User-Agent'],
+          'Referer': 'https://www.router-switch.com/',
+          'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
+        },
+        redirect: 'follow'
+      });
+      if (!imgRes.ok) return new Response('Upstream image unavailable', { status: 502 });
+      const ct = imgRes.headers.get('content-type') || 'image/jpeg';
+      if (!ct.toLowerCase().startsWith('image/')) return new Response('Not an image', { status: 415 });
+      return new Response(imgRes.body, {
+        status: 200,
+        headers: {
+          'Content-Type': ct,
+          'Cache-Control': 'public, max-age=604800, s-maxage=2592000',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
+    } catch (e) {
+      return new Response('Proxy fetch failed', { status: 502 });
+    }
+  }
 
   const d1 = getD1(env);
   if (!d1) {
@@ -698,6 +969,21 @@ export async function onRequest(context) {
       const res = await maybeSyncEdgeRates(d1, settings, true);
       const version = res.version || (await getStateVersion(d1));
       return jsonResp({ ok: true, d1Bound: true, updated: res.updated, settings: sanitizePublicSettings(res.settings), version });
+    }
+
+    if (subPath === 'admin/rs-image-search' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      const body = await request.json();
+      const sku = String(body.sku || '').trim();
+      const title = String(body.title || '').trim();
+      const brand = String(body.brand || '').trim();
+      if (!sku && !title) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'SKU veya ürün adı gereklidir.' }, 400);
+      }
+      const result = await searchRouterSwitchProductImages(sku, title, brand);
+      return jsonResp({ ok: true, d1Bound: true, ...result });
     }
 
     return jsonResp({ ok: false, d1Bound: true, error: 'NOT_FOUND', path: subPath }, 404);
