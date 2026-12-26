@@ -1338,7 +1338,7 @@
             storages: [{ name: '15.3 TB (4x 3.84TB NVMe)', bays: 4, watts: 80, price: 0 }, { name: '61.4 TB (8x 7.68TB Gen5)', bays: 8, watts: 160, price: 5100 }, { name: '245 TB (16x 15.36TB Gen5)', bays: 12, watts: 280, price: 14900 }],
             nics: [{ name: '2x 100GbE RoCEv2', short: '100GbE RoCE', watts: 50, price: 0 }, { name: 'ConnectX-7 400G NDR', short: '400G NDR', watts: 95, price: 2600 }, { name: '4x BlueField-3 400G DPU', short: '4x 400G DPU', watts: 260, price: 8400 }]
         };
-        let selectedGpuIdx = 0, wizScale = '100', wizUsersCount = 100, wizNeed = 'wifi7';
+        let selectedGpuIdx = 0, wizScale = '100', wizUsersCount = 100, wizNeed = 'office';
         let wizCustomQtyOverrides = {};
 
         function selectGpu(idx) { selectedGpuIdx = idx; updateConfigurator(); }
@@ -1371,16 +1371,27 @@
             updateCartUI(); toggleCart(true); showToast('Özel AI sunucu sepete eklendi.');
         }
 
+        let wizModelSwaps = {};
+
         function resetWizardCustomOverrides() {
             wizCustomQtyOverrides = {};
+            wizModelSwaps = {};
             document.getElementById('wiz-reset-overrides-btn')?.classList.add('hidden');
         }
 
+        function swapWizardSlotModel(slotKey, newSku) {
+            if (!newSku) delete wizModelSwaps[slotKey];
+            else wizModelSwaps[slotKey] = newSku;
+            wizCustomQtyOverrides = {};
+            document.getElementById('wiz-reset-overrides-btn')?.classList.remove('hidden');
+            renderWizard();
+        }
+
         function handleWizardUsersSlider(val) {
-            wizUsersCount = Math.max(25, parseInt(val, 10) || 100);
+            wizUsersCount = Math.max(15, parseInt(val, 10) || 100);
             wizScale = String(wizUsersCount);
             const badge = document.getElementById('wiz-users-badge');
-            if (badge) badge.textContent = `${wizUsersCount} Kullanıcı`;
+            if (badge) badge.textContent = `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
                 const match = Number(btn.dataset.scale) === wizUsersCount;
                 btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
@@ -1391,11 +1402,11 @@
 
         function setWizardScale(s) {
             wizScale = s;
-            wizUsersCount = s === '1000' ? 1000 : (parseInt(s, 10) || 100);
+            wizUsersCount = parseInt(s, 10) || 100;
             const slider = document.getElementById('wiz-users-slider');
-            if (slider) slider.value = Math.min(1500, wizUsersCount);
+            if (slider) slider.value = Math.min(1000, wizUsersCount);
             const badge = document.getElementById('wiz-users-badge');
-            if (badge) badge.textContent = s === '1000' ? '1000+ Kullanıcı' : `${wizUsersCount} Kullanıcı`;
+            if (badge) badge.textContent = s === '600' ? '600+ Çalışan / Uç' : `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
                 btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
@@ -1408,101 +1419,274 @@
             document.querySelectorAll('.wiz-need-btn').forEach(btn => {
                 btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
+            const camEl = document.getElementById('wiz-cameras');
+            const phEl = document.getElementById('wiz-phones');
+            const wfEl = document.getElementById('wiz-wifi-tier');
+            const wanEl = document.getElementById('wiz-wan-sec');
+            if (n === 'factory') {
+                if (camEl && camEl.value === '0') camEl.value = '64';
+                if (wfEl) wfEl.value = 'wifi6';
+            } else if (n === 'hospitality') {
+                if (phEl && phEl.value === '0') phEl.value = '40';
+                if (wfEl) wfEl.value = 'wifi7';
+            } else if (n === 'branch') {
+                if (wanEl) wanEl.value = 'fw_router';
+            } else if (n === 'dc' || n === 'ai_cluster') {
+                if (camEl) camEl.value = '0';
+                if (phEl) phEl.value = '0';
+                if (wfEl) wfEl.value = 'none';
+            }
             resetWizardCustomOverrides();
             renderWizard();
         }
 
         function applyArchitectSamplePrompt(presetKey) {
             const samples = {
-                campus: '4 katlı genel merkez binasında 240 kullanıcı, yoğun Wi-Fi 7 erişim noktası, yedekli Cisco PoE+ switch yığını, firewall ve 10G fiber optik omurga',
-                dc_ai: '8 kabinli yapay zeka veri merkezi, NVIDIA GPU sunucu kümesi, yedekli 100G spine-leaf omurga, QSFP28 fiber ve kabin içi DAC kablo',
-                cctv: '4 katlı üretim tesisinde 160 uç nokta ve yoğun PoE IP kamera sistemi, Huawei Wi-Fi 7, SD-WAN router ve yedekli NGFW güvenlik duvarı'
+                office: '3 katlı genel merkez binasında 120 çalışan, 16 güvenlik kamerası, 15 masaüstü IP telefon, hızlı Wi-Fi 7 ve güvenlik duvarı, stoktan hemen teslim',
+                factory: '4 bölümlü fabrika ve üretim sahasında 80 bilgisayar, 64 PoE IP güvenlik kamerası, kablosuz ağ, şube router ve yedekli güvenlik duvarı',
+                hospitality: '8 katlı otel ve hastane kampüsünde 260 kullanıcı, 32 kamera, 100 adet masaüstü IP telefon, merkezi yönetimli Wi-Fi ve tam yedekli altyapı',
+                dc_ai: 'Veri merkezi odasında yapay zeka GPU sunucu kümesi, yedekli 100G fiber optik omurga switch ve kabin içi yüksek hızlı bağlantılar'
             };
             const inp = document.getElementById('wiz-ai-prompt');
             if (inp) {
-                inp.value = samples[presetKey] || samples.campus;
+                inp.value = samples[presetKey] || samples.office;
                 analyzeArchitectPrompt();
             }
         }
 
         function analyzeArchitectPrompt() {
             const raw = (document.getElementById('wiz-ai-prompt')?.value || '').trim();
-            if (!raw) { showToast('Lütfen proje gereksiniminizi kısaca yazın.'); return; }
+            if (!raw) { showToast('Lütfen müşterinizin ihtiyacını kısaca yazın.'); return; }
             const t = raw.toLocaleLowerCase('tr-TR');
 
-            let detectedUsers = 0;
-            const userM = t.match(/(\d+)\s*(kullanıcı|kişi|personel|çalışan|uç|istemci|port)/i);
-            const camM = t.match(/(\d+)\s*(kamera|cctv|ip\s*kamera|telefon|voip)/i);
-            if (userM) detectedUsers += parseInt(userM[1], 10);
-            if (camM) detectedUsers += Math.round(parseInt(camM[1], 10) * 1.2);
-            if (!detectedUsers) {
-                const anyNum = t.match(/\b(\d{2,4})\b/);
-                detectedUsers = anyNum ? parseInt(anyNum[1], 10) : 150;
-            }
-            detectedUsers = Math.min(1500, Math.max(25, Math.round(detectedUsers / 25) * 25));
+            let scenario = 'office';
+            if (/(gpu|blackwell|b200|h200|yapay zeka|ai sunucu|llm)/i.test(t)) scenario = 'ai_cluster';
+            else if (/(veri merkezi|sunucu odası|data center|100g|spine|sanallaştırma)/i.test(t)) scenario = 'dc';
+            else if (/(otel|hastane|okul|üniversite|yurt|klinik|kampüs)/i.test(t)) scenario = 'hospitality';
+            else if (/(fabrika|üretim|depo|antrepo|saha|osb|şantiye)/i.test(t)) scenario = 'factory';
+            else if (/(şube|mağaza|market|zincir|acente)/i.test(t)) scenario = 'branch';
 
-            const floorM = t.match(/(\d+)\s*(kat|bina|blok|kabin|rack|idf)/i);
+            const userM = t.match(/(\d+)\s*(kişi|çalışan|personel|kullanıcı|bilgisayar|pc|uç|oda)/i);
+            let users = userM ? parseInt(userM[1], 10) : 100;
+            users = Math.min(1000, Math.max(15, users));
+
+            const floorM = t.match(/(\d+)\s*(kat|katlı|bölüm|blok|bina|kabin)/i);
             if (floorM) {
-                const fNum = parseInt(floorM[1], 10);
-                const fVal = fNum >= 12 ? '16' : (fNum >= 6 ? '8' : (fNum >= 3 ? '4' : (fNum >= 2 ? '2' : '1')));
-                const fSel = document.getElementById('wiz-floors');
-                if (fSel) fSel.value = fVal;
+                const fn = parseInt(floorM[1], 10);
+                const fv = fn >= 12 ? '14' : (fn >= 7 ? '8' : (fn >= 4 ? '4' : (fn >= 2 ? '2' : '1')));
+                const fEl = document.getElementById('wiz-floors');
+                if (fEl) fEl.value = fv;
             }
 
-            const poeSel = document.getElementById('wiz-poe-density');
-            if (poeSel) {
-                if (/(kamera|cctv|yoğun poe|ip telefon|voip)/i.test(t)) poeSel.value = 'high';
-                else if (/(veri merkezi|spine|sunucu)/i.test(t)) poeSel.value = 'low';
-                else poeSel.value = 'med';
+            const camM = t.match(/(\d+)\s*(kamera|ip\s*kamera|cctv)/i);
+            const camEl = document.getElementById('wiz-cameras');
+            if (camEl) {
+                if (camM) {
+                    const cn = parseInt(camM[1], 10);
+                    camEl.value = cn >= 90 ? '120' : (cn >= 48 ? '64' : (cn >= 24 ? '32' : (cn > 0 ? '16' : '0')));
+                } else if (/(kamera yok|kamerasız)/i.test(t)) camEl.value = '0';
+                else if (/(kamera|cctv)/i.test(t)) camEl.value = '32';
             }
 
-            let scenario = 'wifi7';
-            if (/(gpu|blackwell|b200|h200|yapay zeka|ai sunucu|llm|eğitim kümesi)/i.test(t)) scenario = 'ai_cluster';
-            else if (/(genel merkez|uçtan uca|full|hem kampüs hem)/i.test(t)) scenario = 'full_hq';
-            else if (/(100g|spine|leaf|veri merkezi|data center|tor)/i.test(t)) scenario = 'dc';
-            else if (/(kamera|cctv|fabrika|poe\+|ip ses)/i.test(t) && !/(wi-fi 7|wifi 7)/i.test(t)) scenario = 'poe';
-            else if (/(zero-trust|sadece güvenlik|şube|sd-wan|ngfw)/i.test(t) && !/(wi-fi 7|wifi 7|kampüs)/i.test(t)) scenario = 'sec';
-
-            const haSel = document.getElementById('wiz-ha-mode');
-            if (haSel) haSel.value = /(tekil|ekonomik|bütçe|küçük)/i.test(t) ? 'single' : 'ha';
-
-            const brSel = document.getElementById('wiz-brand-pref');
-            if (brSel) {
-                if (/huawei/i.test(t) && !/cisco/i.test(t)) brSel.value = 'Huawei';
-                else if (/cisco/i.test(t) && !/huawei/i.test(t)) brSel.value = 'Cisco';
-                else brSel.value = 'hybrid';
+            const phM = t.match(/(\d+)\s*(adet\s*)?(masaüstü\s*)?(ip\s*)?(telefon|dahili)/i);
+            const phEl = document.getElementById('wiz-phones');
+            if (phEl) {
+                if (phM) {
+                    const pn = parseInt(phM[1], 10);
+                    phEl.value = pn >= 70 ? '100' : (pn >= 25 ? '40' : (pn > 0 ? '15' : '0'));
+                } else if (/(ip telefon|masa telefonu|santral)/i.test(t)) phEl.value = '40';
+                else phEl.value = '0';
             }
 
-            const medSel = document.getElementById('wiz-media-pref');
-            if (medSel) {
-                if (/(sadece dac|twinax)/i.test(t)) medSel.value = 'dac';
-                else if (/(tam fiber|10g fiber|fiber omurga)/i.test(t) && !/dac/i.test(t)) medSel.value = 'fiber';
-                else medSel.value = 'mixed';
+            const wfEl = document.getElementById('wiz-wifi-tier');
+            if (wfEl) {
+                if (/(wifi yok|wi-fi yok|kablosuz istemiyor|sadece kablolu)/i.test(t)) wfEl.value = 'none';
+                else if (/(ekonomik|uygun fiyat|wi-fi 6\b)/i.test(t) && !/wi-fi 7|wifi 7/i.test(t)) wfEl.value = 'wifi6';
+                else wfEl.value = 'wifi7';
             }
 
-            handleWizardUsersSlider(detectedUsers);
-            setWizardNeed(scenario);
+            const wanEl = document.getElementById('wiz-wan-sec');
+            if (wanEl) {
+                if (/(firewall yok|mevcut firewall|sadece switch)/i.test(t)) wanEl.value = 'lan_only';
+                else if (/(router|sd-wan|şube|metro)/i.test(t)) wanEl.value = 'fw_router';
+                else wanEl.value = 'fw_only';
+            }
+
+            const polEl = document.getElementById('wiz-stock-policy');
+            if (polEl) {
+                if (/(ekonomik|ucuz|uygun|bütçe|yenilenmiş|-rf)/i.test(t)) polEl.value = 'economy_rf';
+                else if (/(üst segment|premium|modüler)/i.test(t)) polEl.value = 'enterprise_new';
+                else polEl.value = 'stock_first';
+            }
+
+            const haEl = document.getElementById('wiz-ha-mode');
+            if (haEl) haEl.value = /(tekil|basit|ekonomik kurulum)/i.test(t) ? 'single' : 'ha';
+
+            const brEl = document.getElementById('wiz-brand-pref');
+            if (brEl) {
+                if (/huawei/i.test(t) && !/cisco/i.test(t)) brEl.value = 'Huawei';
+                else if (/cisco/i.test(t) && !/huawei/i.test(t)) brEl.value = 'Cisco';
+                else brEl.value = 'hybrid';
+            }
+
+            wizNeed = scenario;
+            document.querySelectorAll('.wiz-need-btn').forEach(btn => {
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === scenario ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+            });
+            handleWizardUsersSlider(users);
 
             const insight = document.getElementById('wiz-ai-insight');
             if (insight) {
-                const haTxt = document.getElementById('wiz-ha-mode')?.value === 'ha' ? 'Aktif-Aktif HA Yedekli' : 'Standart Tekil';
-                const brTxt = document.getElementById('wiz-brand-pref')?.value;
-                insight.innerHTML = `<strong>AI Mimari Analiz Özeti:</strong> ~${detectedUsers} uç nokta, ${document.getElementById('wiz-floors')?.value} IDF/Kabin, <strong>${haTxt}</strong> topoloji ve <strong>${brTxt}</strong> donanım stratejisiyle BOM paketi optimize edildi.`;
+                insight.innerHTML = `<strong>✓ Talep Analiz Edildi:</strong> ${users} çalışan/uç, ${document.getElementById('wiz-floors')?.value} kat/bölüm, ${document.getElementById('wiz-cameras')?.value} IP kamera ve ${document.getElementById('wiz-phones')?.value} IP telefon ihtiyacına göre <strong>canlı depo stoklu ve %100 parça uyumlu</strong> paket oluşturuldu.`;
                 insight.classList.remove('hidden');
             }
-            showToast('AI Çözüm Mimarı topolojiyi gereksiniminize göre kurguladı.');
+            showToast('İhtiyaç analizi tamamlandı, stok uyumlu çözüm paketi hazır.');
         }
 
-        function findProductByFallback(sku, cat, brandPref) {
-            if (sku) {
-                const exact = db.inventory.find(p => p.active && p.sku === sku);
-                if (exact) return exact;
+        function profileTopologyHardware(p) {
+            const sku = String(p.sku || '').toUpperCase();
+            const cat = String(p.category || '');
+            const brand = String(p.brand || 'Cisco');
+            const hay = `${sku} ${p.title || ''} ${p.spec || ''} ${p.ports || ''}`.toUpperCase();
+            const isRf = sku.endsWith('-RF') || /REMANUFACTURED|YENİLENMİŞ/.test(hay);
+            const prof = {
+                p, sku, cat, brand, stock: Math.max(0, Number(p.stock) || 0),
+                price: Number(p.priceUSD) || 0, isRf,
+                role: 'other', rj45Ports: 0, poeWatts: 0,
+                uplinkType: 'none', uplinkSpeed: 0, uplinkPorts: 0,
+                stackFam: 'none', psuFam: 'none'
+            };
+
+            if (cat === 'Server') { prof.role = 'ai_server'; return prof; }
+            if (cat === 'Güvenlik') {
+                prof.role = sku.startsWith('FMC') ? 'fmc' : 'firewall';
+                prof.uplinkSpeed = /(10G|2130|4115)/.test(hay) ? 10 : 1;
+                prof.uplinkPorts = sku.includes('4115') ? 8 : 4;
+                return prof;
             }
-            if (brandPref && brandPref !== 'hybrid') {
-                const byBrand = db.inventory.find(p => p.active && p.category === cat && p.brand === brandPref);
-                if (byBrand) return byBrand;
+            if (cat === 'Router') {
+                prof.role = 'router';
+                prof.uplinkSpeed = /(2X|10G)/.test(hay) ? 10 : 1;
+                prof.uplinkPorts = 2;
+                return prof;
             }
-            return db.inventory.find(p => p.active && p.category === cat) || db.inventory[0];
+            if (cat === 'AP') {
+                if (sku.startsWith('C9800')) { prof.role = 'wlc'; prof.uplinkSpeed = 10; }
+                else if (/AXW|WALLPLATE/.test(hay)) { prof.role = 'ap_wallplate'; prof.poeWatts = 18; }
+                else if (/9176|8771|WI-FI 7/.test(hay)) { prof.role = 'ap_wifi7'; prof.poeWatts = 30; }
+                else if (/9166|WI-FI 6|9130|9120|9115|9105/.test(hay)) { prof.role = 'ap_wifi6'; prof.poeWatts = 22; }
+                else { prof.role = 'ap_ac'; prof.poeWatts = 16; }
+                return prof;
+            }
+            if (cat === 'SFP') {
+                if (/100G|QSFP/.test(sku)) prof.role = 'qsfp_100g';
+                else if (/25G/.test(sku)) prof.role = 'sfp_25g';
+                else if (/10G/.test(sku)) prof.role = 'sfp_10g';
+                else prof.role = 'sfp_1g';
+                return prof;
+            }
+            if (cat === 'DAC Kablo') {
+                if (sku.includes('C9300-STACK-KIT')) prof.role = 'stack_kit_c9300';
+                else if (sku.includes('C9200L-STACK-KIT')) prof.role = 'stack_kit_c9200l';
+                else if (sku.includes('STACK-T1')) prof.role = 'stack_cable_t1';
+                else if (sku.includes('STACK-T4')) prof.role = 'stack_cable_t4';
+                else if (sku.includes('CAB-SPWR')) prof.role = 'stack_power_cable';
+                else prof.role = 'dac_10g';
+                return prof;
+            }
+            if (cat === 'Aksesuar') {
+                if (sku.startsWith('CP-')) { prof.role = 'ip_phone'; prof.poeWatts = 9; }
+                else if (sku.includes('C9300-NM-8X')) prof.role = 'nm_c9300_10g';
+                else if (sku.includes('C9300X-NM-8Y')) prof.role = 'nm_c9300_25g';
+                else if (sku.includes('C9300-NM-4G')) prof.role = 'nm_c9300_1g';
+                else if (sku.includes('C9200-NM-4X')) prof.role = 'nm_c9200_10g';
+                else if (sku.includes('C9200-NM-4G')) prof.role = 'nm_c9200_1g';
+                else if (sku.includes('PWR-C1-1100')) prof.role = 'psu_c1_1100';
+                else if (sku.includes('PWR-C1-715')) prof.role = 'psu_c1_715';
+                else if (sku.includes('PWR-C1-350')) prof.role = 'psu_c1_350';
+                else if (sku.includes('PWR-C5-1KW')) prof.role = 'psu_c5_1000';
+                else if (sku.includes('PWR-C5-600')) prof.role = 'psu_c5_600';
+                else if (sku.includes('PWR-C5-125')) prof.role = 'psu_c5_125';
+                else if (sku.includes('PWR-C6-1KW')) prof.role = 'psu_c6_1000';
+                else if (sku.includes('PWR-C6-125')) prof.role = 'psu_c6_125';
+                else if (sku.includes('C9K-PWR-650')) prof.role = 'psu_c4_650';
+                else if (sku.includes('PWR-IE170W')) prof.role = 'psu_ie_170';
+                return prof;
+            }
+            if (cat === 'Switch') {
+                if (/^(N9K-|N3K-|CE68|C9500-|C9606)|3850-48XS/.test(sku)) {
+                    if (/C9336C|C9606/.test(sku)) {
+                        prof.role = 'dc_spine'; prof.uplinkSpeed = 100; prof.uplinkPorts = 36;
+                    } else {
+                        prof.role = 'core_switch';
+                        prof.uplinkSpeed = /C9500|YC-/.test(sku) ? 25 : 10;
+                        prof.uplinkPorts = /93216|93360/.test(sku) ? 96 : 48;
+                        if (sku.startsWith('C9500')) prof.psuFam = 'c4_650';
+                    }
+                    return prof;
+                }
+                if (sku.startsWith('IE-')) {
+                    prof.role = 'industrial_switch';
+                    prof.rj45Ports = sku.includes('24P') ? 24 : (sku.includes('8P') ? 8 : 4);
+                    prof.poeWatts = prof.rj45Ports >= 8 ? 240 : 65;
+                    prof.uplinkType = 'fixed'; prof.uplinkSpeed = 1; prof.uplinkPorts = sku.includes('4S') ? 4 : 2;
+                    prof.psuFam = 'ie_170';
+                    return prof;
+                }
+                prof.role = 'access_switch';
+                prof.rj45Ports = sku.includes('48') ? 48 : 24;
+                if (sku.includes('48U')) prof.poeWatts = 1100;
+                else if (sku.includes('24U')) prof.poeWatts = 830;
+                else if (/48P|48PXG/.test(sku)) prof.poeWatts = brand === 'Huawei' ? 380 : (sku.startsWith('C9300L') ? 505 : 740);
+                else if (sku.includes('24P')) prof.poeWatts = sku.startsWith('C9300L') ? 505 : (sku.startsWith('C9300-') ? 445 : 370);
+                else prof.poeWatts = 0;
+
+                if (sku.startsWith('C9300-')) {
+                    prof.uplinkType = 'modular_c9300'; prof.uplinkSpeed = 10; prof.uplinkPorts = 8;
+                    prof.stackFam = 'c9300_t1';
+                    prof.psuFam = sku.includes('U-') ? 'c1_1100' : (sku.includes('P-') ? 'c1_715' : 'c1_350');
+                } else if (sku.startsWith('C9300L-')) {
+                    prof.uplinkType = 'fixed'; prof.uplinkSpeed = sku.includes('4X') ? 10 : 1; prof.uplinkPorts = 4;
+                    prof.stackFam = 'c9300l'; prof.psuFam = 'c1_715';
+                } else if (sku.startsWith('C9200-')) {
+                    prof.uplinkType = 'modular_c9200'; prof.uplinkSpeed = 10; prof.uplinkPorts = 4;
+                    prof.stackFam = 'c9200_t4'; prof.psuFam = sku.includes('P-') ? 'c6_1000' : 'c6_125';
+                } else if (sku.startsWith('C9200L-')) {
+                    prof.uplinkType = 'fixed'; prof.uplinkSpeed = sku.includes('4X') ? 10 : 1; prof.uplinkPorts = 4;
+                    prof.stackFam = 'c9200l_t4'; prof.psuFam = sku.includes('P') ? 'c5_1000' : 'c5_125';
+                } else if (sku.startsWith('S5735')) {
+                    prof.uplinkType = 'fixed'; prof.uplinkSpeed = 10; prof.uplinkPorts = 4;
+                    prof.stackFam = 'huawei_istack'; prof.psuFam = 'internal';
+                } else {
+                    prof.uplinkType = 'fixed'; prof.uplinkSpeed = sku.includes('4X') ? 10 : 1; prof.uplinkPorts = 4;
+                }
+            }
+            return prof;
+        }
+
+        function scoreCandidateForPolicy(prof, neededQty, policy, brandPref) {
+            let s = 0;
+            if (prof.stock >= neededQty) s += 500;
+            else if (prof.stock > 0) s += 150 + Math.min(120, prof.stock * 5);
+            else if (policy === 'stock_first') s -= 1000;
+
+            if (brandPref !== 'hybrid') {
+                if (prof.brand === brandPref) s += 220;
+                else s -= 120;
+            }
+            if (policy === 'economy_rf') {
+                s += Math.max(0, 200 - (prof.price / 80));
+                if (prof.isRf) s += 60;
+            } else if (policy === 'enterprise_new') {
+                if (prof.isRf) s -= 280;
+                if (prof.uplinkSpeed >= 10) s += 90;
+                if (prof.sku.startsWith('C9300') || prof.sku.startsWith('C9500')) s += 80;
+            } else {
+                if (prof.isRf) s -= 90;
+                if (prof.uplinkSpeed >= 10) s += 45;
+                s += Math.max(0, 120 - (prof.price / 150));
+            }
+            return s;
         }
 
         function adjustWizardItemQty(sku, delta) {
@@ -1515,148 +1699,388 @@
         }
 
         function getWizardBundle(ignoreOverrides = false) {
+            const activeProfiles = db.inventory.filter(p => p.active !== false).map(profileTopologyHardware);
             const users = wizUsersCount || 100;
             const floors = parseInt(document.getElementById('wiz-floors')?.value || '2', 10);
-            const poeDensity = document.getElementById('wiz-poe-density')?.value || 'med';
+            const wifiTier = document.getElementById('wiz-wifi-tier')?.value || 'wifi7';
+            const cameras = parseInt(document.getElementById('wiz-cameras')?.value || '0', 10);
+            const phones = parseInt(document.getElementById('wiz-phones')?.value || '0', 10);
+            const wanSec = document.getElementById('wiz-wan-sec')?.value || 'fw_only';
+            const policy = document.getElementById('wiz-stock-policy')?.value || 'stock_first';
             const isHA = (document.getElementById('wiz-ha-mode')?.value || 'ha') === 'ha';
             const brandPref = document.getElementById('wiz-brand-pref')?.value || 'hybrid';
             const mediaPref = document.getElementById('wiz-media-pref')?.value || 'mixed';
+            const scenario = ['office', 'factory', 'hospitality', 'branch', 'dc', 'ai_cluster'].includes(wizNeed) ? wizNeed : 'office';
 
-            const poeFactor = poeDensity === 'high' ? 1.35 : (poeDensity === 'low' ? 0.75 : 1.0);
-            const effectivePorts = Math.ceil(users * poeFactor);
+            const pickSlot = (slotKey, candidates, neededQty) => {
+                const valid = candidates.filter(Boolean);
+                if (!valid.length) return { chosen: null, alternatives: [] };
+                const sorted = [...valid].sort((a, b) => scoreCandidateForPolicy(b, neededQty, policy, brandPref) - scoreCandidateForPolicy(a, neededQty, policy, brandPref));
+                let chosen = sorted[0];
+                if (wizModelSwaps[slotKey]) {
+                    const manual = sorted.find(x => x.sku === wizModelSwaps[slotKey]);
+                    if (manual) chosen = manual;
+                }
+                return { chosen, alternatives: sorted.filter(x => x.stock > 0 || x.sku === chosen.sku).slice(0, 8) };
+            };
 
-            const sw48 = findProductByFallback('C9300-48P-A', 'Switch', 'Cisco');
-            const sw24 = findProductByFallback('C9200L-24P-4X-E', 'Switch', 'Cisco');
-            const spine100 = findProductByFallback('N9K-C9336C-FX2', 'Switch', 'Cisco');
-            const leafHuawei = findProductByFallback('CE6881-48S6CQ', 'Switch', 'Huawei');
-            const apCisco = findProductByFallback('CW9176I-E', 'AP', 'Cisco');
-            const apHuawei = findProductByFallback('AE8771-WIFI7', 'AP', 'Huawei');
-            const routerSdwan = findProductByFallback('C8300-1N1S-4T2X', 'Router', 'Cisco');
-            const fwNgfw = findProductByFallback('FPR2130-NGFW-K9', 'Güvenlik', 'Cisco');
-            const sfp10 = findProductByFallback('SFP-10G-SR-S', 'SFP', 'Cisco');
-            const qsfp100 = findProductByFallback('QSFP-100G-SR4-S', 'SFP', 'Cisco');
-            const dac10 = findProductByFallback('SFP-H10GB-CU3M', 'DAC Kablo', 'Cisco');
-            const stackKit = findProductByFallback('C9300-STACK-KIT', 'DAC Kablo', 'Cisco');
-            const psu715 = findProductByFallback('PWR-C1-715WAC-P', 'Aksesuar', 'Cisco');
-            const aiSrv = brandPref === 'Cisco' ? findProductByFallback('DGX-B200-8X-1440G', 'Server') : findProductByFallback('PE-XE9680-H200', 'Server');
+            const rawEntries = [];
+            const advisorNotes = [];
+            const pushEntry = (slotKey, role, guideWhy, profObj, qty, alternatives = []) => {
+                if (!profObj || !profObj.p || qty <= 0) return;
+                rawEntries.push({
+                    slotKey,
+                    role,
+                    guideWhy,
+                    prof: profObj,
+                    product: profObj.p,
+                    qty: Math.ceil(qty),
+                    alternatives: alternatives.map(a => a.p)
+                });
+            };
 
-            const chosenAp = brandPref === 'Huawei' ? apHuawei : (brandPref === 'Cisco' ? apCisco : (users >= 250 ? apHuawei : apCisco));
-            const chosenLeaf = brandPref === 'Cisco' ? spine100 : leafHuawei;
+            const pushStockSplitAccessory = (role, guideWhy, poolRoles, neededQty) => {
+                if (neededQty <= 0) return;
+                const cands = activeProfiles
+                    .filter(x => poolRoles.includes(x.role))
+                    .sort((a, b) => scoreCandidateForPolicy(b, neededQty, policy, 'hybrid') - scoreCandidateForPolicy(a, neededQty, policy, 'hybrid'));
+                if (!cands.length) return;
+                if (policy !== 'stock_first' || cands[0].stock >= neededQty) {
+                    pushEntry('', role, guideWhy, cands[0], neededQty, []);
+                    return;
+                }
+                let rem = neededQty;
+                for (const c of cands) {
+                    if (rem <= 0) break;
+                    const take = c.stock > 0 ? Math.min(rem, c.stock) : 0;
+                    if (take > 0) {
+                        pushEntry('', role, guideWhy, c, take, []);
+                        rem -= take;
+                    }
+                }
+                if (rem > 0) pushEntry('', role, guideWhy, cands[0], rem, []);
+            };
 
-            let title = '', desc = '', rawItems = [], layers = [];
+            let title = '', desc = '', layers = [];
+            let requiredDataPorts = 0, requiredPoePorts = 0, requiredPoeWatts = 0;
 
-            if (wizNeed === 'wifi7') {
-                const swCount = Math.max(floors, Math.ceil(effectivePorts / 42));
-                const apCount = Math.max(floors * 2, Math.ceil(users / 22));
-                const fwCount = isHA ? 2 : 1;
-                title = `${users} Kullanıcı · ${floors} Kat/IDF Wi-Fi 7 Kampüs Mimarisi`;
-                desc = `${isHA ? 'StackWise-480 & Aktif-Aktif NGFW Yedekli' : 'Optimize Tekil'} kurumsal kablosuz ve PoE+ erişim omurgası`;
-                rawItems.push({ role: 'Güvenlik (NGFW)', product: fwNgfw, qty: fwCount });
-                rawItems.push({ role: 'Erişim PoE+ Switch', product: users <= 60 && !isHA ? sw24 : sw48, qty: swCount });
-                if (isHA && swCount >= 2 && (users > 60 || isHA)) rawItems.push({ role: '480G Stack Yığınlama', product: stackKit, qty: swCount });
-                if (isHA && users > 60) rawItems.push({ role: 'Yedek Hot-Plug PSU', product: psu715, qty: swCount });
-                rawItems.push({ role: 'Wi-Fi 7 Tri-Band AP', product: chosenAp, qty: apCount });
-                if (mediaPref !== 'dac') rawItems.push({ role: '10G Fiber Uplink SFP+', product: sfp10, qty: swCount * (isHA ? 4 : 2) });
-                if (mediaPref !== 'fiber') rawItems.push({ role: 'Kabin İçi 10G Twinax DAC', product: dac10, qty: Math.max(2, fwCount * 2) });
-                layers = [
-                    { layer: '1. GÜVENLİK & WAN', label: `${fwCount}x ${fwNgfw.sku}` },
-                    { layer: '2. KAMPÜS ERİŞİM', label: `${swCount}x ${(users <= 60 && !isHA ? sw24 : sw48).sku}` },
-                    { layer: '3. OPTİK / YIĞIN', label: mediaPref === 'dac' ? '10G DAC + Stack' : '10G SFP+ & 480G Stack' },
-                    { layer: '4. WI-FI 7 HÜCRE', label: `${apCount}x ${chosenAp.sku}` }
-                ];
-            } else if (wizNeed === 'poe') {
-                const sw24Count = Math.max(floors, Math.ceil(effectivePorts / 20));
-                const rtrCount = isHA ? 2 : 1;
-                title = `${effectivePorts} PoE+ Port · CCTV Kamera & IP Ses Altyapısı`;
-                desc = `${floors} saha kabininde kesintisiz PoE+ besleme ve şifreli SD-WAN merkez bağlantısı`;
-                rawItems.push({ role: 'SD-WAN Edge Router', product: routerSdwan, qty: rtrCount });
-                rawItems.push({ role: 'Saha PoE+ Switch', product: poeDensity === 'high' ? sw48 : sw24, qty: sw24Count });
-                if (isHA && poeDensity === 'high') rawItems.push({ role: 'Çift Yedekli PoE PSU', product: psu715, qty: sw24Count });
-                if (mediaPref !== 'dac') rawItems.push({ role: 'Saha Fiber Uplink SFP+', product: sfp10, qty: sw24Count * 2 });
-                if (mediaPref !== 'fiber') rawItems.push({ role: 'Merkez Kabin 10G DAC', product: dac10, qty: rtrCount * 2 });
-                layers = [
-                    { layer: '1. SD-WAN EDGE', label: `${rtrCount}x ${routerSdwan.sku}` },
-                    { layer: '2. SAHA PoE+ KABİN', label: `${sw24Count}x ${(poeDensity === 'high' ? sw48 : sw24).sku}` },
-                    { layer: '3. FİBER RING/UPLINK', label: `${sw24Count * 2}x 10G SFP+/DAC` },
-                    { layer: '4. UÇ NOKTA', label: `~${effectivePorts} Kamera & VoIP` }
-                ];
-            } else if (wizNeed === 'dc') {
-                const spineCount = isHA ? 2 : 1;
-                const leafCount = Math.max(2, Math.min(16, Math.max(floors, Math.ceil(users / 120) * 2)));
-                const qsfpCount = spineCount * leafCount * 2;
-                title = `${spineCount} Spine / ${leafCount} Leaf · 100G VXLAN Veri Merkezi`;
-                desc = 'Düşük gecikmeli RoCEv2 & VXLAN EVPN 100G QSFP28 Spine-Leaf veri merkezi kumaşı';
-                rawItems.push({ role: '100G Spine Omurga', product: spine100, qty: spineCount });
-                rawItems.push({ role: '10G/100G ToR Leaf', product: chosenLeaf, qty: leafCount });
-                rawItems.push({ role: '100G QSFP28 Fabric Optik', product: qsfp100, qty: qsfpCount });
-                if (mediaPref !== 'fiber') rawItems.push({ role: 'Sunucu ToR 10G DAC', product: dac10, qty: leafCount * 8 });
-                else rawItems.push({ role: 'Sunucu 10G SFP+ Optik', product: sfp10, qty: leafCount * 8 });
-                layers = [
-                    { layer: '1. SPINE OMURGA', label: `${spineCount}x ${spine100.sku}` },
-                    { layer: '2. 100G FABRIC', label: `${qsfpCount}x ${qsfp100.sku}` },
-                    { layer: '3. ToR LEAF KABİN', label: `${leafCount}x ${chosenLeaf.sku}` },
-                    { layer: '4. SUNUCU PORTU', label: `${leafCount * 48}x 10G/25G Port` }
-                ];
-            } else if (wizNeed === 'ai_cluster') {
-                const srvCount = users >= 500 ? 4 : (users >= 200 ? 2 : 1);
-                const fabricSwCount = isHA ? 2 : 1;
-                title = `${srvCount}x AI GPU Sunucu & 100G/400G Eğitim Kümesi`;
-                desc = 'Yüksek bant genişlikli GPU düğümleri, kesintisiz 100G Spine anahtarlama ve yönetim ağı';
-                rawItems.push({ role: 'AI GPU Hesaplama Düğümü', product: aiSrv, qty: srvCount });
-                rawItems.push({ role: '100G AI Fabric Switch', product: spine100, qty: fabricSwCount });
-                rawItems.push({ role: '100G QSFP28 Optik Modül', product: qsfp100, qty: srvCount * 8 });
-                rawItems.push({ role: 'OOB Yönetim & DAC', product: dac10, qty: srvCount * 4 });
-                if (isHA) rawItems.push({ role: 'Küme Güvenlik Duvarı', product: fwNgfw, qty: 1 });
-                layers = [
-                    { layer: '1. KÜME GÜVENLİĞİ', label: isHA ? `1x ${fwNgfw.sku}` : 'İzole AI VLAN' },
-                    { layer: '2. GPU FABRIC', label: `${fabricSwCount}x ${spine100.sku}` },
-                    { layer: '3. OPTİK INTERCONNECT', label: `${srvCount * 8}x 100G QSFP28` },
-                    { layer: '4. AI HESAPLAMA', label: `${srvCount}x ${aiSrv.sku}` }
-                ];
-            } else if (wizNeed === 'full_hq') {
-                const unitCount = isHA ? 2 : 1;
-                const accessCount = Math.max(floors, Math.ceil(effectivePorts / 44));
-                const apCount = Math.max(floors * 2, Math.ceil(users / 25));
-                title = `${users} Kullanıcı · Uçtan Uca Genel Merkez (HQ + DC + Wi-Fi 7)`;
-                desc = 'SD-WAN, Aktif-Aktif NGFW, 100G Core, PoE+ Kampüs Yığını ve Wi-Fi 7 tam kurumsal mimari';
-                rawItems.push({ role: 'SD-WAN WAN Router', product: routerSdwan, qty: unitCount });
-                rawItems.push({ role: 'Zero-Trust NGFW', product: fwNgfw, qty: unitCount });
-                rawItems.push({ role: '100G Core / DC Switch', product: chosenLeaf, qty: unitCount });
-                rawItems.push({ role: 'Kampüs PoE+ Switch', product: sw48, qty: accessCount });
-                rawItems.push({ role: 'Wi-Fi 7 Access Point', product: chosenAp, qty: apCount });
-                rawItems.push({ role: '100G Core QSFP28 Optik', product: qsfp100, qty: unitCount * 4 });
-                rawItems.push({ role: '10G IDF Fiber SFP+', product: sfp10, qty: accessCount * 4 });
-                rawItems.push({ role: 'Kabin İçi 10G DAC Kablo', product: dac10, qty: unitCount * 4 });
-                layers = [
-                    { layer: '1. WAN & NGFW', label: `${unitCount}x Router + ${unitCount}x NGFW` },
-                    { layer: '2. 100G CORE OMURGA', label: `${unitCount}x ${chosenLeaf.sku}` },
-                    { layer: '3. KAMPÜS IDF PoE+', label: `${accessCount}x ${sw48.sku}` },
-                    { layer: '4. WI-FI 7 & UÇLAR', label: `${apCount}x ${chosenAp.sku}` }
-                ];
+            if (scenario === 'dc' || scenario === 'ai_cluster') {
+                const gwUnit = isHA ? 2 : 1;
+                if (wanSec !== 'lan_only') {
+                    const fwPool = activeProfiles.filter(x => x.role === 'firewall' && x.uplinkSpeed >= 10);
+                    const fwPick = pickSlot('firewall', fwPool.length ? fwPool : activeProfiles.filter(x => x.role === 'firewall'), gwUnit);
+                    pushEntry('firewall', 'Veri Merkezi Güvenlik Duvarı', 'Sunucu ve veri merkezi trafiğini dış siber saldırılara karşı korur.', fwPick.chosen, gwUnit, fwPick.alternatives);
+                }
+
+                const spinePick = pickSlot('spine', activeProfiles.filter(x => x.role === 'dc_spine'), gwUnit);
+                if (scenario === 'ai_cluster') {
+                    const srvQty = users >= 400 ? 3 : (users >= 150 ? 2 : 1);
+                    const srvPick = pickSlot('ai_server', activeProfiles.filter(x => x.role === 'ai_server'), srvQty);
+                    pushEntry('ai_server', 'Yapay Zeka (AI) GPU Sunucu', 'Büyük dil modeli (LLM) ve yoğun yapay zeka iş yüklerini çalıştıran ana GPU sistemi.', srvPick.chosen, srvQty, srvPick.alternatives);
+                    pushEntry('spine', '100G Yüksek Hızlı AI Omurga Switch', 'GPU sunucuları birbirine darboğaz olmadan 100G hızında bağlar.', spinePick.chosen, gwUnit, spinePick.alternatives);
+                    pushStockSplitAccessory('100G Fiber Optik Modül (QSFP28)', 'Sunucu ve 100G omurga switch arasındaki yüksek hızlı optik bağlantı uçları.', ['qsfp_100g'], srvQty * 8);
+                    pushStockSplitAccessory('Kabin İçi Yönetim Kablosu (10G DAC)', 'Aynı kabin içindeki yönetim ve depolama bağlantıları için hazır kablo.', ['dac_10g'], srvQty * 4);
+
+                    title = `${srvQty} Adet AI GPU Sunucu & 100G Veri Merkezi Paketi`;
+                    desc = `${isHA ? 'Çift omurga yedekli' : 'Standart'} yüksek hızlı yapay zeka sunucu ve optik bağlantı çözümü`;
+                    advisorNotes.push(`Yapay zeka iş yükleri için depoda hazır bulunan ${srvQty} adet GPU sunucu ve bunları 100G hızda bağlayan ${gwUnit} adet yüksek kapasiteli omurga switch seçildi.`);
+                    advisorNotes.push(`Her GPU sunucunun yüksek hızlı veri aktarımı için ${srvQty * 8} adet 100G QSFP28 optik modül ve kabin içi yönetim kabloları eksiksiz eklendi.`);
+                    layers = [
+                        { layer: '1. GÜVENLİK KAPISI', label: wanSec !== 'lan_only' ? 'Veri Merkezi Firewall' : 'Mevcut Güvenlik' },
+                        { layer: '2. 100G AI OMURGA', label: `${gwUnit}× ${spinePick.chosen?.sku || '100G Switch'}` },
+                        { layer: '3. OPTİK BAĞLANTI', label: `${srvQty * 8}× 100G QSFP28 Modül` },
+                        { layer: '4. AI GPU SUNUCU', label: `${srvQty}× ${srvPick.chosen?.sku || 'GPU Server'}` }
+                    ];
+                } else {
+                    const leafQty = Math.max(2, Math.min(8, Math.ceil(users / 90)));
+                    const leafPick = pickSlot('core_leaf', activeProfiles.filter(x => x.role === 'core_switch'), leafQty);
+                    pushEntry('spine', '100G Merkez Omurga (Spine) Switch', 'Tüm sunucu kabinlerini birbirine 100G hızla bağlayan ana merkez switch.', spinePick.chosen, gwUnit, spinePick.alternatives);
+                    pushEntry('core_leaf', 'Sunucu Kabini (10G/25G) Switch', 'Kabinlerdeki fiziksel sunucu ve depolama ünitelerinin bağlandığı yüksek hızlı switch.', leafPick.chosen, leafQty, leafPick.alternatives);
+                    if (isHA && leafPick.chosen?.psuFam === 'c4_650') {
+                        pushStockSplitAccessory('Sunucu Switch Yedek Güç Kaynağı (PSU)', 'Elektrik arızasında kabin switchlerinin kapanmasını önler.', ['psu_c4_650'], leafQty);
+                    }
+                    const qsfpLinks = gwUnit * leafQty * 2;
+                    pushStockSplitAccessory('100G Omurga Optik Modül (QSFP28)', 'Her kabin-omurga 100G fiber hattının iki ucu için karşılıklı optik modül.', ['qsfp_100g'], qsfpLinks);
+                    if (mediaPref === 'fiber') {
+                        const sfpRole = leafPick.chosen?.uplinkSpeed === 25 ? ['sfp_25g'] : ['sfp_10g'];
+                        pushStockSplitAccessory('Sunucu Fiber Optik Modül', 'Sunucuların kabin switchlerine fiber bağlantısı için optik uçlar.', sfpRole, leafQty * 8);
+                    } else {
+                        pushStockSplitAccessory('Kabin İçi Sunucu Kablosu (10G DAC)', 'Sunucuları aynı kabindeki switchlere ek modül gerektirmeden doğrudan bağlar.', ['dac_10g'], leafQty * 8);
+                    }
+                    requiredDataPorts = leafQty * 48;
+                    title = `${leafQty} Sunucu Kabini · 10G/25G/100G Veri Merkezi Ağı`;
+                    desc = `${isHA ? 'Çift merkez yedekli' : 'Standart'} sunucu odası ve veri merkezi anahtarlama paketi`;
+                    advisorNotes.push(`${leafQty} kabinde toplam ${leafQty * 48} adet yüksek hızlı (10G/25G) sunucu portu sunan kabin switchleri ve ${gwUnit} adet 100G merkez omurga seçildi.`);
+                    advisorNotes.push(`Kabinler ile merkez omurga arasındaki her 100G fiber bağlantının iki ucu için toplam ${qsfpLinks} adet uyumlu QSFP28 optik modül otomatik hesaplandı.`);
+                    layers = [
+                        { layer: '1. DIŞ GÜVENLİK', label: wanSec !== 'lan_only' ? '10G NGFW Firewall' : 'İç Veri Merkezi' },
+                        { layer: '2. 100G MERKEZ OMURGA', label: `${gwUnit}× ${spinePick.chosen?.sku || 'Spine'}` },
+                        { layer: '3. SUNUCU KABİNLERİ', label: `${leafQty}× ${leafPick.chosen?.sku || 'Leaf Switch'}` },
+                        { layer: '4. SUNUCU BAĞLANTISI', label: mediaPref === 'fiber' ? 'Fiber Optik SFP+/SFP28' : 'Kabin İçi Hazır DAC Kablo' }
+                    ];
+                }
             } else {
-                const haUnit = isHA ? 2 : 1;
-                const swCount = Math.max(1, Math.ceil(effectivePorts / 44));
-                title = `${users} Kullanıcı · Zero-Trust Güvenlik & SD-WAN Paketi`;
-                desc = 'Yeni nesil IPS tehdit önleme, şifreli SD-WAN ve segmentasyonlu L3 erişim mimarisi';
-                rawItems.push({ role: 'Zero-Trust NGFW Duvarı', product: fwNgfw, qty: haUnit });
-                rawItems.push({ role: 'SD-WAN Kurumsal Router', product: routerSdwan, qty: haUnit });
-                rawItems.push({ role: 'L3 Segmentasyon Switch', product: sw48, qty: swCount });
-                rawItems.push({ role: '10G Kriptolu Uplink SFP+', product: sfp10, qty: (haUnit + swCount) * 2 });
-                if (mediaPref !== 'fiber') rawItems.push({ role: 'HA Heartbeat DAC Kablo', product: dac10, qty: haUnit * 2 });
+                const gwQty = (isHA && users >= 80 && scenario !== 'branch') ? 2 : 1;
+
+                let apCount = 0;
+                let apPick = { chosen: null, alternatives: [] };
+                if (wifiTier !== 'none') {
+                    const usersPerAp = scenario === 'hospitality' ? 18 : (scenario === 'factory' ? 30 : 25);
+                    apCount = Math.max(floors, Math.ceil(users / usersPerAp));
+                    const apPool = wifiTier === 'wifi7'
+                        ? activeProfiles.filter(x => x.role === 'ap_wifi7' || x.role === 'ap_wifi6')
+                        : activeProfiles.filter(x => x.role === 'ap_wifi6' || x.role === 'ap_ac');
+                    apPick = pickSlot('ap', apPool, apCount);
+                }
+
+                let phonePick = { chosen: null, alternatives: [] };
+                if (phones > 0) {
+                    phonePick = pickSlot('ip_phone', activeProfiles.filter(x => x.role === 'ip_phone'), phones);
+                }
+
+                let indSwQty = 0;
+                let indPick = { chosen: null, alternatives: [] };
+                let mainBuildingCameras = cameras;
+                if (scenario === 'factory' && cameras >= 16) {
+                    const fieldCams = Math.min(cameras, Math.ceil(cameras * 0.4));
+                    mainBuildingCameras = cameras - fieldCams;
+                    indPick = pickSlot('ind_switch', activeProfiles.filter(x => x.role === 'industrial_switch'), Math.ceil(fieldCams / 7));
+                    if (indPick.chosen) {
+                        const usableIndPorts = Math.max(4, indPick.chosen.rj45Ports);
+                        indSwQty = Math.max(1, Math.ceil(fieldCams / usableIndPorts));
+                    }
+                }
+
+                const apUnitWatts = apPick.chosen ? apPick.chosen.poeWatts : 25;
+                requiredPoePorts = apCount + mainBuildingCameras + phones;
+                requiredDataPorts = users + requiredPoePorts;
+                requiredPoeWatts = Math.ceil(((apCount * apUnitWatts) + (mainBuildingCameras * 15) + (phones * 9)) * 1.20);
+                const targetTotalPorts = Math.ceil(requiredDataPorts * 1.15);
+
+                let swPool = activeProfiles.filter(x => x.role === 'access_switch');
+                if (requiredPoePorts > 0) {
+                    swPool = swPool.filter(x => x.poeWatts > 0);
+                }
+                const prefer24Port = (targetTotalPorts <= 24 && floors === 1);
+                const filteredSwPool = swPool.filter(x => prefer24Port ? x.rj45Ports <= 24 : x.rj45Ports >= 48);
+                const effectiveSwPool = filteredSwPool.length ? filteredSwPool : swPool;
+
+                const estSwQty = Math.max(floors, Math.ceil(targetTotalPorts / (prefer24Port ? 22 : 44)));
+                const swPick = pickSlot('access_switch', effectiveSwPool, estSwQty);
+                const chosenSw = swPick.chosen;
+
+                let swQty = floors;
+                if (chosenSw) {
+                    const byPorts = Math.ceil(targetTotalPorts / Math.max(1, chosenSw.rj45Ports));
+                    const byPoe = requiredPoeWatts > 0 && chosenSw.poeWatts > 0
+                        ? Math.ceil(requiredPoeWatts / chosenSw.poeWatts)
+                        : 1;
+                    swQty = Math.max(floors, byPorts, byPoe);
+                }
+
+                let rtrPick = { chosen: null, alternatives: [] };
+                let fwPick = { chosen: null, alternatives: [] };
+                if (wanSec === 'fw_router' || scenario === 'branch') {
+                    const rtrPool = activeProfiles.filter(x => x.role === 'router' && (users > 200 ? x.uplinkSpeed >= 10 : true));
+                    rtrPick = pickSlot('router', rtrPool.length ? rtrPool : activeProfiles.filter(x => x.role === 'router'), gwQty);
+                    pushEntry('router', 'Kurumsal İnternet & Şube Router', 'Kurumun dış internet / Metro Ethernet hattını karşılar ve şube bağlantısını yönetir.', rtrPick.chosen, gwQty, rtrPick.alternatives);
+                }
+                if (wanSec !== 'lan_only') {
+                    const fwPool = activeProfiles.filter(x => x.role === 'firewall' && (users >= 220 ? x.uplinkSpeed >= 10 : true));
+                    fwPick = pickSlot('firewall', fwPool.length ? fwPool : activeProfiles.filter(x => x.role === 'firewall'), gwQty);
+                    pushEntry('firewall', 'İnternet Güvenlik Duvarı (Firewall)', 'Kurum ağını siber saldırılara karşı korur, departman ve misafir internetini güvenle ayırır.', fwPick.chosen, gwQty, fwPick.alternatives);
+                }
+
+                const totalEdgeSwitches = swQty + indSwQty;
+                const linksPerSwitch = isHA && totalEdgeSwitches >= 2 ? 2 : 1;
+                const totalUplinkLines = totalEdgeSwitches * linksPerSwitch;
+                const needsCoreSwitch = (floors >= 3 || totalEdgeSwitches >= 4 || totalUplinkLines > 4);
+                let corePick = { chosen: null, alternatives: [] };
+                const coreQty = needsCoreSwitch ? (isHA && totalEdgeSwitches >= 4 ? 2 : 1) : 0;
+
+                if (needsCoreSwitch) {
+                    corePick = pickSlot('core_switch', activeProfiles.filter(x => x.role === 'core_switch'), coreQty);
+                    pushEntry('core_switch', 'Merkez Sistem Odası Toplama (Omurga) Switch', `${floors} ayrı kat/bölümden gelen tüm fiber optik kabloları merkez odada yüksek hızla tek noktada toplar.`, corePick.chosen, coreQty, corePick.alternatives);
+                    if (isHA && corePick.chosen?.psuFam === 'c4_650') {
+                        pushStockSplitAccessory('Merkez Switch Yedek Güç Kaynağı', 'Merkez toplama switchinin kesintisiz çalışması için 2. güç ünitesi.', ['psu_c4_650'], coreQty);
+                    }
+                }
+
+                if (chosenSw) {
+                    if (policy === 'stock_first' && chosenSw.stock > 0 && chosenSw.stock < swQty && !wizModelSwaps['access_switch']) {
+                        const firstTake = chosenSw.stock;
+                        const remSw = swQty - firstTake;
+                        pushEntry('access_switch', 'Kat & Ofis Dağıtım Switch (Ana Parti)', 'Bilgisayar, kamera, Wi-Fi ve telefonlara ağ bağlantısı ve PoE elektrik dağıtır.', chosenSw, firstTake, swPick.alternatives);
+                        const secondCand = effectiveSwPool
+                            .filter(x => x.sku !== chosenSw.sku && x.stock >= remSw && x.rj45Ports >= chosenSw.rj45Ports)
+                            .sort((a, b) => scoreCandidateForPolicy(b, remSw, policy, brandPref) - scoreCandidateForPolicy(a, remSw, policy, brandPref))[0];
+                        if (secondCand) {
+                            pushEntry('access_switch_2', 'Kat & Ofis Dağıtım Switch (Tamamlayıcı Stok)', 'İlk modelin depo stoğunu aşan katlar için tam uyumlu ikinci hazır stok modeli.', secondCand, remSw, []);
+                            advisorNotes.push(`Depoda ${firstTake} adet ${chosenSw.sku} bulunduğu için kalan ${remSw} adet ihtiyaç, bekleme olmaması adına tam uyumlu stoktaki ${secondCand.sku} modeliyle tamamlandı.`);
+                        } else {
+                            pushEntry('access_switch', 'Kat & Ofis Dağıtım Switch', 'Bilgisayar, kamera, Wi-Fi ve telefonlara ağ ve PoE elektrik dağıtır.', chosenSw, remSw, swPick.alternatives);
+                        }
+                    } else {
+                        pushEntry('access_switch', 'Kat & Ofis Dağıtım Switch', `Bilgisayar, IP kamera ve Wi-Fi cihazlarına hem ağ bağlantısı hem PoE elektrik dağıtır (${chosenSw.rj45Ports} Port${chosenSw.poeWatts ? `, ${chosenSw.poeWatts}W PoE` : ''}).`, chosenSw, swQty, swPick.alternatives);
+                    }
+
+                    if (chosenSw.uplinkType === 'modular_c9300') {
+                        pushStockSplitAccessory(
+                            'Zorunlu 10G Fiber Uplink Yuva Kartı',
+                            `${chosenSw.sku} modüler bir switch olduğu için fiber/DAC kabloların takılabilmesi adına her cihaza 1 adet takılması zorunludur.`,
+                            ['nm_c9300_10g', 'nm_c9300_25g'],
+                            swQty
+                        );
+                    } else if (chosenSw.uplinkType === 'modular_c9200') {
+                        pushStockSplitAccessory(
+                            'Zorunlu 10G Fiber Uplink Yuva Kartı',
+                            `${chosenSw.sku} şasisine 10G fiber kablo takabilmek için zorunlu orijinal genişleme modülü.`,
+                            ['nm_c9200_10g', 'nm_c9200_1g'],
+                            swQty
+                        );
+                    }
+
+                    if (isHA && chosenSw.psuFam !== 'internal' && chosenSw.psuFam !== 'none') {
+                        const psuMap = {
+                            c1_1100: ['psu_c1_1100'],
+                            c1_715:  ['psu_c1_715', 'psu_c1_1100'],
+                            c1_350:  ['psu_c1_350', 'psu_c1_715'],
+                            c5_1000: ['psu_c5_1000', 'psu_c5_600'],
+                            c5_125:  ['psu_c5_125'],
+                            c6_1000: ['psu_c6_1000'],
+                            c6_125:  ['psu_c6_125']
+                        };
+                        const allowedPsus = psuMap[chosenSw.psuFam] || [];
+                        if (allowedPsus.length) {
+                            pushStockSplitAccessory(
+                                'Yedek Güç Kaynağı (2. Hot-Plug PSU)',
+                                `${chosenSw.sku} cihazının kendi güç kaynağı arızalansa dahi kameraların ve ağın kapanmaması için birebir uyumlu 2. güç ünitesi.`,
+                                allowedPsus,
+                                swQty
+                            );
+                        }
+                    }
+
+                    const switchesPerFloor = swQty / Math.max(1, floors);
+                    if (isHA && switchesPerFloor > 1) {
+                        if (chosenSw.stackFam === 'c9300_t1') {
+                            pushStockSplitAccessory(
+                                'Kat İçi Switch Birleştirme (StackWise-480) Kablosu',
+                                'Aynı kat kabinindeki birden fazla C9300 switchi tek bir cihaz gibi yedekli çalıştırır.',
+                                ['stack_kit_c9300', 'stack_cable_t1'],
+                                swQty
+                            );
+                        } else if (chosenSw.stackFam === 'c9200l_t4') {
+                            pushStockSplitAccessory(
+                                'Kat İçi Switch Birleştirme (C9200L Stack) Kiti',
+                                'Aynı kabindeki C9200L switchleri yüksek hızlı yığın (stack) olarak birleştirir.',
+                                ['stack_kit_c9200l'],
+                                swQty
+                            );
+                        }
+                    }
+                }
+
+                if (indSwQty > 0 && indPick.chosen) {
+                    pushEntry('ind_switch', 'Zorlu Ortam / Saha Kamera Switch (Endüstriyel)', 'Üretim sahası, dış ortam panosu ve tozlu/sıcak noktalardaki IP kameraları güvenle besler.', indPick.chosen, indSwQty, indPick.alternatives);
+                    if (isHA) {
+                        pushStockSplitAccessory('Endüstriyel Saha Switch Güç Kaynağı', 'Endüstriyel saha switchleri için uyumlu AC/DC pano güç beslemesi.', ['psu_ie_170'], Math.min(indSwQty, 2));
+                    }
+                }
+
+                const swSpeed = chosenSw ? chosenSw.uplinkSpeed : 10;
+                if (mediaPref === 'dac' && floors === 1) {
+                    pushStockSplitAccessory('Kabin İçi Hazır Bağlantı Kablosu (10G DAC)', 'Aynı kabin içindeki switch ve güvenlik duvarını ek optik modül gerektirmeden birbirine bağlar.', ['dac_10g'], Math.max(2, swQty * linksPerSwitch));
+                } else {
+                    const floorFiberEnds = swQty * linksPerSwitch * 2;
+                    if (swSpeed === 1) {
+                        pushStockSplitAccessory(
+                            '1G Fiber Optik Bağlantı Modülü (SFP)',
+                            `Seçilen ${chosenSw?.sku || 'switch'} 1G SFP fiber yuvasına sahip olduğu için her fiber hattın iki ucuna tam uyumlu 1G optik modül.`,
+                            ['sfp_1g'],
+                            floorFiberEnds
+                        );
+                    } else {
+                        pushStockSplitAccessory(
+                            '10G Fiber Optik Bağlantı Modülü (SFP+)',
+                            'Kat kabinleri ile merkez sistem odası arasındaki her 10G fiber hattın iki ucuna (kat + merkez) takılan orijinal optik modül.',
+                            ['sfp_10g'],
+                            floorFiberEnds
+                        );
+                    }
+                    if (indSwQty > 0) {
+                        pushStockSplitAccessory('Saha Kabini 1G Fiber Optik Modül (SFP)', 'Üretim sahasındaki endüstriyel kamera panolarını merkeze fiberle bağlayan 1G optik uçlar.', ['sfp_1g'], indSwQty * 2);
+                    }
+                    if (mediaPref === 'mixed' && (needsCoreSwitch || wanSec !== 'lan_only')) {
+                        pushStockSplitAccessory('Merkez Kabin İçi Kısa Kablo (10G DAC)', 'Merkez sistem odasındaki güvenlik duvarı, router ve omurga switch arasındaki kabin içi bağlantı.', ['dac_10g'], Math.max(2, gwQty * 2));
+                    }
+                }
+
+                if (apCount > 0 && apPick.chosen) {
+                    if (policy === 'stock_first' && apPick.chosen.stock > 0 && apPick.chosen.stock < apCount && !wizModelSwaps['ap']) {
+                        const take1 = apPick.chosen.stock;
+                        const remAp = apCount - take1;
+                        pushEntry('ap', 'Tavan Tipi Kablosuz Wi-Fi Noktası (Ana Alanlar)', 'Ofis ve yoğun ortak alanlarda kesintisiz kablosuz internet sağlar.', apPick.chosen, take1, apPick.alternatives);
+                        const ap2 = activeProfiles.filter(x => (x.role === 'ap_wifi6' || x.role === 'ap_ac') && x.sku !== apPick.chosen.sku && x.stock >= remAp)[0];
+                        if (ap2) {
+                            pushEntry('ap_2', 'Kablosuz Wi-Fi Noktası (Tamamlayıcı Kat Stoğu)', 'Tüm Wi-Fi cihazlarının bugün depodan eksiksiz çıkması için uyumlu ikinci hazır stok modeli.', ap2, remAp, []);
+                        } else {
+                            pushEntry('ap', 'Kablosuz Wi-Fi Erişim Noktası', 'Kat genelinde kurumsal kablosuz kapsama sağlar.', apPick.chosen, remAp, apPick.alternatives);
+                        }
+                    } else {
+                        pushEntry('ap', 'Kurumsal Kablosuz Wi-Fi Erişim Noktası', `Bina genelinde ${users} kullanıcının kopmadan dolaşabilmesi için hesaplanmış PoE beslemeli kablosuz erişim noktası.`, apPick.chosen, apCount, apPick.alternatives);
+                    }
+
+                    if (apCount >= 12 && apPick.chosen.brand === 'Cisco') {
+                        const wlcPick = pickSlot('wlc', activeProfiles.filter(x => x.role === 'wlc'), 1);
+                        if (wlcPick.chosen && wlcPick.chosen.stock >= 1) {
+                            pushEntry('wlc', 'Merkezi Kablosuz Ağ (Wi-Fi) Yönetim Cihazı', `${apCount} adet Wi-Fi noktasını tek ekrandan yönetir; katlar arası gezerken bağlantının kopmasını engeller.`, wlcPick.chosen, 1, wlcPick.alternatives);
+                        }
+                    }
+                }
+
+                if (phones > 0 && phonePick.chosen) {
+                    pushEntry('ip_phone', 'Kurumsal Masaüstü IP Telefon', 'Switch üzerinden PoE elektrik alarak çalışan, ek adaptör gerektirmeyen HD sesli kurumsal masa telefonu.', phonePick.chosen, phones, phonePick.alternatives);
+                }
+
+                const scenNames = {
+                    office: 'Ofis & Genel Merkez',
+                    factory: 'Fabrika, Saha & CCTV',
+                    hospitality: 'Otel, Hastane & Kampüs',
+                    branch: 'Şube & Mağaza'
+                };
+                title = `${scenNames[scenario]} Paketi (${users} Çalışan${cameras ? ` · ${cameras} Kamera` : ''}${phones ? ` · ${phones} IP Tel` : ''})`;
+                desc = `${floors} kat/dağıtım noktasında ${isHA ? 'çift güç ve yedeklilik korumalı' : 'ekonomik'} %100 parça uyumlu kurumsal çözüm`;
+
+                const totalProvidedPorts = (chosenSw ? chosenSw.rj45Ports * swQty : 0) + (indPick.chosen ? indPick.chosen.rj45Ports * indSwQty : 0);
+                const totalProvidedPoe = (chosenSw ? chosenSw.poeWatts * swQty : 0) + (indPick.chosen ? indPick.chosen.poeWatts * indSwQty : 0);
+
+                advisorNotes.push(`Port & Büyüme Hesabı: ${users} bilgisayar${apCount ? ` + ${apCount} Wi-Fi` : ''}${cameras ? ` + ${cameras} kamera` : ''}${phones ? ` + ${phones} telefon` : ''} için gereken ${requiredDataPorts} ağ girişine karşılık toplam ${totalProvidedPorts} port sunularak ileride eklenecek cihazlar için güvenli boş kapasite bırakıldı.`);
+                if (requiredPoeWatts > 0) {
+                    advisorNotes.push(`Elektrik (PoE) Uyumu: Kamera, Wi-Fi ve telefonların çekeceği ~${requiredPoeWatts}W güç ihtiyacına karşılık seçilen switchler toplam ${totalProvidedPoe.toLocaleString('tr-TR')}W PoE gücü sağlar; cihazlar güç yetersizliğinden kapanmaz.`);
+                }
+                if (chosenSw?.uplinkType.startsWith('modular_')) {
+                    advisorNotes.push(`Eksiksiz Parça Kontrolü: Seçilen ${chosenSw.sku} modüler yapıda olduğu için zorunlu fiber yuva kartları, ${isHA ? 'uyumlu 2. yedek güç kaynakları ve ' : ''}her fiber hattın iki ucu için uyumlu optik modüller pakete otomatik dahil edildi.`);
+                } else {
+                    advisorNotes.push(`Eksiksiz Parça Kontrolü: Seçilen ${chosenSw?.sku || 'switch'} dahili fiber çıkışlara sahip olduğu için ek yuva kartı maliyeti çıkarmaz; uyumlu ${swSpeed}G optik modüller${isHA ? ' ve yedek güç aksesuarları' : ''} birebir eşleştirildi.`);
+                }
+
                 layers = [
-                    { layer: '1. SD-WAN EDGE', label: `${haUnit}x ${routerSdwan.sku}` },
-                    { layer: '2. NGFW KÜMESİ', label: `${haUnit}x ${fwNgfw.sku}` },
-                    { layer: '3. L3 ERİŞİM', label: `${swCount}x ${sw48.sku}` },
-                    { layer: '4. HA BAĞLANTI', label: '10G SFP+ & Heartbeat DAC' }
+                    { layer: '1. İNTERNET & GÜVENLİK', label: wanSec === 'lan_only' ? 'Mevcut Dış Hat' : `${fwPick.chosen?.sku || ''}${rtrPick.chosen ? ' + Router' : ''}` },
+                    { layer: '2. MERKEZ TOPLAMA', label: needsCoreSwitch ? `${coreQty}× ${corePick.chosen?.sku || 'Omurga'}` : 'Doğrudan Merkez Kabin' },
+                    { layer: '3. KAT & SAHA DAĞITIM', label: `${swQty}× ${chosenSw?.sku || 'Switch'}${indSwQty ? ` + ${indSwQty}× Saha` : ''}` },
+                    { layer: '4. WI-FI & UÇ CİHAZLAR', label: `${apCount ? apCount + ' Wi-Fi' : 'Kablolu'}${cameras ? ` · ${cameras} Kam.` : ''}${phones ? ` · ${phones} Tel.` : ''}` }
                 ];
             }
 
             const mergedMap = new Map();
-            rawItems.forEach(entry => {
-                if (!entry.product) return;
-                const key = entry.product.sku;
-                if (mergedMap.has(key)) mergedMap.get(key).qty += entry.qty;
-                else mergedMap.set(key, { role: entry.role, product: entry.product, qty: entry.qty });
+            rawEntries.forEach(e => {
+                const k = e.product.sku;
+                if (mergedMap.has(k)) {
+                    mergedMap.get(k).qty += e.qty;
+                } else {
+                    mergedMap.set(k, { ...e });
+                }
             });
 
             const finalItems = [];
@@ -1665,24 +2089,34 @@
                 if (effectiveQty > 0) finalItems.push({ ...val, recommendedQty: val.qty, qty: effectiveQty });
             });
 
-            let accessPorts = 0, uplinkPorts = 0, poeKw = 0, sysKw = 0, fabricTbps = 0, allInStock = true;
-            finalItems.forEach(({ product, qty }) => {
-                if (product.stock < qty) allInStock = false;
-                if (product.sku.includes('48P')) { accessPorts += 48 * qty; uplinkPorts += 4 * qty; poeKw += 0.74 * qty; sysKw += 0.95 * qty; fabricTbps += 0.48 * qty; }
-                else if (product.sku.includes('24P')) { accessPorts += 24 * qty; uplinkPorts += 4 * qty; poeKw += 0.37 * qty; sysKw += 0.55 * qty; fabricTbps += 0.128 * qty; }
-                else if (product.sku.includes('N9K')) { uplinkPorts += 36 * qty; sysKw += 0.85 * qty; fabricTbps += 7.2 * qty; }
-                else if (product.sku.includes('CE6881')) { accessPorts += 48 * qty; uplinkPorts += 6 * qty; sysKw += 0.45 * qty; fabricTbps += 2.16 * qty; }
-                else if (product.category === 'AP') { poeKw += 0.025 * qty; sysKw += 0.025 * qty; }
-                else if (product.category === 'Server') { sysKw += 11.5 * qty; fabricTbps += 3.2 * qty; }
-                else if (product.category === 'Router' || product.category === 'Güvenlik') { uplinkPorts += 4 * qty; sysKw += 0.25 * qty; }
+            let providedPorts = 0, providedPoeW = 0, inStockLines = 0, totalPhysicalPieces = 0, allInStock = true;
+            finalItems.forEach(it => {
+                const pr = profileTopologyHardware(it.product);
+                totalPhysicalPieces += it.qty;
+                if (it.product.stock >= it.qty) inStockLines++;
+                else allInStock = false;
+                if (pr.role === 'access_switch' || pr.role === 'industrial_switch') {
+                    providedPorts += pr.rj45Ports * it.qty;
+                    providedPoeW += pr.poeWatts * it.qty;
+                } else if (pr.role === 'core_switch' || pr.role === 'dc_spine') {
+                    if (!providedPorts) providedPorts += pr.uplinkPorts * it.qty;
+                }
             });
 
             return {
-                title, desc, items: finalItems, layers,
+                title,
+                desc,
+                items: finalItems,
+                layers,
+                advisorNotes,
                 telemetry: {
-                    portsLabel: `${accessPorts || uplinkPorts} Port / ${uplinkPorts} Uplink`,
-                    powerLabel: poeKw > 0 ? `${poeKw.toFixed(1)} kW PoE (${sysKw.toFixed(1)} kW)` : `${sysKw.toFixed(1)} kW Termal`,
-                    throughputLabel: fabricTbps >= 1 ? `${fabricTbps.toFixed(1)} Tbps Omurga` : `${Math.round(fabricTbps * 1000)} Gbps Hat`,
+                    portsLabel: providedPorts > 0
+                        ? `${providedPorts} Port${requiredDataPorts ? ` (İhtiyaç: ${requiredDataPorts})` : ''}`
+                        : 'Yüksek Hızlı Optik',
+                    powerLabel: requiredPoeWatts > 0
+                        ? `${providedPoeW.toLocaleString('tr-TR')}W (İhtiyaç: ${requiredPoeWatts}W)`
+                        : (providedPoeW > 0 ? `${providedPoeW.toLocaleString('tr-TR')}W PoE Hazır` : 'AC Standart Besleme'),
+                    throughputLabel: `${inStockLines}/${finalItems.length} Kalem (${totalPhysicalPieces} Parça)`,
                     allInStock
                 }
             };
@@ -1697,7 +2131,7 @@
 
             const stockBadge = document.getElementById('wiz-stock-readiness');
             if (stockBadge) {
-                stockBadge.textContent = b.telemetry.allInStock ? 'Tamamı Stoktan Hemen Sevk' : 'Stok + Proje Tedarik Karma';
+                stockBadge.textContent = b.telemetry.allInStock ? '✓ %100 Depo Stoklu · Hemen Teslim' : '⚡ Stok + Kısmi Proje Tedarik';
                 stockBadge.className = b.telemetry.allInStock
                     ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
                     : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
@@ -1706,10 +2140,22 @@
             const layersEl = document.getElementById('wiz-topology-layers');
             if (layersEl) {
                 layersEl.innerHTML = b.layers.map(l => `
-                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-cyan-500/20">
-                        <div class="text-[9px] text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
-                        <div class="text-[11px] text-white font-semibold truncate mt-0.5">${escapeAttr(l.label)}</div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/20">
+                        <div class="text-[9px] font-mono text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
+                        <div class="text-[11px] text-white font-semibold truncate mt-0.5" title="${escapeAttr(l.label)}">${escapeAttr(l.label)}</div>
                     </div>`).join('');
+            }
+
+            const guideEl = document.getElementById('wiz-advisor-guide');
+            if (guideEl) {
+                guideEl.innerHTML = `
+                    <div class="font-mono text-[10px] font-bold uppercase text-cyan-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        Kurum &amp; Bayi Çözüm Kılavuzu — Neden Bu Paket Önerildi?
+                    </div>
+                    <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
+                        ${(b.advisorNotes || []).map(n => `<li>${escapeAttr(n)}</li>`).join('')}
+                    </ul>`;
             }
 
             let totalNetUSD = 0, totalGplUSD = 0;
@@ -1721,26 +2167,38 @@
                 totalGplUSD += unitGpl * e.qty;
                 const stockOk = e.product.stock >= e.qty;
 
+                const hasAlts = e.slotKey && Array.isArray(e.alternatives) && e.alternatives.length > 1;
+                const altSelectHtml = hasAlts ? `
+                    <div class="mt-1.5 flex items-center gap-1.5">
+                        <span class="text-[10px] font-mono text-slate-400">Stoktaki Alternatif:</span>
+                        <select onchange="swapWizardSlotModel('${escapeAttr(e.slotKey)}', this.value)" aria-label="${escapeAttr(e.role)} alternatif model seç"
+                            class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-cyan-500 text-[10px] font-mono text-cyan-300 max-w-[250px]">
+                            ${e.alternatives.map(alt => `<option value="${escapeAttr(alt.sku)}" ${alt.sku === e.product.sku ? 'selected' : ''}>${escapeAttr(alt.sku)} (Stok: ${alt.stock} · $${Number(getDealerNetUSD(alt.priceUSD)).toLocaleString('tr-TR', { maximumFractionDigits: 0 })})</option>`).join('')}
+                        </select>
+                    </div>` : '';
+
                 return `
-                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-cyan-500/30 rounded-xl px-3.5 py-2.5 transition-colors">
-                        <div class="flex items-center gap-3 min-w-0">
-                            ${renderProductThumb(e.product, 'w-9 h-9 rounded-lg')}
-                            <div class="min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-cyan-500/30 rounded-xl px-3.5 py-3 transition-colors">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            ${renderProductThumb(e.product, 'w-10 h-10 rounded-lg mt-0.5')}
+                            <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
-                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-white hover:text-cyan-400">${escapeAttr(e.product.sku)}</span>
-                                    <span class="font-mono text-[10px] ${stockOk ? 'text-emerald-400' : 'text-amber-400'}">(${stockOk ? `Stok: ${e.product.stock}` : `Stok: ${e.product.stock} / Proje`})</span>
+                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-white hover:text-cyan-400 underline decoration-dotted">${escapeAttr(e.product.sku)}</span>
+                                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${stockOk ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">${stockOk ? `✓ Stokta ${e.product.stock} Adet` : `Depoda ${e.product.stock} / Kalanı Sipariş`}</span>
                                 </div>
-                                <p class="text-[11px] text-slate-400 truncate max-w-md">${escapeAttr(e.product.title)}</p>
+                                <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${escapeAttr(e.product.title)}</p>
+                                ${e.guideWhy ? `<p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeAttr(e.guideWhy)}</p>` : ''}
+                                ${altSelectHtml}
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 ml-auto shrink-0">
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-12 sm:pl-0">
                             <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs">
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2 py-1 text-slate-400 hover:text-white font-bold">-</button>
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">-</button>
                                 <span class="px-2.5 py-1 text-cyan-300 font-black">${e.qty}</span>
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2 py-1 text-slate-400 hover:text-white font-bold">+</button>
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">+</button>
                             </div>
-                            <div class="text-right min-w-[92px]">
+                            <div class="text-right min-w-[96px]">
                                 <div class="font-mono text-xs font-black text-white">${formatMoney(lineNet)}</div>
                                 <div class="font-mono text-[10px] text-slate-500">${formatMoney(unitNet)} / ad.</div>
                             </div>
@@ -1756,10 +2214,10 @@
             if (kPorts) kPorts.textContent = b.telemetry.portsLabel;
             if (kPower) kPower.textContent = b.telemetry.powerLabel;
             if (kTp) kTp.textContent = b.telemetry.throughputLabel;
-            if (kSav) kSav.textContent = savedPct > 0 ? `-%${savedPct} GPL Avantajı` : 'Net B2B Fiyat';
+            if (kSav) kSav.textContent = savedPct > 0 ? `-%${savedPct} Liste Avantajı` : 'Net B2B Fiyat';
 
             const gplEl = document.getElementById('wiz-gpl-total');
-            if (gplEl) gplEl.textContent = totalGplUSD > totalNetUSD ? `GPL: ${formatMoney(totalGplUSD)}` : '';
+            if (gplEl) gplEl.textContent = totalGplUSD > totalNetUSD ? `Liste: ${formatMoney(totalGplUSD)}` : '';
             document.getElementById('wiz-total-price').textContent = formatMoney(totalNetUSD);
             const altEl = document.getElementById('wiz-total-alt');
             if (altEl) altEl.textContent = formatAltMoney(totalNetUSD);
@@ -1768,19 +2226,66 @@
 
         function exportWizardBomCsv() {
             const b = getWizardBundle(false);
-            if (!b.items.length) { showToast('İndirilecek BOM kalemi yok.'); return; }
-            const header = 'Katman_Rolu,SKU,Marka,Urun_Adi,Adet,GPL_Liste_USD,Birim_Net_USD,Satir_Toplam_USD,Stok_Durumu';
+            if (!b.items.length) { showToast('İndirilecek kalem yok.'); return; }
+            const sep = ';';
+            const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = ['Sistemdeki_Gorevi', 'Neden_Secildi_Kilavuz', 'SKU', 'Marka', 'Urun_Adi', 'Onerilen_Adet', 'Depo_Stogu', 'Liste_USD', 'Birim_Net_USD', 'Satir_Toplam_USD'].join(sep);
             const rows = b.items.map(e => {
                 const net = getDealerNetUSD(e.product.priceUSD);
                 const gpl = e.product.listPriceUSD || e.product.priceUSD;
-                return `"${e.role}","${e.product.sku}","${e.product.brand}","${e.product.title.replace(/"/g, '""')}",${e.qty},${gpl.toFixed(2)},${net.toFixed(2)},${(net * e.qty).toFixed(2)},"Stok: ${e.product.stock}"`;
+                return [
+                    escCsv(e.role),
+                    escCsv(e.guideWhy || ''),
+                    escCsv(e.product.sku),
+                    escCsv(e.product.brand),
+                    escCsv(e.product.title),
+                    e.qty,
+                    e.product.stock,
+                    gpl.toFixed(2),
+                    net.toFixed(2),
+                    (net * e.qty).toFixed(2)
+                ].join(sep);
             });
-            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `ecorptech_topoloji_BOM_${Date.now().toString().slice(-5)}.csv`;
+            a.download = `ecorptech_cozum_kilavuzu_BOM_${Date.now().toString().slice(-5)}.csv`;
             a.click();
-            showToast('Teknik malzeme listesi (BOM CSV) indirildi.');
+            showToast('Açıklamalı Excel (CSV) çözüm ve malzeme listesi indirildi.');
+        }
+
+        function printWizardCustomerGuide() {
+            const b = getWizardBundle(false);
+            if (!b.items.length) { showToast('Yazdırılacak paket bulunamadı.'); return; }
+            let totalUSD = 0;
+            const rowsHtml = b.items.map((e, i) => {
+                const net = getDealerNetUSD(e.product.priceUSD);
+                const line = net * e.qty;
+                totalUSD += line;
+                return `<tr>
+                    <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${i + 1}. ${escapeAttr(e.role)}</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;font-weight:700;">${escapeAttr(e.product.sku)}</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;"><strong>${escapeAttr(e.product.title)}</strong><br><span style="color:#475569;font-size:11px;">${escapeAttr(e.guideWhy || '')}</span></td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${e.qty}</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${e.product.stock >= e.qty ? 'Stokta Hazır' : 'Kısmi Stok'}</td>
+                    <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-family:monospace;font-weight:700;">$${line.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>`;
+            }).join('');
+
+            const w = window.open('', '_blank');
+            if (!w) { showToast('Açılır pencere engellendi, lütfen tarayıcıdan izin verin.'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${escapeAttr(b.title)} — Çözüm Kılavuzu</title>
+                <style>body{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;padding:28px;max-width:960px;margin:auto;font-size:12px;}h1{font-size:20px;margin:0 0 4px;}table{width:100%;border-collapse:collapse;margin-top:14px;}th{background:#0f172a;color:#fff;padding:9px;text-align:left;font-size:11px;}.box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-top:14px;}</style>
+                </head><body>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0891b2;padding-bottom:12px;">
+                    <div><h1>Enterprise Corporation Technology — Kurumsal Çözüm Kılavuzu</h1><div style="color:#475569;">${escapeAttr(b.title)} · ${escapeAttr(b.desc)}</div></div>
+                    <div style="text-align:right;font-family:monospace;"><strong>e-corptech.com</strong><br>${new Date().toLocaleDateString('tr-TR')}</div>
+                </div>
+                <div class="box"><strong>Neden Bu Mimari Önerildi?</strong><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6;">${(b.advisorNotes || []).map(n => `<li>${escapeAttr(n)}</li>`).join('')}</ul></div>
+                <table><thead><tr><th>Sistemdeki Görevi</th><th>Model / SKU</th><th>Ürün &amp; Kullanım Amacı</th><th>Adet</th><th>Teslimat</th><th>Toplam (USD)</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+                <div style="margin-top:16px;text-align:right;font-size:15px;font-family:monospace;"><strong>KDV Hariç Net Paket Toplamı: $${totalUSD.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</strong> (≈ ${(totalUSD * db.settings.effectiveUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺)</div>
+                <script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
         }
 
         function createDirectWizardProforma() {
@@ -1798,19 +2303,19 @@
                 id: orderId,
                 date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5),
                 dealerId: dealer ? dealer.id : null,
-                company: dealer ? dealer.company : 'Kurumsal Proje Müşterisi (AI Çözüm Mimarı)',
+                company: dealer ? dealer.company : 'Kurumsal Proje Müşterisi (Çözüm Kılavuzu)',
                 vkn: dealer ? dealer.vkn : 'Kurumsal Vergi Mükellefi',
-                contact: dealer ? dealer.contact : 'BT Altyapı & Satınalma',
+                contact: dealer ? dealer.contact : 'BT & Satınalma Birimi',
                 projectRef: b.title,
                 lockedRate: db.settings.effectiveUSD,
                 status: 'Proforma Onaylandı',
                 items
             });
-            db.notifications.unshift({ id: Date.now(), icon: 'file-spreadsheet', color: 'text-amber-400', title: `Topoloji Proforması: ${orderId}`, desc: `${db.orders[0].company} · ${items.length} kalem BOM`, time: 'Az önce', tab: 'orders' });
+            db.notifications.unshift({ id: Date.now(), icon: 'file-spreadsheet', color: 'text-amber-400', title: `Çözüm Kılavuzu Proforması: ${orderId}`, desc: `${db.orders[0].company} · ${items.length} kalem BOM`, time: 'Az önce', tab: 'orders' });
             saveState();
-            triggerBackgroundWebhookAlert('Yeni Topoloji Proforması (' + orderId + ')', buildOrderSummaryText(db.orders[0]), db.orders[0]);
+            triggerBackgroundWebhookAlert('Yeni Çözüm Kılavuzu Proforması (' + orderId + ')', buildOrderSummaryText(db.orders[0]), db.orders[0]);
             openProformaPreview(orderId);
-            showToast(`${orderId} numaralı resmi topoloji proforması oluşturuldu.`);
+            showToast(`${orderId} numaralı resmi proforma oluşturuldu.`);
         }
 
         function addWizardBundleToCart() {
@@ -1819,7 +2324,7 @@
             b.items.forEach(e => addToCart(e.product.id, e.qty, true));
             updateCartUI();
             toggleCart(true);
-            showToast(`${b.items.length} kalem doğrulanmış topoloji paketi sepete eklendi.`);
+            showToast(`${b.items.length} uyumlu donanım kalemi ayrı stok satırları olarak sepete eklendi.`);
         }
 
         function submitPreSalesRequest(source) {
