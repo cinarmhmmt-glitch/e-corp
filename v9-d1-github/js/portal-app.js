@@ -1369,7 +1369,7 @@
             if (badge) badge.textContent = `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
                 const match = Number(btn.dataset.scale) === wizUsersCount;
-                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'}`;
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
             resetWizardCustomOverrides();
             renderWizard();
@@ -1383,7 +1383,7 @@
             const badge = document.getElementById('wiz-users-badge');
             if (badge) badge.textContent = s === '600' ? '600+ Çalışan / Uç' : `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
-                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'}`;
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
             resetWizardCustomOverrides();
             renderWizard();
@@ -1392,7 +1392,7 @@
         function setWizardNeed(n) {
             wizNeed = n;
             document.querySelectorAll('.wiz-need-btn').forEach(btn => {
-                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'font-bold border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'font-semibold border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'}`;
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
             const camEl = document.getElementById('wiz-cameras');
             const phEl = document.getElementById('wiz-phones');
@@ -1506,7 +1506,7 @@
 
             wizNeed = scenario;
             document.querySelectorAll('.wiz-need-btn').forEach(btn => {
-                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs border text-left flex items-center gap-2 transition-all ${btn.dataset.need === scenario ? 'font-bold border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'font-semibold border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'}`;
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === scenario ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
             });
             handleWizardUsersSlider(users);
 
@@ -2108,27 +2108,27 @@
             if (stockBadge) {
                 stockBadge.textContent = b.telemetry.allInStock ? '✓ %100 Depo Stoklu · Hemen Teslim' : '⚡ Stok + Kısmi Proje Tedarik';
                 stockBadge.className = b.telemetry.allInStock
-                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
-                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
+                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
+                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
             }
 
             const layersEl = document.getElementById('wiz-topology-layers');
             if (layersEl) {
                 layersEl.innerHTML = b.layers.map(l => `
-                    <div class="p-2.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyan-500/20 shadow-sm">
-                        <div class="text-[9px] font-mono text-cyan-700 dark:text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
-                        <div class="text-[11px] text-slate-800 dark:text-white font-semibold truncate mt-0.5" title="${escapeAttr(l.label)}">${escapeAttr(l.label)}</div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/20">
+                        <div class="text-[9px] font-mono text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
+                        <div class="text-[11px] text-white font-semibold truncate mt-0.5" title="${escapeAttr(l.label)}">${escapeAttr(l.label)}</div>
                     </div>`).join('');
             }
 
             const guideEl = document.getElementById('wiz-advisor-guide');
             if (guideEl) {
                 guideEl.innerHTML = `
-                    <div class="font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-400 flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                    <div class="font-mono text-[10px] font-bold uppercase text-cyan-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
                         Kurum &amp; Bayi Çözüm Kılavuzu — Neden Bu Paket Önerildi?
                     </div>
-                    <ul class="space-y-1 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                    <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
                         ${(b.advisorNotes || []).map(n => `<li>${escapeAttr(n)}</li>`).join('')}
                     </ul>`;
             }
@@ -2145,36 +2145,36 @@
                 const hasAlts = e.slotKey && Array.isArray(e.alternatives) && e.alternatives.length > 1;
                 const altSelectHtml = hasAlts ? `
                     <div class="mt-1.5 flex items-center gap-1.5">
-                        <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Stoktaki Alternatif:</span>
+                        <span class="text-[10px] font-mono text-slate-400">Stoktaki Alternatif:</span>
                         <select onchange="swapWizardSlotModel('${escapeAttr(e.slotKey)}', this.value)" aria-label="${escapeAttr(e.role)} alternatif model seç"
-                            class="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 hover:border-cyan-500 text-[10px] font-mono font-semibold text-cyan-800 dark:text-cyan-300 max-w-[260px]">
+                            class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-cyan-500 text-[10px] font-mono text-cyan-300 max-w-[250px]">
                             ${e.alternatives.map(alt => `<option value="${escapeAttr(alt.sku)}" ${alt.sku === e.product.sku ? 'selected' : ''}>${escapeAttr(alt.sku)} (Stok: ${alt.stock} · $${Number(getDealerNetUSD(alt.priceUSD)).toLocaleString('tr-TR', { maximumFractionDigits: 0 })})</option>`).join('')}
                         </select>
                     </div>` : '';
 
                 return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-cyber-900/95 border border-slate-200/90 dark:border-cyber-800 hover:border-cyan-500/40 rounded-xl px-3.5 py-3 shadow-sm transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-cyan-500/30 rounded-xl px-3.5 py-3 transition-colors">
                         <div class="flex items-start gap-3 min-w-0 flex-1">
                             ${renderProductThumb(e.product, 'w-10 h-10 rounded-lg mt-0.5')}
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
-                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 underline decoration-dotted">${escapeAttr(e.product.sku)}</span>
-                                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${stockOk ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${stockOk ? `✓ Stokta ${e.product.stock} Adet` : `Depoda ${e.product.stock} / Kalanı Sipariş`}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
+                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-white hover:text-cyan-400 underline decoration-dotted">${escapeAttr(e.product.sku)}</span>
+                                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${stockOk ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">${stockOk ? `✓ Stokta ${e.product.stock} Adet` : `Depoda ${e.product.stock} / Kalanı Sipariş`}</span>
                                 </div>
-                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">${escapeAttr(e.product.title)}</p>
-                                ${e.guideWhy ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">${escapeAttr(e.guideWhy)}</p>` : ''}
+                                <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${escapeAttr(e.product.title)}</p>
+                                ${e.guideWhy ? `<p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeAttr(e.guideWhy)}</p>` : ''}
                                 ${altSelectHtml}
                             </div>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-12 sm:pl-0">
-                            <div class="inline-flex items-center rounded-lg bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-xs">
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2.5 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white font-bold">-</button>
-                                <span class="px-2.5 py-1 text-cyan-800 dark:text-cyan-300 font-black">${e.qty}</span>
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2.5 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white font-bold">+</button>
+                            <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs">
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">-</button>
+                                <span class="px-2.5 py-1 text-cyan-300 font-black">${e.qty}</span>
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">+</button>
                             </div>
                             <div class="text-right min-w-[96px]">
-                                <div class="font-mono text-xs font-black text-slate-900 dark:text-white">${formatMoney(lineNet)}</div>
+                                <div class="font-mono text-xs font-black text-white">${formatMoney(lineNet)}</div>
                                 <div class="font-mono text-[10px] text-slate-500">${formatMoney(unitNet)} / ad.</div>
                             </div>
                         </div>
