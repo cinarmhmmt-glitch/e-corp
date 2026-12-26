@@ -24,6 +24,11 @@ function getD1(env) {
   return env.DB || env.ECORP_DB || null;
 }
 
+function getR2(env) {
+  if (!env) return null;
+  return env.R2 || env.MEDIA_BUCKET || env.IMAGES_BUCKET || null;
+}
+
 function timingSafeEqualStr(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
@@ -65,8 +70,20 @@ async function createSchemaTables(d1) {
     d1.prepare(`CREATE TABLE IF NOT EXISTS ai_requests (id TEXT PRIMARY KEY, dealer_id TEXT, company TEXT NOT NULL, created_at INTEGER NOT NULL, sort_idx INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL)`),
     d1.prepare(`CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY, created_at INTEGER NOT NULL, sort_idx INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL)`),
     d1.prepare(`CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, created_at INTEGER NOT NULL, last_active_at INTEGER NOT NULL)`),
-    d1.prepare(`CREATE TABLE IF NOT EXISTS dealer_sessions (token TEXT PRIMARY KEY, dealer_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`)
+    d1.prepare(`CREATE TABLE IF NOT EXISTS dealer_sessions (token TEXT PRIMARY KEY, dealer_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`),
+    d1.prepare(`CREATE TABLE IF NOT EXISTS product_media (media_key TEXT PRIMARY KEY, sku TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL DEFAULT 'image/webp', data_b64 TEXT NOT NULL, byte_size INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`),
+    d1.prepare(`CREATE INDEX IF NOT EXISTS idx_product_media_sku ON product_media(sku)`)
   ]);
+}
+
+let _mediaTableVerified = false;
+async function ensureMediaTable(d1) {
+  if (_mediaTableVerified) return;
+  await d1.batch([
+    d1.prepare(`CREATE TABLE IF NOT EXISTS product_media (media_key TEXT PRIMARY KEY, sku TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL DEFAULT 'image/webp', data_b64 TEXT NOT NULL, byte_size INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`),
+    d1.prepare(`CREATE INDEX IF NOT EXISTS idx_product_media_sku ON product_media(sku)`)
+  ]);
+  _mediaTableVerified = true;
 }
 
 async function seedDatabaseIfEmpty(d1) {
@@ -1226,6 +1243,108 @@ async function commitGithubFile(cfg, resolvedFullPath, sha, newContent, commitMe
   };
 }
 
+// =====================================================================
+// KALICI BULUT MEDYA MOTORU (CLOUDFLARE R2 + D1 BINARY + EDGE CDN CACHE)
+// =====================================================================
+const ALLOWED_MEDIA_MIMES = {
+  'image/webp': 'webp',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/svg+xml': 'svg'
+};
+
+function sanitizeMediaKey(rawKey, fallbackExt = 'webp') {
+  let s = String(rawKey || '').trim().toLowerCase();
+  s = s.replace(/[^a-z0-9._=-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!s) s = 'media-' + Date.now();
+  const hasValidExt = /\.(webp|jpg|jpeg|png|gif|svg)$/i.test(s);
+  if (!hasValidExt) {
+    s = s.replace(/\.+$/g, '') + '.' + fallbackExt;
+  }
+  if (s.length > 96) {
+    const extM = s.match(/\.(webp|jpg|jpeg|png|gif|svg)$/i);
+    const ext = extM ? extM[1] : fallbackExt;
+    s = s.slice(0, 88) + '.' + ext;
+  }
+  return s;
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function parseDataUrlImage(dataUrl) {
+  const m = String(dataUrl || '').trim().match(/^data:(image\/(?:webp|jpeg|jpg|png|gif|svg\+xml));base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!m) return null;
+  const mimeType = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
+  const b64 = m[2].replace(/\s+/g, '');
+  const approxBytes = Math.floor((b64.length * 3) / 4);
+  if (approxBytes <= 0 || approxBytes > 2400000) return null;
+  return { mimeType, ext: ALLOWED_MEDIA_MIMES[mimeType] || 'webp', b64, byteSize: approxBytes };
+}
+
+function isSafeExternalImageUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const h = u.hostname.toLowerCase();
+    if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+    if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return false;
+    if (h === '[::1]') return false;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function storePermanentMediaItem(d1, r2, rawKey, sku, mimeType, b64Data, byteSize) {
+  await ensureMediaTable(d1);
+  const ext = ALLOWED_MEDIA_MIMES[mimeType] || 'webp';
+  const mediaKey = sanitizeMediaKey(rawKey, ext);
+  const now = Date.now();
+
+  if (r2) {
+    const bytes = base64ToBytes(b64Data);
+    await r2.put(`products/${mediaKey}`, bytes, {
+      httpMetadata: {
+        contentType: mimeType,
+        cacheControl: 'public, max-age=31536000, immutable'
+      },
+      customMetadata: { sku: String(sku || ''), updatedAt: String(now) }
+    });
+    await d1.prepare(
+      `INSERT OR REPLACE INTO product_media (media_key, sku, mime_type, data_b64, byte_size, updated_at) VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(mediaKey, String(sku || '').toUpperCase(), mimeType, '__R2__', Number(byteSize) || bytes.length, now).run();
+  } else {
+    await d1.prepare(
+      `INSERT OR REPLACE INTO product_media (media_key, sku, mime_type, data_b64, byte_size, updated_at) VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(mediaKey, String(sku || '').toUpperCase(), mimeType, b64Data, Number(byteSize) || 0, now).run();
+  }
+
+  return {
+    mediaKey,
+    url: `/api/media/${encodeURIComponent(mediaKey)}?v=${now}`,
+    byteSize: Number(byteSize) || 0,
+    storage: r2 ? 'r2' : 'd1',
+    updatedAt: now
+  };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = request.method.toUpperCase();
@@ -1246,6 +1365,60 @@ export async function onRequest(context) {
   const subPath = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
 
   try {
+    if (subPath.startsWith('media/') && (method === 'GET' || method === 'HEAD')) {
+      const rawKey = decodeURIComponent(subPath.slice('media/'.length));
+      const mediaKey = sanitizeMediaKey(rawKey);
+      const cacheStorage = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+      const cacheReq = new Request(url.toString(), { method: 'GET' });
+
+      if (cacheStorage) {
+        const cachedResp = await cacheStorage.match(cacheReq);
+        if (cachedResp) return method === 'HEAD' ? new Response(null, { status: 200, headers: cachedResp.headers }) : cachedResp;
+      }
+
+      await ensureMediaTable(d1);
+      const r2 = getR2(env);
+      let bytes = null;
+      let mimeType = 'image/webp';
+
+      if (r2) {
+        const obj = await r2.get(`products/${mediaKey}`);
+        if (obj) {
+          mimeType = obj.httpMetadata?.contentType || 'image/webp';
+          bytes = new Uint8Array(await obj.arrayBuffer());
+        }
+      }
+
+      if (!bytes) {
+        const row = await d1.prepare(`SELECT mime_type, data_b64 FROM product_media WHERE media_key = ?`).bind(mediaKey).first();
+        if (row && row.data_b64 && row.data_b64 !== '__R2__') {
+          mimeType = row.mime_type || 'image/webp';
+          bytes = base64ToBytes(row.data_b64);
+        }
+      }
+
+      if (!bytes) {
+        return new Response('Media not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      }
+
+      const respHeaders = {
+        'Content-Type': mimeType,
+        'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
+        'X-Content-Type-Options': 'nosniff',
+        'Access-Control-Allow-Origin': '*'
+      };
+      if (mimeType === 'image/svg+xml') {
+        respHeaders['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
+      }
+
+      const fullResp = new Response(bytes, { status: 200, headers: respHeaders });
+      if (cacheStorage && url.searchParams.has('v')) {
+        const putPromise = cacheStorage.put(cacheReq, fullResp.clone());
+        if (context && typeof context.waitUntil === 'function') context.waitUntil(putPromise);
+      }
+      return method === 'HEAD' ? new Response(null, { status: 200, headers: respHeaders }) : fullResp;
+    }
+
     if (subPath === 'health' && method === 'GET') {
       const [ver, invCnt, dlCnt, ordCnt] = await Promise.all([
         getStateVersion(d1),
@@ -1889,6 +2062,112 @@ export async function onRequest(context) {
         commitSha: commitRes.commitSha,
         commitUrl: commitRes.commitUrl
       });
+    }
+
+    if (subPath === 'admin/media/stats' && method === 'GET') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      await ensureMediaTable(d1);
+      const r2 = getR2(env);
+      const st = await d1.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(byte_size), 0) AS total_bytes FROM product_media`).first();
+      return jsonResp({
+        ok: true,
+        d1Bound: true,
+        r2Bound: Boolean(r2),
+        storageLabel: r2 ? 'Cloudflare R2 Object Storage + Edge CDN' : 'Cloudflare D1 Kalıcı Medya + Edge CDN',
+        count: Number(st?.cnt) || 0,
+        totalBytes: Number(st?.total_bytes) || 0
+      });
+    }
+
+    if (subPath === 'admin/media/upload' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      const body = await request.json();
+      const parsed = parseDataUrlImage(body.dataUrl);
+      if (!parsed) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Geçersiz veya çok büyük görsel verisi (Maksimum 2 MB WebP/PNG/JPG).' }, 400);
+      }
+      const sku = String(body.sku || '').trim().toUpperCase();
+      const prefix = body.prefix ? String(body.prefix).trim().toLowerCase() + '-' : '';
+      const baseName = body.mediaKey || `${prefix}${sku || ('img-' + Date.now())}.${parsed.ext}`;
+      const r2 = getR2(env);
+      const saved = await storePermanentMediaItem(d1, r2, baseName, sku, parsed.mimeType, parsed.b64, parsed.byteSize);
+      return jsonResp({ ok: true, d1Bound: true, ...saved });
+    }
+
+    if (subPath === 'admin/media/upload-batch' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      const body = await request.json();
+      const items = Array.isArray(body.items) ? body.items.slice(0, 15) : [];
+      if (!items.length) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Yüklenecek görsel paketi boş.' }, 400);
+      }
+      const r2 = getR2(env);
+      const savedList = [];
+      for (const it of items) {
+        const parsed = parseDataUrlImage(it?.dataUrl);
+        if (!parsed) continue;
+        const sku = String(it.sku || '').trim().toUpperCase();
+        const prefix = it.prefix ? String(it.prefix).trim().toLowerCase() + '-' : '';
+        const baseName = it.mediaKey || `${prefix}${sku || ('img-' + Date.now())}.${parsed.ext}`;
+        const saved = await storePermanentMediaItem(d1, r2, baseName, sku, parsed.mimeType, parsed.b64, parsed.byteSize);
+        savedList.push({ sku, clientKey: it.clientKey || sku, ...saved });
+      }
+      return jsonResp({ ok: true, d1Bound: true, items: savedList });
+    }
+
+    if (subPath === 'admin/media/import-url' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      const body = await request.json();
+      const sourceUrl = String(body.sourceUrl || '').trim();
+      const sku = String(body.sku || '').trim().toUpperCase();
+      if (!isSafeExternalImageUrl(sourceUrl)) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen geçerli bir https:// görsel bağlantısı girin.' }, 400);
+      }
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const extRes = await fetch(sourceUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; EnterpriseCorpMediaBot/1.0; +https://e-corptech.com)',
+            'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
+          },
+          redirect: 'follow',
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (!extRes.ok) {
+          return jsonResp({ ok: false, d1Bound: true, error: `Karşı sunucu görseli vermedi (HTTP ${extRes.status}). Görseli kopyalayıp Ctrl+V ile yapıştırabilirsiniz.` }, 502);
+        }
+        const rawCt = (extRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        const mimeType = rawCt === 'image/jpg' ? 'image/jpeg' : rawCt;
+        if (!ALLOWED_MEDIA_MIMES[mimeType]) {
+          return jsonResp({ ok: false, d1Bound: true, error: `Desteklenmeyen dosya türü (${rawCt || 'bilinmiyor'}). Lütfen JPG, PNG veya WebP resmi kullanın.` }, 415);
+        }
+        const arrBuf = await extRes.arrayBuffer();
+        if (arrBuf.byteLength <= 0 || arrBuf.byteLength > 2500000) {
+          return jsonResp({ ok: false, d1Bound: true, error: 'Görsel boyutu 2.5 MB sınırını aşıyor. Lütfen resmi kopyalayıp Ctrl+V ile yapıştırın (otomatik sıkıştırılır).' }, 413);
+        }
+        const bytes = new Uint8Array(arrBuf);
+        const b64 = bytesToBase64(bytes);
+        const ext = ALLOWED_MEDIA_MIMES[mimeType];
+        const prefix = body.prefix ? String(body.prefix).trim().toLowerCase() + '-' : 'photo-';
+        const baseName = body.mediaKey || `${prefix}${sku || ('url-' + Date.now())}.${ext}`;
+        const r2 = getR2(env);
+        const saved = await storePermanentMediaItem(d1, r2, baseName, sku, mimeType, b64, bytes.length);
+        return jsonResp({ ok: true, d1Bound: true, ...saved });
+      } catch (e) {
+        clearTimeout(timer);
+        return jsonResp({ ok: false, d1Bound: true, error: 'Dış bağlantıdan görsel indirilemedi. Resmi sağ tıklayıp Kopyala diyerek Ctrl+V ile doğrudan yapıştırabilirsiniz.' }, 502);
+      }
     }
 
     return jsonResp({ ok: false, d1Bound: true, error: 'NOT_FOUND', path: subPath }, 404);

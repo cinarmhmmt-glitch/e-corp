@@ -310,7 +310,7 @@
             const altText = escapeAttr((p && (p.title || p.sku)) || 'Kurumsal Donanım');
             const iconName = escapeAttr((p && p.icon) || 'box');
             if (safeImg) {
-                return `<img src="${escapeAttr(safeImg)}" alt="${altText}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="${cls} object-cover border border-slate-200 dark:border-cyber-700 bg-white shrink-0"><div class="${cls} hidden items-center justify-center bg-slate-100 dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-cyan-500 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
+                return `<img src="${escapeAttr(safeImg)}" alt="${altText}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="${cls} object-contain p-0.5 border border-slate-200 dark:border-cyber-700 bg-white shrink-0"><div class="${cls} hidden items-center justify-center bg-slate-100 dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-cyan-500 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
             }
             return `<div class="${cls} flex items-center justify-center bg-slate-100 dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-slate-400 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
         }
@@ -341,36 +341,11 @@
             }
         }
 
-        function handleProductImageFile(input) {
+        async function handleProductImageFile(input) {
             const file = input.files && input.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxDim = 480;
-                    let { width, height } = img;
-                    if (width > height && width > maxDim) {
-                        height = Math.round((height * maxDim) / width);
-                        width = maxDim;
-                    } else if (height > maxDim) {
-                        width = Math.round((width * maxDim) / height);
-                        height = maxDim;
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-                    modalImageData = dataUrl;
-                    document.getElementById('ap-image-url').value = dataUrl;
-                    updateProductImagePreview();
-                    showToast('Görsel otomatik optimize edildi.');
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+            await processSingleModalBlobUpload(file);
+            input.value = '';
         }
 
         // Bayi & İskonto
@@ -989,7 +964,7 @@
 
             const safeCardImg = sanitizeImageUrl(p.imageUrl);
             const visualBox = safeCardImg
-                ? `<img src="${escapeAttr(safeCardImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" onerror="this.remove();" class="w-full h-full object-cover">`
+                ? `<div class="w-full h-full bg-white flex items-center justify-center p-2"><img src="${escapeAttr(safeCardImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" onerror="this.parentElement.remove();" class="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"></div>`
                 : `<i data-lucide="${escapeAttr(p.icon || getCategoryIcon(p.category))}" class="w-10 h-10 text-slate-400 dark:text-slate-500 group-hover:text-cyan-500 group-hover:scale-110 transition-all"></i><span class="mt-2 text-[10px] font-mono text-slate-400 group-hover:text-cyan-500">Teknik Detay & Uyumluluk →</span>`;
 
             return `
@@ -1283,7 +1258,7 @@
             const netUSD = getDealerNetUSD(p.priceUSD), dealer = getActiveDealer();
             const safeModalImg = sanitizeImageUrl(p.imageUrl);
             const imgHtml = safeModalImg
-                ? `<div class="mb-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-cyber-800 bg-slate-950 max-h-64 flex items-center justify-center"><img src="${escapeAttr(safeModalImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" class="max-h-64 object-contain"></div>`
+                ? `<div class="mb-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-cyber-700 bg-white p-3 max-h-64 flex items-center justify-center"><img src="${escapeAttr(safeModalImg)}" alt="${escapeAttr(p.title + ' - ' + p.sku)}" loading="lazy" decoding="async" class="max-h-56 max-w-full object-contain"></div>`
                 : '';
             document.getElementById('store-product-modal-content').innerHTML = `
                 <div class="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-cyber-800 pb-4">
@@ -1394,7 +1369,7 @@
             if (badge) badge.textContent = `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
                 const match = Number(btn.dataset.scale) === wizUsersCount;
-                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${match ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'}`;
             });
             resetWizardCustomOverrides();
             renderWizard();
@@ -1408,7 +1383,7 @@
             const badge = document.getElementById('wiz-users-badge');
             if (badge) badge.textContent = s === '600' ? '600+ Çalışan / Uç' : `${wizUsersCount} Çalışan / Uç`;
             document.querySelectorAll('.wiz-scale-btn').forEach(btn => {
-                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+                btn.className = `wiz-scale-btn py-1.5 px-2 rounded-lg font-mono text-[11px] font-bold border transition-all ${btn.dataset.scale === s ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'}`;
             });
             resetWizardCustomOverrides();
             renderWizard();
@@ -1417,7 +1392,7 @@
         function setWizardNeed(n) {
             wizNeed = n;
             document.querySelectorAll('.wiz-need-btn').forEach(btn => {
-                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs border text-left flex items-center gap-2 transition-all ${btn.dataset.need === n ? 'font-bold border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'font-semibold border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'}`;
             });
             const camEl = document.getElementById('wiz-cameras');
             const phEl = document.getElementById('wiz-phones');
@@ -1531,7 +1506,7 @@
 
             wizNeed = scenario;
             document.querySelectorAll('.wiz-need-btn').forEach(btn => {
-                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs font-semibold border text-left flex items-center gap-2 transition-all ${btn.dataset.need === scenario ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-300'}`;
+                btn.className = `wiz-need-btn py-2.5 px-3 rounded-xl text-xs border text-left flex items-center gap-2 transition-all ${btn.dataset.need === scenario ? 'font-bold border-cyan-500 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-900 dark:text-white shadow-sm' : 'font-semibold border-slate-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'}`;
             });
             handleWizardUsersSlider(users);
 
@@ -2133,27 +2108,27 @@
             if (stockBadge) {
                 stockBadge.textContent = b.telemetry.allInStock ? '✓ %100 Depo Stoklu · Hemen Teslim' : '⚡ Stok + Kısmi Proje Tedarik';
                 stockBadge.className = b.telemetry.allInStock
-                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
-                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
+                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold'
+                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
             }
 
             const layersEl = document.getElementById('wiz-topology-layers');
             if (layersEl) {
                 layersEl.innerHTML = b.layers.map(l => `
-                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/20">
-                        <div class="text-[9px] font-mono text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
-                        <div class="text-[11px] text-white font-semibold truncate mt-0.5" title="${escapeAttr(l.label)}">${escapeAttr(l.label)}</div>
+                    <div class="p-2.5 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200/90 dark:border-cyan-500/20 shadow-sm">
+                        <div class="text-[9px] font-mono text-cyan-700 dark:text-cyan-400 font-bold">${escapeAttr(l.layer)}</div>
+                        <div class="text-[11px] text-slate-800 dark:text-white font-semibold truncate mt-0.5" title="${escapeAttr(l.label)}">${escapeAttr(l.label)}</div>
                     </div>`).join('');
             }
 
             const guideEl = document.getElementById('wiz-advisor-guide');
             if (guideEl) {
                 guideEl.innerHTML = `
-                    <div class="font-mono text-[10px] font-bold uppercase text-cyan-400 flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <div class="font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
                         Kurum &amp; Bayi Çözüm Kılavuzu — Neden Bu Paket Önerildi?
                     </div>
-                    <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
+                    <ul class="space-y-1 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
                         ${(b.advisorNotes || []).map(n => `<li>${escapeAttr(n)}</li>`).join('')}
                     </ul>`;
             }
@@ -2170,36 +2145,36 @@
                 const hasAlts = e.slotKey && Array.isArray(e.alternatives) && e.alternatives.length > 1;
                 const altSelectHtml = hasAlts ? `
                     <div class="mt-1.5 flex items-center gap-1.5">
-                        <span class="text-[10px] font-mono text-slate-400">Stoktaki Alternatif:</span>
+                        <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Stoktaki Alternatif:</span>
                         <select onchange="swapWizardSlotModel('${escapeAttr(e.slotKey)}', this.value)" aria-label="${escapeAttr(e.role)} alternatif model seç"
-                            class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-cyan-500 text-[10px] font-mono text-cyan-300 max-w-[250px]">
+                            class="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 hover:border-cyan-500 text-[10px] font-mono font-semibold text-cyan-800 dark:text-cyan-300 max-w-[260px]">
                             ${e.alternatives.map(alt => `<option value="${escapeAttr(alt.sku)}" ${alt.sku === e.product.sku ? 'selected' : ''}>${escapeAttr(alt.sku)} (Stok: ${alt.stock} · $${Number(getDealerNetUSD(alt.priceUSD)).toLocaleString('tr-TR', { maximumFractionDigits: 0 })})</option>`).join('')}
                         </select>
                     </div>` : '';
 
                 return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-cyan-500/30 rounded-xl px-3.5 py-3 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-cyber-900/95 border border-slate-200/90 dark:border-cyber-800 hover:border-cyan-500/40 rounded-xl px-3.5 py-3 shadow-sm transition-colors">
                         <div class="flex items-start gap-3 min-w-0 flex-1">
                             ${renderProductThumb(e.product, 'w-10 h-10 rounded-lg mt-0.5')}
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
-                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-white hover:text-cyan-400 underline decoration-dotted">${escapeAttr(e.product.sku)}</span>
-                                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${stockOk ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">${stockOk ? `✓ Stokta ${e.product.stock} Adet` : `Depoda ${e.product.stock} / Kalanı Sipariş`}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 font-mono text-[9px] font-bold">${escapeAttr(e.role)}</span>
+                                    <span onclick="openStoreProductModal(${e.product.id})" class="cursor-pointer font-mono text-xs font-bold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 underline decoration-dotted">${escapeAttr(e.product.sku)}</span>
+                                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${stockOk ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${stockOk ? `✓ Stokta ${e.product.stock} Adet` : `Depoda ${e.product.stock} / Kalanı Sipariş`}</span>
                                 </div>
-                                <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${escapeAttr(e.product.title)}</p>
-                                ${e.guideWhy ? `<p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeAttr(e.guideWhy)}</p>` : ''}
+                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">${escapeAttr(e.product.title)}</p>
+                                ${e.guideWhy ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">${escapeAttr(e.guideWhy)}</p>` : ''}
                                 ${altSelectHtml}
                             </div>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-12 sm:pl-0">
-                            <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs">
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">-</button>
-                                <span class="px-2.5 py-1 text-cyan-300 font-black">${e.qty}</span>
-                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2.5 py-1 text-slate-400 hover:text-white font-bold">+</button>
+                            <div class="inline-flex items-center rounded-lg bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-xs">
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', -1)" class="px-2.5 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white font-bold">-</button>
+                                <span class="px-2.5 py-1 text-cyan-800 dark:text-cyan-300 font-black">${e.qty}</span>
+                                <button type="button" onclick="adjustWizardItemQty('${escapeAttr(e.product.sku)}', 1)" class="px-2.5 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white font-bold">+</button>
                             </div>
                             <div class="text-right min-w-[96px]">
-                                <div class="font-mono text-xs font-black text-white">${formatMoney(lineNet)}</div>
+                                <div class="font-mono text-xs font-black text-slate-900 dark:text-white">${formatMoney(lineNet)}</div>
                                 <div class="font-mono text-[10px] text-slate-500">${formatMoney(unitNet)} / ad.</div>
                             </div>
                         </div>
@@ -2759,6 +2734,7 @@
                 `;
             }).join('');
             updateBulkActionsBar();
+            if (typeof refreshMissingImageToolbarBadge === 'function') refreshMissingImageToolbarBadge();
             if (!document.getElementById('bulk-discount-drawer')?.classList.contains('hidden')) previewBulkDiscountImpact();
             safeCreateIcons();
         }
@@ -4008,7 +3984,7 @@
             }
             if (!isAdminHost()) {
                 document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
-                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'image-studio-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.remove();
                 });
@@ -6976,6 +6952,962 @@
             const cap = document.getElementById('ads-caption-box')?.value || '';
             window.open(`https://wa.me/?text=${encodeURIComponent(cap)}`, '_blank', 'noopener,noreferrer');
         }
+
+        // =====================================================================
+        // KALICI BULUT GÖRSEL MERKEZİ, KASA SERİSİ EŞLEŞTİRME & TEKNİK CİHAZ ÇİZİM MOTORU
+        // =====================================================================
+        let _imsGroupMode = 'family';
+        let _imsActiveTargetKey = '';
+        let _imsBusy = false;
+
+        function classifyProductImageType(imageUrl) {
+            const u = sanitizeImageUrl(imageUrl);
+            if (!u) return 'missing';
+            if (u.startsWith('data:image/')) return 'inline_b64';
+            if (/\/api\/media\/auto-/i.test(u)) return 'auto';
+            return 'photo';
+        }
+
+        function refreshMissingImageToolbarBadge() {
+            const badge = document.getElementById('adm-missing-img-badge');
+            if (!badge || !Array.isArray(db.inventory)) return;
+            const missingCnt = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl)).length;
+            if (missingCnt === 0) {
+                badge.textContent = '✓ Tamam';
+                badge.className = 'px-1.5 py-0.5 rounded-md bg-emerald-400/25 text-emerald-100 font-mono text-[10px] font-black';
+            } else {
+                badge.textContent = `${missingCnt} Eksik`;
+                badge.className = 'px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-mono text-[10px] font-black';
+            }
+        }
+
+        function detectHardwareVisualFamily(p) {
+            const sku = String(p?.sku || '').toUpperCase();
+            const brand = String(p?.brand || 'Cisco');
+            if (/^C9300L?-48/.test(sku)) return { key: 'c9300-48p', label: 'Cisco Catalyst 9300 / 9300L 48-Port Switch Serisi' };
+            if (/^C9300L?-24/.test(sku)) return { key: 'c9300-24p', label: 'Cisco Catalyst 9300 / 9300L 24-Port Switch Serisi' };
+            if (/^C9200L?-48/.test(sku)) return { key: 'c9200-48p', label: 'Cisco Catalyst 9200 / 9200L 48-Port Switch Serisi' };
+            if (/^C9200L?-24/.test(sku)) return { key: 'c9200-24p', label: 'Cisco Catalyst 9200 / 9200L 24-Port Switch Serisi' };
+            if (/^N9K-C93(180|216|360)/.test(sku)) return { key: 'n9k-leaf', label: 'Cisco Nexus 9300 SFP28 / 10G-T Veri Merkezi Switch Serisi' };
+            if (/^N9K-C9336|^N3K-/.test(sku)) return { key: 'n9k-spine', label: 'Cisco Nexus 40/100G QSFP28 Spine Switch Serisi' };
+            if (/^IE-(3200|3300|1000)/.test(sku)) return { key: 'ie-din-compact', label: 'Cisco Catalyst IE DIN-Ray Endüstriyel Switch Serisi' };
+            if (/^IE-4010/.test(sku)) return { key: 'ie-4010', label: 'Cisco IE-4010 28-Port Endüstriyel Switch' };
+            if (/^(CW9176|CW9166|C9130|C9120|C9115|C9105AXI)/.test(sku)) return { key: 'catalyst-9100-ap', label: 'Cisco Catalyst 9100 Tavan Tipi Wi-Fi 6/6E/7 AP Serisi' };
+            if (/^AIR-AP2802/.test(sku)) return { key: 'aironet-2802-ap', label: 'Cisco Aironet 2802 Kurumsal Access Point Serisi' };
+            if (/^CP-78/.test(sku)) return { key: 'cp-7800-phone', label: 'Cisco IP Phone 7800 Masaüstü Telefon Serisi' };
+            if (/^CP-88/.test(sku)) return { key: 'cp-8800-phone', label: 'Cisco IP Phone 8800 Renkli Ekran Telefon Serisi' };
+            if (/^(C9300-NM-8X|C9300X-NM-8Y)/.test(sku)) return { key: 'c9300-nm-8x', label: 'Catalyst 9300 8-Port 10G/25G Uplink Ağ Modülü Serisi' };
+            if (/^(C9200-NM-|C9300-NM-4G|C3850-NM-)/.test(sku)) return { key: 'cat-nm-4p', label: 'Catalyst 4-Port SFP / SFP+ Uplink Ağ Modülü Serisi' };
+            if (/^(PWR-C1-|PWR-C5-|PWR-C6-|C9K-PWR-|PWR-CC1-)/.test(sku)) return { key: 'catalyst-ac-psu', label: 'Cisco Catalyst Hot-Plug Yedek Güç Kaynağı (PSU) Serisi' };
+            if (/^STACK-T1|^C9300-STACK-KIT/.test(sku)) return { key: 'stackwise-480-kit', label: 'Cisco StackWise-480 Yığınlama Kablo & Kit Serisi' };
+            if (/^STACK-T4|^C9200L-STACK-KIT/.test(sku)) return { key: 'stackwise-t4-kit', label: 'Cisco Catalyst 9200 StackWise Kablo & Kit Serisi' };
+            if (/^(SFP-10G|SFP-25G|GLC-)/.test(sku)) return { key: 'cisco-sfp-optic', label: 'Cisco SFP / SFP+ / SFP28 Fiber Optik Modül Serisi' };
+            if (/^C8200/.test(sku)) return { key: 'c8200-router', label: 'Cisco Catalyst 8200 1U SD-WAN Router Serisi' };
+            const cleanSlug = sku.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            return { key: `sku-${cleanSlug}`, label: `${brand} ${sku} — ${String(p?.title || '').slice(0, 44)}` };
+        }
+
+        function optimizeBlobToStudioDataUrl(fileOrBlob, maxDim = 760) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Dosya okunamadı'));
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Görsel çözümlenemedi'));
+                    img.onload = () => {
+                        let w = img.naturalWidth || img.width || 600;
+                        let h = img.naturalHeight || img.height || 400;
+                        if (w > h && w > maxDim) {
+                            h = Math.max(1, Math.round((h * maxDim) / w));
+                            w = maxDim;
+                        } else if (h >= w && h > maxDim) {
+                            w = Math.max(1, Math.round((w * maxDim) / h));
+                            h = maxDim;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let out = canvas.toDataURL('image/webp', 0.86);
+                        if (!out.startsWith('data:image/webp')) {
+                            out = canvas.toDataURL('image/jpeg', 0.85);
+                        }
+                        resolve(out);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(fileOrBlob);
+            });
+        }
+
+        async function uploadDataUrlToPermanentCloud(keyName, skuLabel, dataUrl, prefix = 'photo') {
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const res = await cloudApiFetch('/api/admin/media/upload', 'POST', {
+                    sku: skuLabel || keyName,
+                    prefix,
+                    mediaKey: `${prefix}-${keyName}.webp`,
+                    dataUrl
+                }, 20000);
+                if (res && res.ok && res.url) {
+                    return { ok: true, url: res.url, storage: res.storage };
+                }
+                return { ok: false, error: (res && (res.error || res.message)) || 'Bulut medya yüklemesi başarısız oldu.' };
+            }
+            return { ok: true, url: dataUrl, storage: 'local' };
+        }
+
+        async function processSingleModalBlobUpload(fileOrBlob) {
+            const stEl = document.getElementById('ap-image-status');
+            const skuVal = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase() || ('sku-' + Date.now());
+            try {
+                if (stEl) { stEl.textContent = 'Görsel optimize ediliyor ve kalıcı buluta yükleniyor...'; stEl.className = 'text-[10px] font-mono text-indigo-500 font-bold'; }
+                const dataUrl = await optimizeBlobToStudioDataUrl(fileOrBlob, 760);
+                const up = await uploadDataUrlToPermanentCloud(skuVal, skuVal, dataUrl, 'photo');
+                if (!up.ok) {
+                    if (stEl) { stEl.textContent = 'Hata: ' + up.error; stEl.className = 'text-[10px] font-mono text-rose-500 font-bold'; }
+                    showToast(up.error);
+                    return;
+                }
+                modalImageData = up.url;
+                const inp = document.getElementById('ap-image-url');
+                if (inp) inp.value = up.url;
+                updateProductImagePreview();
+                if (stEl) {
+                    stEl.textContent = up.storage === 'local' ? '✓ Yerel optimize edildi' : `✓ Kalıcı bulut linki oluşturuldu (${up.url.split('?')[0]})`;
+                    stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+                }
+                showToast('Ürün görseli kalıcı bulut deposuna yüklendi.');
+            } catch (e) {
+                if (stEl) { stEl.textContent = 'Görsel işlenemedi: ' + e.message; stEl.className = 'text-[10px] font-mono text-rose-500'; }
+            }
+        }
+
+        async function mirrorModalExternalImageUrl() {
+            const inp = document.getElementById('ap-image-url');
+            const stEl = document.getElementById('ap-image-status');
+            const rawUrl = (inp?.value || '').trim();
+            if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+                showToast('Önce kutuya https:// ile başlayan bir dış görsel adresi yapıştırın.');
+                return;
+            }
+            if (!cloudD1.d1Bound || !getCloudAdminToken()) {
+                showToast('Dış URL kopyalama için aktif Cloudflare D1 yönetici oturumu gereklidir.');
+                return;
+            }
+            const skuVal = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase() || ('url-' + Date.now());
+            if (stEl) { stEl.textContent = 'Dış görsel kendi sunucunuza kopyalanıyor...'; stEl.className = 'text-[10px] font-mono text-cyan-600 font-bold'; }
+            const res = await cloudApiFetch('/api/admin/media/import-url', 'POST', { sku: skuVal, sourceUrl: rawUrl, prefix: 'photo' }, 18000);
+            if (!res || !res.ok || !res.url) {
+                const msg = (res && (res.error || res.message)) || 'Dış görsel çekilemedi.';
+                if (stEl) { stEl.textContent = msg; stEl.className = 'text-[10px] font-mono text-rose-500'; }
+                showToast(msg);
+                return;
+            }
+            modalImageData = res.url;
+            if (inp) inp.value = res.url;
+            updateProductImagePreview();
+            if (stEl) { stEl.textContent = `✓ Dış görsel kalıcı olarak buluta kopyalandı (${res.url.split('?')[0]})`; stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold'; }
+            showToast('Görsel kendi alan adınıza kalıcı olarak kopyalandı.');
+        }
+
+        async function generateModalHardwareVisual() {
+            const sku = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase() || 'C9300-48P-A';
+            const brand = document.getElementById('ap-brand')?.value || 'Cisco';
+            const title = (document.getElementById('ap-title')?.value || '').trim() || sku;
+            const catSel = document.getElementById('ap-category')?.value;
+            const category = (catSel && catSel !== 'AUTO') ? catSel : classifyProductByPrompt({ sku, brand, title, spec: '' }, db.settings.categoryPrompt);
+            const ports = (document.getElementById('ap-ports')?.value || '').trim();
+            const spec = (document.getElementById('ap-spec')?.value || '').trim();
+
+            const dataUrl = generateStudioHardwareDataUrl({ sku, brand, title, category, ports, spec }, false);
+            const stEl = document.getElementById('ap-image-status');
+            if (stEl) { stEl.textContent = 'Teknik görsel kalıcı buluta kaydediliyor...'; stEl.className = 'text-[10px] font-mono text-indigo-500 font-bold'; }
+            const up = await uploadDataUrlToPermanentCloud(sku, sku, dataUrl, 'auto');
+            if (up.ok) {
+                modalImageData = up.url;
+                const inp = document.getElementById('ap-image-url');
+                if (inp) inp.value = up.url;
+                updateProductImagePreview();
+                if (stEl) { stEl.textContent = '✓ Kalıcı teknik donanım görseli üretildi.'; stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold'; }
+                showToast(`${sku} için teknik cihaz görseli üretildi.`);
+            }
+        }
+
+        function generateStudioHardwareDataUrl(p, useSeriesTitle = false) {
+            const W = 760, H = 475;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            const sku = String(p?.sku || 'DONANIM').toUpperCase();
+            const brand = String(p?.brand || 'Cisco');
+            const cat = String(p?.category || 'Switch');
+            const hay = `${sku} ${p?.title || ''} ${p?.spec || ''} ${p?.ports || ''}`.toUpperCase();
+            const fam = detectHardwareVisualFamily(p);
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, '#FFFFFF');
+            bgGrad.addColorStop(0.75, '#F8FAFC');
+            bgGrad.addColorStop(1, '#F1F5F9');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 2;
+            drawRoundedRectPath(ctx, 10, 10, W - 20, H - 20, 24);
+            ctx.stroke();
+
+            const brandColors = { Cisco: '#0284C7', NVIDIA: '#16A34A', Huawei: '#DC2626', Dell: '#2563EB' };
+            const bCol = brandColors[brand] || '#0F172A';
+            ctx.font = '800 15px Inter, system-ui, sans-serif';
+            const bTxt = brand.toUpperCase();
+            const bW = ctx.measureText(bTxt).width + 28;
+            drawRoundedRectPath(ctx, 32, 28, bW, 30, 10);
+            ctx.fillStyle = bCol;
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(bTxt, 46, 48);
+
+            const topRightLabel = useSeriesTitle ? fam.key.toUpperCase() : sku;
+            ctx.font = '700 14px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#475569';
+            const trW = ctx.measureText(topRightLabel).width;
+            ctx.fillText(topRightLabel, W - 34 - trW, 48);
+
+            const shGrad = ctx.createRadialGradient(W / 2, 338, 20, W / 2, 338, 280);
+            shGrad.addColorStop(0, 'rgba(15, 23, 42, 0.16)');
+            shGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = shGrad;
+            ctx.beginPath();
+            ctx.ellipse(W / 2, 338, 285, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const drawRj45Port = (px, py, pw, ph, ledCol) => {
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(px, py, pw, ph);
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(px + 2, py + 2, pw - 4, ph - 5);
+                if (ledCol) {
+                    ctx.fillStyle = ledCol;
+                    ctx.fillRect(px + 1, py - 3, 4, 2);
+                }
+            };
+
+            if (cat === 'Server' || /DGX|XE9680/.test(sku)) {
+                const sx = 95, sy = 105, sw = 570, sh = 215;
+                ctx.fillStyle = '#334155';
+                drawRoundedRectPath(ctx, sx - 20, sy + 6, 20, sh - 12, 4); ctx.fill();
+                drawRoundedRectPath(ctx, sx + sw, sy + 6, 20, sh - 12, 4); ctx.fill();
+                const chG = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+                chG.addColorStop(0, '#1E293B'); chG.addColorStop(1, '#090D16');
+                drawRoundedRectPath(ctx, sx, sy, sw, sh, 12);
+                ctx.fillStyle = chG; ctx.fill();
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+                for (let g = 0; g < 8; g++) {
+                    const gx = sx + 22 + g * 66;
+                    drawRoundedRectPath(ctx, gx, sy + 22, 56, 122, 6);
+                    ctx.fillStyle = '#0F172A'; ctx.fill();
+                    ctx.strokeStyle = brand === 'NVIDIA' ? '#22C55E' : '#38BDF8';
+                    ctx.lineWidth = 1.5; ctx.stroke();
+                    for (let r = 0; r < 5; r++) {
+                        ctx.fillStyle = '#1E293B';
+                        ctx.fillRect(gx + 6, sy + 32 + r * 20, 44, 10);
+                    }
+                    ctx.fillStyle = brand === 'NVIDIA' ? '#4ADE80' : '#22D3EE';
+                    ctx.fillRect(gx + 8, sy + 134, 40, 4);
+                }
+                for (let d = 0; d < 12; d++) {
+                    drawRoundedRectPath(ctx, sx + 22 + d * 44, sy + 160, 38, 36, 4);
+                    ctx.fillStyle = '#111827'; ctx.fill();
+                    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.stroke();
+                    ctx.fillStyle = '#10B981'; ctx.fillRect(sx + 26 + d * 44, sy + 165, 6, 3);
+                }
+            } else if (cat === 'AP' && !sku.startsWith('C9800')) {
+                const isWall = /AXW|WALLPLATE/.test(hay);
+                const aw = isWall ? 165 : 235, ah = isWall ? 245 : 225;
+                const ax = (W - aw) / 2, ay = 102;
+                const apG = ctx.createLinearGradient(ax, ay, ax + aw, ay + ah);
+                apG.addColorStop(0, '#FFFFFF'); apG.addColorStop(1, '#E2E8F0');
+                drawRoundedRectPath(ctx, ax, ay, aw, ah, isWall ? 22 : 52);
+                ctx.fillStyle = apG; ctx.fill();
+                ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3; ctx.stroke();
+                drawRoundedRectPath(ctx, ax + 24, ay + 24, aw - 48, ah - 48, isWall ? 14 : 40);
+                ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(W / 2, ay + ah / 2, 16, 0, Math.PI * 2);
+                ctx.fillStyle = /9176|8771|WI-FI 7/.test(hay) ? '#06B6D4' : '#3B82F6';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(W / 2, ay + ah / 2, 9, 0, Math.PI * 2);
+                ctx.fillStyle = '#E0F2FE'; ctx.fill();
+                if (isWall) {
+                    for (let k = 0; k < 3; k++) drawRj45Port(W / 2 - 38 + k * 28, ay + ah - 22, 18, 12, '#22C55E');
+                }
+            } else if (sku.startsWith('CP-')) {
+                const is88 = sku.startsWith('CP-88');
+                const px = 215, py = 96, pw = 330, ph = 232;
+                drawRoundedRectPath(ctx, px, py, pw, ph, 24);
+                ctx.fillStyle = '#1E293B'; ctx.fill();
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.stroke();
+                drawRoundedRectPath(ctx, px + 16, py - 8, 58, ph + 16, 22);
+                ctx.fillStyle = '#0F172A'; ctx.fill();
+                ctx.strokeStyle = '#334155'; ctx.stroke();
+                drawRoundedRectPath(ctx, px + 92, py + 18, 214, 88, 10);
+                ctx.fillStyle = is88 ? '#0284C7' : '#CBD5E1'; ctx.fill();
+                ctx.fillStyle = is88 ? '#E0F2FE' : '#0F172A';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText(sku.replace('=', ''), px + 106, py + 44);
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Enterprise VoIP · HD Audio', px + 106, py + 66);
+                ctx.fillText('PoE 802.3af · Dual 1GbE', px + 106, py + 86);
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        drawRoundedRectPath(ctx, px + 114 + c * 36, py + 124 + r * 24, 28, 18, 4);
+                        ctx.fillStyle = '#334155'; ctx.fill();
+                    }
+                }
+                ctx.beginPath(); ctx.arc(px + 262, py + 168, 26, 0, Math.PI * 2);
+                ctx.fillStyle = '#334155'; ctx.fill();
+                ctx.beginPath(); ctx.arc(px + 262, py + 168, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#94A3B8'; ctx.fill();
+            } else if (/^(PWR-|C9K-PWR|AIR-PWRINJ)/.test(sku)) {
+                const px = 175, py = 140, pw = 410, ph = 145;
+                const pG = ctx.createLinearGradient(px, py, px, py + ph);
+                pG.addColorStop(0, '#CBD5E1'); pG.addColorStop(1, '#94A3B8');
+                drawRoundedRectPath(ctx, px, py, pw, ph, 12);
+                ctx.fillStyle = pG; ctx.fill();
+                ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.beginPath(); ctx.arc(px + 82, py + ph / 2, 46, 0, Math.PI * 2);
+                ctx.fillStyle = '#1E293B'; ctx.fill();
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke();
+                for (let r = 14; r <= 38; r += 12) {
+                    ctx.beginPath(); ctx.arc(px + 82, py + ph / 2, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                drawRoundedRectPath(ctx, px + 165, py + 42, 74, 58, 8);
+                ctx.fillStyle = '#0F172A'; ctx.fill();
+                ctx.fillStyle = '#CBD5E1';
+                ctx.fillRect(px + 182, py + 62, 7, 18);
+                ctx.fillRect(px + 199, py + 54, 7, 18);
+                ctx.fillRect(px + 216, py + 62, 7, 18);
+                drawRoundedRectPath(ctx, px + 275, py + 48, 72, 48, 8);
+                ctx.fillStyle = '#334155'; ctx.fill();
+                drawRoundedRectPath(ctx, px + 362, py + 34, 26, 76, 6);
+                ctx.fillStyle = '#F97316'; ctx.fill();
+                ctx.beginPath(); ctx.arc(px + 272, py + 26, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#22C55E'; ctx.fill();
+            } else if (/-(NM-)/.test(sku)) {
+                const is8 = /8X|8Y/.test(sku);
+                const mx = 145, my = 168, mw = 470, mh = 96;
+                drawRoundedRectPath(ctx, mx, my, mw, mh, 10);
+                ctx.fillStyle = '#CBD5E1'; ctx.fill();
+                ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.5; ctx.stroke();
+                [mx + 22, mx + mw - 22].forEach(vx => {
+                    ctx.beginPath(); ctx.arc(vx, my + mh / 2, 11, 0, Math.PI * 2);
+                    ctx.fillStyle = '#475569'; ctx.fill();
+                });
+                const cnt = is8 ? 8 : 4;
+                const startX = mx + (mw - (cnt * 42)) / 2;
+                for (let i = 0; i < cnt; i++) {
+                    drawRoundedRectPath(ctx, startX + i * 42, my + 26, 34, 44, 4);
+                    ctx.fillStyle = '#0F172A'; ctx.fill();
+                    ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+            } else if (cat === 'SFP') {
+                const ox = 195, oy = 172, ow = 370, oh = 88;
+                const mG = ctx.createLinearGradient(ox, oy, ox, oy + oh);
+                mG.addColorStop(0, '#E2E8F0'); mG.addColorStop(1, '#94A3B8');
+                drawRoundedRectPath(ctx, ox + 36, oy, ow - 36, oh, 10);
+                ctx.fillStyle = mG; ctx.fill();
+                ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.5; ctx.stroke();
+                const latchCol = /100G|QSFP/.test(sku) ? '#0D9488' : (/GLC/.test(sku) ? '#2563EB' : '#06B6D4');
+                drawRoundedRectPath(ctx, ox, oy + 14, 52, oh - 28, 8);
+                ctx.fillStyle = latchCol; ctx.fill();
+                drawRoundedRectPath(ctx, ox + 46, oy + 18, 44, oh - 36, 6);
+                ctx.fillStyle = '#0F172A'; ctx.fill();
+                drawRoundedRectPath(ctx, ox + 115, oy + 16, 215, oh - 32, 6);
+                ctx.fillStyle = '#FFFFFF'; ctx.fill();
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '800 15px "JetBrains Mono", monospace';
+                ctx.fillText(sku, ox + 130, oy + 46);
+                ctx.fillStyle = latchCol;
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.fillText(/100G/.test(sku) ? '100GBASE QSFP28 OPTIC' : (/25G/.test(sku) ? '25GBASE SFP28 OPTIC' : 'OPTICAL TRANSCEIVER'), ox + 130, oy + 65);
+            } else if (cat === 'DAC Kablo') {
+                ctx.strokeStyle = '#1E293B';
+                ctx.lineWidth = 16;
+                ctx.beginPath();
+                ctx.ellipse(W / 2, 215, 175, 68, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = '#0284C7';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                [W / 2 - 125, W / 2 + 55].forEach(cx => {
+                    drawRoundedRectPath(ctx, cx, 258, 70, 38, 6);
+                    ctx.fillStyle = '#94A3B8'; ctx.fill();
+                    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.fillStyle = '#06B6D4';
+                    ctx.fillRect(cx + 10, 266, 16, 22);
+                });
+            } else if (sku.startsWith('IE-')) {
+                const ix = 280, iy = 92, iw = 200, ih = 242;
+                drawRoundedRectPath(ctx, ix, iy, iw, ih, 12);
+                ctx.fillStyle = '#1E293B'; ctx.fill();
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke();
+                for (let k = 0; k < 9; k++) {
+                    ctx.fillStyle = '#0F172A';
+                    ctx.fillRect(ix + 14, iy + 18 + k * 24, 34, 14);
+                }
+                const pRows = sku.includes('24P') ? 8 : 4;
+                for (let r = 0; r < pRows; r++) {
+                    drawRj45Port(ix + 82, iy + 26 + r * 24, 24, 16, '#F59E0B');
+                    drawRj45Port(ix + 114, iy + 26 + r * 24, 24, 16, '#22C55E');
+                }
+                drawRj45Port(ix + 154, iy + 26, 26, 24, '#38BDF8');
+                drawRj45Port(ix + 154, iy + 58, 26, 24, '#38BDF8');
+            } else if (cat === 'Güvenlik' || cat === 'Router') {
+                const rx = 86, ry = 175, rw = 588, rh = 82;
+                ctx.fillStyle = '#475569';
+                drawRoundedRectPath(ctx, rx - 18, ry + 8, 18, rh - 16, 4); ctx.fill();
+                drawRoundedRectPath(ctx, rx + rw, ry + 8, 18, rh - 16, 4); ctx.fill();
+                const rG = ctx.createLinearGradient(rx, ry, rx, ry + rh);
+                rG.addColorStop(0, '#1E293B'); rG.addColorStop(1, '#0F172A');
+                drawRoundedRectPath(ctx, rx, ry, rw, rh, 10);
+                ctx.fillStyle = rG; ctx.fill();
+                ctx.strokeStyle = cat === 'Güvenlik' ? '#0EA5E9' : '#3B82F6';
+                ctx.lineWidth = 2; ctx.stroke();
+                drawRoundedRectPath(ctx, rx + 18, ry + 16, 120, 50, 8);
+                ctx.fillStyle = '#090D16'; ctx.fill();
+                ctx.fillStyle = cat === 'Güvenlik' ? '#38BDF8' : '#34D399';
+                ctx.font = '800 13px "JetBrains Mono", monospace';
+                ctx.fillText(cat === 'Güvenlik' ? 'NGFW SECURE' : 'SD-WAN EDGE', rx + 28, ry + 46);
+                for (let i = 0; i < 8; i++) {
+                    drawRj45Port(rx + 170 + i * 28, ry + 22, 22, 16, '#22C55E');
+                    drawRj45Port(rx + 170 + i * 28, ry + 46, 22, 16, i < 4 ? '#38BDF8' : null);
+                }
+                for (let s = 0; s < 4; s++) {
+                    drawRoundedRectPath(ctx, rx + 425 + s * 36, ry + 24, 28, 36, 4);
+                    ctx.fillStyle = '#020617'; ctx.fill();
+                    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+            } else {
+                const isSpine = /N9K|N3K|CE68|C9500|C9606|3850-48XS/.test(sku);
+                const is24 = !isSpine && /24/.test(sku);
+                const sx = 76, sy = 172, sw = 608, sh = 86;
+                ctx.fillStyle = '#64748B';
+                drawRoundedRectPath(ctx, sx - 18, sy + 8, 18, sh - 16, 4); ctx.fill();
+                drawRoundedRectPath(ctx, sx + sw, sy + 8, 18, sh - 16, 4); ctx.fill();
+                const swG = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+                if (isSpine) {
+                    swG.addColorStop(0, '#1E293B'); swG.addColorStop(1, '#0F172A');
+                } else {
+                    swG.addColorStop(0, '#E2E8F0'); swG.addColorStop(1, '#CBD5E1');
+                }
+                drawRoundedRectPath(ctx, sx, sy, sw, sh, 10);
+                ctx.fillStyle = swG; ctx.fill();
+                ctx.strokeStyle = isSpine ? '#38BDF8' : '#94A3B8';
+                ctx.lineWidth = 2; ctx.stroke();
+
+                drawRoundedRectPath(ctx, sx + 14, sy + 14, 58, sh - 28, 6);
+                ctx.fillStyle = '#0F172A'; ctx.fill();
+                ['#22C55E', '#38BDF8', '#F59E0B'].forEach((lc, li) => {
+                    ctx.fillStyle = lc;
+                    ctx.fillRect(sx + 24, sy + 24 + li * 14, 8, 6);
+                });
+
+                if (isSpine) {
+                    for (let col = 0; col < 18; col++) {
+                        const px = sx + 88 + col * 27;
+                        drawRj45Port(px, sy + 18, 22, 20, '#22D3EE');
+                        drawRj45Port(px, sy + 48, 22, 20, '#22D3EE');
+                    }
+                } else {
+                    const cols = is24 ? 12 : 24;
+                    const portW = is24 ? 18 : 14;
+                    const gap = is24 ? 22 : 16.5;
+                    const startX = is24 ? sx + 115 : sx + 86;
+                    const hasPoe = /P-|U-|PXG|POE|UPOE/.test(hay);
+                    for (let col = 0; col < cols; col++) {
+                        const px = Math.round(startX + col * gap);
+                        drawRj45Port(px, sy + 19, portW, 18, hasPoe ? '#22C55E' : '#38BDF8');
+                        drawRj45Port(px, sy + 49, portW, 18, hasPoe ? '#F59E0B' : null);
+                    }
+                    const upStart = sx + sw - 106;
+                    drawRoundedRectPath(ctx, upStart - 6, sy + 15, 98, sh - 30, 6);
+                    ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 1.5; ctx.stroke();
+                    for (let u = 0; u < 4; u++) {
+                        drawRj45Port(upStart + u * 22, sy + 32, 18, 22, '#06B6D4');
+                    }
+                }
+            }
+
+            const bottomTitle = useSeriesTitle ? fam.label : String(p?.title || sku).slice(0, 62);
+            const bottomSub = String(p?.ports || p?.category || 'Enterprise Hardware').slice(0, 56);
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 17px Inter, system-ui, sans-serif';
+            const btW = ctx.measureText(bottomTitle).width;
+            ctx.fillText(bottomTitle, Math.max(32, (W - btW) / 2), 398);
+
+            ctx.fillStyle = '#0284C7';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            const bsW = ctx.measureText(bottomSub).width;
+            ctx.fillText(bottomSub, Math.max(32, (W - bsW) / 2), 426);
+
+            let out = canvas.toDataURL('image/webp', 0.86);
+            if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.86);
+            return out;
+        }
+
+        async function openImageStudioModal() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const m = document.getElementById('image-studio-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            renderImageStudioGrid();
+            safeCreateIcons();
+
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const st = await cloudApiFetch('/api/admin/media/stats', 'GET');
+                const bdg = document.getElementById('ims-storage-badge');
+                if (st && st.ok && bdg) {
+                    const mb = (st.totalBytes / (1024 * 1024)).toFixed(2);
+                    bdg.textContent = `${st.storageLabel} · ${st.count} Dosya (${mb} MB)`;
+                }
+            }
+        }
+
+        function closeImageStudioModal() {
+            const m = document.getElementById('image-studio-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function setImageStudioGroupMode(mode) {
+            _imsGroupMode = mode === 'sku' ? 'sku' : 'family';
+            _imsActiveTargetKey = '';
+            const bFam = document.getElementById('ims-mode-family');
+            const bSku = document.getElementById('ims-mode-sku');
+            if (bFam && bSku) {
+                bFam.className = _imsGroupMode === 'family'
+                    ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+                bSku.className = _imsGroupMode === 'sku'
+                    ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+            }
+            renderImageStudioGrid();
+        }
+
+        function selectImageStudioTarget(targetKey, displayLabel) {
+            _imsActiveTargetKey = targetKey;
+            const lbl = document.getElementById('ims-active-paste-target');
+            if (lbl) lbl.textContent = `Aktif Ctrl+V Hedefi: ${displayLabel}`;
+            document.querySelectorAll('.ims-card-item').forEach(el => {
+                const isSel = el.dataset.targetKey === targetKey;
+                el.classList.toggle('ring-2', isSel);
+                el.classList.toggle('ring-indigo-500', isSel);
+            });
+        }
+
+        function getImageStudioBuckets() {
+            if (_imsGroupMode === 'sku') {
+                return db.inventory.map(p => ({
+                    targetKey: p.sku,
+                    label: `${p.sku} — ${p.title}`,
+                    shortLabel: p.sku,
+                    products: [p],
+                    repProduct: p
+                }));
+            }
+            const map = new Map();
+            db.inventory.forEach(p => {
+                const fam = detectHardwareVisualFamily(p);
+                if (!map.has(fam.key)) {
+                    map.set(fam.key, {
+                        targetKey: fam.key,
+                        label: fam.label,
+                        shortLabel: fam.key.toUpperCase(),
+                        products: [],
+                        repProduct: p
+                    });
+                }
+                map.get(fam.key).products.push(p);
+            });
+            return Array.from(map.values()).sort((a, b) => b.products.length - a.products.length);
+        }
+
+        function renderImageStudioGrid() {
+            const totalSkus = db.inventory.length;
+            const withVisualSkus = db.inventory.filter(p => Boolean(sanitizeImageUrl(p.imageUrl))).length;
+            const realPhotoSkus = db.inventory.filter(p => classifyProductImageType(p.imageUrl) === 'photo').length;
+            const inlineB64Cnt = db.inventory.filter(p => classifyProductImageType(p.imageUrl) === 'inline_b64').length;
+
+            const pill = document.getElementById('ims-completion-pill');
+            if (pill) pill.textContent = `${withVisualSkus} / ${totalSkus} Görselli (${realPhotoSkus} Fotoğraf)`;
+
+            const b64Btn = document.getElementById('ims-migrate-b64-btn');
+            if (b64Btn) b64Btn.classList.toggle('hidden', inlineB64Cnt === 0);
+
+            refreshMissingImageToolbarBadge();
+
+            const filterVal = document.getElementById('ims-filter')?.value || 'all';
+            const q = (document.getElementById('ims-search')?.value || '').trim().toLowerCase();
+
+            const buckets = getImageStudioBuckets().filter(b => {
+                const types = b.products.map(p => classifyProductImageType(p.imageUrl));
+                if (filterVal === 'missing' && !types.includes('missing')) return false;
+                if (filterVal === 'needs_photo' && !types.some(t => t === 'missing' || t === 'auto')) return false;
+                if (filterVal === 'photo' && !types.includes('photo')) return false;
+                if (q) {
+                    const hay = `${b.label} ${b.products.map(p => p.sku + ' ' + p.title).join(' ')}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const grid = document.getElementById('ims-cards-grid');
+            if (!grid) return;
+
+            if (!buckets.length) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 bg-white dark:bg-cyber-900 rounded-2xl border border-slate-200 dark:border-cyber-800">Seçili filtreye uygun ürün veya seri kalmadı.</div>`;
+                return;
+            }
+
+            grid.innerHTML = buckets.map(b => {
+                const withImgProd = b.products.find(p => sanitizeImageUrl(p.imageUrl)) || b.repProduct;
+                const imgUrl = sanitizeImageUrl(withImgProd.imageUrl);
+                const imgType = classifyProductImageType(imgUrl);
+                const isSelected = _imsActiveTargetKey === b.targetKey;
+
+                let statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono text-[9px] font-bold">GÖRSELSİZ</span>`;
+                if (imgType === 'photo') statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[9px] font-bold">✓ GERÇEK FOTOĞRAF</span>`;
+                else if (imgType === 'auto') statusBadge = `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono text-[9px] font-bold">⚙ TEKNİK ÇİZİM</span>`;
+                else if (imgType === 'inline_b64') statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[9px] font-bold">BASE64 (CDN'E TAŞIYIN)</span>`;
+
+                const skuChips = b.products.slice(0, 4).map(p => p.sku).join(', ') + (b.products.length > 4 ? ` +${b.products.length - 4}` : '');
+                const safeKeyAttr = escapeAttr(b.targetKey);
+                const safeShortAttr = escapeAttr(b.shortLabel);
+
+                return `
+                    <div data-target-key="${safeKeyAttr}" onclick="selectImageStudioTarget('${safeKeyAttr}', '${safeShortAttr}')"
+                        class="ims-card-item cursor-pointer bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 hover:border-indigo-400 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 shadow-sm transition-all ${isSelected ? 'ring-2 ring-indigo-500' : ''}">
+                        <div>
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[10px] text-slate-700 dark:text-slate-200">${b.products.length} SKU</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="font-bold text-xs text-slate-900 dark:text-white mt-1.5 line-clamp-1" title="${escapeAttr(b.label)}">${escapeAttr(b.label)}</div>
+                            <div class="font-mono text-[10px] text-slate-400 truncate mt-0.5" title="${escapeAttr(skuChips)}">${escapeAttr(skuChips)}</div>
+                        </div>
+
+                        <div class="h-32 rounded-xl bg-white border border-slate-200/90 dark:border-cyber-700 flex items-center justify-center overflow-hidden p-2">
+                            ${imgUrl
+                                ? `<img src="${escapeAttr(imgUrl)}" alt="${escapeAttr(b.label)}" loading="lazy" class="max-h-full max-w-full object-contain">`
+                                : `<div class="text-center text-slate-400 space-y-1"><i data-lucide="image-plus" class="w-6 h-6 mx-auto opacity-60"></i><div class="text-[10px] font-mono">Tıkla &amp; Ctrl+V Yapıştır</div></div>`}
+                        </div>
+
+                        <div class="space-y-1.5" onclick="event.stopPropagation();">
+                            <div class="flex items-center gap-1.5">
+                                <label class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] text-center cursor-pointer transition-colors">
+                                    Fotoğraf Yükle
+                                    <input type="file" accept="image/*" onchange="handleStudioCardFile('${safeKeyAttr}', this)" class="hidden">
+                                </label>
+                                <button type="button" onclick="applyStudioCardTechVisual('${safeKeyAttr}')" class="py-1.5 px-2.5 rounded-lg bg-slate-100 dark:bg-cyber-800 hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 font-bold text-[11px]" title="Otomatik Teknik Cihaz Çizimi Üret">
+                                    Teknik Çizim
+                                </button>
+                                ${imgUrl ? `<button type="button" onclick="clearStudioCardImage('${safeKeyAttr}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10" title="Görseli Kaldır"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                            </div>
+                            <div class="flex gap-1">
+                                <input type="text" id="ims-url-${safeKeyAttr}" placeholder="veya https://... görsel URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono text-[10px]">
+                                <button type="button" onclick="importStudioCardExternalUrl('${safeKeyAttr}')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 font-bold text-[10px] shrink-0">Çek</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+            safeCreateIcons();
+        }
+
+        function findBucketProductsByTargetKey(targetKey) {
+            const bucket = getImageStudioBuckets().find(b => b.targetKey === targetKey);
+            return bucket ? bucket : null;
+        }
+
+        async function saveStudioTargetImageUrl(targetKey, permanentUrl, labelMsg) {
+            const bucket = findBucketProductsByTargetKey(targetKey);
+            if (!bucket) return;
+            bucket.products.forEach(p => { p.imageUrl = permanentUrl; });
+            saveState();
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                await pushAdminStateToD1Now(false);
+            }
+            renderImageStudioGrid();
+            showToast(`${labelMsg} (${bucket.products.length} SKU kalıcı olarak güncellendi).`);
+        }
+
+        async function handleStudioCardFile(targetKey, input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            input.value = '';
+            await uploadBlobToStudioTarget(targetKey, file);
+        }
+
+        async function uploadBlobToStudioTarget(targetKey, fileOrBlob) {
+            const bucket = findBucketProductsByTargetKey(targetKey);
+            if (!bucket) return;
+            try {
+                showToast('Görsel optimize ediliyor ve buluta kaydediliyor...');
+                const dataUrl = await optimizeBlobToStudioDataUrl(fileOrBlob, 760);
+                const up = await uploadDataUrlToPermanentCloud(targetKey, bucket.repProduct.sku, dataUrl, 'photo');
+                if (!up.ok) {
+                    showToast(up.error);
+                    return;
+                }
+                await saveStudioTargetImageUrl(targetKey, up.url, `${bucket.shortLabel} fotoğrafı yüklendi`);
+            } catch (e) {
+                showToast('Görsel yüklenemedi: ' + e.message);
+            }
+        }
+
+        async function importStudioCardExternalUrl(targetKey) {
+            const inp = document.getElementById('ims-url-' + targetKey);
+            const rawUrl = (inp?.value || '').trim();
+            if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+                showToast('Lütfen geçerli bir https:// görsel linki girin.');
+                return;
+            }
+            const bucket = findBucketProductsByTargetKey(targetKey);
+            if (!bucket) return;
+
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                showToast('Dış görsel kendi bulut deponuza kopyalanıyor...');
+                const res = await cloudApiFetch('/api/admin/media/import-url', 'POST', {
+                    sku: bucket.repProduct.sku,
+                    mediaKey: `photo-${targetKey}.webp`,
+                    sourceUrl: rawUrl
+                }, 18000);
+                if (res && res.ok && res.url) {
+                    await saveStudioTargetImageUrl(targetKey, res.url, `${bucket.shortLabel} dış görseli buluta kopyalandı`);
+                    return;
+                }
+                showToast((res && res.error) || 'Dış sunucu indirmeye izin vermedi; resmi kopyalayıp Ctrl+V ile yapıştırabilirsiniz.');
+                return;
+            }
+            await saveStudioTargetImageUrl(targetKey, sanitizeImageUrl(rawUrl), `${bucket.shortLabel} görsel linki atandı`);
+        }
+
+        async function applyStudioCardTechVisual(targetKey) {
+            const bucket = findBucketProductsByTargetKey(targetKey);
+            if (!bucket) return;
+            const useSeries = _imsGroupMode === 'family' && bucket.products.length > 1;
+            const dataUrl = generateStudioHardwareDataUrl(bucket.repProduct, useSeries);
+            const up = await uploadDataUrlToPermanentCloud(targetKey, bucket.repProduct.sku, dataUrl, 'auto');
+            if (!up.ok) { showToast(up.error); return; }
+            await saveStudioTargetImageUrl(targetKey, up.url, `${bucket.shortLabel} teknik donanım görseli oluşturuldu`);
+        }
+
+        async function clearStudioCardImage(targetKey) {
+            await saveStudioTargetImageUrl(targetKey, '', 'Görsel temizlendi');
+        }
+
+        function setImsProgress(visible, text = '', pct = 0) {
+            const wrap = document.getElementById('ims-progress-wrap');
+            const tx = document.getElementById('ims-progress-text');
+            const pc = document.getElementById('ims-progress-pct');
+            const bar = document.getElementById('ims-progress-bar');
+            if (wrap) wrap.classList.toggle('hidden', !visible);
+            if (tx) tx.textContent = text;
+            if (pc) pc.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+        }
+
+        async function autoFillMissingWithTechnicalVisuals() {
+            if (_imsBusy) return;
+            const missingProds = db.inventory.filter(p => !sanitizeImageUrl(p.imageUrl));
+            if (!missingProds.length) {
+                showToast('Tüm ürünlerde zaten görsel mevcut!');
+                return;
+            }
+            _imsBusy = true;
+            setImsProgress(true, `${missingProds.length} görselsiz SKU için teknik donanım çizimleri hazırlanıyor...`, 5);
+
+            try {
+                const chunkSize = 10;
+                let done = 0;
+                for (let i = 0; i < missingProds.length; i += chunkSize) {
+                    const slice = missingProds.slice(i, i + chunkSize);
+                    const batchPayload = slice.map(p => ({
+                        clientKey: p.sku,
+                        sku: p.sku,
+                        prefix: 'auto',
+                        mediaKey: `auto-${p.sku}.webp`,
+                        dataUrl: generateStudioHardwareDataUrl(p, false)
+                    }));
+
+                    if (cloudD1.d1Bound && getCloudAdminToken()) {
+                        const res = await cloudApiFetch('/api/admin/media/upload-batch', 'POST', { items: batchPayload }, 25000);
+                        if (res && res.ok && Array.isArray(res.items)) {
+                            res.items.forEach(saved => {
+                                const prod = db.inventory.find(x => x.sku === saved.sku);
+                                if (prod && saved.url) prod.imageUrl = saved.url;
+                            });
+                        }
+                    } else {
+                        batchPayload.forEach(bp => {
+                            const prod = db.inventory.find(x => x.sku === bp.sku);
+                            if (prod) prod.imageUrl = bp.dataUrl;
+                        });
+                    }
+
+                    done += slice.length;
+                    const pct = Math.min(98, Math.round((done / missingProds.length) * 95));
+                    setImsProgress(true, `Kalıcı buluta yükleniyor: ${done} / ${missingProds.length} SKU`, pct);
+                }
+
+                saveState();
+                if (cloudD1.d1Bound && getCloudAdminToken()) {
+                    setImsProgress(true, 'Katalog D1 veritabanı ile senkronize ediliyor...', 99);
+                    await pushAdminStateToD1Now(false);
+                }
+                setImsProgress(true, `✓ Tamamlandı: ${missingProds.length} ürüne kalıcı teknik donanım görseli atandı.`, 100);
+                renderImageStudioGrid();
+                showToast(`${missingProds.length} ürüne kalıcı teknik donanım görseli atandı ve D1'e kaydedildi.`);
+            } finally {
+                _imsBusy = false;
+            }
+        }
+
+        async function migrateInlineBase64ImagesToCloud() {
+            if (_imsBusy || !cloudD1.d1Bound || !getCloudAdminToken()) return;
+            const b64Prods = db.inventory.filter(p => classifyProductImageType(p.imageUrl) === 'inline_b64');
+            if (!b64Prods.length) return;
+            _imsBusy = true;
+            setImsProgress(true, `${b64Prods.length} Base64 görsel CDN'e taşınıyor...`, 10);
+            try {
+                let migrated = 0;
+                for (let i = 0; i < b64Prods.length; i++) {
+                    const p = b64Prods[i];
+                    const up = await uploadDataUrlToPermanentCloud(p.sku, p.sku, p.imageUrl, 'photo');
+                    if (up.ok && up.url) {
+                        p.imageUrl = up.url;
+                        migrated++;
+                    }
+                    setImsProgress(true, `Taşınıyor: ${i + 1} / ${b64Prods.length}`, Math.round(((i + 1) / b64Prods.length) * 95));
+                }
+                saveState();
+                await pushAdminStateToD1Now(false);
+                setImsProgress(true, `✓ ${migrated} Base64 görsel kalıcı /api/media/ CDN linkine dönüştürüldü.`, 100);
+                renderImageStudioGrid();
+            } finally {
+                _imsBusy = false;
+            }
+        }
+
+        function handleImageStudioDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+                handleImageStudioMultiFiles(ev.dataTransfer.files);
+            }
+        }
+
+        async function handleImageStudioMultiFiles(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            if (!files.length || _imsBusy) return;
+
+            const normStr = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
+            const sortedProds = [...db.inventory].sort((a, b) => b.sku.length - a.sku.length);
+
+            const matchedQueue = [];
+            for (const f of files) {
+                const baseName = f.name.replace(/\.[a-z0-9]+$/i, '');
+                const cleanFile = normStr(baseName);
+                const hitProd = sortedProds.find(p => {
+                    const cleanSku = normStr(p.sku.replace(/=$/, ''));
+                    return cleanSku.length >= 4 && (cleanFile.includes(cleanSku) || cleanSku.includes(cleanFile));
+                });
+                if (hitProd) {
+                    matchedQueue.push({ file: f, prod: hitProd });
+                } else if (files.length === 1 && _imsActiveTargetKey) {
+                    await uploadBlobToStudioTarget(_imsActiveTargetKey, f);
+                    return;
+                }
+            }
+
+            if (!matchedQueue.length) {
+                showToast('Dosya adlarında eşleşen SKU bulunamadı. Dosyaları SKU adıyla (Örn: C9300-48P-A.jpg) adlandırın veya önce bir kart seçip yükleyin.');
+                return;
+            }
+
+            _imsBusy = true;
+            let appliedCount = 0;
+            try {
+                for (let i = 0; i < matchedQueue.length; i++) {
+                    const { file, prod } = matchedQueue[i];
+                    const pct = Math.round(((i + 1) / matchedQueue.length) * 95);
+                    setImsProgress(true, `Eşleştiriliyor (${i + 1}/${matchedQueue.length}): ${file.name} -> ${prod.sku}`, pct);
+
+                    const dataUrl = await optimizeBlobToStudioDataUrl(file, 760);
+                    const fam = detectHardwareVisualFamily(prod);
+                    const keyToSave = _imsGroupMode === 'family' ? fam.key : prod.sku;
+                    const up = await uploadDataUrlToPermanentCloud(keyToSave, prod.sku, dataUrl, 'photo');
+                    if (up.ok && up.url) {
+                        if (_imsGroupMode === 'family') {
+                            db.inventory.forEach(p => {
+                                if (detectHardwareVisualFamily(p).key === fam.key) {
+                                    p.imageUrl = up.url;
+                                    appliedCount++;
+                                }
+                            });
+                        } else {
+                            prod.imageUrl = up.url;
+                            appliedCount++;
+                        }
+                    }
+                }
+                saveState();
+                if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+                setImsProgress(true, `✓ ${matchedQueue.length} dosya eşleştirildi, toplam ${appliedCount} SKU kalıcı güncellendi.`, 100);
+                renderImageStudioGrid();
+                showToast(`${matchedQueue.length} fotoğraf eşleştirildi ve ${appliedCount} ürüne uygulandı.`);
+            } finally {
+                _imsBusy = false;
+                const mf = document.getElementById('ims-multi-files');
+                if (mf) mf.value = '';
+            }
+        }
+
+        window.addEventListener('paste', async (ev) => {
+            if (!isAdminHost() || !isAdminAuthenticated) return;
+            const prodModalOpen = !document.getElementById('admin-product-modal')?.classList.contains('hidden');
+            const studioModalOpen = !document.getElementById('image-studio-modal')?.classList.contains('hidden');
+            if (!prodModalOpen && !studioModalOpen) return;
+
+            const items = ev.clipboardData && ev.clipboardData.items;
+            if (!items) return;
+            let imgBlob = null;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.startsWith('image/')) {
+                    imgBlob = items[i].getAsFile();
+                    break;
+                }
+            }
+            if (!imgBlob) return;
+            ev.preventDefault();
+
+            if (prodModalOpen) {
+                await processSingleModalBlobUpload(imgBlob);
+            } else if (studioModalOpen) {
+                if (!_imsActiveTargetKey) {
+                    showToast('Yapıştırmadan önce Görsel Merkezinde bir ürün veya seri kartına tıklayıp seçin.');
+                    return;
+                }
+                await uploadBlobToStudioTarget(_imsActiveTargetKey, imgBlob);
+            }
+        });
 
         let _ecorpBooted = false;
         function bootEcorpPortal() {
