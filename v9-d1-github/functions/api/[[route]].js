@@ -1915,6 +1915,121 @@ function candidateMatchesCoreSku(identity, textFields) {
   return { matched: false, score: 0 };
 }
 
+async function fetchOfficialCiscoComGallery(identity) {
+  const verified = [];
+  if (String(identity.brand || 'Cisco').toLowerCase() !== 'cisco') return verified;
+
+  // 1. Direct Cisco.com Hardware Series & Datasheet Pages mapped to exact SKUs
+  const skuUp = identity.cleanSku.toUpperCase();
+  const ciscoPages = [];
+  if (/^C9300/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/catalyst-9300-series-switches/index.html');
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html');
+  } else if (/^C9200/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/catalyst-9200-series-switches/index.html');
+  } else if (/^C9500/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/catalyst-9500-series-switches/index.html');
+  } else if (/^C960/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/catalyst-9600-series-switches/index.html');
+  } else if (/^N9K-|^N3K-/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/nexus-9000-series-switches/index.html');
+  } else if (/^FPR21|^FPR11|^FPR41|^FMC/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/security/firewalls/index.html');
+  } else if (/^C8300|^C8200|^ISR/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/routers/catalyst-8300-series-edge-platforms/index.html');
+  } else if (/^CW917|^CW916|^C91[0-3]/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/wireless/catalyst-9100ax-access-points/index.html');
+  } else if (/^C9800/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/wireless/catalyst-9800-series-wireless-controllers/index.html');
+  } else if (/^IE-/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/switches/catalyst-ie3300-rugged-series/index.html');
+  } else if (/^CP-88|^CP-78/.test(skuUp)) {
+    ciscoPages.push('https://www.cisco.com/c/en/us/products/collaboration-endpoints/ip-phones/index.html');
+  }
+
+  // 2. Bing site:cisco.com direct DAM image lookup for exact SKU
+  const ciscoBingQ = `site:cisco.com "${identity.cleanSku}"`;
+  const bingUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(ciscoBingQ)}&qft=+filterui:photo-photo&form=HDRSC2&first=1`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4500);
+  try {
+    const bRes = await fetch(bingUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'text/html'
+      },
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (bRes.ok) {
+      const bHtml = await bRes.text();
+      const cardRegex = /\bm="(\{[^"]+\})"/g;
+      let m, cnt = 0;
+      while ((m = cardRegex.exec(bHtml)) !== null && cnt < 12) {
+        cnt++;
+        try {
+          const meta = JSON.parse(unescapeHtmlEntities(m[1]));
+          const murl = String(meta.murl || '').trim();
+          const turl = String(meta.turl || '').trim();
+          const purl = String(meta.purl || '').trim();
+          const title = String(meta.t || '').trim();
+          if (!murl && !turl) continue;
+          if (murl && isBadNonHardwareImageUrl(murl)) continue;
+          if (!/cisco\.com/i.test(`${murl} ${purl}`)) continue;
+          const check = candidateMatchesCoreSku(identity, [murl.split('/').pop() || '', title, purl]);
+          if (!check.matched) continue;
+          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=800&c=7` : turl) : '';
+          verified.push({
+            primaryUrl: murl || hiResTurl,
+            fallbackUrl: hiResTurl,
+            sourceLabel: 'cisco.com (Resmi Üretici Görseli)',
+            title: title.slice(0, 80) || `Cisco ${identity.cleanSku}`,
+            score: 360
+          });
+        } catch (e) {}
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+  }
+
+  // 3. Direct cisco.com DAM /c/dam/en/us/products/... hardware photo extraction
+  if (!verified.length && ciscoPages.length) {
+    const pCtrl = new AbortController();
+    const pTimer = setTimeout(() => pCtrl.abort(), 4200);
+    try {
+      const cRes = await fetch(ciscoPages[0], {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0 Safari/537.36', 'Accept': 'text/html' },
+        redirect: 'follow',
+        signal: pCtrl.signal
+      });
+      clearTimeout(pTimer);
+      if (cRes.ok) {
+        const cHtml = await cRes.text();
+        const damRegex = /(?:https:\/\/www\.cisco\.com)?\/c\/dam\/en\/us\/products\/[^"'\s<>)]+\.(?:png|jpg|jpeg|webp)/gi;
+        let dm;
+        while ((dm = damRegex.exec(cHtml)) !== null && verified.length < 3) {
+          const fullU = dm[0].startsWith('http') ? dm[0] : `https://www.cisco.com${dm[0]}`;
+          if (isBadNonHardwareImageUrl(fullU)) continue;
+          const fn = fullU.split('/').pop() || '';
+          if (candidateMatchesCoreSku(identity, [fn, ciscoPages[0]]).matched) {
+            verified.push({
+              primaryUrl: fullU,
+              fallbackUrl: '',
+              sourceLabel: 'cisco.com (Cisco DAM)',
+              title: `Cisco ${identity.cleanSku}`,
+              score: 340
+            });
+          }
+        }
+      }
+    } catch (e) {
+      clearTimeout(pTimer);
+    }
+  }
+  return verified;
+}
+
 async function fetchVerifiedRouterSwitchGallery(identity) {
   const verified = [];
   const slugs = [identity.slugPrimary];
@@ -2158,13 +2273,14 @@ async function discoverOriginalProductImages(env, d1, body) {
   const identity = analyzeHardwarePhotoIdentity(body.sku, body.brand, body.title, body.category);
   const maxWanted = Math.min(4, Math.max(1, Number(body.maxCandidates) || 3));
 
-  const [rsHits, bingHits, aiCfg] = await Promise.all([
+  const [ciscoHits, rsHits, bingHits, aiCfg] = await Promise.all([
+    fetchOfficialCiscoComGallery(identity),
     fetchVerifiedRouterSwitchGallery(identity),
     fetchStrictBingProductCandidates(identity),
     getResolvedAiConfig(d1, env)
   ]);
 
-  const combined = [...rsHits, ...bingHits].sort((a, b) => b.score - a.score);
+  const combined = [...ciscoHits, ...rsHits, ...bingHits].sort((a, b) => b.score - a.score);
   const seenUrls = new Set();
   const uniquePool = [];
   for (const c of combined) {
@@ -3098,6 +3214,62 @@ export async function onRequest(context) {
         analyzedQuery: result.analyzedQuery,
         candidates: result.candidates
       });
+    }
+
+    if (subPath === 'simulator/visual' && method === 'GET') {
+      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+
+      // 1. Check if inventory already has a verified photo URL in D1
+      const invRow = await d1.prepare(`SELECT payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
+      let prod = { sku: rawSku, brand: 'Cisco', title: rawSku, category: 'Switch', spec: '' };
+      if (invRow && invRow.payload) {
+        try { prod = JSON.parse(invRow.payload); } catch (e) {}
+      }
+      if (prod.imageUrl && !String(prod.imageUrl).includes('/auto-')) {
+        return jsonResp({
+          ok: true,
+          d1Bound: true,
+          cached: true,
+          sku: rawSku,
+          imageUrl: prod.imageUrl,
+          sourceLabel: 'Katalog Doğrulanmış Cihaz Görseli'
+        });
+      }
+
+      // 2. Check cached simulator visual in portal_kv
+      const cachedVis = await getKvJson(d1, `simvis:${rawSku}`, null);
+      if (cachedVis && cachedVis.imageUrl) {
+        return jsonResp({ ok: true, d1Bound: true, cached: true, ...cachedVis });
+      }
+
+      // 3. Live discovery from cisco.com & official hardware catalogs, then store permanently in /api/media/!
+      const disc = await discoverOriginalProductImages(env, d1, {
+        sku: prod.sku || rawSku,
+        brand: prod.brand || 'Cisco',
+        title: prod.title || rawSku,
+        category: prod.category || 'Switch',
+        maxCandidates: 2
+      });
+
+      if (disc.ok && disc.candidates.length > 0) {
+        const best = disc.candidates[0];
+        const parsed = parseDataUrlImage(best.dataUrl);
+        if (parsed) {
+          const r2 = getR2(env);
+          const saved = await storePermanentMediaItem(d1, r2, `sim-${rawSku}.${parsed.ext}`, rawSku, parsed.mimeType, parsed.b64, parsed.byteSize);
+          const visPayload = {
+            sku: rawSku,
+            imageUrl: saved.url,
+            sourceLabel: best.sourceLabel || 'cisco.com Resmi Katalog',
+            title: best.title || prod.title || rawSku
+          };
+          await setKvValue(d1, `simvis:${rawSku}`, JSON.stringify(visPayload));
+          return jsonResp({ ok: true, d1Bound: true, cached: false, ...visPayload });
+        }
+      }
+
+      return jsonResp({ ok: false, d1Bound: true, sku: rawSku, error: 'Doğrulanmış üretici fotoğrafı bulunamadı.' }, 404);
     }
 
     if (subPath === 'simulator/profile' && method === 'GET') {
