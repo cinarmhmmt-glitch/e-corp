@@ -1,5 +1,6 @@
 // e-corptech B2B Portal — Cloudflare Pages Functions + D1 Gercek Zamanli Bulut API
 import { INITIAL_SEED_DB, DEFAULT_ADMIN_AUTH, DEALER_HASH_SALT } from './seed-data.js';
+import { TEK_DUZEN_STOK_V40 } from './tek-duzen-stok-data.js';
 
 const ADMIN_IDLE_LIMIT_MS = 30 * 60 * 1000;
 const ADMIN_MAX_SESSION_MS = 4 * 60 * 60 * 1000;
@@ -153,51 +154,109 @@ const V30_CAT_ICONS = {
 function classifyHardwareV30Server(p) {
   const sku = String(p?.sku || '').trim().toUpperCase();
   const hay = `${sku} ${p?.brand || ''} ${p?.title || ''} ${p?.spec || ''}`.toUpperCase();
+  if (/-(DNA)-|^CON-|\bDNA\s*(ESSENTIALS|ADVANTAGE)\b|\bTERM\s*LICENSE\b|\bLİSANS\b/.test(hay)) return 'Modüller & Kartlar';
   if (/^(CP-|DP-|ATA\d|VG\d)/.test(sku) || /\bIP\s*PHONE\b|\bIP\s*TELEFON|\bVOIP\s*PHONE/.test(hay)) return 'IP Telefon';
-  if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(sku)) return 'Güç Üniteleri';
-  if (/-(NM)-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|UPLINK\s*KARTI/.test(sku) || (
-    /NETWORK\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hay) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d)/.test(sku)
+  if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(sku) || /HAZLOC\s*PWR/.test(hay)) return 'Güç Üniteleri';
+  if (/-(NM)-|^IEM-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|EXPANSION\s*MODULE|UPLINK\s*KARTI/.test(sku) || (
+    /NETWORK\s*MODULE|EXPANSION\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hay) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d|IE-\d)/.test(sku)
   )) return 'Modüller & Kartlar';
-  if (/^(STACK-T|CAB-SPWR|CAB-)/.test(sku) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hay)) return 'DAC Kablolar';
-  if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(sku) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hay)) return 'SFP / Gbic';
+  if (
+    /^(STACK-T|CAB-SPWR|CAB-)/.test(sku) ||
+    /-(CU|ACU|AC|AOC)\d+(?:-\d+)?M=?$/i.test(sku) ||
+    /\b(DAC|AOC)\b|TWINAX|DIRECT\s*ATTACH|ACTIVE\s*OPTICAL.*CABLE|SPLITTER\s*CABLE|PASSIVE\s*COPPER.*CABLE|ACTIVE\s*COPPER.*CABLE|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hay)
+  ) return 'DAC Kablolar';
+  if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|X2-|DS-SFP-|GBIC)/.test(sku) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-|100GBASE-|1000BASE-|25GBASE-|40GBASE-|FIBRE\s*CHANNEL.*SFP|\bX2\s*MODULE\b|\bGBIC\b/.test(hay)) return 'SFP / Gbic';
   if (/^(C9800|AIR-CT|CT55\d{2}|CT35\d{2}|WLC|AC650|AC680)/.test(sku) || /WIRELESS\s*CONTROLLER|\bWLC\b|KABLOSUZ\s*KONTROLCÜ/.test(hay)) return 'Controller';
   if (/^(CW91|C91\d{2}|AIR-AP|AE87)/.test(sku) || /ACCESS\s*POINT|AIRONET|AIRENGINE|\bWI-FI\b/.test(hay)) return 'Access Point';
-  if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(sku) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hay)) return 'Server & Storage';
+  if (/^(DGX|HGX|PE-XE|UCS|R760|DL380|G894)/.test(sku) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hay)) return 'Server & Storage';
   if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(sku) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hay)) return 'Router';
   if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(sku) || /\bSWITCH\b/.test(hay)) return 'Switch';
   if (/POWER\s*SUPPLY|POWER\s*INJECTOR|GÜÇ\s*KAYNAĞI/.test(hay)) return 'Güç Üniteleri';
   return 'Modüller & Kartlar';
 }
 
-let _v30TaxonomyChecked = false;
-async function ensureTaxonomyV30Migrated(d1) {
-  if (_v30TaxonomyChecked) return;
-  const doneRow = await d1.prepare(`SELECT value FROM portal_kv WHERE key = 'taxonomy_v32_done'`).first();
+let _v40TekDuzenChecked = false;
+async function ensureTekDuzenStokV40Migrated(d1) {
+  if (_v40TekDuzenChecked) return;
+  const doneRow = await d1.prepare(`SELECT value FROM portal_kv WHERE key = 'tek_duzen_stok_v40_done'`).first();
   if (doneRow && doneRow.value === '1') {
-    _v30TaxonomyChecked = true;
+    _v40TekDuzenChecked = true;
     return;
   }
-  const allRows = await d1.prepare(`SELECT id, sku, category, payload FROM inventory`).all();
-  const list = allRows?.results || [];
+  const allRows = await d1.prepare(`SELECT id, sku, category, price_usd, stock, sort_idx, payload FROM inventory ORDER BY sort_idx ASC, id ASC`).all();
+  const existingList = allRows?.results || [];
+  const exactMap = new Map();
+  const strippedMap = new Map();
+  let maxId = 3000;
+  let maxSort = existingList.length;
+  for (const r of existingList) {
+    const up = String(r.sku || '').trim().toUpperCase();
+    exactMap.set(up, r);
+    strippedMap.set(up.replace(/=+$/, ''), r);
+    if (Number(r.id) > maxId) maxId = Number(r.id);
+    if (Number(r.sort_idx) >= maxSort) maxSort = Number(r.sort_idx) + 1;
+  }
   const now = Date.now();
   const stmts = [];
-  for (const r of list) {
+  for (const item of TEK_DUZEN_STOK_V40) {
+    const upSku = String(item.sku || '').trim().toUpperCase();
+    const noEqSku = upSku.replace(/=+$/, '');
+    const autoCat = classifyHardwareV30Server(item);
+    const gpl = +(Number(item.listPriceUSD) || 0).toFixed(2);
+    const safeStock = Math.max(0, Math.round(Number(item.stock) || 0));
+    const hit = exactMap.get(upSku) || strippedMap.get(noEqSku);
+    if (hit) {
+      let pl = {};
+      try { pl = JSON.parse(hit.payload || '{}'); } catch (e) {}
+      const prevGpl = Number(pl.listPriceUSD) || Number(hit.price_usd) || gpl;
+      const prevOur = Number(pl.priceUSD) || Number(hit.price_usd) || gpl;
+      const hadDiscount = prevOur > 0 && prevGpl > 0 && prevOur < prevGpl * 0.96;
+      const nextOur = hadDiscount ? prevOur : gpl;
+      pl.category = autoCat;
+      pl.icon = V30_CAT_ICONS[autoCat] || 'box';
+      pl.listPriceUSD = gpl;
+      pl.priceUSD = nextOur;
+      pl.stock = safeStock;
+      if (!pl.spec) pl.spec = item.spec;
+      stmts.push(d1.prepare(`UPDATE inventory SET category = ?, price_usd = ?, stock = ?, payload = ?, updated_at = ? WHERE id = ?`).bind(autoCat, nextOur, safeStock, JSON.stringify(pl), now, Number(hit.id)));
+    } else {
+      maxId += 1;
+      maxSort += 1;
+      const newProd = {
+        id: maxId, sku: upSku, brand: item.brand || 'Cisco', category: autoCat,
+        title: item.title || upSku, spec: item.spec || item.title || upSku,
+        tags: [autoCat, item.brand || 'Cisco'], listPriceUSD: gpl, priceUSD: gpl,
+        stock: safeStock, active: true, imageUrl: '', ports: item.spec || 'Kurumsal Donanım',
+        throughput: 'Kurumsal Hat Hızı', power: 'Standart Besleme',
+        compatible: 'Cisco Orijinal Donanım & Aksesuar', configOptions: [],
+        icon: V30_CAT_ICONS[autoCat] || 'box'
+      };
+      stmts.push(d1.prepare(`INSERT OR IGNORE INTO inventory (id, sku, brand, category, price_usd, stock, active, sort_idx, payload, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`).bind(maxId, upSku, newProd.brand, autoCat, gpl, safeStock, maxSort, JSON.stringify(newProd), now));
+    }
+  }
+  for (const r of existingList) {
+    const up = String(r.sku || '').trim().toUpperCase();
+    const touchedAbove = TEK_DUZEN_STOK_V40.some(t => {
+      const ts = t.sku.toUpperCase();
+      return ts === up || ts.replace(/=+$/, '') === up.replace(/=+$/, '');
+    });
+    if (touchedAbove) continue;
     let pl = {};
     try { pl = JSON.parse(r.payload || '{}'); } catch (e) {}
     const nextCat = classifyHardwareV30Server({ sku: r.sku, brand: pl.brand, title: pl.title, spec: pl.spec });
-    pl.category = nextCat;
-    pl.icon = V30_CAT_ICONS[nextCat] || 'box';
-    stmts.push(
-      d1.prepare(`UPDATE inventory SET category = ?, payload = ?, updated_at = ? WHERE id = ?`)
-        .bind(nextCat, JSON.stringify(pl), now, Number(r.id))
-    );
+    if (nextCat !== r.category || pl.category !== nextCat) {
+      pl.category = nextCat;
+      pl.icon = V30_CAT_ICONS[nextCat] || 'box';
+      stmts.push(d1.prepare(`UPDATE inventory SET category = ?, payload = ?, updated_at = ? WHERE id = ?`).bind(nextCat, JSON.stringify(pl), now, Number(r.id)));
+    }
   }
   stmts.push(
     d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('taxonomy_v32_done', '1', ?)`).bind(now),
+    d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('tek_duzen_stok_v40_done', '1', ?)`).bind(now),
     d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
   );
   await runChunkedBatch(d1, stmts, 50);
-  _v30TaxonomyChecked = true;
+  _v40TekDuzenChecked = true;
 }
 
 async function ensureInitialized(d1) {
@@ -211,7 +270,7 @@ async function ensureInitialized(d1) {
     await createSchemaTables(d1);
     await seedDatabaseIfEmpty(d1);
   }
-  await ensureTaxonomyV30Migrated(d1);
+  await ensureTekDuzenStokV40Migrated(d1);
 }
 
 async function getKvJson(d1, key, fallback) {

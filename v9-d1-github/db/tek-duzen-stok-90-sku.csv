@@ -1,0 +1,91 @@
+﻿sku;brand;title;category;listPriceUSD;priceUSD;stock;spec;ports;compatible;imageUrl;configOptions;active
+C9200L-24P-4G-E;Cisco;Catalyst 9200L 24-port PoE+, 4 x 1G, Network Essentials;Switch;4004.03;4004.03;100;Catalyst 9200L 24-port PoE+, 4 x 1G, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-24P-4G-A;Cisco;Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage;Switch;4136.16;4136.16;13;Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-24P-4X-E;Cisco;Catalyst 9200L 24-port PoE+, 4 x 10G, Network Essentials;Switch;6148.22;6148.22;100;Catalyst 9200L 24-port PoE+, 4 x 10G, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-48T-4X-E;Cisco;Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials;Switch;6936.62;6936.62;50;Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-48P-4G-E;Cisco;Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials;Switch;6567.72;6567.72;106;Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-48P-4X-E;Cisco;Catalyst 9200L 48-port PoE+, 4 x 10G, Network Essentials;Switch;10612.36;10612.36;100;Catalyst 9200L 48-port PoE+, 4 x 10G, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9300-24P-E;Cisco;Catalyst 9300 24-port PoE+, Network Essentials;Switch;8933.01;8933.01;4;Catalyst 9300 24-port PoE+, Network Essentials;Kurumsal Port;Cisco Orijinal;;;true
+C9300-24U-A;Cisco;Catalyst 9300 24-port UPOE, Network Advantage;Switch;9759.56;9759.56;10;Catalyst 9300 24-port UPOE, Network Advantage;Kurumsal Port;Cisco Orijinal;;;true
+C9300-48U-A;Cisco;Catalyst 9300 48-port UPOE, Network Advantage;Switch;17028.26;17028.26;15;Catalyst 9300 48-port UPOE, Network Advantage;Kurumsal Port;Cisco Orijinal;;;true
+C9300X-12Y-A;Cisco;Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage;Switch;27283.73;27283.73;0;Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage;Kurumsal Port;Cisco Orijinal;;;true
+WS-C3850-24P-E;Cisco;Catalyst 3850 24-port PoE+, IP Services;Switch;11300.00;11300.00;12;Catalyst 3850 24-port PoE+, IP Services;Kurumsal Port;Cisco Orijinal;;;true
+WS-C3850-48P-E;Cisco;Catalyst 3850 48-port PoE+, IP Services;Switch;21000.00;21000.00;12;Catalyst 3850 48-port PoE+, IP Services;Kurumsal Port;Cisco Orijinal;;;true
+WS-C3850-48P-S;Cisco;Catalyst 3850 48-port PoE+, IP Base;Switch;13000.00;13000.00;1;Catalyst 3850 48-port PoE+, IP Base;Kurumsal Port;Cisco Orijinal;;;true
+WS-C2960X-24PS-L;Cisco;Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base;Switch;5021.35;5021.35;3;Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base;Kurumsal Port;Cisco Orijinal;;;true
+IE-4010-4S24P;Cisco;IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports;Switch;8591.06;8591.06;1;IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports;Kurumsal Port;Cisco Orijinal;;;true
+IEM-3400-8T;Cisco;Catalyst IE3400 Expansion Module, 8 x GE Copper Ports;Modüller & Kartlar;4697.19;4697.19;1;Catalyst IE3400 Expansion Module, 8 x GE Copper Ports;Kurumsal Port;Cisco Orijinal;;;true
+C8200L-1N-4T;Cisco;Catalyst 8200L Edge Platform, 1-NIM Slot, 4 x 1G WAN Ports;Router;3086.94;3086.94;3;Catalyst 8200L Edge Platform, 1-NIM Slot, 4 x 1G WAN Ports;Kurumsal Port;Cisco Orijinal;;;true
+C9115AXI-E;Cisco;Catalyst 9115AX Series Wi-Fi 6 Access Point, Internal Antennas, E Domain;Access Point;1783.56;1783.56;2;Catalyst 9115AX Series Wi-Fi 6 Access Point, Internal Antennas, E Domain;Kurumsal Port;Cisco Orijinal;;;true
+CP-8841-K9;Cisco;Cisco IP Phone 8841;IP Telefon;840.89;840.89;7;Cisco IP Phone 8841;Kurumsal Port;Cisco Orijinal;;;true
+CP-8851-K9;Cisco;Cisco IP Phone 8851;IP Telefon;1003.13;1003.13;1;Cisco IP Phone 8851;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-DNA-E-24-3Y;Cisco;C9200L Cisco DNA Essentials, 24-port, 3 Year Term license;Modüller & Kartlar;719.72;719.72;200;C9200L Cisco DNA Essentials, 24-port, 3 Year Term license;Kurumsal Port;Cisco Orijinal;;;true
+C9200L-DNA-E-48-3Y;Cisco;C9200L Cisco DNA Essentials, 48-port, 3 Year Term license;Modüller & Kartlar;1321.16;1321.16;256;C9200L Cisco DNA Essentials, 48-port, 3 Year Term license;Kurumsal Port;Cisco Orijinal;;;true
+C9K-PWR-650WAC-R;Cisco;650W AC Config 4 Power Supply, Front-to-Back Cooling;Güç Üniteleri;2837.31;2837.31;8;650W AC Config 4 Power Supply, Front-to-Back Cooling;Kurumsal Port;Cisco Orijinal;;;true
+PWR-IE170W-PC-AC=;Cisco;170W AC to DC or High DC to DC Power Supply;Güç Üniteleri;1946.71;1946.71;4;170W AC to DC or High DC to DC Power Supply;Kurumsal Port;Cisco Orijinal;;;true
+PWR-RGD-AC-DC-H;Cisco;IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC;Güç Üniteleri;825.88;825.88;1;IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC;Kurumsal Port;Cisco Orijinal;;;true
+C3850-NM-4-10G;Cisco;Catalyst 3850 4 x 10GE Network Module;Modüller & Kartlar;7060.39;7060.39;20;Catalyst 3850 4 x 10GE Network Module;Kurumsal Port;Cisco Orijinal;;;true
+GLC-SX-MMD=;Cisco;1000BASE-SX SFP transceiver module, MMF, 850nm, DOM;SFP / Gbic;633.46;633.46;648;1000BASE-SX SFP transceiver module, MMF, 850nm, DOM;Kurumsal Port;Cisco Orijinal;;;true
+GLC-LH-SMD=;Cisco;1000BASE-LX SFP transceiver module, SMF-RGD;SFP / Gbic;1260.58;1260.58;218;1000BASE-LX SFP transceiver module, SMF-RGD;Kurumsal Port;Cisco Orijinal;;;true
+GLC-SX-MM-RGD=;Cisco;1000BASE-SX SFP transceiver module, MMF-RGD;SFP / Gbic;696.80;696.80;103;1000BASE-SX SFP transceiver module, MMF-RGD;Kurumsal Port;Cisco Orijinal;;;true
+GLC-LX-SM-RGD=;Cisco;1000BASE-LX SFP transceiver module, SMF-RGD;SFP / Gbic;1387.27;1387.27;183;1000BASE-LX SFP transceiver module, SMF-RGD;Kurumsal Port;Cisco Orijinal;;;true
+GLC-EX-SMD=;Cisco;1000BASE-EX SFP transceiver module, SMF-RGD, 40KM;SFP / Gbic;2527.49;2527.49;50;1000BASE-EX SFP transceiver module, SMF-RGD, 40KM;Kurumsal Port;Cisco Orijinal;;;true
+GLC-ZX-SMD=;Cisco;1000BASE-EX SFP transceiver module, SMF-RGD, 40KM;SFP / Gbic;5061.30;5061.30;18;1000BASE-EX SFP transceiver module, SMF-RGD, 40KM;Kurumsal Port;Cisco Orijinal;;;true
+GLC-TE=;Cisco;1GBASE-T SFP transceiver module for Category 5E cables;SFP / Gbic;570.10;570.10;236;1GBASE-T SFP transceiver module for Category 5E cables;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-LR-S=;Cisco;10GBASE-LR SFP Module, Enterprise-Class;SFP / Gbic;2533.82;2533.82;104;10GBASE-LR SFP Module, Enterprise-Class;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-LR=;Cisco;10GBASE-LR SFP Module;SFP / Gbic;5061.30;5061.30;0;10GBASE-LR SFP Module;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-SR-S=;Cisco;10GBASE-SR SFP Module, Enterprise-Class;SFP / Gbic;886.83;886.83;104;10GBASE-SR SFP Module, Enterprise-Class;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-SR=;Cisco;10GBASE-SR SFP Module;SFP / Gbic;1260.58;1260.58;436;10GBASE-SR SFP Module;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-T-X=;Cisco;10GBASE-T SFP+ transceiver module for Category 6A cables;SFP / Gbic;886.83;886.83;28;10GBASE-T SFP+ transceiver module for Category 6A cables;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-ER-S=;Cisco;10GBASE-ER SFP Module, Enterprise-Class;SFP / Gbic;10008.56;10008.56;3;10GBASE-ER SFP Module, Enterprise-Class;Kurumsal Port;Cisco Orijinal;;;true
+X2-10GB-LR;Cisco;10GBASE-LR X2 Module;SFP / Gbic;4968.12;4968.12;2;10GBASE-LR X2 Module;Kurumsal Port;Cisco Orijinal;;;true
+DS-SFP-FC16G-SW;Cisco;16 Gbps Fibre Channel SW SFP+, LC;SFP / Gbic;404.05;404.05;1;16 Gbps Fibre Channel SW SFP+, LC;Kurumsal Port;Cisco Orijinal;;;true
+SFP-25G-SR-S=;Cisco;25GBASE-SR SFP Module;SFP / Gbic;1260.58;1260.58;40;25GBASE-SR SFP Module;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-40G-SR4-S=;Cisco;40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class;SFP / Gbic;2141.08;2141.08;20;40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-40G-SR-BD=;Cisco;Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF;SFP / Gbic;1387.27;1387.27;2;Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-40G-SR-RX=;Cisco;Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF;SFP / Gbic;1387.27;1387.27;7;Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-LR4-S=;Cisco;100GBASE LR4 QSFP Transceiver, LC, 10km over SMF;SFP / Gbic;38000.86;38000.86;9;100GBASE LR4 QSFP Transceiver, LC, 10km over SMF;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-SR1.2;Cisco;100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF;SFP / Gbic;2147.39;2147.39;8;100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-CU1M=;Cisco;10GBASE-CU SFP+ Cable, 1m;DAC Kablolar;126.69;126.69;151;10GBASE-CU SFP+ Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-CU2M=;Cisco;10GBASE-CU SFP+ Cable, 2m;DAC Kablolar;126.69;126.69;459;10GBASE-CU SFP+ Cable, 2m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-CU3M=;Cisco;10GBASE-CU SFP+ Cable, 3m;DAC Kablolar;126.69;126.69;249;10GBASE-CU SFP+ Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-CU5M=;Cisco;10GBASE-CU SFP+ Cable, 5m;DAC Kablolar;190.03;190.03;298;10GBASE-CU SFP+ Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-ACU7M=;Cisco;Active Twinax cable assembly, 7m;DAC Kablolar;456.09;456.09;19;Active Twinax cable assembly, 7m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H10GB-ACU10M=;Cisco;Active Twinax cable assembly, 10m;DAC Kablolar;519.43;519.43;1;Active Twinax cable assembly, 10m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-AOC1M=;Cisco;10GBASE Active Optical SFP+ Cable, 1m;DAC Kablolar;266.05;266.05;15;10GBASE Active Optical SFP+ Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-AOC2M=;Cisco;10GBASE Active Optical SFP+ Cable, 2m;DAC Kablolar;266.05;266.05;16;10GBASE Active Optical SFP+ Cable, 2m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-AOC3M=;Cisco;10GBASE Active Optical SFP+ Cable, 3m;DAC Kablolar;266.05;266.05;111;10GBASE Active Optical SFP+ Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-AOC5M=;Cisco;10GBASE Active Optical SFP+ Cable, 5m;DAC Kablolar;329.39;329.39;73;10GBASE Active Optical SFP+ Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-10G-AOC10M=;Cisco;10GBASE Active Optical SFP+ Cable, 10m;DAC Kablolar;329.39;329.39;4;10GBASE Active Optical SFP+ Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-H25G-CU5M=;Cisco;25GBASE-CU SFP28 Cable, 5m;DAC Kablolar;231.78;231.78;2;25GBASE-CU SFP28 Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-25G-AOC3M=;Cisco;25GBASE Active Optical SFP28 Cable, 3m;DAC Kablolar;532.10;532.10;68;25GBASE Active Optical SFP28 Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-25G-AOC4M=;Cisco;25GBASE Active Optical SFP28 Cable, 4m;DAC Kablolar;658.79;658.79;8;25GBASE Active Optical SFP28 Cable, 4m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-25G-AOC5M=;Cisco;25GBASE Active Optical SFP28 Cable, 5m;DAC Kablolar;658.79;658.79;30;25GBASE Active Optical SFP28 Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+SFP-25G-AOC10M=;Cisco;25GBASE Active Optical SFP28 Cable, 10m;DAC Kablolar;658.79;658.79;5;25GBASE Active Optical SFP28 Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4SFP10G-CU1M=;Cisco;QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m;DAC Kablolar;570.10;570.10;8;QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4SFP10G-CU2M=;Cisco;QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m;DAC Kablolar;570.10;570.10;6;QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4SFP10G-CU3M=;Cisco;QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m;DAC Kablolar;570.10;570.10;2;QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4SFP10G-CU5M=;Cisco;QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m;DAC Kablolar;855.17;855.17;16;QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4X10G-AC7M=;Cisco;QSFP to 4xSFP10G Active Copper Splitter Cable, 7m;DAC Kablolar;1583.63;1583.63;8;QSFP to 4xSFP10G Active Copper Splitter Cable, 7m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4X10G-AOC7M=;Cisco;40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m;DAC Kablolar;1583.63;1583.63;7;40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4X10G-AOC10M=;Cisco;40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m;DAC Kablolar;1583.63;1583.63;5;40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-4SFP25G-CU5M=;Cisco;100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m;DAC Kablolar;886.83;886.83;2;100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-CU0-5M=;Cisco;40GBASE-CR4 Passive Copper Cable, 0.5m;DAC Kablolar;316.72;316.72;8;40GBASE-CR4 Passive Copper Cable, 0.5m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-CU1M=;Cisco;40GBASE-CR4 Passive Copper Cable, 1m;DAC Kablolar;316.72;316.72;6;40GBASE-CR4 Passive Copper Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-CU2M=;Cisco;40GBASE-CR4 Passive Copper Cable, 2m;DAC Kablolar;316.72;316.72;1;40GBASE-CR4 Passive Copper Cable, 2m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-CU3M=;Cisco;40GBASE-CR4 Passive Copper Cable, 3m;DAC Kablolar;316.72;316.72;44;40GBASE-CR4 Passive Copper Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-CU5M=;Cisco;40GBASE-CR4 Passive Copper Cable, 5m;DAC Kablolar;475.10;475.10;65;40GBASE-CR4 Passive Copper Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-ACU7M=;Cisco;40GBASE-CR4 Active Copper Cable, 7m;DAC Kablolar;1393.60;1393.60;1;40GBASE-CR4 Active Copper Cable, 7m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-ACU10M=;Cisco;40GBASE-CR4 Active Copper Cable, 10m;DAC Kablolar;1583.63;1583.63;2;40GBASE-CR4 Active Copper Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC1M=;Cisco;40GBASE Active Optical Cable, 1m;DAC Kablolar;1076.88;1076.88;15;40GBASE Active Optical Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC2M=;Cisco;40GBASE Active Optical Cable, 2m;DAC Kablolar;1076.88;1076.88;8;40GBASE Active Optical Cable, 2m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC3M=;Cisco;40GBASE Active Optical Cable, 3m;DAC Kablolar;1076.88;1076.88;79;40GBASE Active Optical Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC5M=;Cisco;40GBASE Active Optical Cable, 5m;DAC Kablolar;1266.91;1266.91;19;40GBASE Active Optical Cable, 5m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC7M=;Cisco;40GBASE Active Optical Cable, 7m;DAC Kablolar;1266.91;1266.91;10;40GBASE Active Optical Cable, 7m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC10M=;Cisco;40GBASE Active Optical Cable, 10m;DAC Kablolar;1266.91;1266.91;2;40GBASE Active Optical Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC20M=;Cisco;40GBASE Active Optical Cable, 20m;DAC Kablolar;1773.68;1773.68;2;40GBASE Active Optical Cable, 20m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-H40G-AOC25M=;Cisco;40GBASE Active Optical Cable, 25m;DAC Kablolar;1773.68;1773.68;2;40GBASE Active Optical Cable, 25m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-CU1M=;Cisco;100GBASE-CR4 Passive Copper Cable, 1m;DAC Kablolar;411.76;411.76;7;100GBASE-CR4 Passive Copper Cable, 1m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-CU3M=;Cisco;100GBASE-CR4 Passive Copper Cable, 3m;DAC Kablolar;411.76;411.76;4;100GBASE-CR4 Passive Copper Cable, 3m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-AOC10M=;Cisco;100GBASE QSFP Active Optical Cable, 10m;DAC Kablolar;2780.87;2780.87;12;100GBASE QSFP Active Optical Cable, 10m;Kurumsal Port;Cisco Orijinal;;;true
+QSFP-100G-AOC15M=;Cisco;100GBASE QSFP Active Optical Cable, 15m;DAC Kablolar;3034.24;3034.24;17;100GBASE QSFP Active Optical Cable, 15m;Kurumsal Port;Cisco Orijinal;;;true
