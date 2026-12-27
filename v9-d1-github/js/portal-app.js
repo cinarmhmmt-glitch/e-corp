@@ -170,22 +170,23 @@
         function classifyProductByPrompt(item, promptText) {
             const skuUpper = String(item.sku || '').trim().toUpperCase();
             const hayUpper = `${skuUpper} ${item.brand || ''} ${item.title || ''} ${item.spec || ''}`.toUpperCase();
-
-            // 1. Öncelikli donanım imzası (Ana şasilerin açıklamasındaki "PSU/SFP" kelimeleriyle karışmasını kesin olarak önler)
+            if (/-(DNA)-|^CON-|\bDNA\s*(ESSENTIALS|ADVANTAGE)\b|\bTERM\s*LICENSE\b|\bLİSANS\b/.test(hayUpper)) return 'Modüller & Kartlar';
             if (/^(CP-|DP-|ATA\d|VG\d)/.test(skuUpper) || /\bIP\s*PHONE\b|\bIP\s*TELEFON|\bVOIP\s*PHONE/.test(hayUpper)) return 'IP Telefon';
-            if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(skuUpper)) return 'Güç Üniteleri';
-            if (/-(NM)-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|UPLINK\s*KARTI/.test(skuUpper) || (
-                /NETWORK\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hayUpper) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d)/.test(skuUpper)
+            if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(skuUpper) || /HAZLOC\s*PWR/.test(hayUpper)) return 'Güç Üniteleri';
+            if (/-(NM)-|^IEM-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|EXPANSION\s*MODULE|UPLINK\s*KARTI/.test(skuUpper) || (
+                /NETWORK\s*MODULE|EXPANSION\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hayUpper) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d|IE-\d)/.test(skuUpper)
             )) return 'Modüller & Kartlar';
-            if (/^(STACK-T|CAB-SPWR|CAB-)/.test(skuUpper) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hayUpper)) return 'DAC Kablolar';
-            if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(skuUpper) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hayUpper)) return 'SFP / Gbic';
+            if (
+                /^(STACK-T|CAB-SPWR|CAB-)/.test(skuUpper) ||
+                /-(CU|ACU|AC|AOC)\d+(?:-\d+)?M=?$/i.test(skuUpper) ||
+                /\b(DAC|AOC)\b|TWINAX|DIRECT\s*ATTACH|ACTIVE\s*OPTICAL.*CABLE|SPLITTER\s*CABLE|PASSIVE\s*COPPER.*CABLE|ACTIVE\s*COPPER.*CABLE|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hayUpper)
+            ) return 'DAC Kablolar';
+            if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|X2-|DS-SFP-|GBIC)/.test(skuUpper) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-|100GBASE-|1000BASE-|25GBASE-|40GBASE-|FIBRE\s*CHANNEL.*SFP|\bX2\s*MODULE\b|\bGBIC\b/.test(hayUpper)) return 'SFP / Gbic';
             if (/^(C9800|AIR-CT|CT55\d{2}|CT35\d{2}|WLC|AC650|AC680)/.test(skuUpper) || /WIRELESS\s*CONTROLLER|\bWLC\b|KABLOSUZ\s*KONTROLCÜ/.test(hayUpper)) return 'Controller';
             if (/^(CW91|C91\d{2}|AIR-AP|AE87)/.test(skuUpper) || /ACCESS\s*POINT|AIRONET|AIRENGINE|\bWI-FI\b/.test(hayUpper)) return 'Access Point';
-            if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(skuUpper) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hayUpper)) return 'Server & Storage';
+            if (/^(DGX|HGX|PE-XE|UCS|R760|DL380|G894)/.test(skuUpper) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hayUpper)) return 'Server & Storage';
             if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(skuUpper) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hayUpper)) return 'Router';
             if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(skuUpper) || /\bSWITCH\b/.test(hayUpper)) return 'Switch';
-
-            // 2. Özel kullanıcı prompt kuralları
             const pText = String(promptText || DEFAULT_AI_CATEGORY_PROMPT);
             const hayLow = hayUpper.toLocaleLowerCase('tr-TR');
             let bestCat = null, bestScore = 0;
@@ -1045,6 +1046,10 @@
             handleStoreSearch(''); renderStoreCategories(); renderStoreCatalog();
         }
 
+        function isCiscoSwitchSimulatable(p) {
+            return Boolean(p && p.category === 'Switch' && String(p.brand || '').trim().toLowerCase() === 'cisco');
+        }
+
         function renderStoreProductCardHtml(p, dealer, tierInfo) {
             const isCompared = compareList.includes(p.id), netUSD = getDealerNetUSD(p.priceUSD), outOfStock = p.stock <= 0;
             const stockLabel = outOfStock ? 'Tükendi (Proje Siparişi)' : (p.stock <= 5 ? `Kritik Stok (${p.stock} Adet)` : `Stokta (${p.stock} Adet)`);
@@ -1102,7 +1107,7 @@
                                 <i data-lucide="${outOfStock ? 'file-clock' : (getResolvedProductConfigOptions(p).length ? 'sliders-horizontal' : 'plus')}" class="w-3.5 h-3.5"></i>
                                 ${outOfStock ? 'Proje Teklifi Ekle' : (getResolvedProductConfigOptions(p).length ? 'Konfigüre Et & Ekle' : 'Sepete Ekle')}
                             </button>
-                            <a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${escapeAttr(p.sku)} 360° 3D Simülatörde İncele" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs transition-colors flex items-center justify-center">3D</a>
+                            ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${escapeAttr(p.sku)} Cisco Switch 3D Simülatörde İncele" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs transition-colors flex items-center justify-center">3D</a>` : ''}
                             <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${escapeAttr(p.sku)} karşılaştırmaya ekle" class="p-2.5 rounded-xl border transition-colors ${isCompared ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500 hover:text-cyan-500'}">
                                 <i data-lucide="git-compare" class="w-4 h-4"></i>
                             </button>
@@ -1379,9 +1384,7 @@
                         <div class="text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">${formatMoney(netUSD)} <span class="text-xs font-normal text-slate-400">+KDV</span></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <a href="/simulator/?sku=${encodeURIComponent(p.sku)}" class="px-4 py-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="box" class="w-4 h-4"></i> 360° 3D Simülatör
-                        </a>
+                        ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" class="px-4 py-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors"><i data-lucide="box" class="w-4 h-4"></i> 360° 3D Simülatör</a>` : ''}
                         <button onclick="addToCart(${p.id}, 1); closeStoreProductModal();" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-sm">Sepete & Teklife Ekle</button>
                     </div>
                 </div>
@@ -7626,6 +7629,13 @@
         function openModalProductIn3dSimulator() {
             const sku = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase();
             if (!sku) { showToast('Önce SKU / Model Kodu girin.'); return; }
+            const brandVal = (document.getElementById('ap-brand')?.value || 'Cisco').trim();
+            const catVal = document.getElementById('ap-category')?.value || 'AUTO';
+            const effCat = catVal === 'AUTO' ? classifyProductByPrompt({ sku, brand: brandVal, title: document.getElementById('ap-title')?.value || '', spec: document.getElementById('ap-spec')?.value || '' }, db.settings.categoryPrompt) : catVal;
+            if (brandVal.toLowerCase() !== 'cisco' || effCat !== 'Switch') {
+                showToast('3D Simülatör yalnızca Cisco Switch kategorisindeki ürünleri destekler.');
+                return;
+            }
             const draftProd = {
                 sku,
                 brand: document.getElementById('ap-brand')?.value || 'Cisco',
