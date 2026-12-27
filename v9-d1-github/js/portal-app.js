@@ -36,32 +36,45 @@
         const BASE_TCMB_USD = 51.32;
         const BASE_TCMB_EUR = 55.03;
 
-        const CATEGORIES = ['Tümü', 'Switch', 'Server', 'AP', 'SFP', 'DAC Kablo', 'Router', 'Güvenlik', 'Aksesuar'];
-        const HARDWARE_GROUP_ORDER = ['Switch', 'Server', 'AP', 'SFP', 'DAC Kablo', 'Router', 'Güvenlik', 'Aksesuar'];
+        const SPARE_PARENT_CATEGORY = 'Yedek Parça / DAC Kablo';
+        const SPARE_SUBCATEGORIES = ['Güç Üniteleri', 'DAC Kablolar', 'Modüller & Kartlar'];
+        const CATEGORIES = ['Tümü', 'Switch', 'Server & Storage', 'Access Point', 'SFP / Gbic', 'Router', 'IP Telefon', SPARE_PARENT_CATEGORY];
+        const HARDWARE_GROUP_ORDER = ['Switch', 'Server & Storage', 'Access Point', 'SFP / Gbic', 'Router', 'IP Telefon', 'Güç Üniteleri', 'DAC Kablolar', 'Modüller & Kartlar'];
         const CATEGORY_META = {
-            'Switch':    { title: 'Switch · Kampüs & Veri Merkezi Anahtarları', icon: 'network',      badge: 'L2/L3 & Spine-Leaf' },
-            'Server':    { title: 'Server · Yapay Zeka & Kurumsal Sunucular',   icon: 'server',       badge: 'GPU & Rack Compute' },
-            'AP':        { title: 'AP · Kurumsal Wi-Fi Erişim Noktaları',       icon: 'wifi',         badge: 'Wi-Fi 7 & 6E' },
-            'SFP':       { title: 'SFP · Optik Transceiver Modüller',           icon: 'plug-zap',     badge: '10G / 25G / 100G / 400G' },
-            'DAC Kablo': { title: 'DAC Kablo · Twinax, AOC & Yığınlama Kablo',  icon: 'cable',        badge: 'Direct Attach & Stack' },
-            'Router':    { title: 'Router · SD-WAN & Kurumsal Yönlendiriciler', icon: 'router',       badge: 'WAN & Edge' },
-            'Güvenlik':  { title: 'Güvenlik · Yeni Nesil Firewall (NGFW)',      icon: 'shield-check', badge: 'Zero-Trust IPS' },
-            'Aksesuar':  { title: 'Aksesuar · Yedek Güç, Rack & Donanım Kiti',  icon: 'box',          badge: 'Kurumsal Donanım' }
+            'Switch':                   { title: 'Switch · Kampüs & Veri Merkezi Anahtarları',       icon: 'network',  badge: 'L2/L3 & Spine-Leaf' },
+            'Server & Storage':         { title: 'Server & Storage · AI GPU & Kurumsal Depolama',    icon: 'server',   badge: 'GPU & Storage' },
+            'Access Point':             { title: 'Access Point · Kurumsal Wi-Fi 7 & 6E Ağları',      icon: 'wifi',     badge: 'Wi-Fi 7 & WLC' },
+            'SFP / Gbic':               { title: 'SFP / Gbic · Fiber Optik Transceiver Modüller',    icon: 'plug-zap', badge: '1G / 10G / 25G / 100G' },
+            'Router':                   { title: 'Router · SD-WAN & Kurumsal Ağ Geçitleri',          icon: 'router',   badge: 'WAN & NGFW' },
+            'IP Telefon':               { title: 'IP Telefon · Kurumsal PoE Masaüstü İletişim',      icon: 'phone',    badge: 'HD VoIP' },
+            'Yedek Parça / DAC Kablo':  { title: 'Yedek Parça / DAC Kablo · PSU, Kablo & Modüller',  icon: 'cable',    badge: 'Orijinal Yedek Parça' },
+            'Güç Üniteleri':            { title: 'Güç Üniteleri · Hot-Plug Yedek PSU & Enjektör',    icon: 'zap',      badge: '80+ Platinum PSU' },
+            'DAC Kablolar':             { title: 'DAC Kablolar · Twinax & StackWise Bağlantı',       icon: 'cable',    badge: 'Direct Attach & Stack' },
+            'Modüller & Kartlar':       { title: 'Modüller & Kartlar · Uplink Ağ Kartı & Stack Kit', icon: 'cpu',      badge: 'Uplink & Stack Modül' }
         };
 
+        function productMatchesCategorySelection(p, selectedCat) {
+            if (!selectedCat || selectedCat === 'Tümü' || selectedCat === 'ALL') return true;
+            if (selectedCat === SPARE_PARENT_CATEGORY) {
+                return SPARE_SUBCATEGORIES.includes(p.category) || p.category === SPARE_PARENT_CATEGORY;
+            }
+            return p.category === selectedCat;
+        }
+
         const DEFAULT_AI_CATEGORY_PROMPT = [
-            'Sen e-corptech B2B ağ ve veri merkezi donanım sınıflandırma ajanısın.',
-            'Ürünün SKU (model kodu), marka ve açıklamasını inceleyip aşağıdaki 8 donanım türünden en uygun olanına yerleştir:',
-            '- DAC Kablo: dac, twinax, aoc, direct attach, cu1m, cu2m, cu3m, cu5m, h10gb-cu, h25gb-cu, 100g-cu, stack-kit, stackwise kablo, cab-, patch kablo',
-            '- SFP: sfp, sfp+, sfp28, qsfp, qsfp28, qsfp-dd, osfp, xfp, glc-, transceiver, 10gbase-sr, 10gbase-lr, 100gbase-sr4, 100gbase-lr4, optik modül',
-            '- AP: access point, wi-fi, wifi, 802.11, cw91, c9120, c9130, airengine, ae87, aironet, meraki mr, aruba ap, kablosuz erişim',
-            '- Server: server, sunucu, dgx, hgx, poweredge, xe9680, proliant, thinksystem, ucs, gpu, blackwell, b200, h200, h100, l40s, xeon, epyc',
-            '- Güvenlik: firewall, ngfw, firepower, fpr, asa, fortigate, fg-, palo alto, ips, güvenlik duvarı, zero-trust',
-            '- Router: router, yönlendirici, isr, asr, c8200, c8300, c8500, sd-wan, netengine',
-            '- Switch: switch, anahtar, catalyst, c9200, c9300, c9400, c9500, nexus, n9k, cloudengine, ce68, ce88, s5735, s6730, poe+, spine, tor',
-            '- Aksesuar: psu, pwr-, güç kaynağı, fan, rack, raf, kızak, lisans, smartnet, con-, adaptör'
+            'Sen Enterprise Corporation Technology B2B ağ ve veri merkezi donanım sınıflandırma ajanısın.',
+            'Ürünün SKU (model kodu), marka, başlık ve teknik özetini inceleyip aşağıdaki 9 kategoriden en uygun olanına yerleştir:',
+            '- IP Telefon: cp-78, cp-88, dp-, ip phone, ip telefon, voip telefon, masa telefonu',
+            '- Güç Üniteleri: pwr-, c9k-pwr, nxa-pac, air-pwrinj, power supply, power injector, psu, yedek güç kaynağı',
+            '- Modüller & Kartlar: -nm-, c9300-nm, c9200-nm, c3850-nm, stack-kit, stack module, network module, uplink kartı, supervisor, line card',
+            '- DAC Kablolar: dac, twinax, aoc, direct attach, cu1m, cu2m, cu3m, cu5m, sfp-h10gb-cu, stack-t1, stack-t4, cab-spwr, stacking cable',
+            '- SFP / Gbic: sfp, sfp+, sfp28, qsfp, qsfp28, qsfp-dd, osfp, glc-, gbic, transceiver, optik modül, 10gbase-sr, 100gbase-sr4',
+            '- Access Point: access point, wi-fi, wifi, 802.11, cw91, c9105, c9115, c9120, c9130, air-ap, aironet, airengine, ae87, c9800',
+            '- Server & Storage: server, sunucu, storage, depolama, nas, san, dgx, hgx, poweredge, xe9680, proliant, thinksystem, ucs, blackwell, h200',
+            '- Router: router, yönlendirici, sd-wan, isr, asr, c8200, c8300, c8500, c927, secrouter, fpr, firepower, ngfw, fmc, firewall',
+            '- Switch: switch, anahtar, catalyst, c9200, c9300, c9400, c9500, c9600, c9606, nexus, n9k, n3k, ws-c, ie-, cbs, cloudengine, ce68, s5735'
         ].join('\n');
-        const ORDER_STATUSES = ['Teklif İnceleniyor', 'Proforma Onaylandı', 'Havale/EFT Bekleniyor', 'Sevkiyatta / Kargoda', 'Teslim Edildi'];
+        const ORDER_STATUSES = ['Teklif İnceleniyor', 'Proforma Onaylandı', 'Havale/EFT Bekleniyor', 'Sevkiyatta / Kargoda', 'Teslim Edildi', 'Teklif Reddedildi / İptal'];
 
         function getInitialDatabase() {
             return {
@@ -90,7 +103,7 @@
                     { id: 'd2', username: 'kocsistem', pass: '123456', company: 'KoçSistem Bilgi ve İletişim Hizmetleri A.Ş.', vkn: 'Büyük Mükellefler V.D. / 5740021984', contact: 'Hakan Çelik (AI Altyapı Mimarı)', tier: 'gold' },
                     { id: 'd3', username: 'alfa', pass: '123456', company: 'Alfa Kurumsal Teknoloji Çözümleri Ltd. Şti.', vkn: 'Maslak V.D. / 0490312875', contact: 'Elif Demir (Satınalma Uzmanı)', tier: 'standard' }
                 ],
-                inventory: [{"id": 103, "sku": "C9300-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", "spec": "48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise", "tags": ["PoE+ 740W", "StackWise-480", "Layer 3"], "listPriceUSD": 15376.8, "priceUSD": 15376.8, "stock": 45, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "480 Gbps Stacking / 256 Gbps Switching", "power": "715W AC Platinum", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "icon": "network", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 104, "sku": "C9200L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 10G SFP+ Sabit Uplink · Essentials", "tags": ["PoE+ 370W", "4x 10G SFP+", "Kampüs"], "listPriceUSD": 6351.12, "priceUSD": 6351.12, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "128 Gbps Anahtarlama", "power": "600W AC Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 105, "sku": "N9K-C9336C-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", "spec": "36x 40/100G QSFP28 · 7.2 Tbps · VXLAN EVPN & MACsec", "tags": ["100G QSFP28", "7.2 Tbps", "Spine/Leaf"], "listPriceUSD": 55954.59, "priceUSD": 14900, "stock": 4, "active": true, "imageUrl": "", "ports": "36x 100G QSFP28 Port", "throughput": "7.2 Tbps / 2.4 Bpps", "power": "2x 1100W AC Redundant", "compatible": "QSFP-100G-SR4-S Optik Modül", "icon": "network"}, {"id": 106, "sku": "CE6881-48S6CQ", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch", "spec": "48x 10G SFP+ · 6x 40/100G QSFP28 · Veri Merkezi ToR", "tags": ["10G/100G", "ToR Switch", "RoCEv2"], "listPriceUSD": 12960.0, "priceUSD": 5450, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 10GE SFP+ + 6x 100GE QSFP28", "throughput": "2.16 Tbps Anahtarlama", "power": "Çift Yedekli 600W AC", "compatible": "SFP-10G-SR & 100G QSFP28", "icon": "network"}, {"id": 101, "sku": "DGX-B200-8X-1440G", "brand": "NVIDIA", "category": "Server", "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi", "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR", "tags": ["Blackwell", "1.44TB HBM3e", "400G Fabric"], "listPriceUSD": 445000.0, "priceUSD": 385000, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 400Gb/s OSFP InfiniBand/Eth", "throughput": "72 PFLOPS Eğitim / 144 PFLOPS Çıkarım", "power": "14.3 kW (6x 3000W Redundant PSU)", "compatible": "Mellanox 400G NDR OSFP Optik Kablo", "icon": "server"}, {"id": 102, "sku": "PE-XE9680-H200", "brand": "Dell", "category": "Server", "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server", "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5", "tags": ["8x H200", "6U Rack", "LLM Ready"], "listPriceUSD": 318000.0, "priceUSD": 264000, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 400GbE QSFP-DD + 2x 25GbE", "throughput": "900 GB/s NVLink GPU-to-GPU", "power": "6x 2800W Titanium Hot-Plug", "compatible": "QSFP-100G-SR4-S & Smart PDU", "icon": "server"}, {"id": 107, "sku": "CW9176I-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point", "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink", "tags": ["Wi-Fi 7", "6 GHz", "10G mGig"], "listPriceUSD": 2895.0, "priceUSD": 1390, "stock": 19, "active": true, "imageUrl": "", "ports": "1x 10G Multigigabit RJ45 (PoE++)", "throughput": "18.7 Gbps Tri-Band MLO", "power": "802.3bt UPOE / PoE+", "compatible": "Catalyst 9300 mGig Switch", "icon": "wifi"}, {"id": 108, "sku": "AE8771-WIFI7", "brand": "Huawei", "category": "AP", "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point", "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+", "tags": ["Wi-Fi 7", "10GE SFP+", "Yüksek Yoğunluk"], "listPriceUSD": 2490.0, "priceUSD": 1120, "stock": 3, "active": true, "imageUrl": "", "ports": "1x 10GE RJ45 + 1x 10GE SFP+", "throughput": "18.67 Gbps Kablosuz", "power": "PoE++ (802.3bt)", "compatible": "10G Multimode SFP+", "icon": "wifi"}, {"id": 111, "sku": "SFP-10G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver", "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli", "tags": ["10G SFP+", "850nm MMF", "DOM"], "listPriceUSD": 886.83, "priceUSD": 145, "stock": 160, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "10.3 Gbps Hat Hızı", "power": "< 1.0W Düşük Tüketim", "compatible": "Tüm Catalyst & Nexus SFP+ Portlar", "icon": "plug-zap"}, {"id": 112, "sku": "QSFP-100G-SR4-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül", "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi", "tags": ["100G QSFP28", "MPO-12", "Data Center"], "listPriceUSD": 2527.49, "priceUSD": 590, "stock": 38, "active": true, "imageUrl": "", "ports": "12-Fiber MPO/MTP", "throughput": "4x 25 Gbps (100GbE)", "power": "< 3.5W Optik Modül", "compatible": "Nexus 9336C & CloudEngine", "icon": "plug-zap"}, {"id": 114, "sku": "SFP-H10GB-CU3M", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo", "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı", "tags": ["10G DAC", "3m Twinax", "SFP+ Kablo"], "listPriceUSD": 268.25, "priceUSD": 54, "stock": 85, "active": true, "imageUrl": "", "ports": "Çift Uçlu SFP+ Direct Attach", "throughput": "10 Gbps Tam Çift Yönlü", "power": "< 0.1W Pasif Twinax", "compatible": "Catalyst 9200/9300 & Nexus SFP+", "icon": "cable"}, {"id": 113, "sku": "C9300-STACK-KIT", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti", "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)", "tags": ["480G Stack", "Stack Kablo"], "listPriceUSD": 1644.57, "priceUSD": 620, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Özel Port", "throughput": "480 Gbps Yığınlama Yolu", "power": "Pasif Donanım", "compatible": "Catalyst 9300 Serisi", "icon": "cable"}, {"id": 109, "sku": "C8300-1N1S-4T2X", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)", "spec": "2x 10G SFP+ & 4x 1G WAN · SD-WAN · IPsec Kriptolama", "tags": ["SD-WAN", "10G WAN", "Modüler"], "listPriceUSD": 28943.2, "priceUSD": 3890, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 10G SFP+ + 4x 1G RJ45", "throughput": "5 Gbps+ SD-WAN IPsec", "power": "Dual 250W AC Yedekli", "compatible": "SFP-10G-LR-S Modül", "icon": "router"}, {"id": 110, "sku": "FPR2130-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme", "tags": ["Zero-Trust", "NGFW IPS", "10G SFP+"], "listPriceUSD": 39175.98, "priceUSD": 5950, "stock": 2, "active": true, "imageUrl": "", "ports": "12x 1GbE + 4x 10G SFP+", "throughput": "5.4 Gbps NGFW IPS", "power": "Dual AC Power Supply", "compatible": "SFP-10G-SR-S Fiber Modül", "icon": "shield-check"}, {"id": 115, "sku": "PWR-C1-715WAC-P", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)", "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik", "tags": ["715W PSU", "Hot-Plug", "Yedek Güç"], "listPriceUSD": 1455.3, "priceUSD": 465, "stock": 14, "active": true, "imageUrl": "", "ports": "C13 AC Güç Girişi", "throughput": "715W Kesintisiz Besleme", "power": "80+ Platinum Redundant", "compatible": "Catalyst 9300 Serisi Şasiler", "icon": "box"}, {"id": 116, "sku": "C9200L-24P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 1G SFP Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 370W", "StackWise-80"], "listPriceUSD": 4136.16, "priceUSD": 4136.16, "stock": 14, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "80 Gbps Stack / 56 Gbps", "power": "370W PoE+ Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 117, "sku": "C9200L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", "spec": "48x 1G PoE+ (740W) · 4x 10G SFP+ Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 740W", "4x 10G SFP+"], "listPriceUSD": 10963.0, "priceUSD": 2980, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "740W PoE+ AC PSU", "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT", "icon": "network"}, {"id": 118, "sku": "C9200L-48T-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", "spec": "48x 1G Data · 4x 1G SFP Sabit Uplink · Network Essentials · StackWise-80", "tags": ["Catalyst 9200L", "48 Port Data", "StackWise-80"], "listPriceUSD": 4950.57, "priceUSD": 4950.57, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 1G RJ45 & 4x 1G SFP", "throughput": "104 Gbps Anahtarlama", "power": "125W AC Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 119, "sku": "C9300L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "24x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "PoE+ 505W", "StackWise-320"], "listPriceUSD": 10120.78, "priceUSD": 10120.78, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 128 Gbps", "power": "715W AC Platinum PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "icon": "network", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 120, "sku": "C9300L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "48x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "4x 10G SFP+", "StackWise-320"], "listPriceUSD": 14878.18, "priceUSD": 14878.18, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 176 Gbps", "power": "715W AC Platinum PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "icon": "network", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 121, "sku": "C9300-24P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", "spec": "24x 1G PoE+ (445W) · Modüler Uplink · StackWise-480", "tags": ["Catalyst 9300", "PoE+ 445W", "StackWise-480"], "listPriceUSD": 8933.0, "priceUSD": 2650, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ + Modüler NM Slot", "throughput": "480 Gbps Stack / 208 Gbps", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & C9300-STACK-KIT", "icon": "network"}, {"id": 122, "sku": "C9500-48Y4C-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch", "spec": "48x 1/10/25G SFP28 + 4x 40/100G QSFP28 · StackWise Virtual · Advantage", "tags": ["Catalyst 9500", "25G/100G Core", "StackWise Virtual"], "listPriceUSD": 38971.0, "priceUSD": 11400, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 25G SFP28 + 4x 100G QSFP28", "throughput": "3.2 Tbps Core Anahtarlama", "power": "2x 650W AC Redundant", "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S", "icon": "network"}, {"id": 123, "sku": "CBS250-48T-4X-EU", "brand": "Cisco", "category": "Switch", "title": "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", "spec": "48x 1G RJ45 · 4x 10G SFP+ Sabit Uplink · Smart L2/L3 Static", "tags": ["Business (CBS)", "4x 10G SFP+", "Smart Switch"], "listPriceUSD": 1058.0, "priceUSD": 485, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 1G GE + 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "Dahili 100-240V AC", "compatible": "SFP-10G-SR-S & SFP-H10GB-CU3M", "icon": "network"}, {"id": 124, "sku": "IE-3300-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch", "spec": "8x 1G PoE+ (240W) · 2x 1G SFP · DIN Ray IP30 Endüstriyel Saha", "tags": ["Endüstriyel (IE)", "PoE+ 240W", "DIN Rail"], "listPriceUSD": 4680.0, "priceUSD": 1690, "stock": 6, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ + 2x 1G SFP", "throughput": "Endüstriyel Ring / PROFINET", "power": "DC Çift Giriş Endüstriyel", "compatible": "GLC-FE-100FX-RGD", "icon": "network"}, {"id": 125, "sku": "S5735-L48P4XE-A-V2", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch", "spec": "48x 1G PoE+ (380W) · 4x 10G SFP+ Uplink · iStack Yığınlama", "tags": ["CloudEngine S5735-L-V2", "PoE+ 380W", "iStack"], "listPriceUSD": 3890.0, "priceUSD": 1240, "stock": 15, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + 4x 10GE SFP+", "throughput": "176 Gbps / iStack", "power": "PoE+ AC Dahili", "compatible": "10G SFP+ Optik & DAC", "icon": "network"}, {"id": 126, "sku": "C8200-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router", "spec": "2x 1G SFP + 2x 1G RJ45 WAN · 1 Gbps IPsec SD-WAN · NIM Slot", "tags": ["Catalyst 8200", "SD-WAN", "Şube WAN"], "listPriceUSD": 9450.0, "priceUSD": 1890, "stock": 11, "active": true, "imageUrl": "", "ports": "2x 1G SFP + 2x 1G RJ45", "throughput": "1 Gbps SD-WAN IPsec", "power": "Dahili AC Güç", "compatible": "GLC-LH-SMD & NIM-4MFT-T1/E1", "icon": "router"}, {"id": 127, "sku": "FPR1120-NGFW-K9", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme", "tags": ["Secure Firewall 1100", "NGFW IPS", "Zero-Trust"], "listPriceUSD": 7680.0, "priceUSD": 2250, "stock": 8, "active": true, "imageUrl": "", "ports": "8x 1G RJ45 + 4x SFP", "throughput": "2.3 Gbps NGFW Threat IPS", "power": "Dahili AC PSU", "compatible": "GLC-SX-MMD & Smart License", "icon": "shield-check"}, {"id": 128, "sku": "CW9166I-ROW", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point", "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör", "tags": ["Catalyst 9166", "Wi-Fi 6E", "5G mGig"], "listPriceUSD": 2195.0, "priceUSD": 890, "stock": 26, "active": true, "imageUrl": "", "ports": "1x 5G Multigigabit PoE+", "throughput": "7.78 Gbps Tri-Band", "power": "802.3at PoE+", "compatible": "Catalyst 9200/9300 PoE+", "icon": "wifi"}, {"id": 129, "sku": "GLC-LH-SMD", "brand": "Cisco", "category": "SFP", "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül", "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli", "tags": ["1G SFP", "10km Singlemode", "DOM"], "listPriceUSD": 995.0, "priceUSD": 95, "stock": 95, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "1.25 Gbps Hat Hızı", "power": "< 1.0W Optik", "compatible": "Catalyst 9200L/9300/8200 SFP", "icon": "plug-zap"}, {"id": 130, "sku": "SFP-25G-SR-S", "brand": "Cisco", "category": "SFP", "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül", "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink", "tags": ["25G SFP28", "850nm MMF", "Core/DC"], "listPriceUSD": 1695.0, "priceUSD": 275, "stock": 54, "active": true, "imageUrl": "", "ports": "LC Duplex SFP28", "throughput": "25.78 Gbps Hat Hızı", "power": "< 1.2W Optik", "compatible": "Catalyst 9500 & Nexus SFP28", "icon": "plug-zap"}, {"id": 131, "sku": "C9300-NM-8X", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı", "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası", "tags": ["Ağ Modülleri", "8x 10G SFP+", "Catalyst 9300"], "listPriceUSD": 3260.0, "priceUSD": 1150, "stock": 12, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler", "throughput": "80 Gbps Tam Hat Hızı", "power": "Şasi Üzerinden Hot-Plug", "compatible": "C9300-24P / C9300-48P Şasiler", "icon": "box"}, {"id": 2001, "sku": "C9300-48U-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-port UPOE, Network Advantage", "spec": "Catalyst 9300 48-port UPOE, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 17028.26, "priceUSD": 17028.26, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G UPOE + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2002, "sku": "C9300-24U-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-port UPOE, Network Advantage", "spec": "Catalyst 9300 24-port UPOE, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 9759.56, "priceUSD": 9759.56, "stock": 10, "active": true, "imageUrl": "", "ports": "24x 1G UPOE + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2004, "sku": "C9200L-24P-4G-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage", "spec": "Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 4136.16, "priceUSD": 4136.16, "stock": 13, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2005, "sku": "C9200L-48PXG-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials", "spec": "C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 15642.11, "priceUSD": 15642.11, "stock": 1, "active": true, "imageUrl": "", "ports": "12x mGig + 36x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2008, "sku": "C9200L-48P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials", "spec": "Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 8747.63, "priceUSD": 8747.63, "stock": 22, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2009, "sku": "C8200L-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports", "spec": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports · Orijinal Kapalı Kutu", "tags": ["Router", "Cisco"], "listPriceUSD": 3086.94, "priceUSD": 3086.94, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G WAN + 1x NIM Slot", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2010, "sku": "IE-4010-4S24P-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED", "spec": "IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 8504.36, "priceUSD": 8504.36, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2011, "sku": "C9200-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200 48-port PoE+, Network Advantage", "spec": "Catalyst 9200 48-port PoE+, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 10558.7, "priceUSD": 10558.7, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2012, "sku": "C9300-NM-8X=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8 x 10GE Network Module, spare", "spec": "Catalyst 9300 8 x 10GE Network Module, spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 3213.5, "priceUSD": 3213.5, "stock": 70, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2013, "sku": "C9300-NM-4G=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 4 x 1GE Network Module, spare", "spec": "Catalyst 9300 4 x 1GE Network Module, spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 680.51, "priceUSD": 680.51, "stock": 1, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2014, "sku": "C9300X-NM-8Y=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28", "spec": "Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 3213.5, "priceUSD": 3213.5, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 10G/25G SFP28 Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2015, "sku": "C3850-NM-4-10G-RF", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED", "spec": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 4704.26, "priceUSD": 4704.26, "stock": 20, "active": true, "imageUrl": "", "ports": "4x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2016, "sku": "C3850-NM-4-1G-RF", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED", "spec": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 514.23, "priceUSD": 514.23, "stock": 20, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2017, "sku": "C9200-NM-4G=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9200 4 x 1G Network Module", "spec": "Catalyst 9200 4 x 1G Network Module · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 657.4, "priceUSD": 657.4, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "box"}, {"id": 2018, "sku": "C9200-NM-4X=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Catalyst 9200 4 x 10G Network Module", "spec": "Catalyst 9200 4 x 10G Network Module · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2578.21, "priceUSD": 2578.21, "stock": 9, "active": true, "imageUrl": "", "ports": "4x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "box"}, {"id": 2020, "sku": "C9300-48P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-port PoE+, Network Essentials", "spec": "Catalyst 9300 48-port PoE+, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 15376.8, "priceUSD": 15376.8, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2022, "sku": "C9300L-48P-4X-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink", "spec": "Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 14878.18, "priceUSD": 14878.18, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2024, "sku": "C9300L-24P-4X-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink", "spec": "Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 10120.78, "priceUSD": 10120.78, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2025, "sku": "C9300-24T-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-port data only, Network Essentials", "spec": "Catalyst 9300 24-port data only, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 7607.35, "priceUSD": 7607.35, "stock": 2, "active": true, "imageUrl": "", "ports": "24x 1G RJ45 + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2026, "sku": "C9K-PWR-650WAC-R=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 650W AC Config 4 Power Supply front to back cooling", "spec": "650W AC Config 4 Power Supply front to back cooling · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2837.31, "priceUSD": 2837.31, "stock": 16, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2027, "sku": "PWR-C1-715WAC-P=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 715W AC 80+ platinum Config 1 Power Supply Spare", "spec": "715W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1575.24, "priceUSD": 1575.24, "stock": 12, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2028, "sku": "PWR-C1-350WAC-P=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 350W AC 80+ platinum Config 1 Power Supply Spare", "spec": "350W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 819.12, "priceUSD": 819.12, "stock": 7, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2029, "sku": "PWR-CC1-230WAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 230W AC Power Supply with PoE", "spec": "230W AC Power Supply with PoE · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1787.93, "priceUSD": 1787.93, "stock": 4, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2030, "sku": "PWR-C5-125WAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 125W AC Config 5 Power Supply", "spec": "125W AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2004.86, "priceUSD": 2004.86, "stock": 19, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2031, "sku": "PWR-C5-1KWAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 1KW AC Config 5 Power Supply", "spec": "1KW AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 4296.13, "priceUSD": 4296.13, "stock": 30, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2032, "sku": "PWR-C5-600WAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 600W AC Config 5 Power Supply", "spec": "600W AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2864.09, "priceUSD": 2864.09, "stock": 2, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2033, "sku": "PWR-C6-125WAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 125W AC Config 6 Power Supply", "spec": "125W AC Config 6 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1074.04, "priceUSD": 1074.04, "stock": 25, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2034, "sku": "PWR-C6-1KWAC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 1KW AC Config 6 Power Supply", "spec": "1KW AC Config 6 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2577.68, "priceUSD": 2577.68, "stock": 10, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2035, "sku": "PWR-C1-1100WAC-P=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare", "spec": "1100W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2394.37, "priceUSD": 2394.37, "stock": 20, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2036, "sku": "AIR-PWRINJ6=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco Power Injector (802.3at)  for Aironet Access Points", "spec": "Power Injector (802.3at)  for Aironet Access Points · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 197.58, "priceUSD": 197.58, "stock": 4, "active": true, "imageUrl": "", "ports": "Kurumsal Donanım Arabirimi", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2037, "sku": "AIR-AP2802E-EK9-RF", "brand": "Cisco", "category": "AP", "title": "Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED", "spec": "802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 1448.47, "priceUSD": 1448.47, "stock": 48, "active": true, "imageUrl": "", "ports": "2x 1GbE RJ45 (802.11ac Wave 2)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2038, "sku": "AIR-AP2802I-EK9-RF", "brand": "Cisco", "category": "AP", "title": "Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED", "spec": "802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 1368.28, "priceUSD": 1368.28, "stock": 2, "active": true, "imageUrl": "", "ports": "2x 1GbE RJ45 (802.11ac Wave 2)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2039, "sku": "IE-1000-4P2S-LM", "brand": "Cisco", "category": "Switch", "title": "Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks", "spec": "IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 2351.41, "priceUSD": 2351.41, "stock": 6, "active": true, "imageUrl": "", "ports": "4x FE PoE+ & 2x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2040, "sku": "WS-C3850-48XS-S-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED", "spec": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 30978.17, "priceUSD": 30978.17, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 10G SFP+ Fiber", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2041, "sku": "N3K-C31108PC-V-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED", "spec": "Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 16846.33, "priceUSD": 16846.33, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 10G SFP+ & 6x 40/100G QSFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2042, "sku": "STACK-T1-1M=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 1M Type 1 Stacking Cable", "spec": "1M Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 291.11, "priceUSD": 291.11, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2043, "sku": "STACK-T1-3M=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 3M Type 1 Stacking Cable", "spec": "3M Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 436.68, "priceUSD": 436.68, "stock": 5, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2044, "sku": "STACK-T1-50CM=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 50CM Type 1 Stacking Cable", "spec": "50CM Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 132.33, "priceUSD": 132.33, "stock": 7, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2045, "sku": "CAB-SPWR-150CM=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst Stack Power Cable 150 CM Spare", "spec": "Catalyst Stack Power Cable 150 CM Spare · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 271.25, "priceUSD": 271.25, "stock": 3, "active": true, "imageUrl": "", "ports": "StackPower 150cm Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2046, "sku": "C9200L-STACK-KIT=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco Catalyst 9200L Stack Module", "spec": "Cisco Catalyst 9200L Stack Module · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 1628.51, "priceUSD": 1628.51, "stock": 110, "active": true, "imageUrl": "", "ports": "Catalyst 9200L Stack Modülü + Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "cable"}, {"id": 2047, "sku": "STACK-T4-3M=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 3M Type 4 Stacking Cable", "spec": "3M Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 429.61, "priceUSD": 429.61, "stock": 13, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2048, "sku": "STACK-T4-1M=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 1M Type 4 Stacking Cable", "spec": "1M Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 286.42, "priceUSD": 286.42, "stock": 42, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2049, "sku": "STACK-T4-50CM=", "brand": "Cisco", "category": "DAC Kablo", "title": "Cisco 50CM Type 4 Stacking Cable", "spec": "50CM Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 143.2, "priceUSD": 143.2, "stock": 66, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2050, "sku": "PWR-IE170W-PC-AC=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco 170W AC to DC or High DC to DC Power Supply", "spec": "170W AC to DC or High DC to DC Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2090.39, "priceUSD": 2090.39, "stock": 2, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2051, "sku": "IE-3200-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE", "spec": "Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 9704.45, "priceUSD": 9704.45, "stock": 1, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ & 2x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2052, "sku": "C9130AXI-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9130AX Series", "spec": "Cisco Catalyst 9130AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 3527.18, "priceUSD": 3527.18, "stock": 4, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2053, "sku": "C9120AXI-E-RF", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9120AX Series REMANUFACTURED", "spec": "Cisco Catalyst 9120AX Series REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 2284.47, "priceUSD": 2284.47, "stock": 36, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2054, "sku": "C9115AXI-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9115AX Series", "spec": "Cisco Catalyst 9115AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 1783.56, "priceUSD": 1783.56, "stock": 5, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2055, "sku": "C9105AXI-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9105AX Series", "spec": "Cisco Catalyst 9105AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 1057.24, "priceUSD": 1057.24, "stock": 12, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2056, "sku": "C9105AXW-E", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9105AX Series-Wallplate", "spec": "Cisco Catalyst 9105AX Series-Wallplate · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 928.62, "priceUSD": 928.62, "stock": 2, "active": true, "imageUrl": "", "ports": "Wallplate 1x 1G Uplink + 3x 1G Downlink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2057, "sku": "C927-4PM-RF", "brand": "Cisco", "category": "Router", "title": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED", "spec": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Router", "Cisco"], "listPriceUSD": 1205.93, "priceUSD": 1205.93, "stock": 4, "active": true, "imageUrl": "", "ports": "4x 1G LAN + Annex M WAN", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2058, "sku": "C9800-L-F-K9", "brand": "Cisco", "category": "AP", "title": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink", "spec": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 15607.0, "priceUSD": 15607.0, "stock": 3, "active": true, "imageUrl": "", "ports": "Fiber Uplink Wireless Controller (250 AP)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "wifi"}, {"id": 2059, "sku": "FMC1600-K9-RF", "brand": "Cisco", "category": "Güvenlik", "title": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED", "spec": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Güvenlik", "Cisco"], "listPriceUSD": 24834.46, "priceUSD": 24834.46, "stock": 2, "active": true, "imageUrl": "", "ports": "Yönetim Şasisi (1U Management Appliance)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "shield-check"}, {"id": 2060, "sku": "FPR4115-NGFW-K9-RF", "brand": "Cisco", "category": "Güvenlik", "title": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED", "spec": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Güvenlik", "Cisco"], "listPriceUSD": 148337.16, "priceUSD": 148337.16, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ + 2x Network Module Bay", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "shield-check"}, {"id": 2061, "sku": "ISR4431-AXV/K9-RF", "brand": "Cisco", "category": "Router", "title": "Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED", "spec": "ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Router", "Cisco"], "listPriceUSD": 18664.96, "priceUSD": 18664.96, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G WAN/SFP + Modüler NIM", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2062, "sku": "N9K-C93216TC-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable", "spec": "Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 58697.14, "priceUSD": 58697.14, "stock": 3, "active": true, "imageUrl": "", "ports": "96x 10G-T & 12x 100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2063, "sku": "N9K-C93360YC-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable", "spec": "Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 58894.46, "priceUSD": 58894.46, "stock": 1, "active": true, "imageUrl": "", "ports": "96x 1/10/25G SFP28 & 12x 100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2064, "sku": "N9K-C93180YC-FX3", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE", "spec": "Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 41569.28, "priceUSD": 41569.28, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1/10/25G SFP28 & 6x 40/100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2065, "sku": "C9606R-48Y24C-BN-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC", "spec": "Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 155088.67, "priceUSD": 155088.67, "stock": 2, "active": true, "imageUrl": "", "ports": "6-Slot Modüler Core (48x 25G + 24x 100G)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2066, "sku": "CP-7841-K9=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco IP Phone 7841", "spec": "Cisco IP Phone 7841 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 599.82, "priceUSD": 599.82, "stock": 110, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2067, "sku": "CP-8841-K9=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco IP Phone 8841", "spec": "Cisco IP Phone 8841 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 840.89, "priceUSD": 840.89, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2068, "sku": "CP-8851-K9=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco IP Phone 8851", "spec": "Cisco IP Phone 8851 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1003.13, "priceUSD": 1003.13, "stock": 26, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2069, "sku": "CP-7861-K9=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco IP Phone 7861", "spec": "Cisco IP Phone 7861 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 643.24, "priceUSD": 643.24, "stock": 20, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}, {"id": 2070, "sku": "CP-7821-K9=", "brand": "Cisco", "category": "Aksesuar", "title": "Cisco IP Phone 7821", "spec": "Cisco IP Phone 7821 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 423.87, "priceUSD": 423.87, "stock": 5, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "box"}],
+                inventory: [{"id": 103, "sku": "C9300-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", "spec": "48x 1G PoE+ (740W) · Modüler Uplink · 480 Gbps StackWise", "tags": ["PoE+ 740W", "StackWise-480", "Layer 3"], "listPriceUSD": 15376.8, "priceUSD": 15376.8, "stock": 45, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "480 Gbps Stacking / 256 Gbps Switching", "power": "715W AC Platinum", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "icon": "network", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 104, "sku": "C9200L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 10G SFP+ Sabit Uplink · Essentials", "tags": ["PoE+ 370W", "4x 10G SFP+", "Kampüs"], "listPriceUSD": 6351.12, "priceUSD": 6351.12, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "128 Gbps Anahtarlama", "power": "600W AC Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 105, "sku": "N9K-C9336C-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", "spec": "36x 40/100G QSFP28 · 7.2 Tbps · VXLAN EVPN & MACsec", "tags": ["100G QSFP28", "7.2 Tbps", "Spine/Leaf"], "listPriceUSD": 55954.59, "priceUSD": 14900, "stock": 4, "active": true, "imageUrl": "", "ports": "36x 100G QSFP28 Port", "throughput": "7.2 Tbps / 2.4 Bpps", "power": "2x 1100W AC Redundant", "compatible": "QSFP-100G-SR4-S Optik Modül", "icon": "network"}, {"id": 106, "sku": "CE6881-48S6CQ", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch", "spec": "48x 10G SFP+ · 6x 40/100G QSFP28 · Veri Merkezi ToR", "tags": ["10G/100G", "ToR Switch", "RoCEv2"], "listPriceUSD": 12960.0, "priceUSD": 5450, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 10GE SFP+ + 6x 100GE QSFP28", "throughput": "2.16 Tbps Anahtarlama", "power": "Çift Yedekli 600W AC", "compatible": "SFP-10G-SR & 100G QSFP28", "icon": "network"}, {"id": 101, "sku": "DGX-B200-8X-1440G", "brand": "NVIDIA", "category": "Server & Storage", "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi", "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR", "tags": ["Blackwell", "1.44TB HBM3e", "400G Fabric"], "listPriceUSD": 445000.0, "priceUSD": 385000, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 400Gb/s OSFP InfiniBand/Eth", "throughput": "72 PFLOPS Eğitim / 144 PFLOPS Çıkarım", "power": "14.3 kW (6x 3000W Redundant PSU)", "compatible": "Mellanox 400G NDR OSFP Optik Kablo", "icon": "server"}, {"id": 102, "sku": "PE-XE9680-H200", "brand": "Dell", "category": "Server & Storage", "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server", "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5", "tags": ["8x H200", "6U Rack", "LLM Ready"], "listPriceUSD": 318000.0, "priceUSD": 264000, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 400GbE QSFP-DD + 2x 25GbE", "throughput": "900 GB/s NVLink GPU-to-GPU", "power": "6x 2800W Titanium Hot-Plug", "compatible": "QSFP-100G-SR4-S & Smart PDU", "icon": "server"}, {"id": 107, "sku": "CW9176I-E", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point", "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink", "tags": ["Wi-Fi 7", "6 GHz", "10G mGig"], "listPriceUSD": 2895.0, "priceUSD": 1390, "stock": 19, "active": true, "imageUrl": "", "ports": "1x 10G Multigigabit RJ45 (PoE++)", "throughput": "18.7 Gbps Tri-Band MLO", "power": "802.3bt UPOE / PoE+", "compatible": "Catalyst 9300 mGig Switch", "icon": "wifi"}, {"id": 108, "sku": "AE8771-WIFI7", "brand": "Huawei", "category": "Access Point", "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point", "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+", "tags": ["Wi-Fi 7", "10GE SFP+", "Yüksek Yoğunluk"], "listPriceUSD": 2490.0, "priceUSD": 1120, "stock": 3, "active": true, "imageUrl": "", "ports": "1x 10GE RJ45 + 1x 10GE SFP+", "throughput": "18.67 Gbps Kablosuz", "power": "PoE++ (802.3bt)", "compatible": "10G Multimode SFP+", "icon": "wifi"}, {"id": 111, "sku": "SFP-10G-SR-S", "brand": "Cisco", "category": "SFP / Gbic", "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver", "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli", "tags": ["10G SFP+", "850nm MMF", "DOM"], "listPriceUSD": 886.83, "priceUSD": 145, "stock": 160, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "10.3 Gbps Hat Hızı", "power": "< 1.0W Düşük Tüketim", "compatible": "Tüm Catalyst & Nexus SFP+ Portlar", "icon": "plug-zap"}, {"id": 112, "sku": "QSFP-100G-SR4-S", "brand": "Cisco", "category": "SFP / Gbic", "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül", "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi", "tags": ["100G QSFP28", "MPO-12", "Data Center"], "listPriceUSD": 2527.49, "priceUSD": 590, "stock": 38, "active": true, "imageUrl": "", "ports": "12-Fiber MPO/MTP", "throughput": "4x 25 Gbps (100GbE)", "power": "< 3.5W Optik Modül", "compatible": "Nexus 9336C & CloudEngine", "icon": "plug-zap"}, {"id": 114, "sku": "SFP-H10GB-CU3M", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo", "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı", "tags": ["10G DAC", "3m Twinax", "SFP+ Kablo"], "listPriceUSD": 268.25, "priceUSD": 54, "stock": 85, "active": true, "imageUrl": "", "ports": "Çift Uçlu SFP+ Direct Attach", "throughput": "10 Gbps Tam Çift Yönlü", "power": "< 0.1W Pasif Twinax", "compatible": "Catalyst 9200/9300 & Nexus SFP+", "icon": "cable"}, {"id": 113, "sku": "C9300-STACK-KIT", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti", "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)", "tags": ["480G Stack", "Stack Kablo"], "listPriceUSD": 1644.57, "priceUSD": 620, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Özel Port", "throughput": "480 Gbps Yığınlama Yolu", "power": "Pasif Donanım", "compatible": "Catalyst 9300 Serisi", "icon": "cpu"}, {"id": 109, "sku": "C8300-1N1S-4T2X", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)", "spec": "2x 10G SFP+ & 4x 1G WAN · SD-WAN · IPsec Kriptolama", "tags": ["SD-WAN", "10G WAN", "Modüler"], "listPriceUSD": 28943.2, "priceUSD": 3890, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 10G SFP+ + 4x 1G RJ45", "throughput": "5 Gbps+ SD-WAN IPsec", "power": "Dual 250W AC Yedekli", "compatible": "SFP-10G-LR-S Modül", "icon": "router"}, {"id": 110, "sku": "FPR2130-NGFW-K9", "brand": "Cisco", "category": "Router", "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme", "tags": ["Zero-Trust", "NGFW IPS", "10G SFP+"], "listPriceUSD": 39175.98, "priceUSD": 5950, "stock": 2, "active": true, "imageUrl": "", "ports": "12x 1GbE + 4x 10G SFP+", "throughput": "5.4 Gbps NGFW IPS", "power": "Dual AC Power Supply", "compatible": "SFP-10G-SR-S Fiber Modül", "icon": "router"}, {"id": 115, "sku": "PWR-C1-715WAC-P", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)", "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik", "tags": ["715W PSU", "Hot-Plug", "Yedek Güç"], "listPriceUSD": 1455.3, "priceUSD": 465, "stock": 14, "active": true, "imageUrl": "", "ports": "C13 AC Güç Girişi", "throughput": "715W Kesintisiz Besleme", "power": "80+ Platinum Redundant", "compatible": "Catalyst 9300 Serisi Şasiler", "icon": "zap"}, {"id": 116, "sku": "C9200L-24P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", "spec": "24x 1G PoE+ (370W) · 4x 1G SFP Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 370W", "StackWise-80"], "listPriceUSD": 4136.16, "priceUSD": 4136.16, "stock": 14, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "80 Gbps Stack / 56 Gbps", "power": "370W PoE+ Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 117, "sku": "C9200L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", "spec": "48x 1G PoE+ (740W) · 4x 10G SFP+ Sabit Uplink · StackWise-80", "tags": ["Catalyst 9200L", "PoE+ 740W", "4x 10G SFP+"], "listPriceUSD": 10963.0, "priceUSD": 2980, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "740W PoE+ AC PSU", "compatible": "SFP-10G-SR-S & C9200L-STACK-KIT", "icon": "network"}, {"id": 118, "sku": "C9200L-48T-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", "spec": "48x 1G Data · 4x 1G SFP Sabit Uplink · Network Essentials · StackWise-80", "tags": ["Catalyst 9200L", "48 Port Data", "StackWise-80"], "listPriceUSD": 4950.57, "priceUSD": 4950.57, "stock": 9, "active": true, "imageUrl": "", "ports": "48x 1G RJ45 & 4x 1G SFP", "throughput": "104 Gbps Anahtarlama", "power": "125W AC Dahili PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "icon": "network", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 119, "sku": "C9300L-24P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "24x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "PoE+ 505W", "StackWise-320"], "listPriceUSD": 10120.78, "priceUSD": 10120.78, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 128 Gbps", "power": "715W AC Platinum PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "icon": "network", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 120, "sku": "C9300L-48P-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", "spec": "48x 1G PoE+ (505W) · 4x 10G SFP+ Sabit Uplink · StackWise-320", "tags": ["Catalyst 9300L", "4x 10G SFP+", "StackWise-320"], "listPriceUSD": 14878.18, "priceUSD": 14878.18, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "320 Gbps Stack / 176 Gbps", "power": "715W AC Platinum PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "icon": "network", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}]}, {"id": 121, "sku": "C9300-24P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", "spec": "24x 1G PoE+ (445W) · Modüler Uplink · StackWise-480", "tags": ["Catalyst 9300", "PoE+ 445W", "StackWise-480"], "listPriceUSD": 8933.0, "priceUSD": 2650, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ + Modüler NM Slot", "throughput": "480 Gbps Stack / 208 Gbps", "power": "715W AC Platinum", "compatible": "C9300-NM-8X & C9300-STACK-KIT", "icon": "network"}, {"id": 122, "sku": "C9500-48Y4C-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch", "spec": "48x 1/10/25G SFP28 + 4x 40/100G QSFP28 · StackWise Virtual · Advantage", "tags": ["Catalyst 9500", "25G/100G Core", "StackWise Virtual"], "listPriceUSD": 38971.0, "priceUSD": 11400, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 25G SFP28 + 4x 100G QSFP28", "throughput": "3.2 Tbps Core Anahtarlama", "power": "2x 650W AC Redundant", "compatible": "SFP-25G-SR-S & QSFP-100G-SR4-S", "icon": "network"}, {"id": 123, "sku": "CBS250-48T-4X-EU", "brand": "Cisco", "category": "Switch", "title": "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", "spec": "48x 1G RJ45 · 4x 10G SFP+ Sabit Uplink · Smart L2/L3 Static", "tags": ["Business (CBS)", "4x 10G SFP+", "Smart Switch"], "listPriceUSD": 1058.0, "priceUSD": 485, "stock": 2, "active": true, "imageUrl": "", "ports": "48x 1G GE + 4x 10G SFP+", "throughput": "176 Gbps Anahtarlama", "power": "Dahili 100-240V AC", "compatible": "SFP-10G-SR-S & SFP-H10GB-CU3M", "icon": "network"}, {"id": 124, "sku": "IE-3300-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch", "spec": "8x 1G PoE+ (240W) · 2x 1G SFP · DIN Ray IP30 Endüstriyel Saha", "tags": ["Endüstriyel (IE)", "PoE+ 240W", "DIN Rail"], "listPriceUSD": 4680.0, "priceUSD": 1690, "stock": 6, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ + 2x 1G SFP", "throughput": "Endüstriyel Ring / PROFINET", "power": "DC Çift Giriş Endüstriyel", "compatible": "GLC-FE-100FX-RGD", "icon": "network"}, {"id": 125, "sku": "S5735-L48P4XE-A-V2", "brand": "Huawei", "category": "Switch", "title": "Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch", "spec": "48x 1G PoE+ (380W) · 4x 10G SFP+ Uplink · iStack Yığınlama", "tags": ["CloudEngine S5735-L-V2", "PoE+ 380W", "iStack"], "listPriceUSD": 3890.0, "priceUSD": 1240, "stock": 15, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + 4x 10GE SFP+", "throughput": "176 Gbps / iStack", "power": "PoE+ AC Dahili", "compatible": "10G SFP+ Optik & DAC", "icon": "network"}, {"id": 126, "sku": "C8200-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router", "spec": "2x 1G SFP + 2x 1G RJ45 WAN · 1 Gbps IPsec SD-WAN · NIM Slot", "tags": ["Catalyst 8200", "SD-WAN", "Şube WAN"], "listPriceUSD": 9450.0, "priceUSD": 1890, "stock": 11, "active": true, "imageUrl": "", "ports": "2x 1G SFP + 2x 1G RJ45", "throughput": "1 Gbps SD-WAN IPsec", "power": "Dahili AC Güç", "compatible": "GLC-LH-SMD & NIM-4MFT-T1/E1", "icon": "router"}, {"id": 127, "sku": "FPR1120-NGFW-K9", "brand": "Cisco", "category": "Router", "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı", "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme", "tags": ["Secure Firewall 1100", "NGFW IPS", "Zero-Trust"], "listPriceUSD": 7680.0, "priceUSD": 2250, "stock": 8, "active": true, "imageUrl": "", "ports": "8x 1G RJ45 + 4x SFP", "throughput": "2.3 Gbps NGFW Threat IPS", "power": "Dahili AC PSU", "compatible": "GLC-SX-MMD & Smart License", "icon": "router"}, {"id": 128, "sku": "CW9166I-ROW", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point", "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör", "tags": ["Catalyst 9166", "Wi-Fi 6E", "5G mGig"], "listPriceUSD": 2195.0, "priceUSD": 890, "stock": 26, "active": true, "imageUrl": "", "ports": "1x 5G Multigigabit PoE+", "throughput": "7.78 Gbps Tri-Band", "power": "802.3at PoE+", "compatible": "Catalyst 9200/9300 PoE+", "icon": "wifi"}, {"id": 129, "sku": "GLC-LH-SMD", "brand": "Cisco", "category": "SFP / Gbic", "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül", "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli", "tags": ["1G SFP", "10km Singlemode", "DOM"], "listPriceUSD": 995.0, "priceUSD": 95, "stock": 95, "active": true, "imageUrl": "", "ports": "LC Duplex Optik", "throughput": "1.25 Gbps Hat Hızı", "power": "< 1.0W Optik", "compatible": "Catalyst 9200L/9300/8200 SFP", "icon": "plug-zap"}, {"id": 130, "sku": "SFP-25G-SR-S", "brand": "Cisco", "category": "SFP / Gbic", "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül", "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink", "tags": ["25G SFP28", "850nm MMF", "Core/DC"], "listPriceUSD": 1695.0, "priceUSD": 275, "stock": 54, "active": true, "imageUrl": "", "ports": "LC Duplex SFP28", "throughput": "25.78 Gbps Hat Hızı", "power": "< 1.2W Optik", "compatible": "Catalyst 9500 & Nexus SFP28", "icon": "plug-zap"}, {"id": 131, "sku": "C9300-NM-8X", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı", "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası", "tags": ["Ağ Modülleri", "8x 10G SFP+", "Catalyst 9300"], "listPriceUSD": 3260.0, "priceUSD": 1150, "stock": 12, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler", "throughput": "80 Gbps Tam Hat Hızı", "power": "Şasi Üzerinden Hot-Plug", "compatible": "C9300-24P / C9300-48P Şasiler", "icon": "cpu"}, {"id": 2001, "sku": "C9300-48U-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-port UPOE, Network Advantage", "spec": "Catalyst 9300 48-port UPOE, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 17028.26, "priceUSD": 17028.26, "stock": 14, "active": true, "imageUrl": "", "ports": "48x 1G UPOE + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2002, "sku": "C9300-24U-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-port UPOE, Network Advantage", "spec": "Catalyst 9300 24-port UPOE, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 9759.56, "priceUSD": 9759.56, "stock": 10, "active": true, "imageUrl": "", "ports": "24x 1G UPOE + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2004, "sku": "C9200L-24P-4G-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage", "spec": "Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 4136.16, "priceUSD": 4136.16, "stock": 13, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2005, "sku": "C9200L-48PXG-4X-E", "brand": "Cisco", "category": "Switch", "title": "Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials", "spec": "C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 15642.11, "priceUSD": 15642.11, "stock": 1, "active": true, "imageUrl": "", "ports": "12x mGig + 36x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2008, "sku": "C9200L-48P-4G-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials", "spec": "Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 8747.63, "priceUSD": 8747.63, "stock": 22, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2009, "sku": "C8200L-1N-4T", "brand": "Cisco", "category": "Router", "title": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports", "spec": "Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports · Orijinal Kapalı Kutu", "tags": ["Router", "Cisco"], "listPriceUSD": 3086.94, "priceUSD": 3086.94, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G WAN + 1x NIM Slot", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2010, "sku": "IE-4010-4S24P-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED", "spec": "IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 8504.36, "priceUSD": 8504.36, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2011, "sku": "C9200-48P-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9200 48-port PoE+, Network Advantage", "spec": "Catalyst 9200 48-port PoE+, Network Advantage · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 10558.7, "priceUSD": 10558.7, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2012, "sku": "C9300-NM-8X=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9300 8 x 10GE Network Module, spare", "spec": "Catalyst 9300 8 x 10GE Network Module, spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 3213.5, "priceUSD": 3213.5, "stock": 70, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cpu"}, {"id": 2013, "sku": "C9300-NM-4G=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9300 4 x 1GE Network Module, spare", "spec": "Catalyst 9300 4 x 1GE Network Module, spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 680.51, "priceUSD": 680.51, "stock": 1, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cpu"}, {"id": 2014, "sku": "C9300X-NM-8Y=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28", "spec": "Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 3213.5, "priceUSD": 3213.5, "stock": 3, "active": true, "imageUrl": "", "ports": "8x 10G/25G SFP28 Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cpu"}, {"id": 2015, "sku": "C3850-NM-4-10G-RF", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED", "spec": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 4704.26, "priceUSD": 4704.26, "stock": 20, "active": true, "imageUrl": "", "ports": "4x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cpu"}, {"id": 2016, "sku": "C3850-NM-4-1G-RF", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED", "spec": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 514.23, "priceUSD": 514.23, "stock": 20, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cpu"}, {"id": 2017, "sku": "C9200-NM-4G=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9200 4 x 1G Network Module", "spec": "Catalyst 9200 4 x 1G Network Module · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 657.4, "priceUSD": 657.4, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G SFP Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "cpu"}, {"id": 2018, "sku": "C9200-NM-4X=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9200 4 x 10G Network Module", "spec": "Catalyst 9200 4 x 10G Network Module · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2578.21, "priceUSD": 2578.21, "stock": 9, "active": true, "imageUrl": "", "ports": "4x 10G SFP+ Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200-NM-4X= · PWR-C6-1KWAC= · STACK-T4-50CM=", "configOptions": [{"sku": "C9200-NM-4X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C6-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}], "icon": "cpu"}, {"id": 2020, "sku": "C9300-48P-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 48-port PoE+, Network Essentials", "spec": "Catalyst 9300 48-port PoE+, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 15376.8, "priceUSD": 15376.8, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2022, "sku": "C9300L-48P-4X-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink", "spec": "Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 14878.18, "priceUSD": 14878.18, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2024, "sku": "C9300L-24P-4X-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink", "spec": "Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 10120.78, "priceUSD": 10120.78, "stock": 1, "active": true, "imageUrl": "", "ports": "24x 1G PoE+ & 4x 10G SFP+", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-C1-715WAC-P= · PWR-C1-1100WAC-P= · 10G SFP+", "configOptions": [{"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2025, "sku": "C9300-24T-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9300 24-port data only, Network Essentials", "spec": "Catalyst 9300 24-port data only, Network Essentials · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 7607.35, "priceUSD": 7607.35, "stock": 2, "active": true, "imageUrl": "", "ports": "24x 1G RJ45 + Modüler Uplink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9300-NM-8X= · PWR-C1-715WAC-P= · STACK-T1-50CM=", "configOptions": [{"sku": "C9300-NM-8X=", "group": "Uplink / Ağ Kartı", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-715WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C1-1100WAC-P=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T1-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "CAB-SPWR-150CM=", "group": "DAC / Kablo", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2026, "sku": "C9K-PWR-650WAC-R=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 650W AC Config 4 Power Supply front to back cooling", "spec": "650W AC Config 4 Power Supply front to back cooling · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2837.31, "priceUSD": 2837.31, "stock": 16, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2027, "sku": "PWR-C1-715WAC-P=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 715W AC 80+ platinum Config 1 Power Supply Spare", "spec": "715W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1575.24, "priceUSD": 1575.24, "stock": 12, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2028, "sku": "PWR-C1-350WAC-P=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 350W AC 80+ platinum Config 1 Power Supply Spare", "spec": "350W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 819.12, "priceUSD": 819.12, "stock": 7, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2029, "sku": "PWR-CC1-230WAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 230W AC Power Supply with PoE", "spec": "230W AC Power Supply with PoE · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1787.93, "priceUSD": 1787.93, "stock": 4, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2030, "sku": "PWR-C5-125WAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 125W AC Config 5 Power Supply", "spec": "125W AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2004.86, "priceUSD": 2004.86, "stock": 19, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2031, "sku": "PWR-C5-1KWAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 1KW AC Config 5 Power Supply", "spec": "1KW AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 4296.13, "priceUSD": 4296.13, "stock": 30, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2032, "sku": "PWR-C5-600WAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 600W AC Config 5 Power Supply", "spec": "600W AC Config 5 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2864.09, "priceUSD": 2864.09, "stock": 2, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2033, "sku": "PWR-C6-125WAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 125W AC Config 6 Power Supply", "spec": "125W AC Config 6 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1074.04, "priceUSD": 1074.04, "stock": 25, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2034, "sku": "PWR-C6-1KWAC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 1KW AC Config 6 Power Supply", "spec": "1KW AC Config 6 Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2577.68, "priceUSD": 2577.68, "stock": 10, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2035, "sku": "PWR-C1-1100WAC-P=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare", "spec": "1100W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2394.37, "priceUSD": 2394.37, "stock": 20, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2036, "sku": "AIR-PWRINJ6=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco Power Injector (802.3at)  for Aironet Access Points", "spec": "Power Injector (802.3at)  for Aironet Access Points · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 197.58, "priceUSD": 197.58, "stock": 4, "active": true, "imageUrl": "", "ports": "Kurumsal Donanım Arabirimi", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2037, "sku": "AIR-AP2802E-EK9-RF", "brand": "Cisco", "category": "Access Point", "title": "Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED", "spec": "802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 1448.47, "priceUSD": 1448.47, "stock": 48, "active": true, "imageUrl": "", "ports": "2x 1GbE RJ45 (802.11ac Wave 2)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2038, "sku": "AIR-AP2802I-EK9-RF", "brand": "Cisco", "category": "Access Point", "title": "Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED", "spec": "802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 1368.28, "priceUSD": 1368.28, "stock": 2, "active": true, "imageUrl": "", "ports": "2x 1GbE RJ45 (802.11ac Wave 2)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2039, "sku": "IE-1000-4P2S-LM", "brand": "Cisco", "category": "Switch", "title": "Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks", "spec": "IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 2351.41, "priceUSD": 2351.41, "stock": 6, "active": true, "imageUrl": "", "ports": "4x FE PoE+ & 2x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2040, "sku": "WS-C3850-48XS-S-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED", "spec": "Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 30978.17, "priceUSD": 30978.17, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 10G SFP+ Fiber", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2041, "sku": "N3K-C31108PC-V-RF", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED", "spec": "Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Switch", "Cisco"], "listPriceUSD": 16846.33, "priceUSD": 16846.33, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 10G SFP+ & 6x 40/100G QSFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2042, "sku": "STACK-T1-1M=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 1M Type 1 Stacking Cable", "spec": "1M Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 291.11, "priceUSD": 291.11, "stock": 15, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2043, "sku": "STACK-T1-3M=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 3M Type 1 Stacking Cable", "spec": "3M Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 436.68, "priceUSD": 436.68, "stock": 5, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2044, "sku": "STACK-T1-50CM=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 50CM Type 1 Stacking Cable", "spec": "50CM Type 1 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 132.33, "priceUSD": 132.33, "stock": 7, "active": true, "imageUrl": "", "ports": "StackWise-480 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2045, "sku": "CAB-SPWR-150CM=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco Catalyst Stack Power Cable 150 CM Spare", "spec": "Catalyst Stack Power Cable 150 CM Spare · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 271.25, "priceUSD": 271.25, "stock": 3, "active": true, "imageUrl": "", "ports": "StackPower 150cm Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2046, "sku": "C9200L-STACK-KIT=", "brand": "Cisco", "category": "Modüller & Kartlar", "title": "Cisco Catalyst 9200L Stack Module", "spec": "Cisco Catalyst 9200L Stack Module · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 1628.51, "priceUSD": 1628.51, "stock": 110, "active": true, "imageUrl": "", "ports": "Catalyst 9200L Stack Modülü + Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "C9200L-STACK-KIT= · STACK-T4-50CM= · PWR-C5-600WAC=", "configOptions": [{"sku": "C9200L-STACK-KIT=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "STACK-T4-50CM=", "group": "Stack Kit", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-600WAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}, {"sku": "PWR-C5-1KWAC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "cpu"}, {"id": 2047, "sku": "STACK-T4-3M=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 3M Type 4 Stacking Cable", "spec": "3M Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 429.61, "priceUSD": 429.61, "stock": 13, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2048, "sku": "STACK-T4-1M=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 1M Type 4 Stacking Cable", "spec": "1M Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 286.42, "priceUSD": 286.42, "stock": 42, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2049, "sku": "STACK-T4-50CM=", "brand": "Cisco", "category": "DAC Kablolar", "title": "Cisco 50CM Type 4 Stacking Cable", "spec": "50CM Type 4 Stacking Cable · Orijinal Kapalı Kutu", "tags": ["DAC Kablo", "Cisco"], "listPriceUSD": 143.2, "priceUSD": 143.2, "stock": 66, "active": true, "imageUrl": "", "ports": "StackWise-80 / 160 Kablo", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "cable"}, {"id": 2050, "sku": "PWR-IE170W-PC-AC=", "brand": "Cisco", "category": "Güç Üniteleri", "title": "Cisco 170W AC to DC or High DC to DC Power Supply", "spec": "170W AC to DC or High DC to DC Power Supply · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 2090.39, "priceUSD": 2090.39, "stock": 2, "active": true, "imageUrl": "", "ports": "Hot-Plug Kurumsal Güç Kaynağı (PSU)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "zap"}, {"id": 2051, "sku": "IE-3200-8P2S-E", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE", "spec": "Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 9704.45, "priceUSD": 9704.45, "stock": 1, "active": true, "imageUrl": "", "ports": "8x 1G PoE+ & 2x 1G SFP", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "PWR-IE170W-PC-AC= · Endüstriyel SFP Modül", "configOptions": [{"sku": "PWR-IE170W-PC-AC=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "network"}, {"id": 2052, "sku": "C9130AXI-E", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9130AX Series", "spec": "Cisco Catalyst 9130AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 3527.18, "priceUSD": 3527.18, "stock": 4, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2053, "sku": "C9120AXI-E-RF", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9120AX Series REMANUFACTURED", "spec": "Cisco Catalyst 9120AX Series REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["AP", "Cisco"], "listPriceUSD": 2284.47, "priceUSD": 2284.47, "stock": 36, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2054, "sku": "C9115AXI-E", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9115AX Series", "spec": "Cisco Catalyst 9115AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 1783.56, "priceUSD": 1783.56, "stock": 5, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2055, "sku": "C9105AXI-E", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9105AX Series", "spec": "Cisco Catalyst 9105AX Series · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 1057.24, "priceUSD": 1057.24, "stock": 12, "active": true, "imageUrl": "", "ports": "1x mGig / 1GbE PoE+ (Wi-Fi 6)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2056, "sku": "C9105AXW-E", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9105AX Series-Wallplate", "spec": "Cisco Catalyst 9105AX Series-Wallplate · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 928.62, "priceUSD": 928.62, "stock": 2, "active": true, "imageUrl": "", "ports": "Wallplate 1x 1G Uplink + 3x 1G Downlink", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "AIR-PWRINJ6= · Catalyst PoE+ Switch", "configOptions": [{"sku": "AIR-PWRINJ6=", "group": "Yedek Güç (PSU)", "required": false, "defaultQty": 1, "note": ""}], "icon": "wifi"}, {"id": 2057, "sku": "C927-4PM-RF", "brand": "Cisco", "category": "Router", "title": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED", "spec": "Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Router", "Cisco"], "listPriceUSD": 1205.93, "priceUSD": 1205.93, "stock": 4, "active": true, "imageUrl": "", "ports": "4x 1G LAN + Annex M WAN", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2058, "sku": "C9800-L-F-K9", "brand": "Cisco", "category": "Access Point", "title": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink", "spec": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink · Orijinal Kapalı Kutu", "tags": ["AP", "Cisco"], "listPriceUSD": 15607.0, "priceUSD": 15607.0, "stock": 3, "active": true, "imageUrl": "", "ports": "Fiber Uplink Wireless Controller (250 AP)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "wifi"}, {"id": 2059, "sku": "FMC1600-K9-RF", "brand": "Cisco", "category": "Router", "title": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED", "spec": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Güvenlik", "Cisco"], "listPriceUSD": 24834.46, "priceUSD": 24834.46, "stock": 2, "active": true, "imageUrl": "", "ports": "Yönetim Şasisi (1U Management Appliance)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2060, "sku": "FPR4115-NGFW-K9-RF", "brand": "Cisco", "category": "Router", "title": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED", "spec": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Güvenlik", "Cisco"], "listPriceUSD": 148337.16, "priceUSD": 148337.16, "stock": 2, "active": true, "imageUrl": "", "ports": "8x 10G SFP+ + 2x Network Module Bay", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2061, "sku": "ISR4431-AXV/K9-RF", "brand": "Cisco", "category": "Router", "title": "Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED", "spec": "ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)", "tags": ["Router", "Cisco"], "listPriceUSD": 18664.96, "priceUSD": 18664.96, "stock": 2, "active": true, "imageUrl": "", "ports": "4x 1G WAN/SFP + Modüler NIM", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "router"}, {"id": 2062, "sku": "N9K-C93216TC-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable", "spec": "Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 58697.14, "priceUSD": 58697.14, "stock": 3, "active": true, "imageUrl": "", "ports": "96x 10G-T & 12x 100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2063, "sku": "N9K-C93360YC-FX2", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable", "spec": "Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 58894.46, "priceUSD": 58894.46, "stock": 1, "active": true, "imageUrl": "", "ports": "96x 1/10/25G SFP28 & 12x 100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2064, "sku": "N9K-C93180YC-FX3", "brand": "Cisco", "category": "Switch", "title": "Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE", "spec": "Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 41569.28, "priceUSD": 41569.28, "stock": 1, "active": true, "imageUrl": "", "ports": "48x 1/10/25G SFP28 & 6x 40/100G QSFP28", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2065, "sku": "C9606R-48Y24C-BN-A", "brand": "Cisco", "category": "Switch", "title": "Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC", "spec": "Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC · Orijinal Kapalı Kutu", "tags": ["Switch", "Cisco"], "listPriceUSD": 155088.67, "priceUSD": 155088.67, "stock": 2, "active": true, "imageUrl": "", "ports": "6-Slot Modüler Core (48x 25G + 24x 100G)", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "network"}, {"id": 2066, "sku": "CP-7841-K9=", "brand": "Cisco", "category": "IP Telefon", "title": "Cisco IP Phone 7841", "spec": "Cisco IP Phone 7841 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 599.82, "priceUSD": 599.82, "stock": 110, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "phone"}, {"id": 2067, "sku": "CP-8841-K9=", "brand": "Cisco", "category": "IP Telefon", "title": "Cisco IP Phone 8841", "spec": "Cisco IP Phone 8841 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 840.89, "priceUSD": 840.89, "stock": 7, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "phone"}, {"id": 2068, "sku": "CP-8851-K9=", "brand": "Cisco", "category": "IP Telefon", "title": "Cisco IP Phone 8851", "spec": "Cisco IP Phone 8851 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 1003.13, "priceUSD": 1003.13, "stock": 26, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "phone"}, {"id": 2069, "sku": "CP-7861-K9=", "brand": "Cisco", "category": "IP Telefon", "title": "Cisco IP Phone 7861", "spec": "Cisco IP Phone 7861 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 643.24, "priceUSD": 643.24, "stock": 20, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "phone"}, {"id": 2070, "sku": "CP-7821-K9=", "brand": "Cisco", "category": "IP Telefon", "title": "Cisco IP Phone 7821", "spec": "Cisco IP Phone 7821 · Orijinal Kapalı Kutu", "tags": ["Aksesuar", "Cisco"], "listPriceUSD": 423.87, "priceUSD": 423.87, "stock": 5, "active": true, "imageUrl": "", "ports": "2x 1GbE PoE IP Telefon", "throughput": "Kurumsal Hat Hızı", "power": "Kurumsal PSU", "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları", "configOptions": [], "icon": "phone"}],
                 orders: [
                     {
                         id: 'ECP-2026-8942', date: '22.12.2026 11:15', dealerId: 'd1',
@@ -148,50 +161,47 @@
 
 
         function classifyProductByPrompt(item, promptText) {
-            const pText = String(promptText || DEFAULT_AI_CATEGORY_PROMPT);
-            const hay = `${item.sku || ''} ${item.brand || ''} ${item.title || ''} ${item.spec || ''} ${(item.tags || []).join(' ')}`.toLocaleLowerCase('tr-TR');
             const skuUpper = String(item.sku || '').trim().toUpperCase();
+            const hayUpper = `${skuUpper} ${item.brand || ''} ${item.title || ''} ${item.spec || ''}`.toUpperCase();
 
-            // 1. Prompt içindeki "- Kategori: kural1, kural2" satırlarını canlı ayrıştır
-            const ruleLines = pText.split(/\r?\n/);
-            let bestCat = null;
-            let bestScore = 0;
+            // 1. Öncelikli donanım imzası (Ana şasilerin açıklamasındaki "PSU/SFP" kelimeleriyle karışmasını kesin olarak önler)
+            if (/^(CP-|DP-|ATA\d|VG\d)/.test(skuUpper) || /\bIP\s*PHONE\b|\bIP\s*TELEFON|\bVOIP\s*PHONE/.test(hayUpper)) return 'IP Telefon';
+            if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(skuUpper)) return 'Güç Üniteleri';
+            if (/-(NM)-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|UPLINK\s*KARTI/.test(skuUpper) || (
+                /NETWORK\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hayUpper) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d)/.test(skuUpper)
+            )) return 'Modüller & Kartlar';
+            if (/^(STACK-T|CAB-SPWR|CAB-)/.test(skuUpper) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hayUpper)) return 'DAC Kablolar';
+            if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(skuUpper) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hayUpper)) return 'SFP / Gbic';
+            if (/^(CW91|C91\d{2}|AIR-AP|AE87|C9800)/.test(skuUpper) || /ACCESS\s*POINT|WIRELESS\s*CONTROLLER|AIRONET|AIRENGINE|\bWI-FI\b/.test(hayUpper)) return 'Access Point';
+            if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(skuUpper) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hayUpper)) return 'Server & Storage';
+            if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(skuUpper) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hayUpper)) return 'Router';
+            if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(skuUpper) || /\bSWITCH\b/.test(hayUpper)) return 'Switch';
 
-            for (const line of ruleLines) {
-                const m = line.match(/^\s*[-*•]?\s*(Switch|Server|AP|SFP|DAC Kablo|Router|Güvenlik|Aksesuar)\s*:\s*(.+)$/i);
+            // 2. Özel kullanıcı prompt kuralları
+            const pText = String(promptText || DEFAULT_AI_CATEGORY_PROMPT);
+            const hayLow = hayUpper.toLocaleLowerCase('tr-TR');
+            let bestCat = null, bestScore = 0;
+            for (const line of pText.split(/\r?\n/)) {
+                const m = line.match(/^\s*[-*•]?\s*([^:]+):\s*(.+)$/);
                 if (!m) continue;
-                const canonicalCat = HARDWARE_GROUP_ORDER.find(c => c.toLowerCase() === m[1].trim().toLowerCase());
+                const canonicalCat = HARDWARE_GROUP_ORDER.find(c => c.toLocaleLowerCase('tr-TR') === m[1].trim().toLocaleLowerCase('tr-TR'));
                 if (!canonicalCat) continue;
-                const keywords = m[2].split(/[,;]+/).map(k => k.trim().toLocaleLowerCase('tr-TR')).filter(Boolean);
                 let score = 0;
-                for (const kw of keywords) {
-                    if (!kw) continue;
+                for (const kw of m[2].split(/[,;]+/).map(k => k.trim().toLocaleLowerCase('tr-TR')).filter(Boolean)) {
                     if (skuUpper.toLocaleLowerCase('tr-TR').startsWith(kw)) score += 35;
                     else if (skuUpper.toLocaleLowerCase('tr-TR').includes(kw)) score += 24;
-                    else if (hay.includes(kw)) score += 12;
+                    else if (hayLow.includes(kw)) score += 12;
                 }
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestCat = canonicalCat;
-                }
+                if (score > bestScore) { bestScore = score; bestCat = canonicalCat; }
             }
-
             if (bestCat && bestScore > 0) return bestCat;
-
-            // 2. Yedek deterministik SKU deseni kontrolü
-            if (/(CU\d+M|DAC|TWINAX|AOC|STACK-KIT|CAB-)/i.test(skuUpper)) return 'DAC Kablo';
-            if (/^(SFP|QSFP|GLC-|XFP|OSFP)/i.test(skuUpper)) return 'SFP';
-            if (/^(CW91|C91|AE87|AIRENGINE|AIR-AP)/i.test(skuUpper)) return 'AP';
-            if (/^(DGX|HGX|PE-XE|R760|DL380)/i.test(skuUpper)) return 'Server';
-            if (/^(FPR|ASA|FG-)/i.test(skuUpper)) return 'Güvenlik';
-            if (/^(C8300|C8200|C8500|ISR|ASR)/i.test(skuUpper)) return 'Router';
-            if (/^(C9300|C9200|C9500|N9K|CE68|CE88|S57|WS-C)/i.test(skuUpper)) return 'Switch';
-            return 'Aksesuar';
+            if (/POWER\s*SUPPLY|POWER\s*INJECTOR|GÜÇ\s*KAYNAĞI/.test(hayUpper)) return 'Güç Üniteleri';
+            return 'Modüller & Kartlar';
         }
 
         function migrateDatabaseSchema(parsed) {
             const fresh = getInitialDatabase();
-            if (!parsed.settings.categoryPrompt) {
+            if (!parsed.settings.categoryPrompt || !parsed.settings.taxonomyV30Migrated) {
                 parsed.settings.categoryPrompt = DEFAULT_AI_CATEGORY_PROMPT;
             }
             if (!parsed.settings.tcmbBaseUSD || Number.isNaN(Number(parsed.settings.tcmbBaseUSD))) parsed.settings.tcmbBaseUSD = Number(parsed.settings.effectiveUSD) || BASE_TCMB_USD;
@@ -210,7 +220,7 @@
             fresh.inventory.forEach(fi => { gplMap[fi.sku] = fi.listPriceUSD; });
 
             parsed.inventory.forEach(p => {
-                if (!HARDWARE_GROUP_ORDER.includes(p.category)) {
+                if (!parsed.settings.taxonomyV30Migrated || !HARDWARE_GROUP_ORDER.includes(p.category)) {
                     p.category = classifyProductByPrompt(p, parsed.settings.categoryPrompt);
                 }
                 if (!p.listPriceUSD && gplMap[p.sku]) {
@@ -218,6 +228,7 @@
                 }
                 p.icon = getCategoryIcon(p.category);
             });
+            parsed.settings.taxonomyV30Migrated = true;
 
             if (!parsed.settings.schemaV9Ready) {
                 ["SFP-H10GB-CU3M", "PWR-C1-715WAC-P", "C9200L-24P-4G-E", "C9200L-48P-4X-E", "C9200L-48T-4G-E", "C9300L-24P-4X-E", "C9300L-48P-4X-E", "C9300-24P-E", "C9500-48Y4C-A", "CBS250-48T-4X-EU", "IE-3300-8P2S-E", "S5735-L48P4XE-A-V2", "C8200-1N-4T", "FPR1120-NGFW-K9", "CW9166I-ROW", "GLC-LH-SMD", "SFP-25G-SR-S", "C9300-NM-8X"].forEach(reqSku => {
@@ -691,19 +702,49 @@
         }
 
         function renderStoreCategories() {
+            const isSpareSelected = storeCategory === SPARE_PARENT_CATEGORY || SPARE_SUBCATEGORIES.includes(storeCategory);
+
             document.getElementById('nav-categories').innerHTML = CATEGORIES.map(cat => {
                 if (cat === 'Tümü') {
                     return `<a href="/magaza/" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Aç"><span>Tümü (Mağaza)</span><i data-lucide="store" class="w-3 h-3"></i></a>`;
                 }
-                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${cat === storeCategory ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${cat}</button>`;
-            }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>Cisco 3D Simülatör</span></a>`;
+                const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
+                const label = cat === SPARE_PARENT_CATEGORY ? `${cat} ▾` : cat;
+                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${isAct ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${escapeAttr(label)}</button>`;
+            }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>3D Simülatör</span></a>`;
+
+            const spareSubItems = [
+                { key: SPARE_PARENT_CATEGORY, label: 'Tümü (Yedek Parça / DAC)' },
+                { key: 'Güç Üniteleri', label: 'Güç Üniteleri' },
+                { key: 'DAC Kablolar', label: 'DAC Kablolar' },
+                { key: 'Modüller & Kartlar', label: 'Modüller & Kartlar' }
+            ];
+            const subButtonsHtml = `<span class="font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-400 uppercase mr-1">Alt Kategori:</span>` + spareSubItems.map(sb => {
+                const cnt = db.inventory.filter(p => p.active && productMatchesCategorySelection(p, sb.key)).length;
+                const sAct = storeCategory === sb.key;
+                return `<button type="button" onclick="setStoreCategory('${sb.key}')" class="px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all ${sAct ? 'bg-cyan-600 text-white shadow-sm' : 'bg-white dark:bg-cyber-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-cyber-700 hover:border-cyan-500'}">${escapeAttr(sb.label)} <span class="font-mono text-[10px] opacity-80">(${cnt})</span></button>`;
+            }).join('');
+
+            const navSub = document.getElementById('nav-spare-subbar');
+            if (navSub) {
+                navSub.classList.toggle('hidden', !isSpareSelected);
+                navSub.innerHTML = isSpareSelected ? subButtonsHtml : '';
+            }
 
             document.getElementById('catalog-pills').innerHTML = CATEGORIES.map(cat => {
                 if (cat === 'Tümü') {
                     return `<a href="/magaza/" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Mağazada Gör"><span>Tümü · Kategori Mağazası</span><i data-lucide="store" class="w-3.5 h-3.5"></i></a>`;
                 }
-                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${cat === storeCategory ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${cat}</button>`;
+                const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
+                const label = cat === SPARE_PARENT_CATEGORY ? `${cat} ▾` : cat;
+                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${isAct ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${escapeAttr(label)}</button>`;
             }).join('');
+
+            const catSub = document.getElementById('catalog-spare-subpills');
+            if (catSub) {
+                catSub.classList.toggle('hidden', !isSpareSelected);
+                catSub.innerHTML = isSpareSelected ? subButtonsHtml : '';
+            }
             safeCreateIcons();
         }
 
@@ -1051,7 +1092,7 @@
             const q = storeSearchQuery.trim(), dealer = getActiveDealer(), tierInfo = dealer ? getTierInfo(dealer.tier) : null;
             let list = db.inventory.filter(p => {
                 if (!p.active) return false;
-                const mCat = q ? true : (storeCategory === 'Tümü' || p.category === storeCategory);
+                const mCat = q ? true : productMatchesCategorySelection(p, storeCategory);
                 const mBrand = brandVal === 'ALL' || p.brand === brandVal;
                 const mQ = !q ? true : (scoreInStockProduct(p, q) > 0);
                 return mCat && mBrand && mQ;
@@ -1090,7 +1131,7 @@
             empty.classList.add('hidden');
             if (moreCta) {
                 moreCta.classList.remove('hidden');
-                const catMap = { 'Switch': 'switch', 'Server': 'server', 'Router': 'router', 'AP': 'wireless', 'Güvenlik': 'security', 'SFP': 'sfp', 'DAC Kablo': 'accessory', 'Aksesuar': 'accessory' };
+                const catMap = { 'Switch': 'switch', 'Server & Storage': 'server', 'Access Point': 'wireless', 'SFP / Gbic': 'sfp', 'Router': 'router', 'IP Telefon': 'ipphone', 'Yedek Parça / DAC Kablo': 'spare', 'Güç Üniteleri': 'psu', 'DAC Kablolar': 'dac', 'Modüller & Kartlar': 'modules' };
                 const targetSlug = catMap[storeCategory] || 'all';
                 const targetUrl = q
                     ? `/magaza/?q=${encodeURIComponent(q)}`
@@ -1532,8 +1573,9 @@
                 stackFam: 'none', psuFam: 'none'
             };
 
-            if (cat === 'Server') { prof.role = 'ai_server'; return prof; }
-            if (cat === 'Güvenlik') {
+            if (cat === 'Server & Storage' || cat === 'Server') { prof.role = 'ai_server'; return prof; }
+            if (cat === 'IP Telefon' || sku.startsWith('CP-')) { prof.role = 'ip_phone'; prof.poeWatts = 9; return prof; }
+            if (cat === 'Güvenlik' || /^(FPR|FMC|ASA)/.test(sku)) {
                 prof.role = sku.startsWith('FMC') ? 'fmc' : 'firewall';
                 prof.uplinkSpeed = /(10G|2130|4115)/.test(hay) ? 10 : 1;
                 prof.uplinkPorts = sku.includes('4115') ? 8 : 4;
@@ -1545,7 +1587,7 @@
                 prof.uplinkPorts = 2;
                 return prof;
             }
-            if (cat === 'AP') {
+            if (cat === 'Access Point' || cat === 'AP') {
                 if (sku.startsWith('C9800')) { prof.role = 'wlc'; prof.uplinkSpeed = 10; }
                 else if (/AXW|WALLPLATE/.test(hay)) { prof.role = 'ap_wallplate'; prof.poeWatts = 18; }
                 else if (/9176|8771|WI-FI 7/.test(hay)) { prof.role = 'ap_wifi7'; prof.poeWatts = 30; }
@@ -1553,14 +1595,14 @@
                 else { prof.role = 'ap_ac'; prof.poeWatts = 16; }
                 return prof;
             }
-            if (cat === 'SFP') {
+            if (cat === 'SFP / Gbic' || cat === 'SFP') {
                 if (/100G|QSFP/.test(sku)) prof.role = 'qsfp_100g';
                 else if (/25G/.test(sku)) prof.role = 'sfp_25g';
                 else if (/10G/.test(sku)) prof.role = 'sfp_10g';
                 else prof.role = 'sfp_1g';
                 return prof;
             }
-            if (cat === 'DAC Kablo') {
+            if (cat === 'DAC Kablolar' || cat === 'DAC Kablo' || sku.includes('STACK-KIT')) {
                 if (sku.includes('C9300-STACK-KIT')) prof.role = 'stack_kit_c9300';
                 else if (sku.includes('C9200L-STACK-KIT')) prof.role = 'stack_kit_c9200l';
                 else if (sku.includes('STACK-T1')) prof.role = 'stack_cable_t1';
@@ -1569,7 +1611,7 @@
                 else prof.role = 'dac_10g';
                 return prof;
             }
-            if (cat === 'Aksesuar') {
+            if (['Güç Üniteleri', 'Modüller & Kartlar', 'Aksesuar'].includes(cat)) {
                 if (sku.startsWith('CP-')) { prof.role = 'ip_phone'; prof.poeWatts = 9; }
                 else if (sku.includes('C9300-NM-8X')) prof.role = 'nm_c9300_10g';
                 else if (sku.includes('C9300X-NM-8Y')) prof.role = 'nm_c9300_25g';
@@ -2445,6 +2487,7 @@
                 vkn: document.getElementById('cart-comp-vkn').value.trim() || 'Kurumsal',
                 contact: document.getElementById('cart-comp-contact').value.trim() || 'Satın Alma',
                 projectRef: projRef,
+                createdAtMs: Date.now(),
                 lockedRate: db.settings.effectiveUSD,
                 status: openPrintable ? 'Havale/EFT Bekleniyor' : 'Teklif İnceleniyor',
                 items
@@ -2467,7 +2510,27 @@
         function openDealerOrdersModal() {
             const dealer = getActiveDealer(); if (!dealer) { openAuthModal('dealer'); return; }
             const myOrders = db.orders.filter(o => o.dealerId === dealer.id || o.company.toLowerCase() === dealer.company.toLowerCase());
-            document.getElementById('dealer-orders-body').innerHTML = myOrders.length ? myOrders.map(o => `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><div class="flex items-center gap-2"><span class="font-mono font-black text-sm text-cyan-600 dark:text-cyan-400">${o.id}</span>${renderStatusBadge(o.status)}</div><div class="text-xs text-slate-500 mt-1">${o.items.map(i => `${i.qty}x ${i.sku}`).join(' · ')}</div></div><div class="flex items-center gap-3"><div class="font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</div><button type="button" onclick="openProformaPreview('${o.id}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Proforma</button></div></div>`).join('') : `<div class="py-12 text-center text-slate-400">Sipariş bulunamadı.</div>`;
+            document.getElementById('dealer-orders-body').innerHTML = myOrders.length ? myOrders.map(o => {
+                const canNotifyPay = ['Teklif İnceleniyor', 'Proforma Onaylandı', 'Havale/EFT Bekleniyor'].includes(o.status);
+                return `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono font-black text-sm text-cyan-600 dark:text-cyan-400">${escapeAttr(o.id)}</span>
+                            ${renderStatusBadge(o.status)}
+                            ${o.approvedAt ? `<span class="text-[10px] font-mono text-emerald-500 font-bold">✓ Onay: ${escapeAttr(o.approvedAt)}</span>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-500">${o.items.map(i => `${i.qty}x ${escapeAttr(i.sku)}`).join(' · ')}</div>
+                        ${o.trackingInfo ? `<div class="text-[11px] font-mono text-cyan-600 dark:text-cyan-300 font-bold">🚚 Kargo / Sevkiyat: ${escapeAttr(o.trackingInfo)}</div>` : ''}
+                        ${o.paymentNotice?.note ? `<div class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">💳 Ödeme Bildirildi: ${escapeAttr(o.paymentNotice.note)} (${escapeAttr(o.paymentNotice.notifiedAt || '')})</div>` : ''}
+                        ${o.adminNote ? `<div class="text-[11px] text-amber-600 dark:text-amber-300">Not: ${escapeAttr(o.adminNote)}</div>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="font-mono font-black mr-1">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</div>
+                        ${canNotifyPay ? `<button type="button" onclick="submitDealerPaymentNotice('${escapeAttr(o.id)}')" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs">Ödeme Bildir</button>` : ''}
+                        <button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Proforma</button>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="py-12 text-center text-slate-400">Sipariş bulunamadı.</div>`;
             const m = document.getElementById('dealer-orders-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
         function closeDealerOrdersModal() { const m = document.getElementById('dealer-orders-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -2564,7 +2627,10 @@
                     <div class="text-right"><strong>${escapeAttr(ord.company)}</strong><div class="mt-6 border-t border-dashed border-slate-300 pt-1">Müşteri Sipariş Onayı / Kaşe &amp; İmza</div></div>
                 </div>
             `;
-            const delBtn = document.getElementById('proforma-admin-delete-btn'); if (delBtn) delBtn.classList.toggle('hidden', !(isAdminHost() && isAdminAuthenticated)); const m = document.getElementById('proforma-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
+            const isAdm = isAdminHost() && isAdminAuthenticated;
+            const delBtn = document.getElementById('proforma-admin-delete-btn'); if (delBtn) delBtn.classList.toggle('hidden', !isAdm);
+            const appBtn = document.getElementById('proforma-admin-approve-btn'); if (appBtn) appBtn.classList.toggle('hidden', !(isAdm && ord.status === 'Teklif İnceleniyor'));
+            const m = document.getElementById('proforma-modal'); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
         }
         function closeProformaModal() { const m = document.getElementById('proforma-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
@@ -2591,7 +2657,7 @@
         }
         function calcOrderGrandUSD(o) { return o.items.reduce((s, i) => s + i.qty * i.unitUSD, 0) * 1.20; }
         function renderStatusBadge(st) {
-            const map = { 'Teklif İnceleniyor': 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30', 'Proforma Onaylandı': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30', 'Havale/EFT Bekleniyor': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30', 'Sevkiyatta / Kargoda': 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30', 'Teslim Edildi': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' };
+            const map = { 'Teklif İnceleniyor': 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30', 'Proforma Onaylandı': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30', 'Havale/EFT Bekleniyor': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30', 'Sevkiyatta / Kargoda': 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30', 'Teslim Edildi': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30', 'Teklif Reddedildi / İptal': 'bg-rose-500/15 text-rose-500 border-rose-500/30' };
             return `<span class="px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold whitespace-nowrap ${map[st] || map['Teklif İnceleniyor']}">${st}</span>`;
         }
 
@@ -2693,12 +2759,66 @@
             saveState(); showToast(`${count} SKU silindi.`);
         }
 
+        function sanitizeAdminCatalogSearchAutofill() {
+            const el = document.getElementById('adm-cat-search');
+            if (!el) return '';
+            if (!el.dataset.userTyped && el.value.trim().toLowerCase() === 'admin') {
+                el.value = '';
+            }
+            return el.value.toLowerCase().trim();
+        }
+
+        function handleAdminCatalogSearchInput(el) {
+            if (el && !el.dataset.userTyped && el.value.trim().toLowerCase() === 'admin') {
+                el.value = '';
+                return;
+            }
+            renderAdminCatalogTable();
+        }
+
+        function calcProductGplDiscountPct(p) {
+            const gpl = Number(p?.listPriceUSD) || 0;
+            const our = Number(p?.priceUSD) || 0;
+            if (gpl <= 0 || our >= gpl) return 0;
+            return Math.round(((1 - our / gpl) * 100) * 10) / 10;
+        }
+
+        async function inlineApplyIndividualDiscount(id, rawPct) {
+            const p = db.inventory.find(x => x.id === id);
+            if (!p) return;
+            const pct = Math.min(95, Math.max(0, parseFloat(rawPct) || 0));
+            const baseGpl = Number(p.listPriceUSD) > 0 ? Number(p.listPriceUSD) : (Number(p.priceUSD) || 0);
+            if (baseGpl <= 0) return;
+            if (!(Number(p.listPriceUSD) > 0)) p.listPriceUSD = baseGpl;
+            p.priceUSD = pct === 0 ? baseGpl : Math.max(1, Math.round(baseGpl * (1 - pct / 100)));
+            saveState();
+            if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+            showToast(`${p.sku} bireysel iskontosu -%${pct} ($${p.priceUSD.toLocaleString('tr-TR')}) olarak kaydedildi.`);
+        }
+
+        async function inlineUpdateGplPrice(id, rawGpl) {
+            const p = db.inventory.find(x => x.id === id);
+            const gpl = parseFloat(rawGpl);
+            if (!p || !(gpl >= 0)) return;
+            p.listPriceUSD = gpl;
+            saveState();
+            if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+            showToast(`${p.sku} GPL liste fiyatı güncellendi.`);
+        }
+
         function renderAdminCatalogTable() {
-            const q = (document.getElementById('adm-cat-search')?.value || '').toLowerCase().trim(), brand = document.getElementById('adm-cat-brand')?.value || 'ALL', cat = document.getElementById('adm-cat-category')?.value || 'ALL', stockF = document.getElementById('adm-cat-stock')?.value || 'ALL';
+            const q = sanitizeAdminCatalogSearchAutofill();
+            const brand = document.getElementById('adm-cat-brand')?.value || 'ALL';
+            const cat = document.getElementById('adm-cat-category')?.value || 'ALL';
+            const stockF = document.getElementById('adm-cat-stock')?.value || 'ALL';
             const filtered = db.inventory.filter(p => {
                 const mQ = !q || p.sku.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q);
-                const mB = brand === 'ALL' || p.brand === brand, mC = cat === 'ALL' || p.category === cat;
-                let mS = true; if (stockF === 'instock') mS = p.stock > 5; if (stockF === 'critical') mS = p.stock >= 1 && p.stock <= 5; if (stockF === 'out') mS = p.stock === 0;
+                const mB = brand === 'ALL' || p.brand === brand;
+                const mC = productMatchesCategorySelection(p, cat);
+                let mS = true;
+                if (stockF === 'instock') mS = p.stock > 5;
+                if (stockF === 'critical') mS = p.stock >= 1 && p.stock <= 5;
+                if (stockF === 'out') mS = p.stock === 0;
                 return mQ && mB && mC && mS;
             });
             const tbody = document.getElementById('adm-catalog-tbody');
@@ -2706,6 +2826,8 @@
             tbody.innerHTML = filtered.map(p => {
                 const tl = (p.priceUSD * db.settings.effectiveUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
                 const checked = selectedProductIds.has(p.id) ? 'checked' : '';
+                const indDisc = calcProductGplDiscountPct(p);
+                const isSubSpare = SPARE_SUBCATEGORIES.includes(p.category);
                 return `
                     <tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850 transition-colors ${!p.active ? 'opacity-50' : ''}">
                         <td class="p-4"><input type="checkbox" ${checked} data-id="${p.id}" onchange="toggleSelectProduct(${p.id}, this.checked)" class="adm-row-check w-4 h-4 accent-cyan-500 rounded"></td>
@@ -2714,22 +2836,38 @@
                                 ${renderProductThumb(p, 'w-11 h-11 rounded-xl')}
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${p.sku}</span>
+                                        <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(p.sku)}</span>
                                         ${Array.isArray(p.configOptions) && p.configOptions.length ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 font-mono text-[9px] font-bold">⚙ ${p.configOptions.length} Config</span>` : ''}
                                     </div>
-                                    <div class="font-bold text-slate-900 dark:text-white truncate">${p.title}</div>
+                                    <div class="font-bold text-slate-900 dark:text-white truncate">${escapeAttr(p.title)}</div>
                                 </div>
                             </div>
                         </td>
-                        <td class="p-4"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[11px]">${p.brand}</span><div class="text-slate-500 mt-1">${p.category}</div></td>
+                        <td class="p-4">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-800 font-mono font-bold text-[11px]">${escapeAttr(p.brand)}</span>
+                            ${isSubSpare ? `<div class="text-[10px] font-mono text-slate-400 mt-1">Yedek Parça / DAC</div>` : ''}
+                            <div class="font-semibold text-cyan-700 dark:text-cyan-300 mt-0.5">${escapeAttr(p.category)}</div>
+                        </td>
                         <td class="p-4"><div class="inline-flex items-center gap-1.5"><button onclick="adjustStock(${p.id}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-cyber-800 font-mono font-bold">-</button><span class="px-2 py-1 rounded-lg border font-mono font-bold min-w-[40px] text-center">${p.stock}</span><button onclick="adjustStock(${p.id}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-cyber-800 font-mono font-bold">+</button></div></td>
                         <td class="p-4">
-                            <div class="text-[10px] font-mono text-slate-400 mb-1">GPL: ${p.listPriceUSD ? '$' + Number(p.listPriceUSD).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) : '—'}</div>
-                            <div class="flex items-center gap-1"><span class="text-[10px] font-mono text-cyan-500 font-bold">Our:</span><input type="number" step="1" value="${p.priceUSD}" onchange="inlineUpdatePrice(${p.id}, this.value)" class="w-24 px-2 py-1 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold"></div>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <span class="text-[10px] font-mono text-slate-400 w-9">GPL$:</span>
+                                <input type="number" step="0.01" min="0" value="${p.listPriceUSD || p.priceUSD}" onchange="inlineUpdateGplPrice(${p.id}, this.value)" class="w-24 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 font-mono text-[11px] text-slate-500">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30" title="Bu ürüne özel GPL üzerinden bireysel iskonto (%)">
+                                    <span class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">-%</span>
+                                    <input type="number" step="0.5" min="0" max="95" value="${indDisc}" onchange="inlineApplyIndividualDiscount(${p.id}, this.value)" aria-label="${escapeAttr(p.sku)} bireysel iskonto yüzdesi" class="w-12 bg-transparent font-mono font-black text-xs text-emerald-700 dark:text-emerald-300 text-center focus:outline-none">
+                                </div>
+                                <div class="inline-flex items-center gap-1">
+                                    <span class="text-[10px] font-mono text-cyan-500 font-bold">Our$:</span>
+                                    <input type="number" step="1" min="1" value="${p.priceUSD}" onchange="inlineUpdatePrice(${p.id}, this.value)" class="w-24 px-2 py-1 rounded-lg bg-slate-50 dark:bg-cyber-950 border border-cyan-500/40 font-mono font-bold">
+                                </div>
+                            </div>
                         </td>
                         <td class="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">${tl}</td>
                         <td class="p-4 text-center"><button onclick="toggleProductActive(${p.id})" class="w-10 h-5 rounded-full p-0.5 inline-flex items-center ${p.active ? 'bg-emerald-500 justify-end' : 'bg-slate-400 dark:bg-cyber-700 justify-start'}"><span class="w-4 h-4 rounded-full bg-white shadow"></span></button></td>
-                        <td class="p-4 text-right"><div class="inline-flex items-center gap-1"><button onclick="openAdminProductModal(${p.id})" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-cyber-800 text-slate-500 hover:text-cyan-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="deleteAdminProduct(${p.id})" class="p-2 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
+                        <td class="p-4 text-right"><div class="inline-flex items-center gap-1"><button onclick="openAdminProductModal(${p.id})" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-cyber-800 text-slate-500 hover:text-cyan-500" title="SKU Düzenle"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="deleteAdminProduct(${p.id})" class="p-2 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500" title="Çöp Kutusuna Taşı"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
                     </tr>
                 `;
             }).join('');
@@ -2740,19 +2878,29 @@
         }
 
         function adjustStock(id, d) { const p = db.inventory.find(x => x.id === id); if (!p) return; p.stock = Math.max(0, p.stock + d); saveState(); }
-        function inlineUpdatePrice(id, val) { const p = db.inventory.find(x => x.id === id), n = parseFloat(val); if (p && n > 0) { p.priceUSD = n; saveState(); showToast(`${p.sku} fiyatı güncellendi.`); } }
+        async function inlineUpdatePrice(id, val) {
+            const p = db.inventory.find(x => x.id === id), n = parseFloat(val);
+            if (p && n > 0) {
+                p.priceUSD = n;
+                saveState();
+                if (cloudD1.d1Bound && getCloudAdminToken()) await pushAdminStateToD1Now(false);
+                showToast(`${p.sku} satış fiyatı güncellendi.`);
+            }
+        }
         function toggleProductActive(id) { const p = db.inventory.find(x => x.id === id); if (!p) return; p.active = !p.active; saveState(); }
         function deleteAdminProduct(id) { db.inventory = db.inventory.filter(x => x.id !== id); selectedProductIds.delete(id); saveState(); showToast('SKU silindi.'); }
         function getCategoryIcon(cat) {
             return {
                 'Switch': 'network',
-                'Server': 'server',
-                'AP': 'wifi',
-                'SFP': 'plug-zap',
-                'DAC Kablo': 'cable',
+                'Server & Storage': 'server',
+                'Access Point': 'wifi',
+                'SFP / Gbic': 'plug-zap',
                 'Router': 'router',
-                'Güvenlik': 'shield-check',
-                'Aksesuar': 'box'
+                'IP Telefon': 'phone',
+                'Yedek Parça / DAC Kablo': 'cable',
+                'Güç Üniteleri': 'zap',
+                'DAC Kablolar': 'cable',
+                'Modüller & Kartlar': 'cpu'
             }[cat] || 'box';
         }
 
@@ -2768,9 +2916,29 @@
             return detected;
         }
 
+        let _admModalSim3dDraft = null;
+
+        function syncModalIndividualDiscount(source) {
+            const gplEl = document.getElementById('ap-list-price');
+            const discEl = document.getElementById('ap-discount-pct');
+            const priceEl = document.getElementById('ap-price');
+            if (!gplEl || !discEl || !priceEl) return;
+            const gpl = parseFloat(gplEl.value) || 0;
+            if (source === 'disc' || source === 'gpl') {
+                const pct = Math.min(95, Math.max(0, parseFloat(discEl.value) || 0));
+                if (gpl > 0 && (source === 'disc' || pct > 0)) {
+                    priceEl.value = pct === 0 ? gpl : Math.max(1, Math.round(gpl * (1 - pct / 100)));
+                }
+            } else if (source === 'price' && gpl > 0) {
+                const our = parseFloat(priceEl.value) || 0;
+                discEl.value = our < gpl ? Math.round(((1 - our / gpl) * 100) * 10) / 10 : 0;
+            }
+        }
+
         function openAdminProductModal(editId) {
             const m = document.getElementById('admin-product-modal');
             document.getElementById('adm-product-form').reset();
+            _admModalSim3dDraft = null;
             if (editId) {
                 const p = db.inventory.find(x => x.id === editId); if (!p) return;
                 document.getElementById('adm-prod-modal-title').textContent = `SKU Düzenle: ${p.sku}`;
@@ -2781,18 +2949,21 @@
                 document.getElementById('ap-category').value = HARDWARE_GROUP_ORDER.includes(p.category) ? p.category : 'AUTO';
                 document.getElementById('ap-list-price').value = p.listPriceUSD || '';
                 document.getElementById('ap-price').value = p.priceUSD;
+                const dEl = document.getElementById('ap-discount-pct');
+                if (dEl) dEl.value = calcProductGplDiscountPct(p) || '';
                 document.getElementById('ap-stock').value = p.stock;
                 document.getElementById('ap-spec').value = p.spec;
-                document.getElementById('ap-ports').value = p.ports || '';
-                document.getElementById('ap-compat').value = p.compatible || '';
                 modalImageData = p.imageUrl || '';
                 document.getElementById('ap-image-url').value = modalImageData;
+                _admModalSim3dDraft = p.sim3dProfile || null;
+                if (typeof renderModal3dResearchBox === 'function') renderModal3dResearchBox(_admModalSim3dDraft);
                 initAdminModalConfigEditor(p.configOptions || [], p.sku);
             } else {
                 document.getElementById('adm-prod-modal-title').textContent = 'Yeni Donanım / SKU Tanımla';
                 document.getElementById('ap-id').value = '';
                 document.getElementById('ap-category').value = 'AUTO';
                 modalImageData = '';
+                if (typeof renderModal3dResearchBox === 'function') renderModal3dResearchBox(null);
                 initAdminModalConfigEditor([], '');
             }
             updateProductImagePreview(); m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons();
@@ -2812,19 +2983,22 @@
             }
             const priceUSD = parseFloat(document.getElementById('ap-price').value) || 100;
             const listPriceUSD = parseFloat(document.getElementById('ap-list-price').value) || 0;
+            const prevProd = editId ? db.inventory.find(x => String(x.id) === String(editId)) : null;
+            const cfgOpts = getAdminModalConfigDraft().filter(c => c.sku && c.sku.toUpperCase() !== sku);
 
             const payload = {
                 sku, brand, title, category: cat,
                 listPriceUSD, priceUSD,
                 stock: parseInt(document.getElementById('ap-stock').value, 10) || 0,
                 spec,
-                ports: document.getElementById('ap-ports').value.trim() || 'Kurumsal Port',
-                compatible: document.getElementById('ap-compat').value.trim() || 'Orijinal SFP / Kablo',
-                configOptions: getAdminModalConfigDraft().filter(c => c.sku && c.sku.toUpperCase() !== sku),
+                ports: (_admModalSim3dDraft && _admModalSim3dDraft.portsSummary) || (prevProd && prevProd.ports) || spec.split('·')[0].trim() || cat,
+                compatible: cfgOpts.length ? cfgOpts.map(c => c.sku).slice(0, 3).join(' · ') : ((prevProd && prevProd.compatible) || 'Orijinal Aksesuar & SFP'),
+                configOptions: cfgOpts,
+                sim3dProfile: _admModalSim3dDraft || (prevProd ? prevProd.sim3dProfile : undefined),
                 imageUrl: sanitizeImageUrl(modalImageData || document.getElementById('ap-image-url').value),
                 icon: getCategoryIcon(cat),
                 tags: [cat, brand],
-                active: true
+                active: prevProd ? prevProd.active !== false : true
             };
             if (editId) {
                 const idx = db.inventory.findIndex(x => String(x.id) === String(editId));
@@ -3253,11 +3427,102 @@
         }
 
         // Siparişler & AI Lab & Ayarlar
+        let selectedOrderIds = new Set();
+
+        function isOrderRateExpired(ord) {
+            const ts = Number(ord?.createdAtMs) || 0;
+            if (!ts) return false;
+            return (Date.now() - ts) > (24 * 60 * 60 * 1000) && ['Teklif İnceleniyor', 'Proforma Onaylandı', 'Havale/EFT Bekleniyor'].includes(ord.status);
+        }
+
+        function toggleSelectOrder(ordId, checked) {
+            if (checked) selectedOrderIds.add(ordId); else selectedOrderIds.delete(ordId);
+            updateOrdersBulkBar();
+        }
+
+        function toggleSelectAllOrders(checked) {
+            document.querySelectorAll('.adm-ord-check').forEach(cb => {
+                const id = cb.dataset.id;
+                cb.checked = checked;
+                if (checked) selectedOrderIds.add(id); else selectedOrderIds.delete(id);
+            });
+            updateOrdersBulkBar();
+        }
+
+        function updateOrdersBulkBar() {
+            const bar = document.getElementById('orders-bulk-bar');
+            const cnt = document.getElementById('orders-selected-count');
+            if (cnt) cnt.textContent = selectedOrderIds.size;
+            if (bar) bar.classList.toggle('hidden', selectedOrderIds.size === 0);
+        }
+
         function renderAdminOrders() {
-            document.getElementById('adm-order-status-pills').innerHTML = ['ALL', ...ORDER_STATUSES].map(st => `<button type="button" onclick="setAdminOrderStatusFilter('${st}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border ${st === adminOrderStatusFilter ? 'bg-cyan-500 text-slate-950 border-cyan-500' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800'}">${st === 'ALL' ? `Tümü (${db.orders.length})` : `${st} (${db.orders.filter(o => o.status === st).length})`}</button>`).join('');
+            document.getElementById('adm-order-status-pills').innerHTML = ['ALL', ...ORDER_STATUSES].map(st => {
+                const cnt = st === 'ALL' ? db.orders.length : db.orders.filter(o => o.status === st).length;
+                const isPendingQuote = st === 'Teklif İnceleniyor' && cnt > 0;
+                return `<button type="button" onclick="setAdminOrderStatusFilter('${st}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${st === adminOrderStatusFilter ? 'bg-cyan-500 text-slate-950 border-cyan-500' : (isPendingQuote ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800')}">${st === 'ALL' ? `Tümü (${cnt})` : `${st} (${cnt})`}</button>`;
+            }).join('');
+
             const q = (document.getElementById('global-admin-search')?.value || '').toLowerCase().trim();
-            const list = db.orders.filter(o => (adminOrderStatusFilter === 'ALL' || o.status === adminOrderStatusFilter) && (!q || o.id.toLowerCase().includes(q) || o.company.toLowerCase().includes(q)));
-            document.getElementById('adm-orders-tbody').innerHTML = list.map(o => `<tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850"><td class="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(o.id)}<div class="text-[10px] text-slate-400">${escapeAttr(o.date)}</div></td><td class="p-4 font-bold">${escapeAttr(o.company)}<div class="text-[10px] font-mono text-slate-500">${escapeAttr(o.vkn)}</div></td><td class="p-4 font-mono text-[11px]">${o.items.map(i => `${i.qty}x ${escapeAttr(i.sku)}`).join('<br>')}</td><td class="p-4 font-mono">1$ = ${o.lockedRate.toFixed(2)} ₺</td><td class="p-4 font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td><td class="p-4"><select onchange="updateOrderStatus('${escapeAttr(o.id)}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">${ORDER_STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}</select></td><td class="p-4 text-right"><div class="inline-flex items-center justify-end gap-1.5"><button type="button" onclick="sendOrderWhatsapp('${escapeAttr(o.id)}')" title="WhatsApp Özeti Gönder" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" onclick="sendOrderEmail('${escapeAttr(o.id)}')" title="E-posta Özeti Gönder" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-400 hover:text-slate-950 transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button><button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold text-xs">Proforma</button><button type="button" onclick="deleteAdminOrder('${escapeAttr(o.id)}')" title="Siparişi / Proformayı Çöp Kutusuna Taşı" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></td></tr>`).join('');
+            const list = db.orders.filter(o => (adminOrderStatusFilter === 'ALL' || o.status === adminOrderStatusFilter) && (!q || o.id.toLowerCase().includes(q) || o.company.toLowerCase().includes(q) || String(o.vkn || '').toLowerCase().includes(q)));
+            const tbody = document.getElementById('adm-orders-tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400">Bu filtrede sipariş veya teklif bulunamadı.</td></tr>`;
+                updateOrdersBulkBar();
+                return;
+            }
+
+            tbody.innerHTML = list.map(o => {
+                const chk = selectedOrderIds.has(o.id) ? 'checked' : '';
+                const isPending = o.status === 'Teklif İnceleniyor';
+                const isRejected = o.status === 'Teklif Reddedildi / İptal';
+                const rateExpired = isOrderRateExpired(o);
+
+                return `<tr class="hover:bg-slate-50/80 dark:hover:bg-cyber-850 transition-colors ${isRejected ? 'opacity-60' : ''}">
+                    <td class="p-4"><input type="checkbox" ${chk} data-id="${escapeAttr(o.id)}" onchange="toggleSelectOrder('${escapeAttr(o.id)}', this.checked)" class="adm-ord-check w-4 h-4 accent-cyan-500 rounded"></td>
+                    <td class="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">
+                        ${escapeAttr(o.id)}
+                        <div class="text-[10px] text-slate-400">${escapeAttr(o.date)}</div>
+                        ${o.approvedAt ? `<div class="text-[9px] text-emerald-500 font-bold mt-0.5">✓ Onay: ${escapeAttr(o.approvedAt)}</div>` : ''}
+                    </td>
+                    <td class="p-4">
+                        <div class="font-bold text-slate-900 dark:text-white">${escapeAttr(o.company)}</div>
+                        <div class="text-[10px] font-mono text-slate-500 mt-0.5">${escapeAttr(o.vkn)}</div>
+                        ${o.contact ? `<div class="text-[10px] text-slate-400">Yetkili: ${escapeAttr(o.contact)}</div>` : ''}
+                    </td>
+                    <td class="p-4 font-mono text-[11px] space-y-1">
+                        <div>${(o.items || []).map(i => `${i.qty}x ${escapeAttr(i.sku)} <span class="text-slate-400">($${Number(i.unitUSD).toLocaleString('tr-TR')})</span>`).join('<br>')}</div>
+                        ${o.paymentNotice?.note ? `<div class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">💳 Ödeme Bildirimi: ${escapeAttr(o.paymentNotice.note)}</div>` : ''}
+                        ${o.trackingInfo ? `<div class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold">🚚 ${escapeAttr(o.trackingInfo)}</div>` : ''}
+                        ${o.adminNote ? `<div class="text-[10px] text-amber-600 dark:text-amber-300">Not: ${escapeAttr(o.adminNote)}</div>` : ''}
+                    </td>
+                    <td class="p-4 font-mono">
+                        <div class="font-bold">1$ = ${Number(o.lockedRate).toFixed(2)} ₺</div>
+                        ${rateExpired
+                            ? `<button type="button" onclick="runAdminOrderAction('${escapeAttr(o.id)}', 'refresh_rate')" class="mt-1 px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-slate-950 text-[9px] font-bold">⚠ 24s Doldu · Kuru Yenile</button>`
+                            : `<span class="text-[10px] text-emerald-500">24s Sabit Kur</span>`}
+                    </td>
+                    <td class="p-4 font-mono font-black">${formatMoney(calcOrderGrandUSD(o), o.lockedRate)}</td>
+                    <td class="p-4">
+                        <select onchange="updateOrderStatus('${escapeAttr(o.id)}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-bold">
+                            ${ORDER_STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            ${isPending ? `<button type="button" onclick="runAdminOrderAction('${escapeAttr(o.id)}', 'approve')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1 shadow-sm" title="Teklifi Onayla"><i data-lucide="check" class="w-3.5 h-3.5"></i> Onayla</button>` : ''}
+                            <button type="button" onclick="openOrderReviseModal('${escapeAttr(o.id)}')" title="Fiyat Revize / Özel İskonto / Kargo Takip No Gir" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-700 dark:text-indigo-300 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Revize
+                            </button>
+                            <button type="button" onclick="openProformaPreview('${escapeAttr(o.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold text-xs">Proforma</button>
+                            <button type="button" onclick="sendOrderWhatsapp('${escapeAttr(o.id)}')" title="WhatsApp Özeti" class="p-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 transition-colors"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+                            ${!isRejected ? `<button type="button" onclick="runAdminOrderAction('${escapeAttr(o.id)}', 'reject')" title="Teklifi İptal Et & Stokları İade Et" class="p-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-slate-950 transition-colors"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                            <button type="button" onclick="deleteAdminOrder('${escapeAttr(o.id)}')" title="Siparişi Sil (Çöp Kutusuna Taşı)" class="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+            updateOrdersBulkBar();
             safeCreateIcons();
         }
         function setAdminOrderStatusFilter(st) { adminOrderStatusFilter = st; renderAdminOrders(); }
@@ -3984,7 +4249,7 @@
             }
             if (!isAdminHost()) {
                 document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
-                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'image-studio-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'image-studio-modal', 'order-revise-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.remove();
                 });
@@ -4250,14 +4515,48 @@
         };
 
         // --- BAYİ SELF-SERVİS HESAP, CARİ BİLGİ & ŞİFRE GÜNCELLEME ---
+        function splitLegacyVknParts(d) {
+            if (d?.taxOffice && d?.taxNumber) return { taxOffice: d.taxOffice, taxNumber: d.taxNumber };
+            const raw = String(d?.vkn || '').trim();
+            const numM = raw.match(/(\d{10,11})/);
+            const taxNumber = d?.taxNumber || (numM ? numM[1] : '');
+            let taxOffice = d?.taxOffice || raw.replace(taxNumber, '').replace(/[\/·|-]+/g, ' ').replace(/V\.?D\.?/gi, '').trim();
+            if (!taxOffice && raw && !taxNumber) taxOffice = raw;
+            return { taxOffice, taxNumber };
+        }
+
+        function formatCombinedVkn(taxOffice, taxNumber, fallback = '') {
+            const off = String(taxOffice || '').trim();
+            const num = String(taxNumber || '').replace(/\s+/g, '');
+            if (off && num) return `${off}${/v\.?d\.?|vergi/i.test(off) ? '' : ' V.D.'} / ${num}`;
+            return off || num || fallback;
+        }
+
+        function formatDealerConsentsBadgesHtml(d) {
+            const c = d?.consents;
+            if (!c) return '';
+            const chs = [];
+            if (c.email) chs.push('Mail');
+            if (c.phone) chs.push('Tel/SMS');
+            if (c.whatsapp) chs.push('WhatsApp');
+            const mktTxt = chs.length ? `İleti İzni: ${chs.join(', ')}` : 'Ticari İleti: Yok';
+            return `<div class="flex flex-wrap items-center gap-1.5 mt-1 font-mono text-[10px]">
+                <span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-bold">KVKK &amp; Sözleşme ✓</span>
+                <span class="px-1.5 py-0.5 rounded ${chs.length ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold' : 'bg-slate-200 dark:bg-cyber-800 text-slate-500'}">${mktTxt}</span>
+            </div>`;
+        }
+
         function openDealerProfileModal() {
             ensureAccountSchemaDefaults();
             const d = getActiveDealer();
             if (!d) { openAuthModal('dealer'); return; }
             const tier = getTierInfo(d.tier);
+            const parts = splitLegacyVknParts(d);
             document.getElementById('dp-tier-label').textContent = `${tier.label} · %${tier.pct} Net Partner İskontosu`;
             document.getElementById('dp-company').value = d.company || '';
-            document.getElementById('dp-vkn').value = d.vkn || '';
+            if (document.getElementById('dp-tax-office')) document.getElementById('dp-tax-office').value = parts.taxOffice;
+            if (document.getElementById('dp-tax-number')) document.getElementById('dp-tax-number').value = parts.taxNumber;
+            document.getElementById('dp-vkn').value = formatCombinedVkn(parts.taxOffice, parts.taxNumber, d.vkn || '');
             document.getElementById('dp-contact').value = d.contact || '';
             document.getElementById('dp-email').value = d.email || '';
             document.getElementById('dp-phone').value = d.phone || '';
@@ -4332,8 +4631,12 @@
                 d.username = newUsername;
             }
 
+            const dpOff = (document.getElementById('dp-tax-office')?.value || '').trim();
+            const dpNum = (document.getElementById('dp-tax-number')?.value || '').replace(/\D+/g, '');
             d.company = document.getElementById('dp-company').value.trim();
-            d.vkn = document.getElementById('dp-vkn').value.trim();
+            d.taxOffice = dpOff;
+            d.taxNumber = dpNum;
+            d.vkn = formatCombinedVkn(dpOff, dpNum, document.getElementById('dp-vkn').value.trim());
             d.contact = document.getElementById('dp-contact').value.trim();
             d.email = document.getElementById('dp-email').value.trim();
             d.phone = document.getElementById('dp-phone').value.trim();
@@ -4481,7 +4784,7 @@
                             <div class="font-mono text-[10px] text-slate-500 truncate mt-0.5">
                                 Kullanıcı: <strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(d.username)}</strong> · ${escapeAttr(d.vkn)} · Yetkili: ${escapeAttr(d.contact || '—')}
                             </div>
-                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}
+                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}${formatDealerConsentsBadgesHtml(d)}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="openAdminDealerEditModal('${escapeAttr(d.id)}')" title="Bayi Bilgilerini, Kullanıcı Adını & Şifresini Düzenle" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 font-bold transition-colors flex items-center gap-1">
@@ -4509,7 +4812,10 @@
             const d = isEdit ? db.dealers.find(x => x.id === dealerId) : null;
             document.getElementById('adm-dl-modal-title').textContent = isEdit ? `Bayi Düzenle: ${d?.company || ''}` : 'Yeni Kurumsal B2B Bayi Ekle';
             document.getElementById('adm-dl-id').value = d ? d.id : '';
+            const admTax = d ? splitLegacyVknParts(d) : { taxOffice: '', taxNumber: '' };
             document.getElementById('adm-dl-company').value = d ? d.company : '';
+            if (document.getElementById('adm-dl-tax-office')) document.getElementById('adm-dl-tax-office').value = admTax.taxOffice;
+            if (document.getElementById('adm-dl-tax-number')) document.getElementById('adm-dl-tax-number').value = admTax.taxNumber;
             document.getElementById('adm-dl-vkn').value = d ? d.vkn : '';
             document.getElementById('adm-dl-contact').value = d ? d.contact : '';
             document.getElementById('adm-dl-email').value = d ? (d.email || '') : '';
@@ -4560,8 +4866,12 @@
                     showToast('Yeni bayi parolası en az 6 karakter olmalıdır.');
                     return;
                 }
+                const aOff = (document.getElementById('adm-dl-tax-office')?.value || '').trim();
+                const aNum = (document.getElementById('adm-dl-tax-number')?.value || '').replace(/\D+/g, '');
                 d.company = document.getElementById('adm-dl-company').value.trim();
-                d.vkn = document.getElementById('adm-dl-vkn').value.trim();
+                d.taxOffice = aOff;
+                d.taxNumber = aNum;
+                d.vkn = formatCombinedVkn(aOff, aNum);
                 d.contact = document.getElementById('adm-dl-contact').value.trim();
                 d.email = document.getElementById('adm-dl-email').value.trim();
                 d.phone = document.getElementById('adm-dl-phone').value.trim();
@@ -4589,7 +4899,9 @@
                     username,
                     passHash,
                     company: document.getElementById('adm-dl-company').value.trim(),
-                    vkn: document.getElementById('adm-dl-vkn').value.trim(),
+                    taxOffice: (document.getElementById('adm-dl-tax-office')?.value || '').trim(),
+                    taxNumber: (document.getElementById('adm-dl-tax-number')?.value || '').replace(/\D+/g, ''),
+                    vkn: formatCombinedVkn(document.getElementById('adm-dl-tax-office')?.value, document.getElementById('adm-dl-tax-number')?.value),
                     contact: document.getElementById('adm-dl-contact').value.trim(),
                     email: document.getElementById('adm-dl-email').value.trim(),
                     phone: document.getElementById('adm-dl-phone').value.trim(),
@@ -4966,9 +5278,13 @@
             const newPass = document.getElementById('dp-new-pass').value;
             const newPass2 = document.getElementById('dp-new-pass2').value;
             if (newPass && newPass !== newPass2) { showFb('Yeni şifre ile şifre tekrarı eşleşmiyor.', false); return; }
+            const dpOff = (document.getElementById('dp-tax-office')?.value || '').trim();
+            const dpNum = (document.getElementById('dp-tax-number')?.value || '').replace(/\D+/g, '');
             const res = await cloudApiFetch('/api/dealer/profile', 'PUT', {
                 company: document.getElementById('dp-company').value.trim(),
-                vkn: document.getElementById('dp-vkn').value.trim(),
+                taxOffice: dpOff,
+                taxNumber: dpNum,
+                vkn: formatCombinedVkn(dpOff, dpNum),
                 contact: document.getElementById('dp-contact').value.trim(),
                 email: document.getElementById('dp-email').value.trim(),
                 phone: document.getElementById('dp-phone').value.trim(),
@@ -5164,32 +5480,74 @@
             return _admModalConfigDraft.map(x => ({ ...x }));
         }
 
+        function isEligibleConfiguratorComponent(p) {
+            if (!p) return false;
+            const allowed = ['Güç Üniteleri', 'SFP / Gbic', 'Modüller & Kartlar', 'DAC Kablolar', 'Aksesuar', 'SFP', 'DAC Kablo'];
+            if (!allowed.includes(String(p.category || ''))) return false;
+            const sku = String(p.sku || '').toUpperCase();
+            if (/^(CP-|DP-)/.test(sku) || p.category === 'IP Telefon') return false;
+            return true;
+        }
+
+        function detectConfigGroupForComponent(p) {
+            const cat = String(p?.category || '');
+            const sku = String(p?.sku || '').toUpperCase();
+            if (cat === 'Güç Üniteleri' || /^(PWR-|C9K-PWR|AIR-PWRINJ)/.test(sku)) return 'Yedek Güç (PSU)';
+            if (cat === 'SFP / Gbic' || cat === 'SFP' || /^(SFP-|QSFP-|GLC-)/.test(sku)) return 'Optik Modül (SFP/QSFP)';
+            if (cat === 'Modüller & Kartlar' || /-(NM)-|STACK-KIT/.test(sku)) return 'Uplink / Ağ Kartı';
+            return 'Aksesuar / Stack & Kablo';
+        }
+
+        function autoSelectModalConfigGroup() {
+            const sku = (document.getElementById('ap-cfg-sku-select')?.value || '').trim().toUpperCase();
+            const prod = db.inventory.find(x => x.sku.toUpperCase() === sku);
+            const grpSel = document.getElementById('ap-cfg-group');
+            if (prod && grpSel) grpSel.value = detectConfigGroupForComponent(prod);
+        }
+
         function initAdminModalConfigEditor(existingOptions, currentSku) {
             _admModalConfigDraft = Array.isArray(existingOptions)
                 ? existingOptions.map(x => ({
                     sku: String(x.sku || '').trim().toUpperCase(),
-                    group: x.group || 'Aksesuar / Lisans',
+                    group: x.group || 'Aksesuar / Stack & Kablo',
                     required: Boolean(x.required),
                     defaultQty: Math.max(1, parseInt(x.defaultQty, 10) || 1),
                     note: x.note || ''
-                })).filter(x => x.sku)
+                })).filter(x => {
+                    if (!x.sku) return false;
+                    const found = db.inventory.find(p => p.sku.toUpperCase() === x.sku);
+                    return !found || isEligibleConfiguratorComponent(found);
+                })
                 : [];
 
             const sel = document.getElementById('ap-cfg-sku-select');
             if (sel) {
-                const priorityCats = ['Aksesuar', 'DAC Kablo', 'SFP', 'Switch', 'AP', 'Router', 'Güvenlik', 'Server'];
-                const sorted = [...db.inventory]
-                    .filter(p => !currentSku || p.sku.toUpperCase() !== String(currentSku).toUpperCase())
-                    .sort((a, b) => {
-                        const ia = priorityCats.indexOf(a.category);
-                        const ib = priorityCats.indexOf(b.category);
-                        if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-                        return a.sku.localeCompare(b.sku);
-                    });
+                const eligible = db.inventory
+                    .filter(p => isEligibleConfiguratorComponent(p) && (!currentSku || p.sku.toUpperCase() !== String(currentSku).toUpperCase()))
+                    .sort((a, b) => a.sku.localeCompare(b.sku));
 
-                sel.innerHTML = sorted.map(p =>
-                    `<option value="${escapeAttr(p.sku)}">[${escapeAttr(p.category)}] ${escapeAttr(p.sku)} — ${escapeAttr(p.title.slice(0, 42))} (Stok: ${p.stock} · $${p.priceUSD})</option>`
-                ).join('');
+                const groups = {
+                    'Yedek Güç (PSU)': [],
+                    'Optik Modül (SFP/QSFP)': [],
+                    'Uplink / Ağ Kartı': [],
+                    'Aksesuar / Stack & Kablo': []
+                };
+                eligible.forEach(p => { groups[detectConfigGroupForComponent(p)].push(p); });
+
+                const groupLabels = {
+                    'Yedek Güç (PSU)': '⚡ Güç Üniteleri (Yedek PSU & Enjektör)',
+                    'Optik Modül (SFP/QSFP)': '🔬 SFP / Gbic Optik Modüller',
+                    'Uplink / Ağ Kartı': '🧩 Modüller & Kartlar (Uplink & Stack Kit)',
+                    'Aksesuar / Stack & Kablo': '🔌 DAC Kablolar & Bağlantı Aksesuarları'
+                };
+
+                sel.innerHTML = Object.keys(groups)
+                    .filter(gk => groups[gk].length > 0)
+                    .map(gk => `<optgroup label="${groupLabels[gk]}">` + groups[gk].map(p =>
+                        `<option value="${escapeAttr(p.sku)}">${escapeAttr(p.sku)} — ${escapeAttr(p.title.slice(0, 44))} (Stok: ${p.stock} · $${p.priceUSD})</option>`
+                    ).join('') + `</optgroup>`)
+                    .join('');
+                autoSelectModalConfigGroup();
             }
             renderAdminModalConfigDraft();
         }
@@ -5520,14 +5878,14 @@
         }
 
         function getCatalogFilteredProductsList() {
-            const q = (document.getElementById('adm-cat-search')?.value || '').toLowerCase().trim();
+            const q = sanitizeAdminCatalogSearchAutofill();
             const brand = document.getElementById('adm-cat-brand')?.value || 'ALL';
             const cat = document.getElementById('adm-cat-category')?.value || 'ALL';
             const stockF = document.getElementById('adm-cat-stock')?.value || 'ALL';
             return db.inventory.filter(p => {
                 const mQ = !q || p.sku.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q);
                 const mB = brand === 'ALL' || p.brand === brand;
-                const mC = cat === 'ALL' || p.category === cat;
+                const mC = productMatchesCategorySelection(p, cat);
                 let mS = true;
                 if (stockF === 'instock') mS = p.stock > 5;
                 if (stockF === 'critical') mS = p.stock >= 1 && p.stock <= 5;
@@ -5550,7 +5908,7 @@
 
             return baseList.filter(p => {
                 const mB = brand === 'ALL' || p.brand === brand;
-                const mC = cat === 'ALL' || p.category === cat;
+                const mC = productMatchesCategorySelection(p, cat);
                 return mB && mC;
             });
         }
@@ -6397,12 +6755,14 @@
             return _prevSubmitDealerLogin(e);
         };
 
-        // Bayi kayıt formu: TÜM alanlar zorunlu + Yönetici Onayına düşer (otomatik giriş yapmaz)
+        // Bayi kayıt formu: Ayrı Vergi Dairesi & Vergi No + Sözleşme & KVKK Zorunlu + Mail/Tel/WhatsApp İzinleri
         submitDealerRegister = async function (e) {
             e.preventDefault();
             ensureAccountSchemaDefaults();
             const company = (document.getElementById('dr-company')?.value || '').trim();
-            const vkn = (document.getElementById('dr-vkn')?.value || '').trim();
+            const taxOffice = (document.getElementById('dr-tax-office')?.value || '').trim();
+            const taxNumber = (document.getElementById('dr-tax-number')?.value || '').replace(/\D+/g, '');
+            const vkn = formatCombinedVkn(taxOffice, taxNumber);
             const contact = (document.getElementById('dr-contact')?.value || '').trim();
             const email = (document.getElementById('dr-email')?.value || '').trim();
             const phone = (document.getElementById('dr-phone')?.value || '').trim();
@@ -6410,21 +6770,34 @@
             const username = (document.getElementById('dr-user')?.value || '').trim().toLowerCase();
             const password = document.getElementById('dr-pass')?.value || '';
 
-            if (!company || !vkn || !contact || !email || !phone || !address || username.length < 3 || password.length < 6) {
-                showDealerRegFeedback('Lütfen firma ünvanı, VKN, yetkili, e-posta, telefon, açık adres, kullanıcı adı (min 3 krk) ve parola (min 6 krk) dahil tüm alanları doldurun.', false);
+            const cTerms = Boolean(document.getElementById('dr-consent-terms')?.checked);
+            const cKvkk = Boolean(document.getElementById('dr-consent-kvkk')?.checked);
+            const cEmail = Boolean(document.getElementById('dr-consent-email')?.checked);
+            const cPhone = Boolean(document.getElementById('dr-consent-phone')?.checked);
+            const cWa = Boolean(document.getElementById('dr-consent-whatsapp')?.checked);
+
+            if (!company || !taxOffice || !/^\d{10,11}$/.test(taxNumber) || !contact || !email || !phone || !address || username.length < 3 || password.length < 6) {
+                showDealerRegFeedback('Lütfen resmi firma ünvanı, vergi dairesi, 10 veya 11 haneli vergi numarası, yetkili, e-posta, telefon, adres, kullanıcı adı (min 3 krk) ve parola (min 6 krk) alanlarını eksiksiz doldurun.', false);
+                return;
+            }
+            if (!cTerms || !cKvkk) {
+                showDealerRegFeedback('Kayıt işlemini tamamlamak için Kullanım Koşulları ve 6698 Sayılı KVKK Aydınlatma Metni onay kutularını işaretlemeniz gerekmektedir.', false);
                 return;
             }
 
+            const appliedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+            const consents = { terms: true, kvkk: true, email: cEmail, phone: cPhone, whatsapp: cWa, consentedAt: appliedAt };
+
             if (cloudD1.d1Bound) {
                 const res = await cloudApiFetch('/api/dealer/register', 'POST', {
-                    username, password, company, vkn, contact, email, phone, address
+                    username, password, company, taxOffice, taxNumber, vkn, contact, email, phone, address, consents
                 });
                 if (!res || !res.ok) {
                     showDealerRegFeedback((res && (res.error || res.message)) || 'Başvuru kaydedilemedi.', false);
                     return;
                 }
                 document.getElementById('dealer-register-form')?.reset();
-                showDealerRegFeedback('✓ Bayi başvurunuz alındı ve yönetici onayına gönderildi. Onaylandıktan sonra kullanıcı adı ve şifrenizle giriş yapabilirsiniz.', true);
+                showDealerRegFeedback('✓ Bayi başvurunuz, vergi bilgileriniz ve KVKK tercihleriniz kaydedilerek yönetici onayına gönderildi. Onaylandıktan sonra giriş yapabilirsiniz.', true);
                 showToast('Bayi başvurunuz yönetici onayına iletildi.');
                 if (res.dealer) notifyDealerRegistrationChannels(res.dealer, false);
                 return;
@@ -6435,17 +6808,19 @@
                 return;
             }
             const passHash = await hashDealerPassword(password);
-            const appliedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
             const newDealer = {
                 id: 'd' + Date.now(),
                 username,
                 passHash,
                 company,
+                taxOffice,
+                taxNumber,
                 vkn,
                 contact,
                 email,
                 phone,
                 address,
+                consents,
                 tier: 'standard',
                 active: false,
                 approvalStatus: 'pending',
@@ -6528,7 +6903,7 @@
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                                 Yetkili: <strong>${escapeAttr(d.contact)}</strong> · ${escapeAttr(d.email || '—')} · ${escapeAttr(d.phone || '—')}
                             </div>
-                            ${d.address ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Adres: ${escapeAttr(d.address)}</div>` : ''}
+                            ${d.address ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Adres: ${escapeAttr(d.address)}</div>` : ''}${formatDealerConsentsBadgesHtml(d)}
                         </div>
                         <span class="font-mono text-[10px] text-slate-400 shrink-0">${escapeAttr(d.appliedAt || 'Yeni')}</span>
                     </div>
@@ -6573,7 +6948,7 @@
                             <div class="font-mono text-[10px] text-slate-500 truncate mt-0.5">
                                 Kullanıcı: <strong class="text-cyan-600 dark:text-cyan-400">${escapeAttr(d.username)}</strong> · ${escapeAttr(d.vkn)} · Yetkili: ${escapeAttr(d.contact || '—')}
                             </div>
-                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}
+                            ${(d.email || d.phone) ? `<div class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(d.email || '')}${d.email && d.phone ? ' · ' : ''}${escapeAttr(d.phone || '')}</div>` : ''}${formatDealerConsentsBadgesHtml(d)}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="openAdminDealerEditModal('${escapeAttr(d.id)}')" title="Bayi Bilgilerini, Kullanıcı Adını & Şifresini Düzenle" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 font-bold transition-colors flex items-center gap-1">
@@ -7113,26 +7488,113 @@
             showToast('Görsel kendi alan adınıza kalıcı olarak kopyalandı.');
         }
 
+        function renderModal3dResearchBox(prof) {
+            const box = document.getElementById('ap-3d-research-box');
+            if (!box) return;
+            if (!prof) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const srcLinks = Array.isArray(prof.sources) && prof.sources.length
+                ? `<div class="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-slate-400"><span>Web Kaynakları:</span>${prof.sources.map(s => `<a href="${escapeAttr(s.url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-600 dark:text-cyan-400 hover:underline truncate max-w-[190px]">${escapeAttr(s.title)} ↗</a>`).join(' · ')}</div>`
+                : '';
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-300 uppercase text-[10px]">✓ Web Araştırma &amp; 3D Şasi Modeli Hazır (${escapeAttr(prof.researchSource || 'Teknik Veritabanı')})</span>
+                    <button type="button" onclick="openModalProductIn3dSimulator()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow-sm">
+                        3D Simülasyon Merkezinde Aç ↗
+                    </button>
+                </div>
+                <div class="text-slate-700 dark:text-slate-200 leading-snug">${escapeAttr(prof.researchSummary || '')}</div>
+                <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">${escapeAttr(prof.badge || prof.formFactor || '')}</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">${escapeAttr(prof.portsSummary || '')}</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">${escapeAttr(prof.power || '')}</span>
+                </div>
+                ${srcLinks}`;
+            box.classList.remove('hidden');
+        }
+
+        function openModalProductIn3dSimulator() {
+            const sku = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase();
+            if (!sku) { showToast('Önce SKU / Model Kodu girin.'); return; }
+            const draftProd = {
+                sku,
+                brand: document.getElementById('ap-brand')?.value || 'Cisco',
+                title: (document.getElementById('ap-title')?.value || '').trim() || sku,
+                priceUSD: parseFloat(document.getElementById('ap-price')?.value) || 0,
+                stock: parseInt(document.getElementById('ap-stock')?.value, 10) || 0,
+                spec: (document.getElementById('ap-spec')?.value || '').trim(),
+                configOptions: getAdminModalConfigDraft(),
+                sim3dProfile: _admModalSim3dDraft
+            };
+            try { localStorage.setItem('ecorp_sim3d_draft_' + sku, JSON.stringify(draftProd)); } catch (e) {}
+            window.open(`/simulator/?sku=${encodeURIComponent(sku)}`, '_blank', 'noopener');
+        }
+
         async function generateModalHardwareVisual() {
-            const sku = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase() || 'C9300-48P-A';
+            const sku = (document.getElementById('ap-sku')?.value || '').trim().toUpperCase();
+            if (!sku) { showToast('Lütfen önce SKU / Model Kodu girin.'); return; }
             const brand = document.getElementById('ap-brand')?.value || 'Cisco';
             const title = (document.getElementById('ap-title')?.value || '').trim() || sku;
-            const catSel = document.getElementById('ap-category')?.value;
-            const category = (catSel && catSel !== 'AUTO') ? catSel : classifyProductByPrompt({ sku, brand, title, spec: '' }, db.settings.categoryPrompt);
-            const ports = (document.getElementById('ap-ports')?.value || '').trim();
             const spec = (document.getElementById('ap-spec')?.value || '').trim();
+            const catSel = document.getElementById('ap-category')?.value;
+            const category = (catSel && catSel !== 'AUTO') ? catSel : classifyProductByPrompt({ sku, brand, title, spec }, db.settings.categoryPrompt);
 
-            const dataUrl = generateStudioHardwareDataUrl({ sku, brand, title, category, ports, spec }, false);
+            const btn = document.getElementById('ap-gen-tech-btn');
             const stEl = document.getElementById('ap-image-status');
-            if (stEl) { stEl.textContent = 'Teknik görsel kalıcı buluta kaydediliyor...'; stEl.className = 'text-[10px] font-mono text-indigo-500 font-bold'; }
+            if (btn) btn.disabled = true;
+            if (stEl) {
+                stEl.textContent = `🔍 ${sku} web datasheet kaynaklarında araştırılıyor ve 3D şasi modeli üretiliyor...`;
+                stEl.className = 'text-[10px] font-mono text-indigo-600 dark:text-indigo-300 font-bold';
+            }
+
+            let researchedProfile = null;
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const res = await cloudApiFetch('/api/admin/research-hardware-3d', 'POST', { sku, brand, title, category, spec }, 22000);
+                if (res && res.ok && res.profile) researchedProfile = res.profile;
+            }
+            const isModChassis = /^C96|^C94|6-SLOT|7-SLOT|10-SLOT/i.test(`${sku} ${title} ${spec}`);
+            _admModalSim3dDraft = researchedProfile || {
+                sku, brand, name: title, category,
+                formFactor: isModChassis ? 'modular_chassis' : 'rack_switch',
+                badge: isModChassis ? '8U 6-Slot Modüler Core' : `${brand} ${category}`,
+                rackUnits: isModChassis ? 8 : 1,
+                slotCount: isModChassis ? 6 : 0,
+                supervisorCount: 1,
+                lineCardCount: 2,
+                portsSummary: spec || category,
+                power: isModChassis ? '3x 2000W AC Platinum' : 'Redundant Kurumsal PSU',
+                throughput: isModChassis ? '25.6 Tbps Core' : 'Kurumsal Hat Hızı',
+                researchSummary: `${brand} ${sku} teknik mimari ve 3D şasi profili oluşturuldu.`
+            };
+
+            const dataUrl = generateStudioHardwareDataUrl({
+                sku, brand, title, category, spec,
+                ports: _admModalSim3dDraft.portsSummary,
+                sim3dProfile: _admModalSim3dDraft
+            }, false);
+
             const up = await uploadDataUrlToPermanentCloud(sku, sku, dataUrl, 'auto');
+            if (btn) btn.disabled = false;
             if (up.ok) {
                 modalImageData = up.url;
                 const inp = document.getElementById('ap-image-url');
                 if (inp) inp.value = up.url;
                 updateProductImagePreview();
-                if (stEl) { stEl.textContent = '✓ Kalıcı teknik donanım görseli üretildi.'; stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold'; }
-                showToast(`${sku} için teknik cihaz görseli üretildi.`);
+                renderModal3dResearchBox(_admModalSim3dDraft);
+
+                const ex = db.inventory.find(x => x.sku.toUpperCase() === sku);
+                if (ex) {
+                    ex.sim3dProfile = _admModalSim3dDraft;
+                    ex.ports = _admModalSim3dDraft.portsSummary || ex.ports;
+                    ex.throughput = _admModalSim3dDraft.throughput || ex.throughput;
+                    ex.power = _admModalSim3dDraft.power || ex.power;
+                }
+                try { localStorage.setItem('ecorp_sim3d_draft_' + sku, JSON.stringify({ sku, brand, title, spec, sim3dProfile: _admModalSim3dDraft })); } catch (e) {}
+
+                if (stEl) {
+                    stEl.textContent = '✓ Web araştırması tamamlandı, teknik görsel ve 3D simülasyon modeli hazır!';
+                    stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+                }
+                showToast(`${sku} web'den araştırıldı; teknik görsel ve 3D model oluşturuldu.`);
             }
         }
 
@@ -7197,7 +7659,48 @@
                 }
             };
 
-            if (cat === 'Server' || /DGX|XE9680/.test(sku)) {
+            if (p?.sim3dProfile?.formFactor === 'modular_chassis' || /^C9606|^C9600|^C940|^C941|6-SLOT/.test(hay)) {
+                // 8U 6-SLOT MODÜLER KURUMSAL CORE ŞASİ (C9606R vb.)
+                const mx = 140, my = 92, mw = 480, mh = 248;
+                ctx.fillStyle = '#64748B';
+                drawRoundedRectPath(ctx, mx - 18, my + 8, 18, mh - 16, 4); ctx.fill();
+                drawRoundedRectPath(ctx, mx + mw, my + 8, 18, mh - 16, 4); ctx.fill();
+                const chG = ctx.createLinearGradient(mx, my, mx, my + mh);
+                chG.addColorStop(0, '#E2E8F0'); chG.addColorStop(1, '#CBD5E1');
+                drawRoundedRectPath(ctx, mx, my, mw, mh, 12);
+                ctx.fillStyle = chG; ctx.fill();
+                ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.5; ctx.stroke();
+                // Sağ Dikey Hot-Swap Fan Tepsisi
+                drawRoundedRectPath(ctx, mx + mw - 78, my + 12, 66, mh - 56, 8);
+                ctx.fillStyle = '#1E293B'; ctx.fill();
+                for (let f = 0; f < 4; f++) {
+                    ctx.beginPath(); ctx.arc(mx + mw - 45, my + 38 + f * 44, 17, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0F172A'; ctx.fill();
+                }
+                // 6 Yatay Modüler Slot (Hat Kartları + Supervisor)
+                const slots = Math.max(4, Math.min(8, Number(p?.sim3dProfile?.slotCount) || 6));
+                const slotH = Math.floor((mh - 64) / slots) - 4;
+                for (let s = 0; s < slots; s++) {
+                    const sy = my + 12 + s * (slotH + 4);
+                    const isSup = (s === 2 || s === 3);
+                    drawRoundedRectPath(ctx, mx + 14, sy, mw - 102, slotH, 5);
+                    ctx.fillStyle = isSup ? '#0F172A' : '#1E293B'; ctx.fill();
+                    ctx.fillStyle = isSup ? '#22D3EE' : '#34D399';
+                    ctx.fillRect(mx + 20, sy + 4, 8, slotH - 8);
+                    for (let c = 0; c < (isSup ? 10 : 18); c++) {
+                        drawRj45Port(mx + 38 + c * (isSup ? 28 : 18), sy + Math.max(4, Math.floor((slotH - 12) / 2)), 13, 12, c % 2 === 0 ? '#22C55E' : '#38BDF8');
+                    }
+                }
+                // Alt 4x 2KW AC PSU Yuvası
+                for (let b = 0; b < 4; b++) {
+                    drawRoundedRectPath(ctx, mx + 14 + b * 114, my + mh - 38, 108, 28, 5);
+                    ctx.fillStyle = b < 3 ? '#334155' : '#475569'; ctx.fill();
+                    if (b < 3) {
+                        ctx.fillStyle = '#F97316';
+                        ctx.fillRect(mx + 102 + b * 114, my + mh - 33, 14, 18);
+                    }
+                }
+            } else if (cat === 'Server & Storage' || cat === 'Server' || /DGX|XE9680/.test(sku)) {
                 const sx = 95, sy = 105, sw = 570, sh = 215;
                 ctx.fillStyle = '#334155';
                 drawRoundedRectPath(ctx, sx - 20, sy + 6, 20, sh - 12, 4); ctx.fill();
@@ -7226,7 +7729,7 @@
                     ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.stroke();
                     ctx.fillStyle = '#10B981'; ctx.fillRect(sx + 26 + d * 44, sy + 165, 6, 3);
                 }
-            } else if (cat === 'AP' && !sku.startsWith('C9800')) {
+            } else if ((cat === 'Access Point' || cat === 'AP') && !sku.startsWith('C9800')) {
                 const isWall = /AXW|WALLPLATE/.test(hay);
                 const aw = isWall ? 165 : 235, ah = isWall ? 245 : 225;
                 const ax = (W - aw) / 2, ay = 102;
@@ -7317,7 +7820,7 @@
                     ctx.fillStyle = '#0F172A'; ctx.fill();
                     ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 1.5; ctx.stroke();
                 }
-            } else if (cat === 'SFP') {
+            } else if (cat === 'SFP / Gbic' || cat === 'SFP') {
                 const ox = 195, oy = 172, ow = 370, oh = 88;
                 const mG = ctx.createLinearGradient(ox, oy, ox, oy + oh);
                 mG.addColorStop(0, '#E2E8F0'); mG.addColorStop(1, '#94A3B8');
@@ -7337,7 +7840,7 @@
                 ctx.fillStyle = latchCol;
                 ctx.font = '700 12px Inter, sans-serif';
                 ctx.fillText(/100G/.test(sku) ? '100GBASE QSFP28 OPTIC' : (/25G/.test(sku) ? '25GBASE SFP28 OPTIC' : 'OPTICAL TRANSCEIVER'), ox + 130, oy + 65);
-            } else if (cat === 'DAC Kablo') {
+            } else if (cat === 'DAC Kablolar' || cat === 'DAC Kablo') {
                 ctx.strokeStyle = '#1E293B';
                 ctx.lineWidth = 16;
                 ctx.beginPath();
@@ -7908,6 +8411,257 @@
                 await uploadBlobToStudioTarget(_imsActiveTargetKey, imgBlob);
             }
         });
+
+        // =====================================================================
+        // B2B SİPARİŞ ONAY, REVİZE, STOK İADELİ RED, TOPLU SİLME & HUKUKİ MODÜLLER
+        // =====================================================================
+        let _orderReviseDraftItems = [];
+
+        async function runAdminOrderAction(orderId, action, extraPayload = {}) {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            const ord = db.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            if (action === 'reject' && !extraPayload.skipConfirm) {
+                if (!confirm(`${ord.id} (${ord.company}) teklifini iptal edip ayrılan ürün stoklarını depoya geri yüklemek istiyor musunuz?`)) return;
+            }
+
+            if (cloudD1.d1Bound && getCloudAdminToken()) {
+                const res = await cloudApiFetch('/api/admin/order-action', 'POST', { orderId, action, ...extraPayload }, 15000);
+                if (res && res.ok && res.order) {
+                    const idx = db.orders.findIndex(o => o.id === orderId);
+                    if (idx >= 0) db.orders[idx] = res.order;
+                    if (action === 'reject') await pullCloudState(false, false);
+                    saveState();
+                    showToast(`${orderId} güncellendi: ${res.order.status}`);
+                    return;
+                }
+            }
+
+            const stamp = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+            if (action === 'approve') {
+                ord.status = extraPayload.nextStatus || 'Proforma Onaylandı';
+                ord.approvedAt = stamp;
+            } else if (action === 'reject') {
+                ord.status = 'Teklif Reddedildi / İptal';
+                ord.rejectedAt = stamp;
+                if (!ord.stockRestored) {
+                    (ord.items || []).forEach(it => {
+                        const p = db.inventory.find(x => x.sku === it.sku);
+                        if (p) p.stock = (Number(p.stock) || 0) + (Number(it.qty) || 0);
+                    });
+                    ord.stockRestored = true;
+                }
+            } else if (action === 'refresh_rate') {
+                ord.lockedRate = db.settings.effectiveUSD;
+                ord.rateRefreshedAt = stamp;
+                ord.createdAtMs = Date.now();
+            } else if (action === 'revise') {
+                if (Array.isArray(extraPayload.revisedItems)) ord.items = extraPayload.revisedItems;
+                if (extraPayload.adminNote !== undefined) ord.adminNote = extraPayload.adminNote;
+                if (extraPayload.trackingInfo) {
+                    ord.trackingInfo = extraPayload.trackingInfo;
+                    ord.status = 'Sevkiyatta / Kargoda';
+                } else if (extraPayload.approveNow) {
+                    ord.status = 'Proforma Onaylandı';
+                    ord.approvedAt = stamp;
+                }
+            }
+            saveState();
+            showToast(`${orderId} durumu "${ord.status}" olarak güncellendi.`);
+        }
+
+        async function approveCurrentProformaOrder() {
+            if (!currentOpenProformaId) return;
+            await runAdminOrderAction(currentOpenProformaId, 'approve');
+            openProformaPreview(currentOpenProformaId);
+        }
+
+        async function bulkApproveSelectedOrders() {
+            if (!selectedOrderIds.size) return;
+            const ids = Array.from(selectedOrderIds);
+            for (const id of ids) {
+                await runAdminOrderAction(id, 'approve', { skipConfirm: true });
+            }
+            selectedOrderIds.clear();
+            renderAdminOrders();
+            showToast(`${ids.length} teklif topluca onaylandı.`);
+        }
+
+        function bulkDeleteSelectedOrders() {
+            if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
+            if (!selectedOrderIds.size) return;
+            if (!confirm(`Seçili ${selectedOrderIds.size} adet sipariş/proformayı silip Çöp Kutusuna taşımak istiyor musunuz?`)) return;
+            const ids = new Set(selectedOrderIds);
+            db.orders.forEach(ord => {
+                if (ids.has(ord.id)) {
+                    pushToTrash('order', `${ord.id} · ${ord.company}`, `${ord.date} · ${(ord.items || []).length} kalem · ${ord.status}`, ord);
+                }
+            });
+            db.orders = db.orders.filter(o => !ids.has(o.id));
+            selectedOrderIds.clear();
+            saveState();
+            showToast(`${ids.size} kayıt Çöp Kutusuna taşındı.`);
+        }
+
+        function openOrderReviseModal(orderId) {
+            const ord = db.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            document.getElementById('ord-rev-id').value = ord.id;
+            document.getElementById('ord-rev-title').textContent = `Teklif Revizyonu & Sevkiyat: ${ord.id} (${ord.company})`;
+            document.getElementById('ord-rev-note').value = ord.adminNote || '';
+            document.getElementById('ord-rev-tracking').value = ord.trackingInfo || '';
+            _orderReviseDraftItems = (ord.items || []).map(it => ({ ...it }));
+            renderOrderReviseDraftItems();
+            const m = document.getElementById('order-revise-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); safeCreateIcons(); }
+        }
+
+        function closeOrderReviseModal() {
+            const m = document.getElementById('order-revise-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function renderOrderReviseDraftItems() {
+            const box = document.getElementById('ord-rev-items');
+            if (!box) return;
+            box.innerHTML = _orderReviseDraftItems.map((it, idx) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">${escapeAttr(it.sku)}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${escapeAttr(it.title || '')}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-[10px] font-mono text-slate-400">Adet:</label>
+                        <input type="number" min="1" value="${it.qty}" onchange="_orderReviseDraftItems[${idx}].qty=Math.max(1,parseInt(this.value,10)||1)" class="w-14 px-2 py-1 rounded-lg bg-white dark:bg-cyber-900 border border-slate-300 dark:border-cyber-700 font-mono font-bold text-center">
+                        <label class="text-[10px] font-mono text-slate-400">Birim $:</label>
+                        <input type="number" min="1" step="0.01" value="${it.unitUSD}" onchange="_orderReviseDraftItems[${idx}].unitUSD=Math.max(1,parseFloat(this.value)||1)" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-cyber-900 border border-cyan-500/40 font-mono font-bold">
+                    </div>
+                </div>`).join('');
+        }
+
+        function applyOrderReviseExtraDiscount() {
+            const pct = Math.min(50, Math.max(0, parseFloat(document.getElementById('ord-rev-extra-pct')?.value) || 0));
+            if (!pct) return;
+            _orderReviseDraftItems.forEach(it => {
+                it.unitUSD = Math.max(1, Math.round((Number(it.unitUSD) || 1) * (1 - pct / 100) * 100) / 100);
+            });
+            renderOrderReviseDraftItems();
+            showToast(`Kalemlere ek -%${pct} proje iskontosu uygulandı.`);
+        }
+
+        async function saveOrderRevision(approveNow) {
+            const orderId = document.getElementById('ord-rev-id')?.value;
+            if (!orderId) return;
+            const adminNote = (document.getElementById('ord-rev-note')?.value || '').trim();
+            const trackingInfo = (document.getElementById('ord-rev-tracking')?.value || '').trim();
+            await runAdminOrderAction(orderId, 'revise', {
+                revisedItems: _orderReviseDraftItems,
+                adminNote,
+                trackingInfo,
+                approveNow
+            });
+            closeOrderReviseModal();
+        }
+
+        async function submitDealerPaymentNotice(orderId) {
+            const note = prompt(`${orderId} siparişi için Havale/EFT dekont numarası veya banka açıklama bilgisini girin:`);
+            if (!note || !note.trim()) return;
+            if (cloudD1.d1Bound) {
+                const res = await cloudApiFetch('/api/dealer/order-payment-notice', 'POST', { orderId, paymentNote: note.trim() }, 12000);
+                if (res && res.ok && res.order) {
+                    const idx = db.orders.findIndex(o => o.id === orderId);
+                    if (idx >= 0) db.orders[idx] = res.order;
+                    openDealerOrdersModal();
+                    showToast('Ödeme bildiriminiz finans merkezine iletildi.');
+                    return;
+                }
+            }
+            const ord = db.orders.find(o => o.id === orderId);
+            if (ord) {
+                ord.paymentNotice = { note: note.trim(), notifiedAt: new Date().toLocaleDateString('tr-TR') };
+                ord.status = 'Havale/EFT Bekleniyor';
+                saveState();
+                openDealerOrdersModal();
+                showToast('Ödeme bildiriminiz kaydedildi.');
+            }
+        }
+
+        function openLegalDocumentModal(docType) {
+            const titleEl = document.getElementById('legal-doc-title');
+            const bodyEl = document.getElementById('legal-doc-body');
+            const m = document.getElementById('legal-doc-modal');
+            if (!m || !titleEl || !bodyEl) return;
+
+            if (docType === 'kvkk') {
+                titleEl.textContent = '6698 Sayılı Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni';
+                bodyEl.innerHTML = `
+                    <p><strong>Veri Sorumlusu:</strong> Enterprise Corporation Technology (e-corptech.com — Maslak Teknoloji Kampüsü, Sarıyer / İstanbul)</p>
+                    <p><strong>1. İşlenen Veriler ve Amaç:</strong> B2B Bayi Portalı üyelik başvurusu ve kurumsal ticari faaliyetler kapsamında paylaştığınız firma ünvanı, vergi dairesi, vergi kimlik numarası / TCKN, yetkili ad-soyad, kurumsal e-posta, telefon ve fatura/sevkiyat adresi bilgileriniz; bayi cari hesabınızın açılması, resmi proforma fatura düzenlenmesi, sevkiyat ve satış sonrası teknik destek süreçlerinin yürütülmesi amacıyla 6698 sayılı Kanun'un 5/2-(c) ve (f) maddeleri uyarınca işlenmektedir.</p>
+                    <p><strong>2. Ticari Elektronik İleti Tercihleri:</strong> Kayıt formunda yer alan E-posta (Mail), Telefon/SMS ve WhatsApp iletişim izinleri tamamen isteğe bağlıdır; onay vermeniz halinde yalnızca kurumsal stok, fiyat listesi ve kampanya bilgilendirmeleri için kullanılır ve dilediğiniz an ücretsiz olarak iptal edilebilir.</p>
+                    <p><strong>3. Haklarınız:</strong> KVKK Madde 11 kapsamındaki tüm taleplerinizi <code>Cinar.solutions@gmail.com</code> adresine yazılı olarak iletebilirsiniz.</p>`;
+            } else {
+                titleEl.textContent = 'Enterprise Corporation Technology — B2B Portal Kullanım Koşulları ve Bayilik Sözleşmesi';
+                bodyEl.innerHTML = `
+                    <p><strong>1. Kapsam:</strong> İşbu sözleşme, e-corptech.com B2B Bayi Portalı üzerinden kurumsal ağ, sunucu ve BT teçhizatı tedarik eden tüzel/gerçek kişi tacirler (Bayi) ile Enterprise Corporation Technology arasındaki çalışma esaslarını düzenler.</p>
+                    <p><strong>2. Kurumsal Üyelik &amp; Gizlilik:</strong> Bayi hesabına tanımlanan özel kademe iskonto oranları ticari sır niteliğindedir; üçüncü kişilerle paylaşılamaz. Kullanıcı adı ve şifre güvenliğinden Bayi sorumludur.</p>
+                    <p><strong>3. Proforma &amp; 24 Saat Kur Opsiyonu:</strong> Portal üzerinden oluşturulan resmi proforma faturalarda TCMB efektif kuru 24 saat süreyle sabitlenir. Süresi içinde ödemesi bildirilmeyen tekliflerde güncel kur ve stok durumu esas alınır.</p>
+                    <p><strong>4. Garanti &amp; Teslimat:</strong> Katalogda yer alan kapalı kutu orijinal ürünler ve belirtilen Cisco Refresh (-RF) donanımlar resmi faturalı olarak sevk edilir.</p>`;
+            }
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeLegalDocumentModal() {
+            const m = document.getElementById('legal-doc-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function exportConsentedDealersCsv(channelFilter = 'all') {
+            const approved = db.dealers.filter(d => d.approvalStatus !== 'pending');
+            const list = approved.filter(d => {
+                const c = d.consents || {};
+                if (channelFilter === 'email') return Boolean(c.email);
+                if (channelFilter === 'phone') return Boolean(c.phone);
+                if (channelFilter === 'whatsapp') return Boolean(c.whatsapp);
+                return true;
+            });
+            const sep = ';';
+            const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = ['Firma_Unvani','Vergi_Dairesi','Vergi_No','Yetkili','Eposta','Telefon','Kademe','KVKK_Onay','Mail_Izni','Telefon_Izni','WhatsApp_Izni','Onay_Tarihi'].join(sep);
+            const rows = list.map(d => {
+                const c = d.consents || {};
+                const parts = splitLegacyVknParts(d);
+                return [
+                    escCsv(d.company), escCsv(parts.taxOffice), escCsv(parts.taxNumber || d.vkn || ''),
+                    escCsv(d.contact), escCsv(d.email), escCsv(d.phone), escCsv(d.tier),
+                    c.kvkk ? 'Evet' : 'Mevcut Kayıt',
+                    c.email ? 'Evet' : 'Hayır',
+                    c.phone ? 'Evet' : 'Hayır',
+                    c.whatsapp ? 'Evet' : 'Hayır',
+                    escCsv(c.consentedAt || d.appliedAt || '')
+                ].join(sep);
+            });
+            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ecorptech_izinli_bayi_listesi_${channelFilter}.csv`;
+            a.click();
+            showToast(`${list.length} bayilik iletişim listesi indirildi.`);
+        }
+
+        const _origApplyCloudStateV30 = applyCloudStateToLocal;
+        applyCloudStateToLocal = function (remoteState, version, role) {
+            if (remoteState && Array.isArray(remoteState.inventory)) {
+                remoteState.inventory.forEach(p => {
+                    if (!HARDWARE_GROUP_ORDER.includes(p.category)) {
+                        p.category = classifyProductByPrompt(p, DEFAULT_AI_CATEGORY_PROMPT);
+                        p.icon = getCategoryIcon(p.category);
+                    }
+                });
+            }
+            _origApplyCloudStateV30(remoteState, version, role);
+        };
 
         let _ecorpBooted = false;
         function bootEcorpPortal() {

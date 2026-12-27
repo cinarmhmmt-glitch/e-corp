@@ -137,6 +137,67 @@ async function seedDatabaseIfEmpty(d1) {
   await runChunkedBatch(d1, stmts, 50);
 }
 
+const V30_CAT_ICONS = {
+  'Switch': 'network',
+  'Server & Storage': 'server',
+  'Access Point': 'wifi',
+  'SFP / Gbic': 'plug-zap',
+  'Router': 'router',
+  'IP Telefon': 'phone',
+  'Güç Üniteleri': 'zap',
+  'DAC Kablolar': 'cable',
+  'Modüller & Kartlar': 'cpu'
+};
+
+function classifyHardwareV30Server(p) {
+  const sku = String(p?.sku || '').trim().toUpperCase();
+  const hay = `${sku} ${p?.brand || ''} ${p?.title || ''} ${p?.spec || ''}`.toUpperCase();
+  if (/^(CP-|DP-|ATA\d|VG\d)/.test(sku) || /\bIP\s*PHONE\b|\bIP\s*TELEFON|\bVOIP\s*PHONE/.test(hay)) return 'IP Telefon';
+  if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(sku)) return 'Güç Üniteleri';
+  if (/-(NM)-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|UPLINK\s*KARTI/.test(sku) || (
+    /NETWORK\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hay) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d)/.test(sku)
+  )) return 'Modüller & Kartlar';
+  if (/^(STACK-T|CAB-SPWR|CAB-)/.test(sku) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hay)) return 'DAC Kablolar';
+  if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(sku) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hay)) return 'SFP / Gbic';
+  if (/^(CW91|C91\d{2}|AIR-AP|AE87|C9800)/.test(sku) || /ACCESS\s*POINT|WIRELESS\s*CONTROLLER|AIRONET|AIRENGINE|\bWI-FI\b/.test(hay)) return 'Access Point';
+  if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(sku) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hay)) return 'Server & Storage';
+  if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(sku) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hay)) return 'Router';
+  if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(sku) || /\bSWITCH\b/.test(hay)) return 'Switch';
+  if (/POWER\s*SUPPLY|POWER\s*INJECTOR|GÜÇ\s*KAYNAĞI/.test(hay)) return 'Güç Üniteleri';
+  return 'Modüller & Kartlar';
+}
+
+let _v30TaxonomyChecked = false;
+async function ensureTaxonomyV30Migrated(d1) {
+  if (_v30TaxonomyChecked) return;
+  const doneRow = await d1.prepare(`SELECT value FROM portal_kv WHERE key = 'taxonomy_v30_done'`).first();
+  if (doneRow && doneRow.value === '1') {
+    _v30TaxonomyChecked = true;
+    return;
+  }
+  const allRows = await d1.prepare(`SELECT id, sku, category, payload FROM inventory`).all();
+  const list = allRows?.results || [];
+  const now = Date.now();
+  const stmts = [];
+  for (const r of list) {
+    let pl = {};
+    try { pl = JSON.parse(r.payload || '{}'); } catch (e) {}
+    const nextCat = classifyHardwareV30Server({ sku: r.sku, brand: pl.brand, title: pl.title, spec: pl.spec });
+    pl.category = nextCat;
+    pl.icon = V30_CAT_ICONS[nextCat] || 'box';
+    stmts.push(
+      d1.prepare(`UPDATE inventory SET category = ?, payload = ?, updated_at = ? WHERE id = ?`)
+        .bind(nextCat, JSON.stringify(pl), now, Number(r.id))
+    );
+  }
+  stmts.push(
+    d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('taxonomy_v30_done', '1', ?)`).bind(now),
+    d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
+  );
+  await runChunkedBatch(d1, stmts, 50);
+  _v30TaxonomyChecked = true;
+}
+
 async function ensureInitialized(d1) {
   let row = null;
   try {
@@ -148,6 +209,7 @@ async function ensureInitialized(d1) {
     await createSchemaTables(d1);
     await seedDatabaseIfEmpty(d1);
   }
+  await ensureTaxonomyV30Migrated(d1);
 }
 
 async function getKvJson(d1, key, fallback) {
@@ -654,13 +716,14 @@ function runBuiltInTurkishD1Engine(prompt, state) {
   // Kategori ve marka tespiti
   const catMap = [
     { keys: ['switch', 'anahtar'], val: 'Switch' },
-    { keys: ['server', 'sunucu'], val: 'Server' },
-    { keys: ['ap', 'access point', 'kablosuz', 'wi-fi', 'wifi'], val: 'AP' },
-    { keys: ['sfp', 'optik', 'transceiver', 'qsfp'], val: 'SFP' },
-    { keys: ['dac', 'twinax', 'stack', 'kablo'], val: 'DAC Kablo' },
-    { keys: ['router', 'yönlendirici'], val: 'Router' },
-    { keys: ['güvenlik', 'guvenlik', 'firewall', 'ngfw'], val: 'Güvenlik' },
-    { keys: ['aksesuar', 'psu', 'güç kaynağı', 'telefon'], val: 'Aksesuar' }
+    { keys: ['server', 'sunucu', 'storage', 'depolama'], val: 'Server & Storage' },
+    { keys: ['ap', 'access point', 'kablosuz', 'wi-fi', 'wifi'], val: 'Access Point' },
+    { keys: ['sfp', 'gbic', 'optik', 'transceiver', 'qsfp'], val: 'SFP / Gbic' },
+    { keys: ['router', 'yönlendirici', 'firewall', 'ngfw', 'güvenlik'], val: 'Router' },
+    { keys: ['ip telefon', 'telefon', 'voip'], val: 'IP Telefon' },
+    { keys: ['güç ünite', 'psu', 'güç kaynağı', 'power'], val: 'Güç Üniteleri' },
+    { keys: ['dac', 'twinax', 'kablo'], val: 'DAC Kablolar' },
+    { keys: ['modül', 'modul', 'kart', 'uplink', 'stack kit'], val: 'Modüller & Kartlar' }
   ];
   let detectedCat = 'ALL';
   for (const cm of catMap) {
@@ -958,6 +1021,12 @@ async function applyValidatedD1Actions(state, actions) {
       const acc = (state.inventory || []).find(p => String(p.sku || '').toUpperCase() === accSku);
       if (!target || !acc) {
         logs.push(`Uyarı: Config bağlantısı için ${targetSku} veya ${accSku} bulunamadı.`);
+        continue;
+      }
+      const allowedAccCats = ['Güç Üniteleri', 'SFP / Gbic', 'Modüller & Kartlar', 'DAC Kablolar', 'Aksesuar', 'SFP', 'DAC Kablo'];
+      const isIpPhoneAcc = /^CP-\d+/i.test(String(acc.sku || '')) || acc.category === 'IP Telefon';
+      if (!allowedAccCats.includes(String(acc.category || '')) || isIpPhoneAcc) {
+        logs.push(`Uyarı: ${acc.sku} ana cihaz/telefon olduğu için sepet konfigüratörüne eklenemez.`);
         continue;
       }
       if (!Array.isArray(target.configOptions)) target.configOptions = [];
@@ -1345,6 +1414,349 @@ async function storePermanentMediaItem(d1, r2, rawKey, sku, mimeType, b64Data, b
   };
 }
 
+// =====================================================================
+// WEB TEKNİK ARAŞTIRMA & 3D SİMÜLASYON MİMARİ MOTORU + OPSİYONEL RESEND E-POSTA
+// =====================================================================
+async function sendResendEmailIfConfigured(env, d1, toEmail, subject, htmlBody) {
+  try {
+    const stored = await getKvJson(d1, 'ai_secrets', {});
+    const apiKey = String(stored.resendApiKey || (env && env.RESEND_API_KEY) || '').trim();
+    if (!apiKey || !toEmail || !String(toEmail).includes('@')) return false;
+    const fromAddr = String(stored.resendFrom || (env && env.RESEND_FROM) || 'Enterprise Corporation Technology <onboarding@resend.dev>').trim();
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: fromAddr, to: [String(toEmail).trim()], subject, html: htmlBody })
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function stripHtmlToPlain(html) {
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+async function fetchPublicHardwareWebSnippets(sku, brand, title) {
+  const cleanSku = String(sku || '').replace(/=$/, '').trim();
+  const q = `${brand || ''} ${cleanSku} datasheet specifications ports rack unit power`.trim();
+  const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4500);
+  const sources = [], snippets = [];
+  try {
+    const res = await fetch(searchUrl, {
+      method: 'GET',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EnterpriseCorpTech3DBot/1.0; +https://e-corptech.com)', 'Accept': 'text/html' },
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const html = await res.text();
+      const snippetRegex = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>|class="result__snippet"[^>]*>([\s\S]*?)<\/div>/gi;
+      let m;
+      while ((m = snippetRegex.exec(html)) !== null && snippets.length < 6) {
+        const txt = stripHtmlToPlain(m[1] || m[2] || '');
+        if (txt.length > 25) snippets.push(txt);
+      }
+      const linkRegex = /class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+      let lm;
+      while ((lm = linkRegex.exec(html)) !== null && sources.length < 4) {
+        let href = lm[1] || '';
+        const uddg = href.match(/[?&]uddg=([^&]+)/);
+        if (uddg) { try { href = decodeURIComponent(uddg[1]); } catch (e) {} }
+        const lTitle = stripHtmlToPlain(lm[2] || '').slice(0, 90);
+        if (/^https?:\/\//i.test(href) && lTitle) sources.push({ title: lTitle, url: href });
+      }
+    }
+  } catch (e) { clearTimeout(timer); }
+  return { query: q, combinedText: snippets.join(' | ').slice(0, 3200), sources };
+}
+
+function buildDeterministicHardware3dProfile(input, webText = '', webSources = []) {
+  const rawSku = String(input?.sku || 'C9300-48P-A').trim().toUpperCase();
+  const cleanSku = rawSku.replace(/=$/, '');
+  const brand = String(input?.brand || 'Cisco').trim() || 'Cisco';
+  const title = String(input?.title || rawSku).trim();
+  const cat = String(input?.category || 'Switch').trim();
+  const spec = String(input?.spec || '').trim();
+  const hay = `${rawSku} ${brand} ${title} ${cat} ${spec} ${webText}`.toUpperCase();
+
+  const p = {
+    sku: rawSku, brand,
+    name: title.replace(/^Cisco\s+/i, '').slice(0, 68) || rawSku,
+    badge: `${brand} ${cat}`,
+    formFactor: 'rack_switch',
+    rackUnits: 1, slotCount: 0, supervisorCount: 0, lineCardCount: 0,
+    rj45Ports: 24, sfpPorts: 4, qsfpPorts: 0, poeWatts: 0,
+    psuBays: 2, psuInstalled: 2, psuWatts: 715,
+    throughput: '256 Gbps Anahtarlama',
+    power: 'Dual Redundant AC PSU',
+    portsSummary: '24x 1G + 4x 10G SFP+',
+    dimensions: '1RU (4.4 × 44.5 × 40.6 cm)',
+    airflow: 'Front-to-Rear Kurumsal Soğutma',
+    chassisHex: '#cbd5e1', bezelHex: '#0f172a',
+    accentHex: brand === 'NVIDIA' ? '#22c55e' : (brand === 'Huawei' ? '#ef4444' : (brand === 'Dell' ? '#3b82f6' : '#06b6d4')),
+    researchSummary: '',
+    researchSource: webText ? 'Canlı Web Datasheet Taraması + Teknik Veritabanı' : 'Yerleşik Kurumsal Donanım Veritabanı',
+    sources: Array.isArray(webSources) ? webSources.slice(0, 3) : [],
+    researchedAt: new Date().toISOString().slice(0, 10)
+  };
+
+  if (/^C9606|^C9600|^C9404|^C9407|^C9410|6-SLOT|7-SLOT|10-SLOT/.test(hay)) {
+    const slots = /10-SLOT|C9410/.test(hay) ? 10 : (/7-SLOT|C9407/.test(hay) ? 7 : (/4-SLOT|C9404/.test(hay) ? 4 : 6));
+    const ru = slots >= 10 ? 13 : (slots === 7 ? 10 : (slots === 4 ? 6 : 8));
+    const supM = hay.match(/(\d+)\s*X\s*SUP/);
+    const lcM = hay.match(/(\d+)\s*X\s*LC/);
+    const psuCntM = hay.match(/(\d+)\s*X\s*2KW|(\d+)\s*X\s*\d{3,4}W/);
+    p.formFactor = 'modular_chassis';
+    p.badge = `${ru}U ${slots}-Slot Modüler Core`;
+    p.rackUnits = ru; p.slotCount = slots;
+    p.supervisorCount = supM ? Math.max(1, parseInt(supM[1], 10)) : 1;
+    p.lineCardCount = lcM ? Math.max(1, parseInt(lcM[1], 10)) : 2;
+    p.rj45Ports = /^C94/.test(cleanSku) ? 96 : 0;
+    p.sfpPorts = /^C94/.test(cleanSku) ? 16 : 48;
+    p.qsfpPorts = /^C94/.test(cleanSku) ? 4 : (/24C/.test(rawSku) ? 24 : 12);
+    p.psuBays = 4;
+    p.psuInstalled = psuCntM ? Math.min(4, parseInt(psuCntM[1] || psuCntM[2], 10)) : 3;
+    p.psuWatts = /2KW|2000W/.test(hay) ? 2000 : 1500;
+    p.throughput = /^C96/.test(cleanSku) ? '25.6 Tbps / 7.8 Bpps (UADP 3.0)' : '9 Tbps Modüler Omurga';
+    p.power = `${p.psuInstalled}x ${p.psuWatts}W AC Platinum (${p.psuBays} PSU Yuvası)`;
+    p.portsSummary = /^C96/.test(cleanSku)
+      ? `${p.sfpPorts}x 1/10/25G SFP28 + ${p.qsfpPorts}x 40/100G QSFP28 (${slots} Modüler Slot)`
+      : `${slots} Modüler Slot (${p.supervisorCount}x Supervisor + ${p.lineCardCount}x Hat Kartı)`;
+    p.dimensions = `${ru}RU (35.4 × 44.2 × 40.9 cm)`;
+    p.airflow = 'Side-to-Rear 9 Fanlı Hot-Swap Dikey Fan Tepsisi';
+    p.chassisHex = '#cbd5e1'; p.bezelHex = '#1e293b';
+    p.researchSummary = `${brand} ${cleanSku}: ${ru}RU yüksekliğinde ${slots} yuvalı modüler kurumsal core şasi. Şasi üzerinde ${p.supervisorCount} adet Supervisor Engine, ${p.lineCardCount} adet yüksek yoğunluklu hat kartı (${p.portsSummary}), sağ dikey fan tepsisi ve alt bölümde ${p.psuInstalled}x ${p.psuWatts}W yedekli güç mimarisi yer alır.`;
+    return p;
+  }
+
+  if (cat === 'Server & Storage' || /DGX|XE9680|BLACKWELL|H200|8X\s*GPU/.test(hay)) {
+    const isDgx = /DGX|B200/.test(hay);
+    p.formFactor = 'ai_gpu_server';
+    p.rackUnits = isDgx ? 10 : 6;
+    p.badge = `${p.rackUnits}U 8x GPU AI Sunucu`;
+    p.rj45Ports = 2; p.sfpPorts = 4; p.qsfpPorts = 8;
+    p.psuBays = 6; p.psuInstalled = 6; p.psuWatts = isDgx ? 3000 : 2800;
+    p.throughput = isDgx ? '72 PFLOPS FP8 · 8x 400G OSFP' : '900 GB/s NVLink · 8x 400GbE';
+    p.power = `6x ${p.psuWatts}W Titanium Redundant (~14.3 kW)`;
+    p.portsSummary = '8x 400G OSFP/QSFP-DD + 2x 25GbE + BMC';
+    p.dimensions = `${p.rackUnits}RU Veri Merkezi Sunucu Şasisi`;
+    p.chassisHex = '#1e293b'; p.bezelHex = '#090d16';
+    p.researchSummary = `${brand} ${cleanSku}: ${p.rackUnits}RU yüksekliğinde 8x GPU hızlandırıcılı yapay zeka sunucusu; ön panelde NVMe disk dizisi, içeride NVLink GPU omurgası ve arka bölümde 6x Titanium PSU bulunur.`;
+    return p;
+  }
+
+  if (cat === 'Access Point' && !/^C9800/.test(cleanSku)) {
+    const isWall = /AXW|WALLPLATE/.test(hay);
+    const isWifi7 = /9176|8771|WI-FI 7|802\.11BE/.test(hay);
+    p.formFactor = isWall ? 'wallplate_ap' : 'wireless_ap';
+    p.rackUnits = 0;
+    p.badge = isWifi7 ? 'Wi-Fi 7 Tri-Band AP' : (isWall ? 'Wallplate AP' : 'Kurumsal Wi-Fi AP');
+    p.rj45Ports = isWall ? 4 : (/2802/.test(cleanSku) ? 2 : 1);
+    p.sfpPorts = /8771/.test(cleanSku) ? 1 : 0;
+    p.poeWatts = isWifi7 ? 30 : 22; p.psuBays = 0; p.psuInstalled = 0;
+    p.throughput = isWifi7 ? '18.7 Gbps Tri-Band MLO' : '5.4 - 7.8 Gbps MU-MIMO';
+    p.power = isWifi7 ? '802.3bt UPOE / PoE+' : '802.3at PoE+ Besleme';
+    p.portsSummary = isWall ? '1x 1G PoE Uplink + 3x 1G LAN' : '1x Multigigabit RJ45 PoE+';
+    p.dimensions = isWall ? 'Duvar Tipi AP' : 'Tavan Tipi AP (23 × 23 × 4.6 cm)';
+    p.chassisHex = '#f8fafc'; p.bezelHex = '#e2e8f0';
+    p.researchSummary = `${brand} ${cleanSku}: Fansız kurumsal kablosuz erişim noktası; dahili çok yönlü MIMO anten dizisi, durum LED halkası ve PoE beslemeli ${p.portsSummary} yuvası yer alır.`;
+    return p;
+  }
+
+  if (cat === 'IP Telefon' || /^CP-\d+/.test(cleanSku)) {
+    const is88 = /^CP-88/.test(cleanSku);
+    p.formFactor = 'ip_phone'; p.rackUnits = 0;
+    p.badge = is88 ? 'Renkli Ekran Kurumsal IP Telefon' : 'Kurumsal PoE IP Telefon';
+    p.rj45Ports = 2; p.sfpPorts = 0; p.poeWatts = 9; p.psuBays = 0; p.psuInstalled = 0;
+    p.throughput = '2x 1GbE Dahili PC Pass-Through Switch';
+    p.power = '802.3af PoE (~6-9W)';
+    p.portsSummary = '1x 1GbE PoE Ağ + 1x 1GbE PC + RJ9 Ahize';
+    p.dimensions = 'Masaüstü Ergonomik VoIP Stand';
+    p.chassisHex = '#1e293b'; p.bezelHex = '#0f172a';
+    p.researchSummary = `${brand} ${cleanSku}: Kurumsal masaüstü IP telefon; ${is88 ? '5 inç renkli ekran' : 'yüksek kontrastlı ekran'}, HD ses ahizesi ve çift Gigabit PoE portuna sahiptir.`;
+    return p;
+  }
+
+  if (/^IE-/.test(cleanSku) && !/^IE-4010/.test(cleanSku)) {
+    const rj = /8P/.test(cleanSku) ? 8 : 4;
+    p.formFactor = 'industrial_din'; p.rackUnits = 0;
+    p.badge = 'IP30 Endüstriyel DIN-Ray';
+    p.rj45Ports = rj; p.sfpPorts = 2; p.poeWatts = rj >= 8 ? 240 : 65;
+    p.psuBays = 2; p.psuInstalled = 1; p.psuWatts = 170;
+    p.throughput = `${(rj + 2) * 2} Gbps Endüstriyel Ring`;
+    p.power = `Çift DC Giriş (${p.poeWatts}W PoE+)`;
+    p.portsSummary = `${rj}x 1G PoE+ + 2x 1G SFP Fiber`;
+    p.dimensions = 'Dikey DIN-Ray Pano Montaj';
+    p.chassisHex = '#1e293b'; p.bezelHex = '#0f172a'; p.accentHex = '#f59e0b';
+    p.researchSummary = `${brand} ${cleanSku}: Zorlu saha panoları için fansız alüminyum soğutuculu DIN-ray endüstriyel PoE+ switch (${p.portsSummary}).`;
+    return p;
+  }
+
+  if (cat === 'Modüller & Kartlar' && /-(NM)-/.test(cleanSku)) {
+    const is8 = /8X|8Y/.test(cleanSku);
+    p.formFactor = 'uplink_module'; p.rackUnits = 0;
+    p.badge = `${is8 ? 8 : 4}-Port Uplink Modülü`;
+    p.rj45Ports = 0; p.sfpPorts = is8 ? 8 : 4; p.psuBays = 0; p.psuInstalled = 0;
+    p.throughput = is8 ? '80 - 200 Gbps Hat Hızı' : '40 Gbps Hat Hızı';
+    p.power = 'Ana Şasi Üzerinden Hot-Plug';
+    p.portsSummary = `${p.sfpPorts}x SFP+/SFP28 Optik Yuva`;
+    p.dimensions = 'Modüler Uplink Kızak Kartı';
+    p.chassisHex = '#cbd5e1'; p.bezelHex = '#334155';
+    p.researchSummary = `${brand} ${cleanSku}: Modüler switch şasilerinin genişleme yuvasına takılan ${p.portsSummary} ağ uplink modülü.`;
+    return p;
+  }
+
+  if (cat === 'Güç Üniteleri' || /^(PWR-|C9K-PWR|AIR-PWRINJ)/.test(cleanSku)) {
+    const wMatch = cleanSku.match(/(\d+)KW/) ? parseInt(cleanSku.match(/(\d+)KW/)[1], 10) * 1000
+      : (cleanSku.match(/(\d{3,4})W/) ? parseInt(cleanSku.match(/(\d{3,4})W/)[1], 10) : 715);
+    p.formFactor = 'power_supply'; p.rackUnits = 0;
+    p.badge = `${wMatch}W Hot-Plug Güç Ünitesi`;
+    p.rj45Ports = 0; p.sfpPorts = 0; p.psuBays = 1; p.psuInstalled = 1; p.psuWatts = wMatch;
+    p.throughput = '80+ Platinum Verimlilik';
+    p.power = `${wMatch}W AC Hot-Swap Yedekli PSU`;
+    p.portsSummary = 'IEC AC Giriş + Şasi DC Barası';
+    p.dimensions = '1U Kızaklı Güç Ünitesi';
+    p.chassisHex = '#cbd5e1'; p.bezelHex = '#475569'; p.accentHex = '#f97316';
+    p.researchSummary = `${brand} ${cleanSku}: Sistem çalışırken kesintisiz takılabilen ${wMatch}W 80+ Platinum kurumsal yedek güç ünitesi.`;
+    return p;
+  }
+
+  if (cat === 'SFP / Gbic' || /^(SFP-|QSFP-|GLC-)/.test(cleanSku)) {
+    const is100 = /100G|QSFP/.test(cleanSku);
+    p.formFactor = 'sfp_optic'; p.rackUnits = 0;
+    p.badge = is100 ? '100G QSFP28 Optik' : (/25G/.test(cleanSku) ? '25G SFP28 Optik' : (/10G/.test(cleanSku) ? '10G SFP+ Optik' : '1G SFP / Gbic'));
+    p.rj45Ports = 0; p.sfpPorts = 1; p.psuBays = 0; p.psuInstalled = 0;
+    p.throughput = is100 ? '100 Gbps (4x25G)' : '1G - 25G Hat Hızı';
+    p.power = '< 1.0 - 3.5W DOM Destekli';
+    p.portsSummary = is100 ? 'MPO-12 Optik Konnektör' : 'LC Duplex Fiber Konnektör';
+    p.dimensions = 'Hot-Pluggable Metal Transceiver';
+    p.chassisHex = '#e2e8f0'; p.bezelHex = '#0f172a';
+    p.researchSummary = `${brand} ${cleanSku}: DOM destekli sıcak takılabilir ${p.badge} fiber optik modül.`;
+    return p;
+  }
+
+  if (cat === 'DAC Kablolar' || /^(STACK-|CAB-SPWR|C9300-STACK|C9200L-STACK)/.test(cleanSku)) {
+    p.formFactor = 'dac_stack_cable'; p.rackUnits = 0;
+    p.badge = /STACK|SPWR/.test(cleanSku) ? 'StackWise Yığınlama Kiti' : 'Twinax DAC Kablo';
+    p.rj45Ports = 0; p.sfpPorts = 2; p.psuBays = 0; p.psuInstalled = 0;
+    p.throughput = /T1|9300/.test(cleanSku) ? '480 Gbps StackWise-480' : '10G - 160 Gbps İletim';
+    p.power = 'Pasif İletim (< 0.1W)';
+    p.portsSummary = 'Çift Uçlu Yüksek Hızlı Konnektör';
+    p.dimensions = 'Korumalı Twinax / Stack Kablosu';
+    p.chassisHex = '#1e293b'; p.bezelHex = '#475569';
+    p.researchSummary = `${brand} ${cleanSku}: Kabin içi cihazları yüksek hızda birbirine bağlayan yığınlama / Twinax DAC kablo donanımı.`;
+    return p;
+  }
+
+  if (/^(N9K-|N3K-|CE68|C9500)|48XS/.test(cleanSku)) {
+    const is96 = /93216|93360/.test(cleanSku);
+    const isPureQsfp = /9336C/.test(cleanSku);
+    p.formFactor = isPureQsfp ? 'spine_switch' : 'rack_switch';
+    p.rackUnits = is96 ? 2 : 1;
+    p.badge = isPureQsfp ? '1U 100G QSFP28 Spine' : `${p.rackUnits}U Core / Data Center Switch`;
+    p.rj45Ports = /93216/.test(cleanSku) ? 96 : 0;
+    p.sfpPorts = isPureQsfp ? 0 : (/93216/.test(cleanSku) ? 0 : (is96 ? 96 : 48));
+    p.qsfpPorts = isPureQsfp ? 36 : (is96 ? 12 : 6);
+    p.psuBays = 2; p.psuInstalled = 2; p.psuWatts = 1100;
+    p.throughput = isPureQsfp ? '7.2 Tbps VXLAN Spine' : '3.2 - 7.2 Tbps Hat Hızı';
+    p.power = '2x 1100W Hot-Plug Yedekli PSU';
+    p.portsSummary = isPureQsfp ? '36x 40/100G QSFP28' : `${p.rj45Ports || p.sfpPorts}x 10/25G + ${p.qsfpPorts}x 100G QSFP28`;
+    p.dimensions = `${p.rackUnits}RU 19" Veri Merkezi Şasisi`;
+    p.chassisHex = '#1e293b'; p.bezelHex = '#09101d';
+    p.researchSummary = `${brand} ${cleanSku}: ${p.rackUnits}RU veri merkezi ve omurga anahtarı (${p.portsSummary}, çift yedekli PSU ve N+1 fan modülleri).`;
+    return p;
+  }
+
+  if (cat === 'Router' || /^C9800/.test(cleanSku)) {
+    const isFw = /^(FPR|FMC|ASA)/.test(cleanSku);
+    p.formFactor = isFw ? 'firewall_ngfw' : 'sdwan_router';
+    p.rackUnits = 1;
+    p.badge = isFw ? '1U Güvenlik & NGFW Router' : '1U SD-WAN Kurumsal Router';
+    p.rj45Ports = /2130/.test(cleanSku) ? 12 : (/1120/.test(cleanSku) ? 8 : 4);
+    p.sfpPorts = /4115/.test(cleanSku) ? 8 : (/2X|2130|1120|9800/.test(cleanSku) ? 4 : 2);
+    p.psuBays = /1120|8200|927/.test(cleanSku) ? 1 : 2;
+    p.psuInstalled = p.psuBays; p.psuWatts = 400;
+    p.throughput = /4115/.test(cleanSku) ? '45 Gbps NGFW IPS' : 'Kurumsal Kriptolu SD-WAN / IPS';
+    p.power = p.psuBays === 2 ? 'Dual Yedekli AC PSU' : 'Dahili Kurumsal AC PSU';
+    p.portsSummary = `${p.rj45Ports}x 1GbE + ${p.sfpPorts}x 1G/10G SFP+`;
+    p.dimensions = '1RU 19" Rackmount Şasi';
+    p.chassisHex = '#1e293b'; p.bezelHex = '#0b0f19'; p.accentHex = isFw ? '#f97316' : '#10b981';
+    p.researchSummary = `${brand} ${cleanSku}: 1RU kurumsal yönlendirici / güvenlik şasisi (${p.portsSummary}).`;
+    return p;
+  }
+
+  const is48 = /48/.test(cleanSku);
+  const hasUpoe = /48U|24U|UPOE/.test(hay);
+  const hasPoe = hasUpoe || /48P|24P|POE/.test(hay);
+  const is10gUp = /4X|^C9300-|^S5735.*4X|^CBS250.*4X/.test(cleanSku);
+  p.formFactor = 'rack_switch'; p.rackUnits = 1;
+  p.rj45Ports = is48 ? 48 : 24;
+  p.sfpPorts = /^C9300-/.test(cleanSku) ? 8 : 4;
+  p.poeWatts = hasUpoe ? (is48 ? 1100 : 830) : (hasPoe ? (is48 ? 740 : 370) : 0);
+  p.psuBays = /^CBS/.test(cleanSku) ? 1 : 2;
+  p.psuInstalled = p.psuBays;
+  p.psuWatts = hasUpoe ? 1100 : (hasPoe ? 715 : 350);
+  p.badge = `1U ${p.rj45Ports}-Port ${hasUpoe ? 'UPOE' : (hasPoe ? 'PoE+' : 'L2/L3')} Switch`;
+  p.throughput = /^C9300-/.test(cleanSku) ? '480 Gbps StackWise-480' : '160 - 320 Gbps Anahtarlama';
+  p.power = hasPoe ? `${p.poeWatts}W PoE (${p.psuBays}x ${p.psuWatts}W PSU)` : `${p.psuWatts}W Redundant AC PSU`;
+  p.portsSummary = `${p.rj45Ports}x 1G ${hasUpoe ? 'UPOE' : (hasPoe ? 'PoE+' : 'RJ45')} + ${p.sfpPorts}x ${is10gUp ? '10G SFP+' : '1G SFP'}`;
+  p.dimensions = '1RU (4.4 × 44.5 × 40.9 cm)';
+  p.chassisHex = '#cbd5e1'; p.bezelHex = '#0f172a';
+  p.researchSummary = `${brand} ${cleanSku}: 1RU 19 inç kurumsal kampüs anahtarı; ön panelde ${p.portsSummary}, arka panelde ${p.psuBays}x hot-plug PSU yuvası ve StackWise bağlantısı yer alır.`;
+  return p;
+}
+
+async function callGeminiHardware3dResearch(apiKey, modelName, input, webCtx) {
+  const sysPrompt = [
+    'Sen kurumsal ağ ve veri merkezi fiziksel donanım mimari uzmanısın.',
+    'Verilen SKU ve web datasheet bilgilerine göre 3D simülatörün kullanacağı fiziksel şasi özelliklerini JSON döndür:',
+    '{"formFactor":"modular_chassis|ai_gpu_server|spine_switch|rack_switch|firewall_ngfw|sdwan_router|industrial_din|wireless_ap|wallplate_ap|ip_phone|uplink_module|power_supply|sfp_optic|dac_stack_cable","badge":"...","rackUnits":1,"slotCount":0,"supervisorCount":0,"lineCardCount":0,"rj45Ports":48,"sfpPorts":4,"qsfpPorts":0,"psuBays":2,"psuInstalled":2,"psuWatts":715,"throughput":"...","power":"...","portsSummary":"...","dimensions":"...","airflow":"...","researchSummary":"2 cümlelik net Türkçe fiziksel/teknik özet"}'
+  ].join('\n');
+  const userPrompt = `SKU: ${input.sku}\nMarka: ${input.brand}\nBaşlık: ${input.title}\nKategori: ${input.category}\nÖzet: ${input.spec}${webCtx.combinedText ? '\nWEB DATASHEET:\n' + webCtx.combinedText : ''}`;
+  const mdl = modelName || 'gemini-2.5-flash';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 13000);
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.1 }
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
+      if (text) {
+        const parsed = extractJsonObjectFromText(text);
+        const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const gSources = chunks.map(c => c?.web ? { title: String(c.web.title || 'Web Kaynağı').slice(0, 80), url: String(c.web.uri || '') } : null).filter(x => x && x.url.startsWith('http')).slice(0, 4);
+        return { ok: true, sourceLabel: `Google Web Araması + Gemini (${mdl})`, data: parsed, sources: gSources.length ? gSources : webCtx.sources };
+      }
+    }
+  } catch (e) { clearTimeout(timer); }
+  const stdRes = await callGeminiJson(apiKey, mdl, sysPrompt, userPrompt);
+  if (stdRes.ok && stdRes.data) return { ok: true, sourceLabel: `Web Datasheet + Gemini (${stdRes.model})`, data: stdRes.data, sources: webCtx.sources };
+  return { ok: false };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = request.method.toUpperCase();
@@ -1561,28 +1973,48 @@ export async function onRequest(context) {
       const username = String(body.username || '').trim().toLowerCase();
       const password = String(body.password || '');
       const company = String(body.company || '').trim();
-      const vkn = String(body.vkn || '').trim();
+      const taxOffice = String(body.taxOffice || '').trim();
+      const taxNumber = String(body.taxNumber || '').replace(/\s+/g, '');
+      const vkn = (taxOffice && taxNumber)
+        ? `${taxOffice}${/v\.?d\.?|vergi/i.test(taxOffice) ? '' : ' V.D.'} / ${taxNumber}`
+        : String(body.vkn || '').trim();
       const contact = String(body.contact || '').trim();
       const email = String(body.email || '').trim();
       const phone = String(body.phone || '').trim();
       const address = String(body.address || '').trim();
-      if (username.length < 3 || password.length < 6 || !company || !vkn || !contact || !email || !phone || !address) {
-        return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen firma ünvanı, VKN, yetkili, e-posta, telefon, adres ve en az 6 karakterli parola dahil tüm alanları eksiksiz doldurun.' }, 400);
+      const rawConsents = body.consents || {};
+
+      if (username.length < 3 || password.length < 6 || !company || !taxOffice || !/^\d{10,11}$/.test(taxNumber) || !contact || !email || !phone || !address) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen resmi firma ünvanı, vergi dairesi, 10/11 haneli vergi numarası, yetkili, e-posta, telefon, adres ve en az 6 karakterli parola alanlarını eksiksiz doldurun.' }, 400);
+      }
+      if (!rawConsents.terms || !rawConsents.kvkk) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Kayıt için Kullanım Koşulları ve 6698 sayılı KVKK Aydınlatma Metni onayları zorunludur.' }, 400);
       }
       const existing = await d1.prepare(`SELECT id FROM dealers WHERE LOWER(username) = ?`).bind(username).first();
       if (existing) return jsonResp({ ok: false, d1Bound: true, error: 'Bu kullanıcı adı zaten kayıtlı.' }, 409);
 
       const now = Date.now(), dealerId = 'd' + now, passHash = await hashDealerPassword(password);
       const appliedAt = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+      const consents = {
+        terms: true,
+        kvkk: true,
+        email: Boolean(rawConsents.email),
+        phone: Boolean(rawConsents.phone),
+        whatsapp: Boolean(rawConsents.whatsapp),
+        consentedAt: appliedAt
+      };
       const dealerPayload = {
         id: dealerId,
         username,
         company,
+        taxOffice,
+        taxNumber,
         vkn,
         contact,
         email,
         phone,
         address,
+        consents,
         tier: 'standard',
         active: false,
         approvalStatus: 'pending',
@@ -1634,15 +2066,25 @@ export async function onRequest(context) {
           nextPassHash = await hashDealerPassword(newPassword);
         }
       }
+      const prevD = parseDealerRow(dRow, false);
+      const nextTaxOffice = body.taxOffice !== undefined ? String(body.taxOffice || '').trim() : (prevD.taxOffice || '');
+      const nextTaxNum = body.taxNumber !== undefined ? String(body.taxNumber || '').replace(/\s+/g, '') : (prevD.taxNumber || '');
+      const nextVkn = (nextTaxOffice && nextTaxNum)
+        ? `${nextTaxOffice}${/v\.?d\.?|vergi/i.test(nextTaxOffice) ? '' : ' V.D.'} / ${nextTaxNum}`
+        : String(body.vkn || prevD.vkn || '').trim();
+      const nextConsents = body.consents ? { ...(prevD.consents || {}), ...body.consents, terms: true, kvkk: true } : (prevD.consents || { terms: true, kvkk: true });
       const updatedDealer = {
-        ...parseDealerRow(dRow, false),
+        ...prevD,
         username: newUsername,
         company: String(body.company || '').trim() || 'Kurumsal Bayi',
-        vkn: String(body.vkn || '').trim(),
+        taxOffice: nextTaxOffice,
+        taxNumber: nextTaxNum,
+        vkn: nextVkn,
         contact: String(body.contact || '').trim(),
         email: String(body.email || '').trim(),
         phone: String(body.phone || '').trim(),
-        address: String(body.address || '').trim()
+        address: String(body.address || '').trim(),
+        consents: nextConsents
       };
       const now = Date.now();
       await d1.batch([
@@ -2168,6 +2610,199 @@ export async function onRequest(context) {
         clearTimeout(timer);
         return jsonResp({ ok: false, d1Bound: true, error: 'Dış bağlantıdan görsel indirilemedi. Resmi sağ tıklayıp Kopyala diyerek Ctrl+V ile doğrudan yapıştırabilirsiniz.' }, 502);
       }
+    }
+
+    if (subPath === 'simulator/profile' && method === 'GET') {
+      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const cached = await getKvJson(d1, `hw3d:${rawSku}`, null);
+      if (cached) return jsonResp({ ok: true, d1Bound: true, profile: cached, cached: true });
+      const invRow = await d1.prepare(`SELECT payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
+      let prod = { sku: rawSku, brand: 'Cisco', title: rawSku, category: 'Switch', spec: '' };
+      if (invRow && invRow.payload) { try { prod = JSON.parse(invRow.payload); } catch (e) {} }
+      if (prod.sim3dProfile) return jsonResp({ ok: true, d1Bound: true, profile: prod.sim3dProfile, cached: true });
+      return jsonResp({ ok: true, d1Bound: true, profile: buildDeterministicHardware3dProfile(prod, '', []), cached: false });
+    }
+
+    if (subPath === 'admin/research-hardware-3d' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      const body = await request.json();
+      const rawSku = String(body.sku || '').trim().toUpperCase();
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const input = {
+        sku: rawSku,
+        brand: String(body.brand || 'Cisco').trim(),
+        title: String(body.title || rawSku).trim(),
+        category: String(body.category || 'Switch').trim(),
+        spec: String(body.spec || '').trim()
+      };
+      const webCtx = await fetchPublicHardwareWebSnippets(input.sku, input.brand, input.title);
+      let profile = buildDeterministicHardware3dProfile(input, webCtx.combinedText, webCtx.sources);
+      const cfg = await getResolvedAiConfig(d1, env);
+      if (cfg.geminiKey) {
+        const ai3d = await callGeminiHardware3dResearch(cfg.geminiKey, cfg.geminiModel, input, webCtx);
+        if (ai3d.ok && ai3d.data) {
+          const d = ai3d.data;
+          const validForms = ['modular_chassis','ai_gpu_server','spine_switch','rack_switch','firewall_ngfw','sdwan_router','industrial_din','wireless_ap','wallplate_ap','ip_phone','uplink_module','power_supply','sfp_optic','dac_stack_cable'];
+          if (validForms.includes(d.formFactor)) profile.formFactor = d.formFactor;
+          if (d.badge) profile.badge = String(d.badge).slice(0, 48);
+          if (Number.isFinite(Number(d.rackUnits))) profile.rackUnits = Math.min(16, Math.max(0, Math.round(Number(d.rackUnits))));
+          if (Number.isFinite(Number(d.slotCount))) profile.slotCount = Math.min(16, Math.max(0, Math.round(Number(d.slotCount))));
+          if (Number.isFinite(Number(d.supervisorCount))) profile.supervisorCount = Math.min(4, Math.max(0, Math.round(Number(d.supervisorCount))));
+          if (Number.isFinite(Number(d.lineCardCount))) profile.lineCardCount = Math.min(14, Math.max(0, Math.round(Number(d.lineCardCount))));
+          if (Number.isFinite(Number(d.rj45Ports))) profile.rj45Ports = Math.min(384, Math.max(0, Math.round(Number(d.rj45Ports))));
+          if (Number.isFinite(Number(d.sfpPorts))) profile.sfpPorts = Math.min(384, Math.max(0, Math.round(Number(d.sfpPorts))));
+          if (Number.isFinite(Number(d.qsfpPorts))) profile.qsfpPorts = Math.min(128, Math.max(0, Math.round(Number(d.qsfpPorts))));
+          if (Number.isFinite(Number(d.psuBays))) profile.psuBays = Math.min(8, Math.max(0, Math.round(Number(d.psuBays))));
+          if (Number.isFinite(Number(d.psuInstalled))) profile.psuInstalled = Math.min(8, Math.max(0, Math.round(Number(d.psuInstalled))));
+          if (Number.isFinite(Number(d.psuWatts)) && Number(d.psuWatts) > 0) profile.psuWatts = Math.round(Number(d.psuWatts));
+          if (d.throughput) profile.throughput = String(d.throughput).slice(0, 64);
+          if (d.power) profile.power = String(d.power).slice(0, 72);
+          if (d.portsSummary) profile.portsSummary = String(d.portsSummary).slice(0, 96);
+          if (d.dimensions) profile.dimensions = String(d.dimensions).slice(0, 64);
+          if (d.airflow) profile.airflow = String(d.airflow).slice(0, 72);
+          if (d.researchSummary) profile.researchSummary = String(d.researchSummary).slice(0, 420);
+          profile.researchSource = ai3d.sourceLabel;
+          if (Array.isArray(ai3d.sources) && ai3d.sources.length) profile.sources = ai3d.sources;
+        }
+      }
+      await setKvValue(d1, `hw3d:${rawSku}`, JSON.stringify(profile));
+      const existingInv = await d1.prepare(`SELECT id, payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
+      let updatedVersion = null;
+      if (existingInv && existingInv.payload) {
+        try {
+          const pl = JSON.parse(existingInv.payload);
+          pl.sim3dProfile = profile;
+          pl.ports = profile.portsSummary || pl.ports;
+          pl.throughput = profile.throughput || pl.throughput;
+          pl.power = profile.power || pl.power;
+          const now = Date.now();
+          await d1.batch([
+            d1.prepare(`UPDATE inventory SET payload = ?, updated_at = ? WHERE id = ?`).bind(JSON.stringify(pl), now, Number(existingInv.id)),
+            d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
+          ]);
+          updatedVersion = now;
+        } catch (e) {}
+      }
+      return jsonResp({ ok: true, d1Bound: true, profile, version: updatedVersion });
+    }
+
+    if (subPath === 'admin/order-action' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      const body = await request.json();
+      const orderId = String(body.orderId || '').trim();
+      const action = String(body.action || '').trim();
+      const row = await d1.prepare(`SELECT id, payload FROM orders WHERE id = ?`).bind(orderId).first();
+      if (!row || !row.payload) return jsonResp({ ok: false, d1Bound: true, error: 'Sipariş bulunamadı.' }, 404);
+      const ord = JSON.parse(row.payload);
+      const now = Date.now();
+      const stamp = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+      const stmts = [];
+
+      if (action === 'approve') {
+        ord.status = body.nextStatus || 'Proforma Onaylandı';
+        ord.approvedAt = stamp;
+        if (Array.isArray(body.revisedItems) && body.revisedItems.length) ord.items = body.revisedItems;
+        if (body.adminNote !== undefined) ord.adminNote = String(body.adminNote || '').trim();
+      } else if (action === 'reject') {
+        ord.status = 'Teklif Reddedildi / İptal';
+        ord.rejectedAt = stamp;
+        if (body.adminNote !== undefined) ord.adminNote = String(body.adminNote || '').trim();
+        if (!ord.stockRestored && Array.isArray(ord.items)) {
+          for (const it of ord.items) {
+            const q = Math.max(0, Number(it.qty) || 0);
+            if (it.sku && q > 0) {
+              const invRow = await d1.prepare(`SELECT id, stock, payload FROM inventory WHERE sku = ?`).bind(String(it.sku)).first();
+              if (invRow) {
+                const restoredStock = (Number(invRow.stock) || 0) + q;
+                let pl = {};
+                try { pl = JSON.parse(invRow.payload || '{}'); } catch (e) {}
+                pl.stock = restoredStock;
+                stmts.push(d1.prepare(`UPDATE inventory SET stock = ?, payload = ?, updated_at = ? WHERE id = ?`).bind(restoredStock, JSON.stringify(pl), now, Number(invRow.id)));
+              }
+            }
+          }
+          ord.stockRestored = true;
+        }
+      } else if (action === 'refresh_rate') {
+        const settings = await getKvJson(d1, 'settings', INITIAL_SEED_DB.settings);
+        ord.lockedRate = Number(settings.effectiveUSD) || ord.lockedRate;
+        ord.rateRefreshedAt = stamp;
+        ord.createdAtMs = now;
+      } else if (action === 'shipping') {
+        ord.trackingInfo = String(body.trackingInfo || '').trim();
+        if (ord.trackingInfo) ord.status = 'Sevkiyatta / Kargoda';
+      } else if (action === 'revise') {
+        if (Array.isArray(body.revisedItems) && body.revisedItems.length) ord.items = body.revisedItems;
+        if (body.adminNote !== undefined) ord.adminNote = String(body.adminNote || '').trim();
+        if (body.trackingInfo !== undefined && String(body.trackingInfo).trim()) {
+          ord.trackingInfo = String(body.trackingInfo).trim();
+          ord.status = 'Sevkiyatta / Kargoda';
+        } else if (body.approveNow) {
+          ord.status = 'Proforma Onaylandı';
+          ord.approvedAt = stamp;
+        }
+      }
+
+      stmts.push(
+        d1.prepare(`UPDATE orders SET status = ?, payload = ? WHERE id = ?`).bind(String(ord.status), JSON.stringify(ord), orderId),
+        d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
+      );
+      await runChunkedBatch(d1, stmts, 50);
+
+      if ((action === 'approve' || action === 'shipping' || (action === 'revise' && body.approveNow)) && ord.dealerId) {
+        const dlRow = await d1.prepare(`SELECT payload FROM dealers WHERE id = ?`).bind(String(ord.dealerId)).first();
+        if (dlRow?.payload) {
+          try {
+            const dl = JSON.parse(dlRow.payload);
+            if (dl.email) {
+              const subj = ord.status === 'Sevkiyatta / Kargoda'
+                ? `Siparişiniz Kargoya Verildi: ${ord.id} — Enterprise Corporation Technology`
+                : `Proforma Teklifiniz Onaylandı: ${ord.id} — Enterprise Corporation Technology`;
+              const htmlMsg = `<div style="font-family:sans-serif;color:#0f172a"><h2>Enterprise Corporation Technology</h2><p>Sayın <strong>${dl.contact || dl.company}</strong>,</p><p><strong>${ord.id}</strong> numaralı kurumsal B2B siparişinizin durumu <strong>${ord.status}</strong> olarak güncellenmiştir.</p>${ord.trackingInfo ? `<p>Kargo / Sevkiyat Bilgisi: <strong>${ord.trackingInfo}</strong></p>` : ''}${ord.adminNote ? `<p>Not: ${ord.adminNote}</p>` : ''}<p><a href="https://e-corptech.com/">B2B Bayi Portalından Görüntüle →</a></p></div>`;
+              if (context && typeof context.waitUntil === 'function') {
+                context.waitUntil(sendResendEmailIfConfigured(env, d1, dl.email, subj, htmlMsg));
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      return jsonResp({ ok: true, d1Bound: true, order: ord, version: now });
+    }
+
+    if (subPath === 'dealer/order-payment-notice' && method === 'POST') {
+      const dRow = await verifyDealerSession(d1, request);
+      const body = await request.json();
+      const orderId = String(body.orderId || '').trim();
+      const paymentNote = String(body.paymentNote || '').trim();
+      if (!orderId || !paymentNote) return jsonResp({ ok: false, d1Bound: true, error: 'Sipariş no ve ödeme açıklaması gereklidir.' }, 400);
+
+      const row = await d1.prepare(`SELECT id, dealer_id, payload FROM orders WHERE id = ?`).bind(orderId).first();
+      if (!row || !row.payload) return jsonResp({ ok: false, d1Bound: true, error: 'Sipariş bulunamadı.' }, 404);
+      if (row.dealer_id && (!dRow || String(dRow.id) !== String(row.dealer_id))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Bu sipariş için yetkiniz bulunmuyor.' }, 403);
+      }
+      const ord = JSON.parse(row.payload);
+      const now = Date.now();
+      const stamp = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toTimeString().slice(0, 5);
+      ord.paymentNotice = { note: paymentNote, notifiedAt: stamp };
+      ord.status = 'Havale/EFT Bekleniyor';
+      const notif = {
+        id: now,
+        icon: 'banknote',
+        color: 'text-emerald-400',
+        title: `Ödeme Bildirimi Geldi: ${ord.id}`,
+        desc: `${ord.company} · "${paymentNote.slice(0, 80)}"`,
+        time: 'Az önce',
+        tab: 'orders'
+      };
+      await d1.batch([
+        d1.prepare(`UPDATE orders SET status = ?, payload = ? WHERE id = ?`).bind(ord.status, JSON.stringify(ord), orderId),
+        d1.prepare(`INSERT INTO notifications (id, created_at, sort_idx, payload) VALUES (?, ?, 0, ?)`).bind(now, now, JSON.stringify(notif)),
+        d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
+      ]);
+      return jsonResp({ ok: true, d1Bound: true, order: ord, version: now });
     }
 
     return jsonResp({ ok: false, d1Bound: true, error: 'NOT_FOUND', path: subPath }, 404);

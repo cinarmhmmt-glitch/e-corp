@@ -39,7 +39,8 @@ export const INITIAL_SEED_DB = {
       "companyTax": "Maslak V.D. 3240918273",
       "companyAddress": "Maslak Teknoloji Kampüsü, Sarıyer / İstanbul"
     },
-    "stokHnoV18Merged": true
+    "stokHnoV18Merged": true,
+    "taxonomyV30Migrated": true
   },
   "dealers": [
     {
@@ -246,7 +247,7 @@ export const INITIAL_SEED_DB = {
       "id": 101,
       "sku": "DGX-B200-8X-1440G",
       "brand": "NVIDIA",
-      "category": "Server",
+      "category": "Server & Storage",
       "title": "NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi",
       "spec": "8x Blackwell GPU · 1.44TB HBM3e · 72 PFLOPS FP8 · 8x 400G NDR",
       "tags": [
@@ -269,7 +270,7 @@ export const INITIAL_SEED_DB = {
       "id": 102,
       "sku": "PE-XE9680-H200",
       "brand": "Dell",
-      "category": "Server",
+      "category": "Server & Storage",
       "title": "Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server",
       "spec": "8x H200 SXM · 1128GB HBM3e · 2x Xeon 8592+ · 1TB DDR5",
       "tags": [
@@ -292,7 +293,7 @@ export const INITIAL_SEED_DB = {
       "id": 107,
       "sku": "CW9176I-E",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point",
       "spec": "802.11be Wi-Fi 7 · 6GHz Destekli · 18 Gbps · 10G mGig Uplink",
       "tags": [
@@ -315,7 +316,7 @@ export const INITIAL_SEED_DB = {
       "id": 108,
       "sku": "AE8771-WIFI7",
       "brand": "Huawei",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point",
       "spec": "802.11be · 12 Uzamsal Akış · 18.67 Gbps · 10GE + SFP+",
       "tags": [
@@ -338,7 +339,7 @@ export const INITIAL_SEED_DB = {
       "id": 111,
       "sku": "SFP-10G-SR-S",
       "brand": "Cisco",
-      "category": "SFP",
+      "category": "SFP / Gbic",
       "title": "Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver",
       "spec": "10 Gbps · MMF OM3/OM4 (400m) · LC Duplex · DOM Destekli",
       "tags": [
@@ -361,7 +362,7 @@ export const INITIAL_SEED_DB = {
       "id": 112,
       "sku": "QSFP-100G-SR4-S",
       "brand": "Cisco",
-      "category": "SFP",
+      "category": "SFP / Gbic",
       "title": "Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül",
       "spec": "100 Gbps · OM4 100m · MPO-12 Konnektör · Veri Merkezi",
       "tags": [
@@ -384,7 +385,7 @@ export const INITIAL_SEED_DB = {
       "id": 114,
       "sku": "SFP-H10GB-CU3M",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo",
       "spec": "10 Gbps Pasif Bakır Twinax · 3m Uzunluk · Düşük Gecikmeli ToR Bağlantı",
       "tags": [
@@ -407,7 +408,7 @@ export const INITIAL_SEED_DB = {
       "id": 113,
       "sku": "C9300-STACK-KIT",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti",
       "spec": "2x StackWise Adaptör + 50cm Yüksek Hızlı Yığınlama Kablosu (480 Gbps)",
       "tags": [
@@ -423,7 +424,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "480 Gbps Yığınlama Yolu",
       "power": "Pasif Donanım",
       "compatible": "Catalyst 9300 Serisi",
-      "icon": "cable"
+      "icon": "cpu"
     },
     {
       "id": 109,
@@ -452,7 +453,7 @@ export const INITIAL_SEED_DB = {
       "id": 110,
       "sku": "FPR2130-NGFW-K9",
       "brand": "Cisco",
-      "category": "Güvenlik",
+      "category": "Router",
       "title": "Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı",
       "spec": "12x 1G RJ45 + 4x 10G SFP+ · 5.4 Gbps NGFW IPS Tehdit Önleme",
       "tags": [
@@ -469,13 +470,13 @@ export const INITIAL_SEED_DB = {
       "throughput": "5.4 Gbps NGFW IPS",
       "power": "Dual AC Power Supply",
       "compatible": "SFP-10G-SR-S Fiber Modül",
-      "icon": "shield-check"
+      "icon": "router"
     },
     {
       "id": 115,
       "sku": "PWR-C1-715WAC-P",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)",
       "spec": "715W AC Hot-Plug Redundant PSU · 80+ Platinum Verimlilik",
       "tags": [
@@ -492,7 +493,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "715W Kesintisiz Besleme",
       "power": "80+ Platinum Redundant",
       "compatible": "Catalyst 9300 Serisi Şasiler",
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 116,
@@ -843,7 +844,7 @@ export const INITIAL_SEED_DB = {
       "id": 127,
       "sku": "FPR1120-NGFW-K9",
       "brand": "Cisco",
-      "category": "Güvenlik",
+      "category": "Router",
       "title": "Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı",
       "spec": "8x 1G RJ45 + 4x 1G/10G SFP · 2.3 Gbps NGFW IPS Tehdit Önleme",
       "tags": [
@@ -860,13 +861,13 @@ export const INITIAL_SEED_DB = {
       "throughput": "2.3 Gbps NGFW Threat IPS",
       "power": "Dahili AC PSU",
       "compatible": "GLC-SX-MMD & Smart License",
-      "icon": "shield-check"
+      "icon": "router"
     },
     {
       "id": 128,
       "sku": "CW9166I-ROW",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point",
       "spec": "802.11ax Wi-Fi 6E · 6GHz Tri-Band 4x4 · 5G mGig Uplink · Çevresel Sensör",
       "tags": [
@@ -889,7 +890,7 @@ export const INITIAL_SEED_DB = {
       "id": 129,
       "sku": "GLC-LH-SMD",
       "brand": "Cisco",
-      "category": "SFP",
+      "category": "SFP / Gbic",
       "title": "Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül",
       "spec": "1 Gbps · SMF 10km / MMF 550m · LC Duplex · DOM Destekli",
       "tags": [
@@ -912,7 +913,7 @@ export const INITIAL_SEED_DB = {
       "id": 130,
       "sku": "SFP-25G-SR-S",
       "brand": "Cisco",
-      "category": "SFP",
+      "category": "SFP / Gbic",
       "title": "Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül",
       "spec": "25 Gbps · OM4 100m · LC Duplex · Sunucu & Core Uplink",
       "tags": [
@@ -935,7 +936,7 @@ export const INITIAL_SEED_DB = {
       "id": 131,
       "sku": "C9300-NM-8X",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı",
       "spec": "8x 10G/1G SFP+ Port · Catalyst 9300 Modüler Uplink Yuvası",
       "tags": [
@@ -952,7 +953,7 @@ export const INITIAL_SEED_DB = {
       "throughput": "80 Gbps Tam Hat Hızı",
       "power": "Şasi Üzerinden Hot-Plug",
       "compatible": "C9300-24P / C9300-48P Şasiler",
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2001,
@@ -1331,7 +1332,7 @@ export const INITIAL_SEED_DB = {
       "id": 2012,
       "sku": "C9300-NM-8X=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9300 8 x 10GE Network Module, spare",
       "spec": "Catalyst 9300 8 x 10GE Network Module, spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -1348,13 +1349,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2013,
       "sku": "C9300-NM-4G=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9300 4 x 1GE Network Module, spare",
       "spec": "Catalyst 9300 4 x 1GE Network Module, spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -1371,13 +1372,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2014,
       "sku": "C9300X-NM-8Y=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28",
       "spec": "Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28 · Orijinal Kapalı Kutu",
       "tags": [
@@ -1394,13 +1395,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2015,
       "sku": "C3850-NM-4-10G-RF",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED",
       "spec": "Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -1417,13 +1418,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2016,
       "sku": "C3850-NM-4-1G-RF",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED",
       "spec": "Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -1440,13 +1441,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2017,
       "sku": "C9200-NM-4G=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9200 4 x 1G Network Module",
       "spec": "Catalyst 9200 4 x 1G Network Module · Orijinal Kapalı Kutu",
       "tags": [
@@ -1485,13 +1486,13 @@ export const INITIAL_SEED_DB = {
           "note": ""
         }
       ],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2018,
       "sku": "C9200-NM-4X=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9200 4 x 10G Network Module",
       "spec": "Catalyst 9200 4 x 10G Network Module · Orijinal Kapalı Kutu",
       "tags": [
@@ -1530,7 +1531,7 @@ export const INITIAL_SEED_DB = {
           "note": ""
         }
       ],
-      "icon": "box"
+      "icon": "cpu"
     },
     {
       "id": 2020,
@@ -1730,7 +1731,7 @@ export const INITIAL_SEED_DB = {
       "id": 2026,
       "sku": "C9K-PWR-650WAC-R=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 650W AC Config 4 Power Supply front to back cooling",
       "spec": "650W AC Config 4 Power Supply front to back cooling · Orijinal Kapalı Kutu",
       "tags": [
@@ -1747,13 +1748,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2027,
       "sku": "PWR-C1-715WAC-P=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 715W AC 80+ platinum Config 1 Power Supply Spare",
       "spec": "715W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -1770,13 +1771,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2028,
       "sku": "PWR-C1-350WAC-P=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 350W AC 80+ platinum Config 1 Power Supply Spare",
       "spec": "350W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -1793,13 +1794,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2029,
       "sku": "PWR-CC1-230WAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 230W AC Power Supply with PoE",
       "spec": "230W AC Power Supply with PoE · Orijinal Kapalı Kutu",
       "tags": [
@@ -1816,13 +1817,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2030,
       "sku": "PWR-C5-125WAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 125W AC Config 5 Power Supply",
       "spec": "125W AC Config 5 Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -1839,13 +1840,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2031,
       "sku": "PWR-C5-1KWAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 1KW AC Config 5 Power Supply",
       "spec": "1KW AC Config 5 Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -1862,13 +1863,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2032,
       "sku": "PWR-C5-600WAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 600W AC Config 5 Power Supply",
       "spec": "600W AC Config 5 Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -1885,13 +1886,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2033,
       "sku": "PWR-C6-125WAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 125W AC Config 6 Power Supply",
       "spec": "125W AC Config 6 Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -1908,13 +1909,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2034,
       "sku": "PWR-C6-1KWAC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 1KW AC Config 6 Power Supply",
       "spec": "1KW AC Config 6 Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -1931,13 +1932,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2035,
       "sku": "PWR-C1-1100WAC-P=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare",
       "spec": "1100W AC 80+ platinum Config 1 Power Supply Spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -1954,13 +1955,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2036,
       "sku": "AIR-PWRINJ6=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco Power Injector (802.3at)  for Aironet Access Points",
       "spec": "Power Injector (802.3at)  for Aironet Access Points · Orijinal Kapalı Kutu",
       "tags": [
@@ -1977,13 +1978,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2037,
       "sku": "AIR-AP2802E-EK9-RF",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED",
       "spec": "802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -2014,7 +2015,7 @@ export const INITIAL_SEED_DB = {
       "id": 2038,
       "sku": "AIR-AP2802I-EK9-RF",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED",
       "spec": "802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -2122,7 +2123,7 @@ export const INITIAL_SEED_DB = {
       "id": 2042,
       "sku": "STACK-T1-1M=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 1M Type 1 Stacking Cable",
       "spec": "1M Type 1 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2145,7 +2146,7 @@ export const INITIAL_SEED_DB = {
       "id": 2043,
       "sku": "STACK-T1-3M=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 3M Type 1 Stacking Cable",
       "spec": "3M Type 1 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2168,7 +2169,7 @@ export const INITIAL_SEED_DB = {
       "id": 2044,
       "sku": "STACK-T1-50CM=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 50CM Type 1 Stacking Cable",
       "spec": "50CM Type 1 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2191,7 +2192,7 @@ export const INITIAL_SEED_DB = {
       "id": 2045,
       "sku": "CAB-SPWR-150CM=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco Catalyst Stack Power Cable 150 CM Spare",
       "spec": "Catalyst Stack Power Cable 150 CM Spare · Orijinal Kapalı Kutu",
       "tags": [
@@ -2214,7 +2215,7 @@ export const INITIAL_SEED_DB = {
       "id": 2046,
       "sku": "C9200L-STACK-KIT=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "Modüller & Kartlar",
       "title": "Cisco Catalyst 9200L Stack Module",
       "spec": "Cisco Catalyst 9200L Stack Module · Orijinal Kapalı Kutu",
       "tags": [
@@ -2260,13 +2261,13 @@ export const INITIAL_SEED_DB = {
           "note": ""
         }
       ],
-      "icon": "cable"
+      "icon": "cpu"
     },
     {
       "id": 2047,
       "sku": "STACK-T4-3M=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 3M Type 4 Stacking Cable",
       "spec": "3M Type 4 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2289,7 +2290,7 @@ export const INITIAL_SEED_DB = {
       "id": 2048,
       "sku": "STACK-T4-1M=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 1M Type 4 Stacking Cable",
       "spec": "1M Type 4 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2312,7 +2313,7 @@ export const INITIAL_SEED_DB = {
       "id": 2049,
       "sku": "STACK-T4-50CM=",
       "brand": "Cisco",
-      "category": "DAC Kablo",
+      "category": "DAC Kablolar",
       "title": "Cisco 50CM Type 4 Stacking Cable",
       "spec": "50CM Type 4 Stacking Cable · Orijinal Kapalı Kutu",
       "tags": [
@@ -2335,7 +2336,7 @@ export const INITIAL_SEED_DB = {
       "id": 2050,
       "sku": "PWR-IE170W-PC-AC=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "Güç Üniteleri",
       "title": "Cisco 170W AC to DC or High DC to DC Power Supply",
       "spec": "170W AC to DC or High DC to DC Power Supply · Orijinal Kapalı Kutu",
       "tags": [
@@ -2352,7 +2353,7 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "zap"
     },
     {
       "id": 2051,
@@ -2389,7 +2390,7 @@ export const INITIAL_SEED_DB = {
       "id": 2052,
       "sku": "C9130AXI-E",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9130AX Series",
       "spec": "Cisco Catalyst 9130AX Series · Orijinal Kapalı Kutu",
       "tags": [
@@ -2420,7 +2421,7 @@ export const INITIAL_SEED_DB = {
       "id": 2053,
       "sku": "C9120AXI-E-RF",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9120AX Series REMANUFACTURED",
       "spec": "Cisco Catalyst 9120AX Series REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -2451,7 +2452,7 @@ export const INITIAL_SEED_DB = {
       "id": 2054,
       "sku": "C9115AXI-E",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9115AX Series",
       "spec": "Cisco Catalyst 9115AX Series · Orijinal Kapalı Kutu",
       "tags": [
@@ -2482,7 +2483,7 @@ export const INITIAL_SEED_DB = {
       "id": 2055,
       "sku": "C9105AXI-E",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9105AX Series",
       "spec": "Cisco Catalyst 9105AX Series · Orijinal Kapalı Kutu",
       "tags": [
@@ -2513,7 +2514,7 @@ export const INITIAL_SEED_DB = {
       "id": 2056,
       "sku": "C9105AXW-E",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9105AX Series-Wallplate",
       "spec": "Cisco Catalyst 9105AX Series-Wallplate · Orijinal Kapalı Kutu",
       "tags": [
@@ -2567,7 +2568,7 @@ export const INITIAL_SEED_DB = {
       "id": 2058,
       "sku": "C9800-L-F-K9",
       "brand": "Cisco",
-      "category": "AP",
+      "category": "Access Point",
       "title": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink",
       "spec": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink · Orijinal Kapalı Kutu",
       "tags": [
@@ -2590,7 +2591,7 @@ export const INITIAL_SEED_DB = {
       "id": 2059,
       "sku": "FMC1600-K9-RF",
       "brand": "Cisco",
-      "category": "Güvenlik",
+      "category": "Router",
       "title": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED",
       "spec": "Cisco Firepower Management Center 1600Chassis REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -2607,13 +2608,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "shield-check"
+      "icon": "router"
     },
     {
       "id": 2060,
       "sku": "FPR4115-NGFW-K9-RF",
       "brand": "Cisco",
-      "category": "Güvenlik",
+      "category": "Router",
       "title": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED",
       "spec": "CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED · Yenilenmiş (Cisco Refresh -RF)",
       "tags": [
@@ -2630,7 +2631,7 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "shield-check"
+      "icon": "router"
     },
     {
       "id": 2061,
@@ -2751,7 +2752,7 @@ export const INITIAL_SEED_DB = {
       "id": 2066,
       "sku": "CP-7841-K9=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "IP Telefon",
       "title": "Cisco IP Phone 7841",
       "spec": "Cisco IP Phone 7841 · Orijinal Kapalı Kutu",
       "tags": [
@@ -2768,13 +2769,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "phone"
     },
     {
       "id": 2067,
       "sku": "CP-8841-K9=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "IP Telefon",
       "title": "Cisco IP Phone 8841",
       "spec": "Cisco IP Phone 8841 · Orijinal Kapalı Kutu",
       "tags": [
@@ -2791,13 +2792,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "phone"
     },
     {
       "id": 2068,
       "sku": "CP-8851-K9=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "IP Telefon",
       "title": "Cisco IP Phone 8851",
       "spec": "Cisco IP Phone 8851 · Orijinal Kapalı Kutu",
       "tags": [
@@ -2814,13 +2815,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "phone"
     },
     {
       "id": 2069,
       "sku": "CP-7861-K9=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "IP Telefon",
       "title": "Cisco IP Phone 7861",
       "spec": "Cisco IP Phone 7861 · Orijinal Kapalı Kutu",
       "tags": [
@@ -2837,13 +2838,13 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "phone"
     },
     {
       "id": 2070,
       "sku": "CP-7821-K9=",
       "brand": "Cisco",
-      "category": "Aksesuar",
+      "category": "IP Telefon",
       "title": "Cisco IP Phone 7821",
       "spec": "Cisco IP Phone 7821 · Orijinal Kapalı Kutu",
       "tags": [
@@ -2860,7 +2861,7 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "box"
+      "icon": "phone"
     }
   ],
   "orders": [

@@ -156,9 +156,14 @@
         <!-- SOL PANEL: Cisco Cihaz Seçici & Donanım Özelleştirme -->
         <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-cyber-800 bg-cyber-900/75 p-4 sm:p-5 flex flex-col justify-between space-y-5 overflow-y-auto">
             <div class="space-y-5">
-                <div>
-                    <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold mb-2">1. Stüdyo Modu &amp; Cisco Şasi Seçimi</div>
-                    <div id="sim-device-list" class="space-y-2"></div>
+                <div class="space-y-2">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">1. Katalog SKU &amp; 3D Şasi Seçimi</div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="sim-sku-lookup" onkeydown="if(event.key==='Enter')loadCustomSkuInto3dStudio(this.value)" placeholder="Herhangi bir SKU girin (Örn: C9606R-48Y24C-BN-A)"
+                            class="flex-1 px-2.5 py-1.5 rounded-xl bg-cyber-950 border border-cyber-700 font-mono text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        <button type="button" onclick="loadCustomSkuInto3dStudio(document.getElementById('sim-sku-lookup').value)" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] shrink-0">3D Yükle</button>
+                    </div>
+                    <div id="sim-device-list" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
                 </div>
 
                 <!-- Modüler Eklenti Kontrolleri -->
@@ -263,6 +268,17 @@
                         <div class="text-[10px] text-slate-400">FORM FAKTÖRÜ</div>
                         <div id="spec-form" class="font-bold text-slate-200 text-[11px] mt-0.5">1U Rackmount</div>
                     </div>
+                </div>
+
+                <!-- Web Araştırması & Fiziksel Şasi Raporu -->
+                <div id="sim-web-research-card" class="hidden p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/30 space-y-1.5 text-[11px]">
+                    <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-indigo-300 font-bold uppercase">
+                        <span>🔍 Web &amp; Datasheet Mimari Analizi</span>
+                        <span id="sim-research-src" class="text-cyan-300 truncate max-w-[140px]">Canlı</span>
+                    </div>
+                    <p id="sim-research-summary" class="text-slate-200 leading-relaxed text-[11px]"></p>
+                    <div id="sim-research-dims" class="font-mono text-[10px] text-cyan-300 pt-0.5"></div>
+                    <div id="sim-research-links" class="flex flex-wrap gap-2 pt-1 text-[10px]"></div>
                 </div>
 
                 <!-- 3D Sahnedeki Aktif Bileşenler (BOM) -->
@@ -781,6 +797,221 @@
             return grp;
         }
 
+        function hexToIntColor(hexStr, fallback = 0x1e293b) {
+            const m = String(hexStr || '').trim().match(/^#?([0-9a-f]{6})$/i);
+            return m ? parseInt(m[1], 16) : fallback;
+        }
+
+        function buildModularMultiSlot3D(cfg, dualPsu, xray) {
+            const grp = new THREE.Group();
+            const slots = Math.max(4, Math.min(10, Number(cfg.slotCount) || 6));
+            const W = 4.6, H = Math.min(3.8, 1.9 + slots * 0.24), D = 3.4;
+            const chCol = hexToIntColor(cfg.chassisHex, 0xcbd5e1);
+            const accCol = hexToIntColor(cfg.accentHex, 0x06b6d4);
+
+            const frameMat = new THREE.MeshStandardMaterial({ color: chCol, metalness: 0.65, roughness: 0.3 });
+            const lidMat = new THREE.MeshStandardMaterial({ color: chCol, metalness: 0.65, roughness: 0.3, transparent: true, opacity: xray ? 0.18 : 1.0 });
+
+            const bot = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), frameMat); bot.position.y = -H / 2; grp.add(bot);
+            const top = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), lidMat); top.position.y = H / 2; grp.add(top); topLidMeshes.push(top);
+            const lw = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, D), frameMat); lw.position.x = -W / 2 + 0.04; grp.add(lw);
+            const rw = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, D), frameMat); rw.position.x = W / 2 - 0.04; grp.add(rw);
+            const rear = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }));
+            rear.position.z = -D / 2; grp.add(rear);
+
+            const bp = new THREE.Mesh(new THREE.BoxGeometry(W - 0.9, H - 0.5, 0.06), new THREE.MeshStandardMaterial({ color: 0x064e3b, metalness: 0.4 }));
+            bp.position.set(-0.32, 0.15, -0.3); grp.add(bp);
+            for (let a = 0; a < 3; a++) {
+                const chip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.18), new THREE.MeshStandardMaterial({ color: accCol, emissive: accCol, emissiveIntensity: 0.35 }));
+                chip.position.set(-1.0 + a * 0.75, 0.25, -0.18); grp.add(chip);
+            }
+
+            const earMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8 });
+            [-1, 1].forEach(side => {
+                const ear = new THREE.Mesh(new THREE.BoxGeometry(0.22, H - 0.1, 0.07), earMat);
+                ear.position.set(side * (W / 2 + 0.11), 0, D / 2 - 0.06);
+                grp.add(ear);
+            });
+
+            const fanTrayW = 0.76;
+            const fanTrayH = H - 0.62;
+            const fanTray = new THREE.Mesh(new THREE.BoxGeometry(fanTrayW, fanTrayH, 0.14), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 }));
+            fanTray.position.set(W / 2 - fanTrayW / 2 - 0.12, 0.24, D / 2 + 0.02);
+            grp.add(fanTray);
+            for (let f = 0; f < 4; f++) {
+                const fy = 0.24 + (fanTrayH / 2 - 0.32) - f * ((fanTrayH - 0.5) / 3);
+                const grille = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 20), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
+                grille.rotation.x = Math.PI / 2;
+                grille.position.set(W / 2 - fanTrayW / 2 - 0.12, fy, D / 2 + 0.03);
+                grp.add(grille);
+            }
+
+            const slotAreaW = W - fanTrayW - 0.34;
+            const slotStartX = -W / 2 + 0.14 + slotAreaW / 2;
+            const slotAreaH = H - 0.68;
+            const singleSlotH = (slotAreaH / slots) - 0.035;
+            const supCount = Math.max(1, Number(cfg.supervisorCount) || 1);
+            const lcCount = Math.max(1, Number(cfg.lineCardCount) || 2);
+            const midSlot = Math.floor(slots / 2) - 1;
+
+            for (let s = 0; s < slots; s++) {
+                const sy = 0.26 + (slotAreaH / 2 - singleSlotH / 2) - s * (slotAreaH / slots);
+                const isSup = (s === midSlot || (supCount > 1 && s === midSlot + 1));
+                const isLineCard = !isSup && (s < lcCount || (s >= midSlot + supCount && s < midSlot + supCount + Math.max(0, lcCount - midSlot)));
+                const plateCol = isSup ? 0x0f172a : (isLineCard ? 0x1e293b : 0x475569);
+
+                const card = new THREE.Mesh(new THREE.BoxGeometry(slotAreaW, singleSlotH, 0.14), new THREE.MeshStandardMaterial({ color: plateCol, metalness: 0.55, roughness: 0.35 }));
+                card.position.set(slotStartX, sy, D / 2 + 0.02);
+                grp.add(card);
+
+                const stripeCol = isSup ? 0x22d3ee : (isLineCard ? 0x34d399 : 0x64748b);
+                const st = new THREE.Mesh(new THREE.BoxGeometry(0.10, singleSlotH - 0.05, 0.16), new THREE.MeshBasicMaterial({ color: stripeCol }));
+                st.position.set(slotStartX - slotAreaW / 2 + 0.09, sy, D / 2 + 0.03);
+                grp.add(st);
+
+                if (isSup || isLineCard) {
+                    const pCols = isSup ? 8 : 18;
+                    for (let c = 0; c < pCols; c++) {
+                        const px = (slotStartX - slotAreaW / 2 + 0.28) + c * ((slotAreaW - 0.45) / pCols);
+                        const cage = new THREE.Mesh(new THREE.BoxGeometry(0.11, singleSlotH * 0.52, 0.08), new THREE.MeshStandardMaterial({ color: 0x020617 }));
+                        cage.position.set(px, sy, D / 2 + 0.07);
+                        grp.add(cage);
+
+                        const led = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.025, 0.09), new THREE.MeshBasicMaterial({ color: c % 2 === 0 ? 0x34d399 : 0x38bdf8 }));
+                        led.position.set(px, sy + singleSlotH * 0.32, D / 2 + 0.075);
+                        grp.add(led);
+                        if (c % 3 === 0) blinkingLeds.push({ mesh: led, phase: Math.random() * Math.PI * 2 });
+                    }
+                }
+            }
+
+            const psuBays = Math.max(2, Math.min(4, Number(cfg.psuBays) || 4));
+            const installedPsu = dualPsu ? Math.max(2, Number(cfg.psuInstalled) || 3) : 1;
+            const psuY = -H / 2 + 0.24;
+            const bayW = (W - 0.36) / psuBays;
+            for (let b = 0; b < psuBays; b++) {
+                const bx = -W / 2 + 0.18 + bayW / 2 + b * bayW;
+                const activePsu = b < installedPsu;
+                const psuMesh = new THREE.Mesh(new THREE.BoxGeometry(bayW - 0.05, 0.34, 0.18), new THREE.MeshStandardMaterial({ color: activePsu ? 0x334155 : 0x1e293b, metalness: 0.7 }));
+                psuMesh.position.set(bx, psuY, D / 2 + 0.03);
+                grp.add(psuMesh);
+                if (activePsu) {
+                    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                    latch.position.set(bx + bayW / 2 - 0.14, psuY, D / 2 + 0.12);
+                    grp.add(latch);
+                }
+            }
+            return grp;
+        }
+
+        function buildAiGpuServer3D(cfg, xray) {
+            const grp = new THREE.Group();
+            const W = 4.6, H = 2.15, D = 4.0;
+            const accCol = hexToIntColor(cfg.accentHex, 0x22c55e);
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+            const lidMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3, transparent: true, opacity: xray ? 0.16 : 1.0 });
+
+            const bot = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), wallMat); bot.position.y = -H / 2; grp.add(bot);
+            const top = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), lidMat); top.position.y = H / 2; grp.add(top); topLidMeshes.push(top);
+            const lw = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, D), wallMat); lw.position.x = -W / 2 + 0.04; grp.add(lw);
+            const rw = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, D), wallMat); rw.position.x = W / 2 - 0.04; grp.add(rw);
+
+            for (let g = 0; g < 8; g++) {
+                const gx = -1.55 + (g % 4) * 1.03;
+                const gz = g < 4 ? 0.45 : -0.65;
+                const hs = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.65, 0.82), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.18 }));
+                hs.position.set(gx, -0.1, gz); grp.add(hs);
+                const glow = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.08, 0.70), new THREE.MeshBasicMaterial({ color: accCol }));
+                glow.position.set(gx, 0.26, gz); grp.add(glow);
+            }
+
+            const bezel = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.10), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.6 }));
+            bezel.position.z = D / 2 + 0.03; grp.add(bezel);
+            for (let g = 0; g < 8; g++) {
+                const gx = -1.85 + g * 0.53;
+                const bay = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.15, 0.12), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+                bay.position.set(gx, 0.32, D / 2 + 0.06); grp.add(bay);
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.14), new THREE.MeshBasicMaterial({ color: accCol }));
+                bar.position.set(gx, 0.82, D / 2 + 0.07); grp.add(bar);
+                blinkingLeds.push({ mesh: bar, phase: g * 0.5 });
+            }
+            for (let d = 0; d < 12; d++) {
+                const dx = -1.92 + d * 0.35;
+                const drv = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                drv.position.set(dx, -0.68, D / 2 + 0.06); grp.add(drv);
+            }
+            return grp;
+        }
+
+        function buildIndustrialDin3D(cfg) {
+            const grp = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.45, 1.85), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 }));
+            grp.add(body);
+            for (let f = 0; f < 9; f++) {
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 1.78), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 }));
+                fin.position.set(-0.52, -0.95 + f * 0.24, 0.04);
+                grp.add(fin);
+            }
+            const rows = Math.max(2, Math.ceil((cfg.rj45Ports || 8) / 2));
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < 2; c++) {
+                    const p = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 0.10), new THREE.MeshStandardMaterial({ color: 0x020617 }));
+                    p.position.set(0.05 + c * 0.28, 0.65 - r * 0.28, 0.95);
+                    grp.add(p);
+                    const led = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.11), new THREE.MeshBasicMaterial({ color: c === 0 ? 0xf59e0b : 0x34d399 }));
+                    led.position.set(0.05 + c * 0.28, 0.77 - r * 0.28, 0.96);
+                    grp.add(led);
+                    blinkingLeds.push({ mesh: led, phase: r });
+                }
+            }
+            const clip = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85 }));
+            clip.position.set(0, 0, -0.98); grp.add(clip);
+            return grp;
+        }
+
+        function buildIpPhoneOrComponent3D(cfg) {
+            const grp = new THREE.Group();
+            const ff = cfg.formFactor || '';
+            if (ff === 'ip_phone') {
+                const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 2.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+                base.rotation.x = 0.38; grp.add(base);
+                const handset = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 2.45), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+                handset.rotation.x = 0.38; handset.position.set(-0.95, 0.18, 0); grp.add(handset);
+                const scr = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.06, 0.88), new THREE.MeshBasicMaterial({ color: /^CP-88/i.test(cfg.sku) ? 0x0284c7 : 0x94a3b8 }));
+                scr.rotation.x = 0.38; scr.position.set(0.32, 0.35, -0.42); grp.add(scr);
+                return grp;
+            }
+            if (ff === 'power_supply') {
+                const psu = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 3.4), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 }));
+                grp.add(psu);
+                const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+                fan.rotation.x = Math.PI / 2; fan.position.set(-0.65, 0, 1.72); grp.add(fan);
+                const latch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.58, 0.26), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                latch.position.set(0.92, 0, 1.78); grp.add(latch);
+                return grp;
+            }
+            if (ff === 'uplink_module' || ff === 'sfp_optic') {
+                const w = ff === 'sfp_optic' ? 1.1 : 3.2;
+                const d = ff === 'sfp_optic' ? 2.8 : 2.2;
+                const mod = new THREE.Mesh(new THREE.BoxGeometry(w, 0.52, d), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }));
+                grp.add(mod);
+                const ports = ff === 'sfp_optic' ? 1 : Math.max(4, Number(cfg.sfpPorts) || 8);
+                for (let i = 0; i < ports; i++) {
+                    const px = ports === 1 ? 0 : (-w / 2 + 0.35 + i * ((w - 0.7) / Math.max(1, ports - 1)));
+                    const cg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 0.16), new THREE.MeshStandardMaterial({ color: 0x020617 }));
+                    cg.position.set(px, 0, d / 2 + 0.05); grp.add(cg);
+                }
+                return grp;
+            }
+            const torus = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.11, 16, 64), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
+            torus.rotation.x = Math.PI / 2.4; grp.add(torus);
+            [-1.35, 1.35].forEach(cx => {
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.75), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85 }));
+                head.position.set(cx, -0.35, 1.1); grp.add(head);
+            });
+            return grp;
+        }
+
         function rebuild3DHardware() {
             while (rootGroup.children.length > 0) rootGroup.remove(rootGroup.children[0]);
             blinkingLeds = [];
@@ -791,7 +1022,16 @@
             const stackKit = document.getElementById('sim-stack-kit').checked;
             const xray = document.getElementById('sim-xray').checked;
 
-            if (activeModel.isWirelessAp) {
+            const ff = activeModel.formFactor || '';
+            if (ff === 'modular_chassis') {
+                rootGroup.add(buildModularMultiSlot3D(activeModel, dualPsu, xray));
+            } else if (ff === 'ai_gpu_server') {
+                rootGroup.add(buildAiGpuServer3D(activeModel, xray));
+            } else if (ff === 'industrial_din') {
+                rootGroup.add(buildIndustrialDin3D(activeModel));
+            } else if (['ip_phone', 'power_supply', 'uplink_module', 'sfp_optic', 'dac_stack_cable'].includes(ff)) {
+                rootGroup.add(buildIpPhoneOrComponent3D(activeModel));
+            } else if (activeModel.isWirelessAp || ff === 'wireless_ap' || ff === 'wallplate_ap') {
                 rootGroup.add(buildWirelessAp3D(activeModel, xray));
             } else if (activeModel.isFullRack) {
                 // 4-post Rack Frame + 4 Cisco Chassis (Firewall + 100G Spine + 2x Catalyst 9300)
@@ -831,12 +1071,34 @@
             const stackKit = document.getElementById('sim-stack-kit').checked;
 
             document.getElementById('sim-sfp-count-lbl').textContent = `${sfpCount} Adet`;
+            const brandPrefix = activeModel.brand || 'Cisco';
+            const cleanTitle = String(activeModel.name || activeModel.sku).startsWith(brandPrefix)
+                ? activeModel.name
+                : `${brandPrefix} ${activeModel.name}`;
             document.getElementById('hud-sku').textContent = activeModel.sku;
-            document.getElementById('hud-title').textContent = `Cisco ${activeModel.name}`;
+            document.getElementById('hud-title').textContent = cleanTitle;
             document.getElementById('spec-throughput').textContent = activeModel.throughput;
             document.getElementById('spec-power').textContent = activeModel.power;
             document.getElementById('spec-ports').textContent = activeModel.ports;
             document.getElementById('spec-form').textContent = activeModel.form;
+
+            const rCard = document.getElementById('sim-web-research-card');
+            if (rCard) {
+                if (activeModel.researchSummary) {
+                    rCard.classList.remove('hidden');
+                    document.getElementById('sim-research-src').textContent = activeModel.researchSource || 'Teknik Profil';
+                    document.getElementById('sim-research-summary').textContent = activeModel.researchSummary;
+                    document.getElementById('sim-research-dims').textContent = [activeModel.dimensions, activeModel.airflow].filter(Boolean).join(' · ');
+                    const linksBox = document.getElementById('sim-research-links');
+                    if (linksBox) {
+                        linksBox.innerHTML = Array.isArray(activeModel.sources) && activeModel.sources.length
+                            ? activeModel.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline truncate max-w-[180px]">↗ ${s.title}</a>`).join('')
+                            : '';
+                    }
+                } else {
+                    rCard.classList.add('hidden');
+                }
+            }
 
             const bom = [];
             if (activeModel.isFullRack) {
@@ -976,9 +1238,115 @@
             if (renderer && scene && camera) renderer.render(scene, camera);
         }
 
+        function buildStudioModelFromProfile(prof, liveProd) {
+            const sku = String(prof.sku || liveProd?.sku || 'CUSTOM').toUpperCase();
+            const brand = prof.brand || liveProd?.brand || 'Cisco';
+            const ff = prof.formFactor || 'rack_switch';
+            return {
+                id: 'dyn_' + sku.replace(/[^a-z0-9]/gi, '_').toLowerCase(),
+                sku,
+                brand,
+                name: prof.name || liveProd?.title || sku,
+                badge: prof.badge || `${prof.rackUnits || 1}U Şasi`,
+                priceUSD: Number(liveProd?.priceUSD) || Number(prof.priceUSD) || 4500,
+                sfpSku: Number(prof.qsfpPorts) > 0 ? 'QSFP-100G-SR4-S' : 'SFP-10G-SR-S',
+                sfpUnitUSD: Number(prof.qsfpPorts) > 0 ? 590 : 145,
+                psuSku: 'PWR-C1-715WAC-P=',
+                psuUnitUSD: 465,
+                stackSku: 'SFP-H10GB-CU3M',
+                stackUnitUSD: 54,
+                throughput: prof.throughput || 'Kurumsal Hat Hızı',
+                power: prof.power || 'Redundant AC PSU',
+                ports: prof.portsSummary || liveProd?.ports || 'Kurumsal Port',
+                form: prof.dimensions || (prof.rackUnits ? `${prof.rackUnits}RU Rackmount` : 'Kurumsal Donanım'),
+                formFactor: ff,
+                rackUnits: prof.rackUnits || 1,
+                slotCount: prof.slotCount || 0,
+                supervisorCount: prof.supervisorCount || 1,
+                lineCardCount: prof.lineCardCount || 2,
+                rj45Ports: prof.rj45Ports ?? 48,
+                sfpPorts: prof.sfpPorts ?? 4,
+                qsfpPorts: prof.qsfpPorts ?? 0,
+                psuBays: prof.psuBays ?? 2,
+                psuInstalled: prof.psuInstalled ?? 2,
+                chassisHex: prof.chassisHex || '#cbd5e1',
+                accentHex: prof.accentHex || '#06b6d4',
+                chassisColor: hexToIntColor(prof.chassisHex, 0x1e293b),
+                bezelColor: hexToIntColor(prof.bezelHex, 0x0f172a),
+                accentColor: hexToIntColor(prof.accentHex, 0x06b6d4),
+                portCount: (Number(prof.rj45Ports) || Number(prof.sfpPorts) || Number(prof.qsfpPorts) || 24),
+                isWirelessAp: ff === 'wireless_ap' || ff === 'wallplate_ap',
+                researchSummary: prof.researchSummary || '',
+                researchSource: prof.researchSource || '',
+                airflow: prof.airflow || '',
+                dimensions: prof.dimensions || '',
+                sources: prof.sources || []
+            };
+        }
+
+        async function loadCustomSkuInto3dStudio(rawSku) {
+            const sku = String(rawSku || '').trim().toUpperCase();
+            if (!sku) return;
+            const inp = document.getElementById('sim-sku-lookup');
+            if (inp) inp.value = sku;
+
+            let localDraft = null;
+            try {
+                const dRaw = localStorage.getItem('ecorp_sim3d_draft_' + sku);
+                if (dRaw) localDraft = JSON.parse(dRaw);
+            } catch (e) {}
+
+            let liveInvProd = null;
+            try {
+                const stRaw = localStorage.getItem(STORAGE_KEY);
+                if (stRaw) {
+                    const parsed = JSON.parse(stRaw);
+                    liveInvProd = (parsed?.inventory || []).find(x => String(x.sku || '').toUpperCase() === sku);
+                }
+            } catch (e) {}
+
+            let profile = localDraft?.sim3dProfile || liveInvProd?.sim3dProfile || null;
+            if (window.location.protocol !== 'file:') {
+                try {
+                    const r = await fetch(`/api/simulator/profile?sku=${encodeURIComponent(sku)}`, { cache: 'no-store' });
+                    if (r.ok) {
+                        const d = await r.json();
+                        if (d && d.ok && d.profile) profile = d.profile;
+                    }
+                } catch (e) {}
+            }
+
+            if (!profile) {
+                const existingPreset = CISCO_MODELS.find(m => m.sku.toUpperCase() === sku);
+                if (existingPreset) { selectCiscoModel(existingPreset.id); return; }
+                profile = {
+                    sku,
+                    brand: localDraft?.brand || liveInvProd?.brand || 'Cisco',
+                    name: localDraft?.title || liveInvProd?.title || sku,
+                    formFactor: /^C96|^C94/i.test(sku) ? 'modular_chassis' : 'rack_switch',
+                    rackUnits: /^C96/i.test(sku) ? 8 : 1,
+                    slotCount: /^C9606/i.test(sku) ? 6 : 0,
+                    portsSummary: localDraft?.spec || liveInvProd?.spec || 'Kurumsal Donanım',
+                    researchSummary: `${sku} 3D şasi modeli oluşturuldu.`
+                };
+            }
+
+            const dynModel = buildStudioModelFromProfile(profile, liveInvProd || localDraft);
+            const exIdx = CISCO_MODELS.findIndex(x => x.sku.toUpperCase() === sku);
+            if (exIdx >= 0) CISCO_MODELS[exIdx] = dynModel;
+            else CISCO_MODELS.unshift(dynModel);
+            activeModel = dynModel;
+            if (window.history) window.history.replaceState({}, '', `/simulator/?sku=${encodeURIComponent(sku)}`);
+            if (rootGroup) rebuild3DHardware();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) window.lucide.createIcons();
             initWebGLStudio();
+            const initUrlSku = new URLSearchParams(window.location.search).get('sku');
+            if (initUrlSku) {
+                loadCustomSkuInto3dStudio(initUrlSku);
+            }
             if (window.location.protocol !== 'file:') {
                 fetch('/api/state', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
                     .then(r => (r.ok && (r.headers.get('content-type') || '').includes('application/json')) ? r.json() : null)

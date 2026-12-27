@@ -1489,6 +1489,7 @@
             <nav aria-label="Donanım Kategorileri" class="border-t border-slate-200/80 dark:border-cyber-800/80 bg-slate-50/70 dark:bg-cyber-900/70">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5" id="nav-categories"></div>
+                    <div id="nav-spare-subbar" class="hidden border-t border-slate-200/70 dark:border-cyber-800 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs"></div>
                 </div>
             </nav>
         </header>
@@ -1910,8 +1911,9 @@
                     </p>
                 </div>
 
-                <!-- Donanım Türleri -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5" id="catalog-pills"></div>
+                <!-- Donanım Türleri + Yedek Parça Alt Kırılım Şeridi -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="catalog-pills"></div>
+                <div id="catalog-spare-subpills" class="hidden mb-2.5 p-2 rounded-xl bg-cyan-50/70 dark:bg-cyber-900 border border-cyan-200/70 dark:border-cyber-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs"></div>
 
                 <!-- Türlerin Altında, Sağ Üstte Kompakt Filtreleme Çubuğu -->
                 <div class="flex items-center justify-end gap-1.5 pb-3">
@@ -2905,13 +2907,17 @@
                                 <select id="bd-category" onchange="previewBulkDiscountImpact()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                                     <option value="ALL" selected>Tüm Donanım Türleri</option>
                                     <option value="Switch">Switch</option>
-                                    <option value="Server">Server</option>
-                                    <option value="AP">AP (Kablosuz)</option>
-                                    <option value="SFP">SFP (Optik Modül)</option>
-                                    <option value="DAC Kablo">DAC &amp; Stack Kablo</option>
+                                    <option value="Server &amp; Storage">Server &amp; Storage</option>
+                                    <option value="Access Point">Access Point</option>
+                                    <option value="SFP / Gbic">SFP / Gbic</option>
                                     <option value="Router">Router</option>
-                                    <option value="Güvenlik">Güvenlik (NGFW)</option>
-                                    <option value="Aksesuar">Aksesuar (PSU / Uplink / IP Tel)</option>
+                                    <option value="IP Telefon">IP Telefon</option>
+                                    <option value="Yedek Parça / DAC Kablo">Yedek Parça / DAC Kablo (Tümü)</option>
+                                    <optgroup label="↳ Yedek Parça / DAC Kablo Alt Türleri">
+                                        <option value="Güç Üniteleri">Güç Üniteleri</option>
+                                        <option value="DAC Kablolar">DAC Kablolar</option>
+                                        <option value="Modüller &amp; Kartlar">Modüller &amp; Kartlar</option>
+                                    </optgroup>
                                 </select>
                             </div>
                             <div>
@@ -2996,7 +3002,7 @@
                     <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div class="lg:col-span-2 relative">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="adm-cat-search" oninput="renderAdminCatalogTable()" placeholder="SKU veya ürün adı ara..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500">
+                            <input type="search" id="adm-cat-search" name="ecorp_catalog_sku_filter_q" autocomplete="new-password" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onkeydown="this.dataset.userTyped='1';" oninput="handleAdminCatalogSearchInput(this)" placeholder="SKU veya ürün adı ara..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500">
                         </div>
                         <select id="adm-cat-brand" onchange="renderAdminCatalogTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-semibold">
                             <option value="ALL">Tüm Markalar</option>
@@ -3006,15 +3012,19 @@
                             <option value="Dell">Dell Technologies</option>
                         </select>
                         <select id="adm-cat-category" aria-label="Kategoriye Göre Filtrele" onchange="renderAdminCatalogTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-semibold">
-                            <option value="ALL">Tüm Donanım Türleri</option>
-                            <option value="Switch">Switch</option>
-                            <option value="Server">Server</option>
-                            <option value="AP">AP</option>
-                            <option value="SFP">SFP</option>
-                            <option value="DAC Kablo">DAC Kablo</option>
-                            <option value="Router">Router</option>
-                            <option value="Güvenlik">Güvenlik</option>
-                            <option value="Aksesuar">Aksesuar</option>
+                                    <option value="ALL" selected>Tüm Donanım Türleri</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="Server &amp; Storage">Server &amp; Storage</option>
+                                    <option value="Access Point">Access Point</option>
+                                    <option value="SFP / Gbic">SFP / Gbic</option>
+                                    <option value="Router">Router</option>
+                                    <option value="IP Telefon">IP Telefon</option>
+                                    <option value="Yedek Parça / DAC Kablo">Yedek Parça / DAC Kablo (Tümü)</option>
+                                    <optgroup label="↳ Yedek Parça / DAC Kablo Alt Türleri">
+                                        <option value="Güç Üniteleri">Güç Üniteleri</option>
+                                        <option value="DAC Kablolar">DAC Kablolar</option>
+                                        <option value="Modüller &amp; Kartlar">Modüller &amp; Kartlar</option>
+                                    </optgroup>
                         </select>
                         <select id="adm-cat-stock" onchange="renderAdminCatalogTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 text-xs font-semibold">
                             <option value="ALL">Tüm Stok Durumları</option>
@@ -3033,7 +3043,7 @@
                                         <th class="p-4">GÖRSEL & SKU / MODEL</th>
                                         <th class="p-4">MARKA / KATEGORİ</th>
                                         <th class="p-4">STOK ADEDİ</th>
-                                        <th class="p-4">GPL LIST / OUR PRICE ($)</th>
+                                        <th class="p-4">GPL / BİREYSEL İSKONTO (%) / OUR ($)</th>
                                         <th class="p-4">AKTİF TL KARŞILIĞI</th>
                                         <th class="p-4 text-center">YAYIN</th>
                                         <th class="p-4 text-right">İŞLEM</th>
@@ -3066,18 +3076,34 @@
 
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="adm-order-status-pills"></div>
 
+                    <div id="orders-bulk-bar" class="hidden bg-slate-900 text-white border border-cyan-500/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg text-xs">
+                        <div class="font-mono">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-black"><span id="orders-selected-count">0</span> TEKLİF SEÇİLİ</span>
+                            <span class="text-slate-300 ml-2">Seçili sipariş ve proformalara toplu işlem:</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="bulkApproveSelectedOrders()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold flex items-center gap-1.5">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Seçilileri Onayla
+                            </button>
+                            <button type="button" onclick="bulkDeleteSelectedOrders()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 font-bold flex items-center gap-1.5">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Seçilileri Sil (Çöp Kutusu)
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-800 rounded-3xl overflow-hidden shadow-sm">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr class="bg-slate-50 dark:bg-cyber-950 border-b border-slate-200 dark:border-cyber-800 font-mono text-[11px] text-slate-500 dark:text-slate-400 uppercase">
+                                        <th class="p-4 w-10"><input type="checkbox" id="adm-ord-select-all" onchange="toggleSelectAllOrders(this.checked)" class="w-4 h-4 accent-cyan-500 rounded"></th>
                                         <th class="p-4">PROFORMA / TARİH</th>
-                                        <th class="p-4">FİRMA ÜNVANI & VKN</th>
-                                        <th class="p-4">KALEMLER</th>
-                                        <th class="p-4">SABİTLENEN KUR</th>
+                                        <th class="p-4">FİRMA &amp; VERGİ DAİRESİ / NO</th>
+                                        <th class="p-4">KALEMLER &amp; ÖDEME / KARGO</th>
+                                        <th class="p-4">24S KUR OPSİYONU</th>
                                         <th class="p-4">TOPLAM (%20 KDV DAHİL)</th>
                                         <th class="p-4">OPERASYON DURUMU</th>
-                                        <th class="p-4 text-right">BELGE</th>
+                                        <th class="p-4 text-right">ONAY / REVİZE / SİL</th>
                                     </tr>
                                 </thead>
                                 <tbody id="adm-orders-tbody" class="divide-y divide-slate-200/70 dark:divide-cyber-800"></tbody>
@@ -3342,6 +3368,15 @@
                                     <input type="checkbox" id="set-show-demo-quicklogin" checked onchange="toggleDemoQuickLoginSetting(this.checked)" class="w-4 h-4 accent-cyan-500">
                                     <span>Bayi giriş penceresinde hızlı demo giriş butonlarını göster</span>
                                 </label>
+                                <div class="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                    <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400">KVKK &amp; Ticari İleti İzinli Bayi Listesi (CSV):</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" onclick="exportConsentedDealersCsv('all')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-bold hover:border-cyan-500">Tüm Bayiler</button>
+                                        <button type="button" onclick="exportConsentedDealersCsv('email')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold">Mail İzinliler</button>
+                                        <button type="button" onclick="exportConsentedDealersCsv('whatsapp')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">WhatsApp İzinliler</button>
+                                        <button type="button" onclick="exportConsentedDealersCsv('phone')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">Telefon/SMS İzinliler</button>
+                                    </div>
+                                </div>
                                 <div id="adm-dealers-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
                             </div>
 
@@ -3766,20 +3801,53 @@
                     <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] leading-snug">
                         <strong>Onaylı B2B Bayi Başvurusu:</strong> Tüm kurumsal bilgilerin eksiksiz doldurulması zorunludur. Başvurunuz yönetici onayından sonra aktifleşir.
                     </div>
-                    <input type="text" id="dr-company" autocomplete="organization" aria-label="Resmi Firma Ünvanı" required placeholder="Resmi Firma Ünvanı *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="dr-vkn" aria-label="Vergi Dairesi ve VKN" required placeholder="Vergi Dairesi / VKN *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
-                        <input type="text" id="dr-contact" autocomplete="name" aria-label="Yetkili Ad Soyad" required placeholder="Yetkili Ad Soyad *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
+                    <input type="text" id="dr-company" autocomplete="organization" aria-label="Resmi Firma Ünvanı" required placeholder="Resmi Firma Ticari Ünvanı *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="dr-tax-office" aria-label="Vergi Dairesi" required placeholder="Vergi Dairesi * (Örn: Maslak)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                        <input type="text" id="dr-tax-number" aria-label="Vergi Numarası veya TCKN" required inputmode="numeric" pattern="\d{10,11}" maxlength="11" oninput="this.value=this.value.replace(/\D+/g,'').slice(0,11)" placeholder="Vergi No / TCKN (10-11 Hane) *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="email" id="dr-email" autocomplete="email" aria-label="Kurumsal E-posta" required placeholder="Kurumsal E-posta *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="dr-contact" autocomplete="name" aria-label="Yetkili Ad Soyad" required placeholder="Yetkili Ad Soyad *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                         <input type="tel" id="dr-phone" autocomplete="tel" aria-label="Telefon Numarası" required placeholder="Telefon / GSM *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
                     </div>
+                    <input type="email" id="dr-email" autocomplete="email" aria-label="Kurumsal E-posta" required placeholder="Kurumsal E-posta Adresi *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
                     <input type="text" id="dr-address" autocomplete="street-address" aria-label="Fatura ve Sevkiyat Adresi" required placeholder="Açık Fatura &amp; Sevkiyat Adresi (İlçe / İl) *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="dr-user" autocomplete="username" minlength="3" aria-label="Yeni Bayi Kullanıcı Adı" required placeholder="Kullanıcı Adı *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
                         <input type="password" id="dr-pass" autocomplete="new-password" minlength="6" aria-label="Yeni Bayi Parolası" required placeholder="Parola (en az 6 krk) *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                     </div>
+
+                    <!-- Zorunlu Sözleşme & 6698 KVKK Onayları -->
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-2 text-[11px]">
+                        <label class="flex items-start gap-2 cursor-pointer leading-snug">
+                            <input type="checkbox" id="dr-consent-terms" required class="mt-0.5 w-4 h-4 accent-cyan-500 rounded shrink-0">
+                            <span><button type="button" onclick="openLegalDocumentModal('terms')" class="text-cyan-600 dark:text-cyan-400 font-bold underline">Kullanım Koşulları ve Kurumsal Bayilik Sözleşmesi</button>'ni okudum, onaylıyorum. *</span>
+                        </label>
+                        <label class="flex items-start gap-2 cursor-pointer leading-snug">
+                            <input type="checkbox" id="dr-consent-kvkk" required class="mt-0.5 w-4 h-4 accent-cyan-500 rounded shrink-0">
+                            <span><button type="button" onclick="openLegalDocumentModal('kvkk')" class="text-cyan-600 dark:text-cyan-400 font-bold underline">6698 Sayılı KVKK Aydınlatma Metni</button>'ni okudum, kişisel/kurumsal verilerimin işlenmesini onaylıyorum. *</span>
+                        </label>
+                    </div>
+
+                    <!-- İsteğe Bağlı Reklam, Özel Stok & Kampanya İletişim İzinleri -->
+                    <div class="p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 space-y-1.5 text-[11px]">
+                        <div class="font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Reklam, Stok &amp; Kampanya İletişim Onayları (İsteğe Bağlı)</div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+                                <input type="checkbox" id="dr-consent-email" class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                                <span>Mail</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+                                <input type="checkbox" id="dr-consent-phone" class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                                <span>Telefon / SMS</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+                                <input type="checkbox" id="dr-consent-whatsapp" class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                                <span>WhatsApp</span>
+                            </label>
+                        </div>
+                    </div>
+
                     <div id="dr-feedback" class="hidden p-2.5 rounded-xl font-semibold text-xs"></div>
                     <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Bayi Başvurusunu Yönetici Onayına Gönder</button>
                 </form>
@@ -3835,8 +3903,13 @@
                         <input type="text" id="dp-company" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                     </div>
                     <div>
-                        <label for="dp-vkn" class="block font-mono text-slate-500 mb-1">Vergi Dairesi / VKN *</label>
-                        <input type="text" id="dp-vkn" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <label for="dp-tax-office" class="block font-mono text-slate-500 mb-1">Vergi Dairesi *</label>
+                        <input type="text" id="dp-tax-office" required placeholder="Örn: Maslak" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                    </div>
+                    <div>
+                        <label for="dp-tax-number" class="block font-mono text-slate-500 mb-1">Vergi Numarası / TCKN *</label>
+                        <input type="text" id="dp-tax-number" required inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/\D+/g,'').slice(0,11)" placeholder="10 veya 11 Haneli No" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
+                        <input type="hidden" id="dp-vkn">
                     </div>
                     <div>
                         <label for="dp-contact" class="block font-mono text-slate-500 mb-1">Yetkili Ad Soyad &amp; Ünvan *</label>
@@ -3909,8 +3982,13 @@
                         <input type="text" id="adm-dl-company" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                     </div>
                     <div>
-                        <label for="adm-dl-vkn" class="block font-mono text-slate-500 mb-1">Vergi Dairesi / VKN *</label>
-                        <input type="text" id="adm-dl-vkn" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                        <label for="adm-dl-tax-office" class="block font-mono text-slate-500 mb-1">Vergi Dairesi *</label>
+                        <input type="text" id="adm-dl-tax-office" required placeholder="Örn: Maslak" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                    </div>
+                    <div>
+                        <label for="adm-dl-tax-number" class="block font-mono text-slate-500 mb-1">Vergi Numarası / TCKN *</label>
+                        <input type="text" id="adm-dl-tax-number" required inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/\D+/g,'').slice(0,11)" placeholder="10-11 Haneli No" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
+                        <input type="hidden" id="adm-dl-vkn">
                     </div>
                     <div>
                         <label for="adm-dl-contact" class="block font-mono text-slate-500 mb-1">Yetkili Ad Soyad *</label>
@@ -4042,18 +4120,21 @@
                     <input type="text" id="ap-title" required placeholder="Örn: Cisco Catalyst 9300 48-Port PoE+ Switch" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
                 </div>
 
-                <!-- Ürün Görseli (Kalıcı Bulut CDN Yükleme + Ctrl+V Yapıştır + URL İndir + Teknik Çizim) -->
+                <!-- Ürün Görseli + Web Teknik Araştırma & 3D Simülasyon Merkezi Bağlantısı -->
                 <div id="ap-image-dropzone" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800 space-y-2.5 transition-colors">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="font-mono font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-500"></i>
                             Ürün Görseli (Dosya · Ctrl+V Yapıştır · URL)
                         </label>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="generateModalHardwareVisual()" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] flex items-center gap-1" title="Bu modelin port ve kasa yapısına uygun kalıcı teknik ürün çizimi üret">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="ap-gen-tech-btn" onclick="generateModalHardwareVisual()" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] flex items-center gap-1 transition-all" title="Ürünün şasi, RU, slot, port ve güç özelliklerini web ortamında araştırır, kalıcı teknik görsel üretir ve 3D Simülasyon Merkezine aktarır">
                                 <i data-lucide="cpu" class="w-3 h-3"></i> Teknik Görsel Üret
                             </button>
-                            <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline font-semibold">Temizle</button>
+                            <button type="button" id="ap-open-3d-btn" onclick="openModalProductIn3dSimulator()" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-[11px] flex items-center gap-1 transition-all" title="Bu SKU'yu 3D Simülasyon Merkezinde 360° incele">
+                                <i data-lucide="box" class="w-3 h-3"></i> 3D Simülatörde Gör ↗
+                            </button>
+                            <button type="button" onclick="clearProductImageInput()" class="text-[11px] text-rose-500 hover:underline font-semibold ml-1">Temizle</button>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -4064,47 +4145,55 @@
                         <div class="flex-1 space-y-2 min-w-0">
                             <div class="flex gap-1.5">
                                 <input type="text" id="ap-image-url" oninput="handleProductImageUrlInput(this.value)" placeholder="/api/media/... veya https://... görsel linki" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 font-mono text-[11px]">
-                                <button type="button" id="ap-mirror-url-btn" onclick="mirrorModalExternalImageUrl()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-[10px] whitespace-nowrap" title="Dış linkteki resmi kendi kalıcı Cloudflare sunucunuza kopyalar (kırık link riskini bitirir)">
+                                <button type="button" id="ap-mirror-url-btn" onclick="mirrorModalExternalImageUrl()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-[10px] whitespace-nowrap" title="Dış linkteki resmi kendi kalıcı Cloudflare sunucunuza kopyalar">
                                     Buluta Kopyala
                                 </button>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <input type="file" id="ap-image-file" accept="image/*" onchange="handleProductImageFile(this)" class="block text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:text-indigo-700 dark:file:text-indigo-300 file:font-bold">
-                                <span id="ap-image-status" class="text-[10px] font-mono text-slate-400">İpucu: Kopyaladığınız resmi bu pencerede Ctrl+V ile yapıştırabilirsiniz</span>
+                                <span id="ap-image-status" class="text-[10px] font-mono text-slate-400">İpucu: "Teknik Görsel Üret" web'den şasi/port yapısını araştırıp 3D modele bağlar</span>
                             </div>
                         </div>
                     </div>
+                    <div id="ap-3d-research-box" class="hidden p-3 rounded-xl bg-white dark:bg-cyber-900 border border-indigo-500/30 space-y-2 text-[11px]"></div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="font-mono text-slate-500">Donanım Türü</label>
+                            <label class="font-mono text-slate-500">Kategori</label>
                             <button type="button" onclick="autoDetectModalCategory()" class="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline">AI Algıla</button>
                         </div>
-                        <select id="ap-category" aria-label="Ürün Kategorisi" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
-                            <option value="AUTO">✨ Otomatik (AI Prompt)</option>
+                        <select id="ap-category" aria-label="Ürün Kategorisi" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-semibold">
+                            <option value="AUTO">✨ Otomatik (AI)</option>
                             <option value="Switch">Switch</option>
-                            <option value="Server">Server</option>
-                            <option value="AP">AP</option>
-                            <option value="SFP">SFP</option>
-                            <option value="DAC Kablo">DAC Kablo</option>
+                            <option value="Server &amp; Storage">Server &amp; Storage</option>
+                            <option value="Access Point">Access Point</option>
+                            <option value="SFP / Gbic">SFP / Gbic</option>
                             <option value="Router">Router</option>
-                            <option value="Güvenlik">Güvenlik</option>
-                            <option value="Aksesuar">Aksesuar</option>
+                            <option value="IP Telefon">IP Telefon</option>
+                            <optgroup label="Yedek Parça / DAC Kablo">
+                                <option value="Güç Üniteleri">Güç Üniteleri</option>
+                                <option value="DAC Kablolar">DAC Kablolar</option>
+                                <option value="Modüller &amp; Kartlar">Modüller &amp; Kartlar</option>
+                            </optgroup>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-mono text-slate-500 mb-1">GPL List Price ($)</label>
-                        <input type="number" step="0.01" min="0" id="ap-list-price" aria-label="GPL List Price USD" placeholder="15376.80" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
+                        <label class="block font-mono text-slate-500 mb-1">GPL List ($)</label>
+                        <input type="number" step="0.01" min="0" id="ap-list-price" oninput="syncModalIndividualDiscount('gpl')" aria-label="GPL List Price USD" placeholder="15376.80" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-emerald-600 dark:text-emerald-400 font-bold mb-1">Bireysel İsk. (-%)</label>
+                        <input type="number" step="0.5" min="0" max="95" id="ap-discount-pct" oninput="syncModalIndividualDiscount('disc')" aria-label="Bireysel İskonto Yüzdesi" placeholder="65" class="w-full px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/40 font-mono font-black text-emerald-700 dark:text-emerald-300 text-center">
                     </div>
                     <div>
                         <label class="block font-mono text-slate-500 mb-1">Our Price ($) *</label>
-                        <input type="number" step="0.01" min="1" id="ap-price" aria-label="Our Price USD" required placeholder="4290" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/40 font-mono font-bold">
+                        <input type="number" step="0.01" min="1" id="ap-price" oninput="syncModalIndividualDiscount('price')" aria-label="Our Price USD" required placeholder="4290" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/40 font-mono font-bold">
                     </div>
                     <div>
                         <label class="block font-mono text-slate-500 mb-1">Stok Adedi *</label>
-                        <input type="number" min="0" id="ap-stock" aria-label="Stok Adedi" required placeholder="20" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
+                        <input type="number" min="0" id="ap-stock" aria-label="Stok Adedi" required placeholder="20" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono font-bold">
                     </div>
                 </div>
 
@@ -4113,18 +4202,7 @@
                     <input type="text" id="ap-spec" required placeholder="48x 1G PoE+ (740W) · 480G StackWise · Layer 3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-mono text-slate-500 mb-1">Port / Arabirim</label>
-                        <input type="text" id="ap-ports" placeholder="48x 1G PoE+ & Modüler Uplink" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
-                    </div>
-                    <div>
-                        <label class="block font-mono text-slate-500 mb-1">Uyumlu Modül / Aksesuar</label>
-                        <input type="text" id="ap-compat" placeholder="SFP-10G-SR-S & Stack Kit" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
-                    </div>
-                </div>
-
-                <!-- Sepet Konfigüratörü: Zorunlu / İsteğe Bağlı Uyumlu Ürün İlişkilendirme (Bireysel Stoklu) -->
+                <!-- Sepet Konfigüratörü: Yalnızca Aksesuar, SFP/Gbic, Modül & Kartlar ve Yedek Güç Kaynağı (PSU) -->
                 <div class="p-4 rounded-2xl bg-slate-50 dark:bg-cyber-950 border border-cyan-500/30 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -4132,25 +4210,23 @@
                                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
                                 Sepet Konfigüratörü: Uyumlu Zorunlu / İsteğe Bağlı Ürünler
                             </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Katalogdaki bireysel stoklu yedek PSU, Stack Kit, SFP, Uplink veya DAC kablo ürünlerini bu donanımla ilişkilendirin.</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Yalnızca katalogdaki <strong>Güç Üniteleri (Yedek PSU), SFP / Gbic, Modüller &amp; Kartlar ve DAC / Aksesuarlar</strong> eklenebilir.</p>
                         </div>
                         <span id="ap-cfg-count-badge" class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-mono text-[10px] font-bold">0 Ürün Bağlı</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                         <div class="sm:col-span-5">
-                            <label for="ap-cfg-sku-select" class="block text-[10px] font-mono text-slate-500 mb-1">Katalogdan Uyumlu Ürün (Bireysel Stok)</label>
-                            <select id="ap-cfg-sku-select" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold"></select>
+                            <label for="ap-cfg-sku-select" class="block text-[10px] font-mono text-slate-500 mb-1">Aksesuar / SFP / Modül / Yedek PSU Seçin</label>
+                            <select id="ap-cfg-sku-select" onchange="autoSelectModalConfigGroup()" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold"></select>
                         </div>
                         <div class="sm:col-span-3">
-                            <label for="ap-cfg-group" class="block text-[10px] font-mono text-slate-500 mb-1">Config Grubu</label>
+                            <label for="ap-cfg-group" class="block text-[10px] font-mono text-slate-500 mb-1">Bileşen Türü</label>
                             <select id="ap-cfg-group" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 text-[11px] font-semibold">
-                                <option value="Yedek Güç (PSU)">Yedek Güç (PSU)</option>
-                                <option value="Stack Kit">Stack Kit</option>
-                                <option value="Optik Modül (SFP/QSFP)">Optik Modül (SFP/QSFP)</option>
-                                <option value="Uplink / Ağ Kartı">Uplink / Ağ Kartı</option>
-                                <option value="DAC / Kablo">DAC / Kablo</option>
-                                <option value="Aksesuar / Lisans">Aksesuar / Lisans</option>
+                                <option value="Yedek Güç (PSU)">Yedek Güç Kaynağı (PSU)</option>
+                                <option value="Optik Modül (SFP/QSFP)">SFP / Gbic Optik Modül</option>
+                                <option value="Uplink / Ağ Kartı">Modüller &amp; Kartlar</option>
+                                <option value="Aksesuar / Stack &amp; Kablo">Aksesuar &amp; DAC Kablo</option>
                             </select>
                         </div>
                         <div class="sm:col-span-2">
@@ -4460,6 +4536,9 @@
                     <button type="button" onclick="sendCurrentProformaEmail()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold text-xs flex items-center gap-1.5">
                         <i data-lucide="mail" class="w-3.5 h-3.5"></i> E-posta Özeti
                     </button>
+                    <button type="button" id="proforma-admin-approve-btn" onclick="approveCurrentProformaOrder()" class="hidden px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition-colors" title="Bu Teklifi Onayla">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Teklifi Onayla
+                    </button>
                     <button type="button" id="proforma-admin-delete-btn" onclick="deleteCurrentProformaOrder()" class="hidden px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition-colors" title="Bu Proformayı Çöp Kutusuna Taşı">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Sil
                     </button>
@@ -4470,6 +4549,59 @@
                 </div>
             </div>
             <div id="proforma-printable" class="p-6 sm:p-8 overflow-y-auto space-y-6 bg-white text-slate-900"></div>
+        </div>
+    </div>
+
+    <!-- 7A-1. TEKLİF FİYAT REVİZE, ÖZEL İSKONTO & KARGO TAKİP MODALI -->
+    <div id="order-revise-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[58] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-cyber-800 pb-3">
+                <div>
+                    <span class="text-[10px] font-mono font-bold uppercase text-cyan-500">B2B Pazarlık, Fiyat Revizyonu &amp; Sevkiyat</span>
+                    <h3 id="ord-rev-title" class="font-black text-base text-slate-900 dark:text-white mt-0.5">Teklifi Düzenle &amp; Onayla</h3>
+                </div>
+                <button type="button" onclick="closeOrderReviseModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <input type="hidden" id="ord-rev-id">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-800">
+                <span class="font-semibold text-slate-600 dark:text-slate-300">Tüm Kalemlere Ek Proje İskontosu Uygula:</span>
+                <div class="inline-flex items-center gap-1.5">
+                    <input type="number" id="ord-rev-extra-pct" value="3" min="0" max="50" step="0.5" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-cyber-900 border border-slate-300 dark:border-cyber-700 font-mono font-bold text-center">
+                    <button type="button" onclick="applyOrderReviseExtraDiscount()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">-% İndir</button>
+                </div>
+            </div>
+            <div id="ord-rev-items" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="ord-rev-note" class="block font-mono text-[10px] text-slate-500 mb-1">Proforma Yönetici Notu / Teslimat Şartı</label>
+                    <input type="text" id="ord-rev-note" placeholder="Örn: Proje özel iskontosu uygulanmıştır, stoktan aynı gün sevk." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
+                </div>
+                <div>
+                    <label for="ord-rev-tracking" class="block font-mono text-[10px] text-slate-500 mb-1">Kargo Firması / Takip veya İrsaliye No</label>
+                    <input type="text" id="ord-rev-tracking" placeholder="Örn: Yurtiçi Kargo #409281742" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700 font-mono">
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-cyber-800">
+                <button type="button" onclick="closeOrderReviseModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-cyber-800 font-bold">Vazgeç</button>
+                <button type="button" onclick="saveOrderRevision(false)" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-cyber-700 text-white font-bold">Sadece Kaydet</button>
+                <button type="button" onclick="saveOrderRevision(true)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Kaydet &amp; Teklifi Onayla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7A-2. KULLANIM KOŞULLARI & 6698 SAYILI KVKK AYDINLATMA METNİ OKUMA MODALI -->
+    <div id="legal-doc-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[65] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-cyber-800 flex items-center justify-between">
+                <h3 id="legal-doc-title" class="font-black text-base text-slate-900 dark:text-white">Hukuki Bilgilendirme</h3>
+                <button type="button" onclick="closeLegalDocumentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="legal-doc-body" class="p-6 overflow-y-auto space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></div>
+            <div class="px-6 py-3.5 bg-slate-50 dark:bg-cyber-950 border-t border-slate-200 dark:border-cyber-800 flex justify-end">
+                <button type="button" onclick="closeLegalDocumentModal()" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Okudum &amp; Kapat</button>
+            </div>
         </div>
     </div>
 
