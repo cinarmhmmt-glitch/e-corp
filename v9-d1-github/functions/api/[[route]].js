@@ -1919,6 +1919,338 @@ function candidateMatchesCoreSku(identity, textFields) {
   return { matched: false, score: 0 };
 }
 
+// =====================================================================
+// CISCO.COM RESMİ ÜRÜN PORTALI & COLLATERAL MİMARİ / GÖRSEL MOTORU V38
+// (Adım 1: cisco.com/site/us/en/products/... Teknik Görünüm Özellikleri
+//  Adım 2: cisco.com/c/en/us/products/collateral/... Mimari Görsel Üretimi)
+// =====================================================================
+function resolveCiscoOfficialCollateralMap(rawSku) {
+  const sku = String(rawSku || '').trim().toUpperCase().replace(/=+$/, '').replace(/-RF$/i, '');
+  const isMod9200 = /^C9200-/.test(sku);
+  const isFix9200L = /^C9200L-/.test(sku);
+  const isMod9300 = /^C9300X?-/.test(sku);
+  const isFix9300L = /^C9300L/.test(sku);
+
+  if (isMod9200 || isFix9200L) {
+    const is48 = /-48/.test(sku);
+    const isPxg = /PXG/.test(sku);
+    const isPoe = /[0-9](P|PB|PL|PXG)/i.test(sku);
+    const is10gFixed = /-4X/i.test(sku);
+    return {
+      familyKey: isMod9200 ? 'cat9200_mod' : 'cat9200l_fix',
+      seriesTitle: isMod9200 ? 'Cisco Catalyst 9200 Series (Modüler)' : 'Cisco Catalyst 9200L Series (Sabit Uplink)',
+      productHubUrl: 'https://www.cisco.com/c/en/us/products/switches/catalyst-9200-series-switches/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/switches/index.html',
+      architectureUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-architecture-cte-en.html',
+      datasheetUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html',
+      specs: {
+        asic: isPxg ? '2× UADP 2.0 mini ASIC (160 Gbps Dahili Ring)' : '1× UADP 2.0 mini SoC ASIC (28nm)',
+        cpuRamFlash: '4-Core 1.4 GHz ARM CPU · 4 GB DDR3 RAM · 4 GB Flash',
+        downlinks: isPxg
+          ? (is48 ? '8–12× mGig (100M/1G/2.5G/5G/10G) + 36–40× 1G PoE+' : '8× mGig (100M–10G) + 16× 1G PoE+')
+          : `${is48 ? 48 : 24}× 10M/100M/1G ${isPoe ? 'PoE+ Bakır RJ-45' : 'Data RJ-45'}`,
+        uplinkArch: isMod9200
+          ? '1× Modüler Ağ Kartı Yuvası (C9200-NM-4X / NM-4G / NM-2Y / NM-2Q)'
+          : (is10gFixed ? '4× 10G SFP+ Sabit Entegre Fiber Uplink' : '4× 1G SFP Sabit Entegre Fiber Uplink'),
+        fanArch: isMod9200
+          ? '2× Hot-Swap Sahada Değiştirilebilir (FRU) Fan (FAN-T1=)'
+          : '2× Sabit Entegre Değişken Hızlı Fan (Front-to-Back)',
+        fanHotSwappable: isMod9200,
+        psuArch: isMod9200
+          ? `2× Hot-Plug Config-6 PSU Yuvası (${isPoe ? 'PWR-C6-1KWAC / 600WAC' : 'PWR-C6-125WAC'})`
+          : `2× Hot-Plug Config-5 PSU Yuvası (${isPoe ? (is48 ? 'PWR-C5-1KWAC' : 'PWR-C5-600WAC') : 'PWR-C5-125WAC'})`,
+        stackArch: isMod9200
+          ? 'StackWise-160 (C9200-STACK-KIT= + STACK-T4 Kablo · C9200L ile yığınlanamaz)'
+          : 'StackWise-80 (C9200L-STACK-KIT= + STACK-T4 Kablo · Modüler C9200 ile yığınlanamaz)',
+        poeBudget: isPoe ? (is48 ? '740W (Çift PSU ile 1440W)' : '370W (Çift PSU ile 740W)') : 'Data-Only (PoE Yok)',
+        dimensions: '1RU · 4.4 × 44.5 × 28.8 cm',
+        hasModularNm: isMod9200,
+        rj45Ports: is48 ? 48 : 24,
+        mGigPorts: isPxg ? (is48 ? 12 : 8) : 0,
+        sfpPorts: 4,
+        qsfpPorts: 0,
+        uplinkSpeedGbps: isMod9200 ? 10 : (is10gFixed ? 10 : 1)
+      }
+    };
+  }
+
+  if (isMod9300 || isFix9300L) {
+    const is48 = /-48/.test(sku);
+    const is9300X = /^C9300X/.test(sku);
+    const isUpoe = /[0-9](U|UX|HX)/i.test(sku);
+    const isPoe = isUpoe || /[0-9]P/i.test(sku);
+    return {
+      familyKey: isMod9300 ? 'cat9300_mod' : 'cat9300l_fix',
+      seriesTitle: is9300X ? 'Cisco Catalyst 9300X Series' : (isMod9300 ? 'Cisco Catalyst 9300 Series (Modüler)' : 'Cisco Catalyst 9300L Series (Sabit Uplink)'),
+      productHubUrl: 'https://www.cisco.com/c/en/us/products/switches/catalyst-9300-series-switches/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/switches/index.html',
+      architectureUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.html',
+      datasheetUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html',
+      specs: {
+        asic: is9300X ? 'UADP 2.0sec ASIC (100G Hardware IPsec · 1T Stack)' : 'UADP 2.0 Programmable SoC ASIC',
+        cpuRamFlash: is9300X ? 'x86 CPU · 16 GB RAM · 16 GB Flash + USB 3.0 SSD Slot' : 'x86 CPU · 8 GB RAM · 16 GB Flash + USB 3.0 SSD Slot (240GB)',
+        downlinks: `${is48 ? 48 : 24}× ${isUpoe ? '1G/mGig Cisco UPOE (60W/90W)' : (isPoe ? '1G PoE+ (30W)' : '1G Data RJ-45')}`,
+        uplinkArch: isMod9300
+          ? '1× Modüler Uplink Yuvası (C9300-NM-8X / C9300X-NM-8Y / NM-2Q / NM-4G)'
+          : '4× 10G SFP+ Sabit Entegre Uplink',
+        fanArch: '3× Hot-Swap Sahada Değiştirilebilir (FRU) Fan (FAN-T2=)',
+        fanHotSwappable: true,
+        psuArch: `2× Hot-Plug Config-1 Platinum PSU (${isUpoe ? 'PWR-C1-1100WAC-P' : (isPoe ? 'PWR-C1-715WAC-P' : 'PWR-C1-350WAC-P')})`,
+        stackArch: isMod9300
+          ? `${is9300X ? 'StackWise-1T' : 'StackWise-480'} (STACK-T1 Kablo) + Cisco StackPower (CAB-SPWR)`
+          : 'StackWise-320 (C9300L-STACK-KIT= + STACK-T3 Kablo · StackPower Yok)',
+        poeBudget: isUpoe ? '830W – 1800W UPOE' : (isPoe ? (is48 ? '740W – 1440W PoE+' : '445W – 1160W PoE+') : 'Data-Only'),
+        dimensions: '1RU · 4.4 × 44.5 × 40.9 cm',
+        hasModularNm: isMod9300,
+        rj45Ports: is48 ? 48 : 24,
+        mGigPorts: /UX|HX|M/.test(sku) ? (is48 ? 12 : 8) : 0,
+        sfpPorts: isMod9300 ? 8 : 4,
+        qsfpPorts: 0,
+        uplinkSpeedGbps: is9300X ? 25 : 10
+      }
+    };
+  }
+
+  if (/^C9500/.test(sku)) {
+    const isX = /^C9500X/.test(sku);
+    return {
+      familyKey: 'cat9500',
+      seriesTitle: 'Cisco Catalyst 9500 / 9500X Core Series',
+      productHubUrl: 'https://www.cisco.com/c/en/us/products/switches/catalyst-9500-series-switches/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/switches/index.html',
+      architectureUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-architecture-cte-en.html',
+      datasheetUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html',
+      specs: {
+        asic: isX ? 'Cisco Silicon One Q200 ASIC (12.8 Tbps · 8 Bpps)' : 'Cisco UADP 3.0 Core ASIC (3.2 – 6.4 Tbps)',
+        cpuRamFlash: '2.4 GHz Quad-Core x86 CPU · 16 GB DDR4 · Up to 960 GB SATA SSD',
+        downlinks: /48Y4C/.test(sku) ? '48× 1/10/25G SFP28 Optik Port' : '32× 40/100G QSFP28 Optik Port',
+        uplinkArch: /48Y4C/.test(sku) ? '4× 40/100G QSFP28 Sabit Core Uplink' : 'Non-Blocking 100G/400G QSFP Omurga',
+        fanArch: '5× Hot-Swap N+1 Yedekli Fan Tepsisi (C9K-T1-FANTRAY)',
+        fanHotSwappable: true,
+        psuArch: '2× Hot-Plug Config-4 650W / 950W / 1600W AC PSU (C9K-PWR-650WAC-R)',
+        stackArch: 'Cisco StackWise Virtual (100G / 25G SVL Sanal Şasi)',
+        poeBudget: 'Core Fiber Optik Şasi (PoE Yok)',
+        dimensions: '1RU · 4.4 × 44.5 × 48.5 cm',
+        hasModularNm: false,
+        rj45Ports: 0,
+        mGigPorts: 0,
+        sfpPorts: /48Y/.test(sku) ? 48 : 0,
+        qsfpPorts: /48Y4C/.test(sku) ? 4 : 32,
+        uplinkSpeedGbps: 100
+      }
+    };
+  }
+
+  if (/^C960|^C9610/.test(sku)) {
+    return {
+      familyKey: 'cat9600',
+      seriesTitle: 'Cisco Catalyst 9600 Modular Core Series (C9606R)',
+      productHubUrl: 'https://www.cisco.com/c/en/us/products/switches/catalyst-9600-series-switches/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/switches/smart-switches/index.html',
+      architectureUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9600-series-switches/nb-06-cat9600-architecture-cte-en.html',
+      datasheetUrl: 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9600-series-switches/nb-06-cat9600-ser-data-sheet-cte-en.html',
+      specs: {
+        asic: '3× UADP 3.0 (Sup-1: 9.6 Tbps) / Silicon One Q200 (Sup-2: 25.6 Tbps)',
+        cpuRamFlash: '8-Core x86 CPU · 16–32 GB DDR4 · 960 GB NVMe M.2 SSD',
+        downlinks: '4× Hat Kartı Yuvası (Slot 1, 2, 5, 6 — 48×25G SFP28 / 24×100G QSFP28 / 48×mGig)',
+        uplinkArch: '2× Yedekli Supervisor Engine Yuvası (Slot 3 & 4 — SSO Aktif/Yedek)',
+        fanArch: '9 Fanlı Sağ Dikey Hot-Swap Fan Tepsisi (C9606-FAN)',
+        fanHotSwappable: true,
+        psuArch: '4× 2000W AC/DC Platinum/Titanium Hot-Plug PSU Yuvası (N+1 / N+N)',
+        stackArch: 'Cisco StackWise Virtual Dual-Supervisor Core Kümesi',
+        poeBudget: 'Pasif Arka Planlı Core Omurga',
+        dimensions: '8RU · 35.4 × 44.2 × 40.9 cm',
+        hasModularNm: true,
+        rj45Ports: 0,
+        mGigPorts: 0,
+        sfpPorts: 48,
+        qsfpPorts: 24,
+        uplinkSpeedGbps: 100
+      }
+    };
+  }
+
+  if (/^N9K-|^N3K-/.test(sku)) {
+    const isFX3 = /FX3/.test(sku);
+    const is36C = /9336C/.test(sku);
+    const is96 = /93216|93360/.test(sku);
+    return {
+      familyKey: 'nexus9300',
+      seriesTitle: isFX3 ? 'Cisco Nexus 9300-FX3 Data Center Series' : 'Cisco Nexus 9300-FX2 Spine/Leaf Series',
+      productHubUrl: 'https://www.cisco.com/c/en/us/products/switches/nexus-9000-series-switches/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/switches/index.html',
+      architectureUrl: isFX3
+        ? 'https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-744052.html'
+        : 'https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-742282.html',
+      datasheetUrl: isFX3
+        ? 'https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-744052.html'
+        : 'https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-742282.html',
+      specs: {
+        asic: 'Cisco Cloud Scale LSE ASIC (MACsec & VXLAN EVPN)',
+        cpuRamFlash: '4/6-Core x86 Xeon · 16–32 GB ECC RAM · 64–128 GB SSD',
+        downlinks: is36C ? '36× 40/100G QSFP28 Optik Port' : (is96 ? '96× 10G/25G Sunucu Portu' : '48× 1/10/25G SFP28 Sunucu Portu'),
+        uplinkArch: is36C ? '36× 100G Breakout Destekli Spine Fabric' : `${is96 ? 12 : 6}× 40/100G QSFP28 Spine Uplink`,
+        fanArch: `${is96 ? 4 : 5}× Hot-Swap Port-Side Intake/Exhaust Fan Modülü (NXA-FAN)`,
+        fanHotSwappable: true,
+        psuArch: '2× 1100W / 1200W Platinum Hot-Plug AC/DC PSU (NXA-PAC)',
+        stackArch: 'Cisco vPC (Virtual PortChannel) & VXLAN BGP EVPN Fabric',
+        poeBudget: 'Veri Merkezi ToR / Spine (PoE Yok)',
+        dimensions: `${is96 ? '2RU' : '1RU'} · 19" Veri Merkezi Rack`,
+        hasModularNm: false,
+        rj45Ports: /TC-/.test(sku) ? 96 : 0,
+        mGigPorts: 0,
+        sfpPorts: is36C || /TC-/.test(sku) ? 0 : (is96 ? 96 : 48),
+        qsfpPorts: is36C ? 36 : (is96 ? 12 : 6),
+        uplinkSpeedGbps: 100
+      }
+    };
+  }
+
+  if (/^C8300|^C8200|^ISR4|^C927/.test(sku)) {
+    const is8300 = /^C8300/.test(sku);
+    return {
+      familyKey: is8300 ? 'cat8300' : 'cat8200',
+      seriesTitle: is8300 ? 'Cisco Catalyst 8300 Series Edge Platform' : 'Cisco Catalyst 8200 Series SD-WAN Edge',
+      productHubUrl: 'https://www.cisco.com/site/us/en/products/networking/sdwan-routers/secure-routers/index.html',
+      catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/networking/sdwan-routers/index.html',
+      architectureUrl: 'https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8300-series-edge-platforms/datasheet-c78-744088.html',
+      datasheetUrl: 'https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8300-series-edge-platforms/catalyst-8000-gigabit-ethernet-wan-modules-ds.html',
+      specs: {
+        asic: 'Multicore x86 Dynamic Core Allocation + Donanımsal IPsec/SSL Kripto Motoru',
+        cpuRamFlash: '8 GB DDR4 (32 GB Yükseltilebilir) · 8 GB Flash + 16 GB–2 TB M.2 NVMe Yuvası',
+        downlinks: is8300 ? '4× 1G RJ-45 WAN/LAN + 2× 10G SFP+ Sabit Port' : '2× 1G RJ-45 + 2× 1G SFP WAN Portu',
+        uplinkArch: is8300 ? '1× NIM Yuvası + 1× SM Yuvası + 1× PIM LTE/5G Yuvası' : '1× NIM Modül Yuvası + 1× PIM Yuvası',
+        fanArch: is8300 ? '3× Hot-Swap Yedekli Fan Tepsisi' : 'Dahili Akıllı Değişken Hızlı Soğutma',
+        fanHotSwappable: is8300,
+        psuArch: is8300 ? '2× 250W / 500W PoE Hot-Plug Yedekli AC PSU' : 'Dahili 100-240V AC Güç Ünitesi',
+        stackArch: 'Cisco Catalyst SD-WAN Aktif-Aktif HA & BFD Tünelleme',
+        poeBudget: 'PoE PSU takıldığında NIM/SM Switch modüllerinde PoE/UPOE+',
+        dimensions: '1RU · 4.4 × 44.5 × 43.8 cm',
+        hasModularNm: true,
+        rj45Ports: 4,
+        mGigPorts: 0,
+        sfpPorts: 2,
+        qsfpPorts: 0,
+        uplinkSpeedGbps: is8300 ? 10 : 1
+      }
+    };
+  }
+
+  return {
+    familyKey: /^FPR|^FMC/.test(sku) ? 'fpr_ngfw' : (/^IE-/.test(sku) ? 'ie_rugged' : (/^C9800/.test(sku) ? 'cat9800' : 'generic_cisco')),
+    seriesTitle: `Cisco ${sku} Enterprise Platform`,
+    productHubUrl: 'https://www.cisco.com/site/us/en/products/index.html',
+    catalogIndexUrl: 'https://www.cisco.com/site/us/en/products/index.html',
+    architectureUrl: /^FPR/.test(sku)
+      ? 'https://www.cisco.com/c/en/us/products/collateral/security/firepower-2100-series/datasheet-c78-742473.html'
+      : (/^IE-/.test(sku)
+        ? 'https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie3300-rugged-series/catalyst-ie3300-rugged-series-ds.html'
+        : (/^C9800/.test(sku)
+          ? 'https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/datasheet-c78-742434.html'
+          : 'https://www.cisco.com/site/us/en/products/index.html')),
+    datasheetUrl: 'https://www.cisco.com/site/us/en/products/index.html',
+    specs: {
+      asic: 'Cisco Enterprise Hardware Forwarding & Security Plane',
+      cpuRamFlash: 'Multicore Kurumsal İşlemci & Güvenli Boot Kompleksi',
+      downlinks: /^C9800/.test(sku) ? '4× 2.5G/1G Multigigabit RJ-45' : (/^IE-/.test(sku) ? '8× 1G PoE+ Endüstriyel Port' : '12× 1GbE RJ-45 Kurumsal Port'),
+      uplinkArch: /^C9800/.test(sku) ? '2× 10G SFP+ Fiber Uplink (250 AP)' : (/^IE-/.test(sku) ? '2× 1G SFP + IEM Genişleme' : '4× 10G SFP+ + NetMod Yuvası'),
+      fanArch: /^IE-/.test(sku) ? 'Fansız Oluklu Alüminyum Konveksiyon Gövde' : 'Değişken Hızlı Kurumsal Soğutma Fanları',
+      fanHotSwappable: !/^IE-|^C9800/.test(sku),
+      psuArch: /^IE-/.test(sku) ? 'PWR-IE170W-PC-AC= DIN-Ray Güç Ünitesi' : 'Yedekli Hot-Plug Kurumsal AC PSU',
+      stackArch: 'Yüksek Erişilebilirlik (HA) / Ring Küme Desteği',
+      poeBudget: /^IE-/.test(sku) ? '240W Endüstriyel PoE+' : 'Model Özelliğine Göre',
+      dimensions: /^IE-/.test(sku) ? 'DIN-Ray Kompakt Şasi' : '1RU · 19" Kurumsal Rackmount',
+      hasModularNm: /FPR21|FPR41|IE-3300/.test(sku),
+      rj45Ports: /^IE-/.test(sku) ? 8 : 12,
+      mGigPorts: 0,
+      sfpPorts: /^IE-/.test(sku) ? 2 : 4,
+      qsfpPorts: 0,
+      uplinkSpeedGbps: /^IE-/.test(sku) ? 1 : 10
+    }
+  };
+}
+
+async function scrapeCiscoCollateralFiguresAndExcerpt(targetUrls, sku) {
+  const cleanSku = String(sku || '').trim().toUpperCase().replace(/=+$/, '').replace(/-RF$/i, '');
+  const baseToken = cleanSku.split('-')[0];
+  const discoveredImgs = [];
+  let liveExcerpt = '';
+
+  for (const pageUrl of targetUrls.slice(0, 3)) {
+    if (!pageUrl || !/^https:\/\/(?:www\.)?cisco\.com\//i.test(pageUrl)) continue;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5200);
+    try {
+      const res = await fetch(pageUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml'
+        },
+        redirect: 'follow',
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const html = await res.text();
+
+      if (!liveExcerpt) {
+        const plain = stripHtmlToPlain(html);
+        const skuPos = plain.toUpperCase().indexOf(cleanSku);
+        if (skuPos >= 0) {
+          liveExcerpt = plain.slice(Math.max(0, skuPos - 40), skuPos + 320).trim();
+        } else {
+          const chPos = plain.indexOf('Chassis design');
+          if (chPos >= 0) liveExcerpt = plain.slice(chPos, chPos + 320).trim();
+        }
+      }
+
+      const imgTagRegex = /<img\b[^>]*>/gi;
+      let imMatch;
+      while ((imMatch = imgTagRegex.exec(html)) !== null && discoveredImgs.length < 14) {
+        const tag = imMatch[0];
+        const srcM = tag.match(/\b(?:data-src|data-original|src)=["']([^"']+)["']/i);
+        if (!srcM || !srcM[1]) continue;
+        let rawSrc = unescapeHtmlEntities(srcM[1].trim());
+        if (rawSrc.startsWith('//')) rawSrc = 'https:' + rawSrc;
+        else if (rawSrc.startsWith('/')) rawSrc = 'https://www.cisco.com' + rawSrc;
+        if (!/^https:\/\/(?:www\.)?cisco\.com\/c\/dam\//i.test(rawSrc)) continue;
+        if (/\.(svg|ico|gif|pdf)(\?|$)/i.test(rawSrc)) continue;
+        if (/(logo|icon|avatar|banner-bg|badge|button|arrow|social|qrcode|video-thumb)/i.test(rawSrc)) continue;
+
+        const altM = tag.match(/\balt=["']([^"']*)["']/i);
+        const altTxt = altM ? stripHtmlToPlain(altM[1]) : '';
+        const ctxWindow = stripHtmlToPlain(html.slice(Math.max(0, imMatch.index - 220), Math.min(html.length, imMatch.index + tag.length + 260)));
+        const figM = ctxWindow.match(/Figure\s+\d+\.?\s*([^.]{4,95})/i);
+        const caption = (altTxt && altTxt.length > 5 ? altTxt : (figM ? `Figure: ${figM[1].trim()}` : '')).slice(0, 90);
+        const combinedMeta = `${rawSrc} ${caption} ${ctxWindow}`.toUpperCase();
+
+        const isDiagram = /(BLOCK\s*DIAGRAM|PACKET\s*FLOW|SLICE\s*ARCHITECTURE|INTERNAL\s*FORWARDING|RING\s*ARCHITECTURE|DUAL-ASIC\s*DIAGRAM|QUEUE|BUFFER)/i.test(combinedMeta);
+        let score = isDiagram ? 210 : 340;
+        if (combinedMeta.includes(cleanSku)) score += 95;
+        else if (baseToken.length >= 4 && combinedMeta.includes(baseToken)) score += 45;
+        if (/(CHASSIS|FRONT|REAR|BACK|SWITCH|PANEL|POWER\s*SUPPLY|PSU|STACK|MODULE|APPLIANCE|ROUTER|CONTROLLER)/i.test(combinedMeta) && !isDiagram) {
+          score += 50;
+        }
+
+        if (!discoveredImgs.some(x => x.url === rawSrc)) {
+          discoveredImgs.push({
+            url: rawSrc,
+            caption: caption || (isDiagram ? `${cleanSku} Cisco Mimari Diyagramı` : `${cleanSku} Cisco Resmi Donanım Görünümü`),
+            kind: isDiagram ? 'architecture_diagram' : 'hardware_photo',
+            sourcePage: pageUrl,
+            score
+          });
+        }
+      }
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+
+  discoveredImgs.sort((a, b) => b.score - a.score);
+  return { liveExcerpt, discoveredImgs };
+}
+
 async function fetchOfficialCiscoComGallery(identity) {
   const verified = [];
   const brandLow = String(identity.brand || 'Cisco').toLowerCase();
@@ -3262,6 +3594,190 @@ export async function onRequest(context) {
         analyzedQuery: result.analyzedQuery,
         candidates: result.candidates
       });
+    }
+
+    if (subPath === 'simulator/cisco-sync' && method === 'GET') {
+      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const customCollateralUrl = String(url.searchParams.get('collateralUrl') || '').trim();
+      const forceRefresh = url.searchParams.get('refresh') === '1' || Boolean(customCollateralUrl);
+
+      const cacheKey = `ciscosync_v38:${rawSku}`;
+      if (!forceRefresh) {
+        const cached = await getKvJson(d1, cacheKey, null);
+        if (cached && cached.sku) {
+          return jsonResp({ ok: true, d1Bound: true, cached: true, ...cached });
+        }
+      }
+
+      const invRow = await d1.prepare(`SELECT payload, stock, price_usd FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
+      let invProd = null;
+      if (invRow && invRow.payload) {
+        try { invProd = JSON.parse(invRow.payload); } catch (e) {}
+      }
+
+      const ciscoMap = resolveCiscoOfficialCollateralMap(rawSku);
+      const pagesToScrape = [];
+      if (customCollateralUrl && /^https:\/\/(?:www\.)?cisco\.com\//i.test(customCollateralUrl)) {
+        pagesToScrape.push(customCollateralUrl);
+      }
+      if (ciscoMap.architectureUrl && !pagesToScrape.includes(ciscoMap.architectureUrl)) pagesToScrape.push(ciscoMap.architectureUrl);
+      if (ciscoMap.datasheetUrl && !pagesToScrape.includes(ciscoMap.datasheetUrl)) pagesToScrape.push(ciscoMap.datasheetUrl);
+      if (ciscoMap.productHubUrl && !pagesToScrape.includes(ciscoMap.productHubUrl)) pagesToScrape.push(ciscoMap.productHubUrl);
+
+      const [scraped, stdDisc] = await Promise.all([
+        scrapeCiscoCollateralFiguresAndExcerpt(pagesToScrape, rawSku),
+        discoverOriginalProductImages(env, d1, {
+          sku: rawSku,
+          brand: invProd?.brand || 'Cisco',
+          title: invProd?.title || ciscoMap.seriesTitle,
+          category: invProd?.category || 'Switch',
+          maxCandidates: 3
+        })
+      ]);
+
+      const r2 = getR2(env);
+      const gallery = [];
+
+      if (invProd?.imageUrl && !String(invProd.imageUrl).includes('/auto-')) {
+        gallery.push({
+          angle: 'catalog',
+          kind: 'hardware_photo',
+          label: '01 · Doğrulanmış Katalog Görseli',
+          url: invProd.imageUrl,
+          sourceLabel: 'Katalog Orijinal Görseli'
+        });
+      }
+
+      let figIdx = 0;
+      for (const fig of scraped.discoveredImgs) {
+        if (gallery.length >= 5) break;
+        const bin = await fetchSingleBinaryImageAsDataUrl(fig.url, 4200);
+        if (!bin) continue;
+        const parsed = parseDataUrlImage(bin.dataUrl);
+        if (!parsed) continue;
+        figIdx++;
+        const saved = await storePermanentMediaItem(
+          d1, r2,
+          `cisco-col-${rawSku}-${figIdx}.${parsed.ext}`,
+          rawSku, parsed.mimeType, parsed.b64, parsed.byteSize
+        );
+        gallery.push({
+          angle: fig.kind === 'architecture_diagram' ? `arch_${figIdx}` : `cisco_${figIdx}`,
+          kind: fig.kind,
+          label: `0${gallery.length + 1} · ${fig.caption.slice(0, 42)}`,
+          url: saved.url,
+          sourceLabel: 'cisco.com (Collateral / Architecture)'
+        });
+      }
+
+      if (stdDisc.ok && Array.isArray(stdDisc.candidates)) {
+        for (let i = 0; i < stdDisc.candidates.length && gallery.length < 5; i++) {
+          const cand = stdDisc.candidates[i];
+          const parsed = parseDataUrlImage(cand.dataUrl);
+          if (!parsed) continue;
+          const saved = await storePermanentMediaItem(
+            d1, r2,
+            `cisco-std-${rawSku}-${i + 1}.${parsed.ext}`,
+            rawSku, parsed.mimeType, parsed.b64, parsed.byteSize
+          );
+          gallery.push({
+            angle: `studio_${i + 1}`,
+            kind: 'hardware_photo',
+            label: `0${gallery.length + 1} · ${cand.title ? cand.title.slice(0, 38) : 'Stüdyo Görünümü'}`,
+            url: saved.url,
+            sourceLabel: cand.sourceLabel || 'cisco.com Resmi Katalog'
+          });
+        }
+      }
+
+      const syncPayload = {
+        sku: rawSku,
+        inCatalog: Boolean(invProd),
+        stock: invProd ? (Number(invProd.stock) || 0) : 0,
+        priceUSD: invProd ? (Number(invProd.priceUSD) || 0) : 0,
+        title: invProd?.title || `${ciscoMap.seriesTitle} (${rawSku})`,
+        familyKey: ciscoMap.familyKey,
+        seriesTitle: ciscoMap.seriesTitle,
+        productHubUrl: ciscoMap.productHubUrl,
+        catalogIndexUrl: ciscoMap.catalogIndexUrl,
+        architectureUrl: customCollateralUrl || ciscoMap.architectureUrl,
+        datasheetUrl: ciscoMap.datasheetUrl,
+        specs: ciscoMap.specs,
+        liveExcerpt: scraped.liveExcerpt || '',
+        gallery
+      };
+
+      await setKvValue(d1, cacheKey, JSON.stringify(syncPayload));
+      if (gallery.length > 0) {
+        await setKvValue(d1, `simvis_v3:${rawSku}`, JSON.stringify({
+          sku: rawSku,
+          imageUrl: gallery[0].url,
+          sourceLabel: gallery[0].sourceLabel,
+          title: syncPayload.title,
+          gallery
+        }));
+      }
+
+      return jsonResp({ ok: true, d1Bound: true, cached: false, ...syncPayload });
+    }
+
+    if (subPath === 'admin/simulator-register-sku' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Kataloğa kalıcı yeni ürün kaydı için yönetici oturumu gereklidir.' }, 401);
+      }
+      const body = await request.json();
+      const rawSku = String(body.sku || '').trim().toUpperCase();
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU kodu zorunludur.' }, 400);
+
+      const existing = await d1.prepare(`SELECT id, payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
+      const now = Date.now();
+      const brand = String(body.brand || 'Cisco').trim() || 'Cisco';
+      const title = String(body.title || rawSku).trim();
+      const spec = String(body.spec || 'Cisco Resmi Donanım · Simülatör Proje Tedarik Kalemi').trim();
+      const nextCat = body.category && V30_CAT_ICONS[body.category]
+        ? body.category
+        : classifyHardwareV30Server({ sku: rawSku, brand, title, spec });
+      const priceUSD = Math.max(1, Number(body.priceUSD) || 250);
+      const listPriceUSD = Math.max(priceUSD, Number(body.listPriceUSD) || Math.round(priceUSD * 1.35));
+      const stock = Math.max(0, Math.round(Number(body.stock) || 0));
+      const imageUrl = String(body.imageUrl || '').trim();
+
+      if (existing && existing.payload) {
+        const pl = JSON.parse(existing.payload);
+        if (!pl.imageUrl && imageUrl) pl.imageUrl = imageUrl;
+        return jsonResp({ ok: true, d1Bound: true, alreadyExists: true, product: pl });
+      }
+
+      const newId = now;
+      const newProd = {
+        id: newId,
+        sku: rawSku,
+        brand,
+        category: nextCat,
+        title,
+        spec,
+        ports: String(body.ports || spec).slice(0, 90),
+        throughput: String(body.throughput || 'Kurumsal Hat Hızı'),
+        power: String(body.power || 'Kurumsal Besleme'),
+        compatible: String(body.compatible || 'Cisco Resmi Uyumlu'),
+        listPriceUSD,
+        priceUSD,
+        stock,
+        imageUrl,
+        configOptions: [],
+        active: true,
+        icon: V30_CAT_ICONS[nextCat] || 'box',
+        tags: [nextCat, brand, stock > 0 ? 'Stokta' : 'Proje Tedarik']
+      };
+
+      await d1.batch([
+        d1.prepare(`INSERT INTO inventory (id, sku, brand, category, price_usd, stock, active, sort_idx, payload, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`)
+          .bind(newId, rawSku, brand, nextCat, priceUSD, stock, JSON.stringify(newProd), now),
+        d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
+      ]);
+
+      return jsonResp({ ok: true, d1Bound: true, alreadyExists: false, product: newProd, version: now });
     }
 
     if (subPath === 'simulator/visual' && method === 'GET') {

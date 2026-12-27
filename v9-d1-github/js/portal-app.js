@@ -4272,12 +4272,48 @@
                     document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
                 }
                 try {
+                    const simNewProds = JSON.parse(localStorage.getItem('ecorp_sim_new_catalog_items_v1') || '[]');
+                    if (Array.isArray(simNewProds) && simNewProds.length > 0) {
+                        let addedAnyNew = false;
+                        simNewProds.forEach(np => {
+                            if (!np || !np.sku) return;
+                            const exists = db.inventory.some(p => String(p.sku || '').toUpperCase() === String(np.sku).toUpperCase());
+                            if (!exists) {
+                                const resolvedCat = HARDWARE_GROUP_ORDER.includes(np.category)
+                                    ? np.category
+                                    : classifyProductByPrompt(np, db.settings.categoryPrompt);
+                                db.inventory.unshift({
+                                    id: np.id || (Date.now() + Math.floor(Math.random() * 9999)),
+                                    sku: String(np.sku).toUpperCase(),
+                                    brand: np.brand || 'Cisco',
+                                    category: resolvedCat,
+                                    title: np.title || np.sku,
+                                    spec: np.spec || 'Cisco Simülatör · Yeni Ürün / Proje Tedarik',
+                                    ports: np.ports || np.spec || resolvedCat,
+                                    compatible: np.compatible || 'Cisco Resmi Uyumlu',
+                                    listPriceUSD: Number(np.listPriceUSD) || Math.round((Number(np.priceUSD) || 250) * 1.35),
+                                    priceUSD: Math.max(1, Number(np.priceUSD) || 250),
+                                    stock: Math.max(0, Number(np.stock) || 0),
+                                    imageUrl: np.imageUrl || '',
+                                    configOptions: [],
+                                    active: true,
+                                    icon: getCategoryIcon(resolvedCat),
+                                    tags: [resolvedCat, np.brand || 'Cisco', 'Proje Tedarik']
+                                });
+                                addedAnyNew = true;
+                            }
+                        });
+                        if (addedAnyNew) _localSaveStateOrig();
+                    }
+
                     const extCart = JSON.parse(localStorage.getItem('ecorp_shared_cart_v1') || '[]');
-                    if (Array.isArray(extCart) && extCart.length > 0 && cart.length === 0) {
+                    const fromOpenCart = params.get('openCart') === '1';
+                    if (Array.isArray(extCart) && extCart.length > 0 && (cart.length === 0 || fromOpenCart)) {
+                        if (fromOpenCart) cart = [];
                         extCart.forEach(ec => {
-                            const prod = db.inventory.find(p => p.sku === ec.sku || p.id === ec.id);
+                            const prod = db.inventory.find(p => String(p.sku || '').toUpperCase() === String(ec.sku || '').toUpperCase() || p.id === ec.id);
                             const q = Math.max(1, Number(ec.qty) || 1);
-                            if (prod) addToCart(prod.id, q, true);
+                            if (prod) addToCart(prod.id, q, true, true);
                             else if (ec.sku) cart.push({ id: ec.id || ('sim-' + ec.sku), sku: ec.sku, title: ec.title || ec.sku, listUSD: Number(ec.listUSD) || 0, qty: q });
                         });
                         updateCartUI();

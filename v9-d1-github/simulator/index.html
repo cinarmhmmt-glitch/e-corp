@@ -208,7 +208,30 @@
                         <datalist id="sim-catalog-datalist"></datalist>
                         <button type="button" onclick="loadCustomSkuInto3dStudio(document.getElementById('sim-sku-lookup').value)" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] shrink-0">Yükle</button>
                     </div>
-                    <div id="sim-device-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+                    <div id="sim-device-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+
+                    <!-- ADIM 1 & 2: CISCO.COM ÜRÜN & COLLATERAL GÖRSEL ÇEKİCİ -->
+                    <div class="p-3 rounded-2xl bg-cyber-950 border border-cyan-500/30 space-y-2 text-xs mt-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-mono font-extrabold uppercase text-cyan-400">Cisco.com Ürün &amp; Mimari Çekici</span>
+                            <span id="cisco-sync-badge" class="text-[9px] font-mono font-bold text-emerald-400">Hazır</span>
+                        </div>
+                        <input type="url" id="sim-cisco-collateral-url"
+                            placeholder="Opsiyonel: cisco.com/c/en/us/products/collateral/... URL"
+                            class="w-full px-2.5 py-1.5 rounded-xl bg-cyber-900 border border-cyber-700 font-mono text-[10px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="syncActiveSkuFromCiscoOfficial(true)"
+                                class="flex-1 py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-[10px] transition-all">
+                                Cisco.com'dan Özellik &amp; Görsel Çek
+                            </button>
+                            <button type="button" id="btn-register-main-chassis" onclick="registerNewSimulatorProductToCatalog(activeModel)"
+                                class="hidden py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 hover:text-slate-950 border border-amber-400/40 text-amber-300 font-bold text-[10px] shrink-0 transition-all"
+                                title="Stokta olmayan bu ana cihazı yeni ürün olarak kataloğa kaydet">
+                                + Yeni Ürün
+                            </button>
+                        </div>
+                        <div id="cisco-official-links" class="flex flex-wrap gap-x-2.5 gap-y-1 pt-0.5 font-mono text-[10px]"></div>
+                    </div>
                 </div>
 
                 <!-- 2. SÖK-TAK DONANIM TEZGAHI -->
@@ -435,6 +458,51 @@
                     <div id="sim-research-dims" class="font-mono text-[10px] text-cyan-300"></div>
                 </div>
 
+                <!-- MODELE GÖRE UYUMLU / UYUMSUZ FİLTRELEME & STOK DIŞI YENİ ÜRÜN EKLE/ÇIKAR MERKEZİ -->
+                <div class="p-3 rounded-2xl bg-cyber-950 border border-emerald-500/30 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[10px] font-mono font-extrabold uppercase text-emerald-400">Uyumluluk &amp; Parça Ekle/Çıkar</span>
+                        <button type="button" onclick="document.getElementById('sim-custom-new-sku-form').classList.toggle('hidden')"
+                            class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold transition-all">
+                            + Stok Dışı Yeni Ürün
+                        </button>
+                    </div>
+
+                    <!-- Uyumluluk & Stok Filtre Sekmeleri -->
+                    <div class="grid grid-cols-4 gap-1 font-mono text-[9px]" id="compat-filter-tabs">
+                        <button type="button" onclick="setCompatFilter('compatible')" data-cf="compatible" class="py-1 px-1 rounded-lg bg-emerald-500 text-slate-950 font-black">✓ Uyumlu</button>
+                        <button type="button" onclick="setCompatFilter('instock')" data-cf="instock" class="py-1 px-1 rounded-lg bg-cyber-900 text-slate-300 font-bold">Stokta</button>
+                        <button type="button" onclick="setCompatFilter('outofstock')" data-cf="outofstock" class="py-1 px-1 rounded-lg bg-cyber-900 text-amber-300 font-bold">Stok Dışı</button>
+                        <button type="button" onclick="setCompatFilter('incompatible')" data-cf="incompatible" class="py-1 px-1 rounded-lg bg-cyber-900 text-rose-400 font-bold">✕ Uyumsuz</button>
+                    </div>
+
+                    <!-- Stokta Olmayan Özel / Yeni Ürün Tanımlama Mini Formu -->
+                    <div id="sim-custom-new-sku-form" class="hidden p-2.5 rounded-xl bg-cyber-900 border border-amber-500/40 space-y-2">
+                        <div class="text-[10px] font-mono font-bold text-amber-300">Stokta Olmayan Yeni Parça / Ürün Ekle</div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="new-sim-sku" placeholder="SKU (Örn: C9200-NM-2Y=)" class="px-2 py-1.5 rounded-lg bg-cyber-950 border border-cyber-700 font-mono text-[10px] text-white">
+                            <select id="new-sim-role" class="px-2 py-1.5 rounded-lg bg-cyber-950 border border-cyber-700 font-mono text-[10px] text-white">
+                                <option value="nm">Uplink / Ağ Modülü</option>
+                                <option value="psu">Power Supply (PSU)</option>
+                                <option value="gbic">SFP / GBIC Optik</option>
+                                <option value="fan">Hot-Swap Fan</option>
+                                <option value="stack">Stack Kit / DAC Kablo</option>
+                                <option value="extra">Lisans / SSD / Ek Parça</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <input type="text" id="new-sim-title" placeholder="Ürün Açıklaması" class="col-span-2 px-2 py-1.5 rounded-lg bg-cyber-950 border border-cyber-700 text-[10px] text-white">
+                            <input type="number" id="new-sim-price" placeholder="Fiyat $" value="450" min="1" class="px-2 py-1.5 rounded-lg bg-cyber-950 border border-cyber-700 font-mono text-[10px] text-white">
+                        </div>
+                        <button type="button" onclick="createAndMountOutofStockCustomSku()" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[10px]">
+                            + Yeni Ürün Oluştur, Cihaza Tak &amp; Kataloğa İşle
+                        </button>
+                    </div>
+
+                    <!-- Dinamik Uyumlu / Stok Dışı / Uyumsuz Parça Listesi -->
+                    <div id="sim-compat-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+                </div>
+
                 <!-- Sahnedeki Takılı Parçalar (Canlı BOM) -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
@@ -543,6 +611,64 @@
                 chassisColor: 0xd1d8e0,
                 bezelColor: 0x111827,
                 accentColor: 0x06b6d4,
+                portCount: 48
+            },
+            {
+                id: 'c9200_mod',
+                sku: 'C9200-48P-A',
+                brand: 'Cisco',
+                name: 'Catalyst 9200 48-Port PoE+ Modüler Switch',
+                badge: '1U C9200 Modüler',
+                dims: '1RU · 445 × 288 × 44 mm',
+                priceUSD: 10558.70,
+                nmSku: 'C9200-NM-4X=',
+                nmLabel: '4×10G SFP+ Modüler Uplink Kartı',
+                nmUnitUSD: 2578.21,
+                hasModularNm: true,
+                sfpSku: 'SFP-10G-SR-S',
+                sfpLabel: '10GBASE-SR SFP+ GBIC',
+                sfpUnitUSD: 145,
+                psuSku: 'PWR-C6-1KWAC=',
+                psuLabel: '1000W Config-6 Hot-Plug PSU',
+                psuUnitUSD: 2577.68,
+                stackSku: 'C9200-STACK-KIT=',
+                stackUnitUSD: 1190,
+                throughput: '176 Gbps · StackWise-160',
+                ports: '48× 1G PoE+ + C9200-NM-4X Yuvası',
+                formFactor: 'rack_switch',
+                familyKey: 'cat9200_mod',
+                chassisColor: 0xd1d8e0,
+                bezelColor: 0x111827,
+                accentColor: 0x06b6d4,
+                portCount: 48
+            },
+            {
+                id: 'c9200l_fix',
+                sku: 'C9200L-48P-4X-E',
+                brand: 'Cisco',
+                name: 'Catalyst 9200L 48-Port PoE+ 4×10G Sabit Switch',
+                badge: '1U C9200L Sabit',
+                dims: '1RU · 445 × 288 × 44 mm',
+                priceUSD: 2980.00,
+                nmSku: '',
+                nmLabel: 'Sabit 4×10G SFP+ Entegre Uplink',
+                nmUnitUSD: 0,
+                hasModularNm: false,
+                sfpSku: 'SFP-10G-SR-S',
+                sfpLabel: '10GBASE-SR SFP+ GBIC',
+                sfpUnitUSD: 145,
+                psuSku: 'PWR-C5-1KWAC=',
+                psuLabel: '1000W Config-5 Hot-Plug PSU',
+                psuUnitUSD: 4296.13,
+                stackSku: 'C9200L-STACK-KIT=',
+                stackUnitUSD: 1628.51,
+                throughput: '176 Gbps · StackWise-80',
+                ports: '48× 1G PoE+ + 4× 10G SFP+ Sabit',
+                formFactor: 'rack_switch',
+                familyKey: 'cat9200l_fix',
+                chassisColor: 0xd1d8e0,
+                bezelColor: 0x111827,
+                accentColor: 0x0ea5e9,
                 portCount: 48
             },
             {
@@ -2228,6 +2354,9 @@
             if (hotSwapState.stackCable && !activeModel.isWirelessAp) {
                 bom.push({ sku: activeModel.stackSku, label: 'StackWise / Twinax Interconnect', qty: 1, unit: Number(activeModel.stackUnitUSD) || 54 });
             }
+            if (typeof getExtraMountedAddonsForBom === 'function') {
+                getExtraMountedAddonsForBom(bom).forEach(ex => bom.push(ex));
+            }
 
             const totalUSD = bom.reduce((s, x) => s + x.qty * x.unit, 0);
             const totalTRY = totalUSD * portalRateUSD;
@@ -2269,8 +2398,11 @@
             if (zBtn) zBtn.textContent = '🔍 Büyüteç: 1.0×';
             hotSwapState.nmInstalled = true;
             inspectHotspot('ports');
+            mountedAddonQuantities = {};
             renderWorkbenchAndBomUI();
             loadRealManufacturerGallery(activeModel.sku);
+            if (typeof renderCompatibilityMatrix === 'function') renderCompatibilityMatrix();
+            if (typeof syncActiveSkuFromCiscoOfficial === 'function') syncActiveSkuFromCiscoOfficial(false);
             if (stageMode === 'webgl') rebuild3DHardware();
         }
 
@@ -2382,9 +2514,12 @@
             }
 
             if (window.history) window.history.replaceState({}, '', `/simulator/?sku=${encodeURIComponent(sku)}`);
+            mountedAddonQuantities = {};
             inspectHotspot('ports');
             renderWorkbenchAndBomUI();
             loadRealManufacturerGallery(sku);
+            if (typeof renderCompatibilityMatrix === 'function') renderCompatibilityMatrix();
+            if (typeof syncActiveSkuFromCiscoOfficial === 'function') syncActiveSkuFromCiscoOfficial(false);
             if (stageMode === 'webgl') rebuild3DHardware();
         }
 
@@ -2404,6 +2539,732 @@
                 window.location.href = '/?openCart=1';
             } catch (e) {
                 window.location.href = `/?sku=${encodeURIComponent(activeModel.sku)}`;
+            }
+        }
+
+        // =====================================================================
+        // 4B. CISCO.COM RESMİ MİMARİ ÇEKİCİ, UYUMLULUK MATRİSİ & STOK DIŞI YENİ ÜRÜN MOTORU V38
+        // =====================================================================
+        let compatFilterMode = 'compatible'; // 'compatible' | 'instock' | 'outofstock' | 'incompatible'
+        let customSimAddons = [];
+        let mountedAddonQuantities = {};
+
+        try {
+            const savedNew = JSON.parse(localStorage.getItem('ecorp_sim_new_catalog_items_v1') || '[]');
+            if (Array.isArray(savedNew)) customSimAddons = savedNew;
+        } catch (e) {}
+
+        // Stokta Olmasa Bile Modele Göre Listelenecek Resmi Cisco Aksesuar / Modül / PSU / Optik Havuzu
+        const OFFICIAL_CISCO_OUT_OF_STOCK_CATALOG = [
+            { sku: 'C9200-STACK-KIT=', title: 'Catalyst 9200 StackWise-160 Yığınlama Kiti', role: 'stack', category: 'Modüller & Kartlar', unitUSD: 1190, families: ['cat9200_mod'] },
+            { sku: 'C9200-NM-2Y=', title: 'Catalyst 9200 2×25G SFP28 Uplink Ağ Modülü', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 1890, families: ['cat9200_mod'] },
+            { sku: 'C9200-NM-2Q=', title: 'Catalyst 9200 2×40G QSFP+ Uplink Ağ Modülü', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 2150, families: ['cat9200_mod'] },
+            { sku: 'PWR-C6-600WAC=', title: 'Catalyst 9200 600W AC Config-6 Yedek PSU', role: 'psu', category: 'Güç Üniteleri', unitUSD: 890, families: ['cat9200_mod'] },
+            { sku: 'FAN-T1=', title: 'Catalyst 9200 Hot-Swap Sahada Değiştirilebilir Fan', role: 'fan', category: 'Modüller & Kartlar', unitUSD: 210, families: ['cat9200_mod'] },
+            { sku: 'C9300L-STACK-KIT=', title: 'Catalyst 9300L StackWise-320 Yığınlama Kiti', role: 'stack', category: 'Modüller & Kartlar', unitUSD: 1290, families: ['cat9300l_fix'] },
+            { sku: 'C9300-NM-2Q=', title: 'Catalyst 9300 2×40G QSFP+ Uplink Ağ Modülü', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 2450, families: ['cat9300_mod'] },
+            { sku: 'SSD-240G=', title: 'Cisco Catalyst 240GB USB 3.0 App-Hosting SSD', role: 'extra', category: 'Modüller & Kartlar', unitUSD: 980, families: ['cat9300_mod'] },
+            { sku: 'FAN-T2=', title: 'Catalyst 9300 Hot-Swap Yedek Fan Modülü', role: 'fan', category: 'Modüller & Kartlar', unitUSD: 240, families: ['cat9300_mod'] },
+            { sku: 'C9600-SUP-2=', title: 'Catalyst 9600 Silicon One Q200 (25.6 Tbps) Supervisor 2', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 19500, families: ['cat9600'] },
+            { sku: 'C9600-LC-48YL=', title: 'Catalyst 9600 48×25G/10G SFP28 Fiber Hat Kartı', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 12800, families: ['cat9600'] },
+            { sku: 'C9600-LC-24C=', title: 'Catalyst 9600 24×100G/40G QSFP28 Hat Kartı', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 16400, families: ['cat9600'] },
+            { sku: 'C9600-PWR-2KWAC=', title: 'Catalyst 9600 2000W Platinum Hot-Plug AC PSU', role: 'psu', category: 'Güç Üniteleri', unitUSD: 1850, families: ['cat9600'] },
+            { sku: 'C-NIM-1X=', title: 'Catalyst 8300 1×10G SFP+ WAN MACsec NIM Modülü', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 1450, families: ['cat8300'] },
+            { sku: 'C-NIM-2T=', title: 'Catalyst 8200/8300 2×1G SFP/RJ45 WAN NIM Modülü', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 890, families: ['cat8200', 'cat8300'] },
+            { sku: 'FPR2K-NM-8X10G=', title: 'Firepower 2100 8×10G SFP+ NetMod Ağ Kartı', role: 'nm', category: 'Modüller & Kartlar', unitUSD: 2250, families: ['fpr_ngfw'] },
+            { sku: 'NXA-PAC-1100W-PE2=', title: 'Nexus 9300 1100W Platinum Hot-Plug AC PSU', role: 'psu', category: 'Güç Üniteleri', unitUSD: 790, families: ['nexus9300'] },
+            { sku: 'SFP-10G-LR-S=', title: 'Cisco 10GBASE-LR Singlemode (10km) SFP+ Optik Modül', role: 'gbic', category: 'SFP / Gbic', unitUSD: 295, families: ['cat9200_mod', 'cat9200l_fix', 'cat9300_mod', 'cat9300l_fix', 'cat9500', 'cat8300', 'fpr_ngfw'] },
+            { sku: 'GLC-TE=', title: 'Cisco 1000BASE-T Bakır RJ-45 SFP Transceiver', role: 'gbic', category: 'SFP / Gbic', unitUSD: 115, families: ['cat9200_mod', 'cat9200l_fix', 'cat9300_mod', 'cat9300l_fix', 'cat8200', 'cat8300', 'ie_rugged'] },
+            { sku: 'QSFP-100G-LR4-S=', title: 'Cisco 100GBASE-LR4 Singlemode (10km) QSFP28 Optik', role: 'gbic', category: 'SFP / Gbic', unitUSD: 1890, families: ['cat9500', 'cat9600', 'nexus9300'] }
+        ];
+
+        function escHtmlSim(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function detectActiveCiscoFamilyKey(model) {
+            if (model.familyKey) return model.familyKey;
+            const s = String(model.sku || '').toUpperCase();
+            if (/^C9200-/.test(s)) return 'cat9200_mod';
+            if (/^C9200L-/.test(s)) return 'cat9200l_fix';
+            if (/^C9300X?-/.test(s)) return 'cat9300_mod';
+            if (/^C9300L/.test(s)) return 'cat9300l_fix';
+            if (/^C9500/.test(s)) return 'cat9500';
+            if (/^C960/.test(s)) return 'cat9600';
+            if (/^N9K-|^N3K-/.test(s)) return 'nexus9300';
+            if (/^C8300/.test(s)) return 'cat8300';
+            if (/^C8200|^ISR/.test(s)) return 'cat8200';
+            if (/^FPR|^FMC/.test(s)) return 'fpr_ngfw';
+            if (/^IE-/.test(s)) return 'ie_rugged';
+            if (/G894|DGX|XE9680/.test(s)) return 'ai_server';
+            return 'generic_cisco';
+        }
+
+        function evaluatePartCompatibility(part, hostModel) {
+            const fam = detectActiveCiscoFamilyKey(hostModel);
+            const hostSku = String(hostModel.sku || '').toUpperCase();
+            const pSku = String(part.sku || '').toUpperCase();
+            const is1GOnlyHost = /-4G\b|-2S\b|IE-3[23]00|IE-4010|C8200/i.test(hostSku);
+
+            if (pSku === hostSku) return { skip: true };
+            if (['Switch', 'Server & Storage', 'Router', 'IP Telefon', 'Access Point', 'Controller'].includes(part.category)) {
+                return { skip: true };
+            }
+
+            if (part.customForSku && part.customForSku === hostSku) {
+                return { compatible: true, role: part.role || 'extra', note: 'Bu model için tanımlanmış yeni ürün / proje kalemi.' };
+            }
+
+            // 1. Modüler Ağ / Uplink Kartları
+            if (/-(NM)-|^C9600-(SUP|LC)/.test(pSku)) {
+                if (/^C9600-/.test(pSku)) {
+                    return fam === 'cat9600'
+                        ? { compatible: true, role: 'nm', note: 'Catalyst 9600 modüler slot mimarisiyle uyumlu.' }
+                        : { compatible: false, role: 'nm', reason: 'C9600 hat/supervisor kartları yalnızca 8RU C9606R şasiye takılır.' };
+                }
+                if (/^C9200-NM/.test(pSku)) {
+                    return fam === 'cat9200_mod'
+                        ? { compatible: true, role: 'nm', note: 'Modüler C9200 uplink yuvasıyla %100 uyumlu.' }
+                        : { compatible: false, role: 'nm', reason: fam === 'cat9200l_fix' ? 'C9200L sabit uplinklidir; modüler ağ kartı yuvası yoktur.' : 'C9200-NM kartları yalnızca modüler C9200 şasilere uyar.' };
+                }
+                if (/^C9300X?-NM|^C3850-NM/.test(pSku)) {
+                    return fam === 'cat9300_mod'
+                        ? { compatible: true, role: 'nm', note: 'Catalyst 9300 modüler uplink yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'nm', reason: fam === 'cat9300l_fix' ? 'C9300L sabit uplinklidir; NM yuvası yoktur.' : 'C9300-NM kartları bu şasi ailesiyle fiziksel olarak uyumsuzdur.' };
+                }
+                if (/^C-NIM-1X/.test(pSku)) {
+                    return fam === 'cat8300'
+                        ? { compatible: true, role: 'nm', note: 'Catalyst 8300 NIM yuvasıyla uyumlu (10G SFP+).' }
+                        : { compatible: false, role: 'nm', reason: 'C-NIM-1X yalnızca Catalyst 8300 serisinde desteklenir.' };
+                }
+                if (/^C-NIM-/.test(pSku)) {
+                    return (fam === 'cat8200' || fam === 'cat8300')
+                        ? { compatible: true, role: 'nm', note: 'Catalyst 8200/8300 NIM WAN yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'nm', reason: 'NIM WAN modülleri yalnızca Catalyst 8200/8300 yönlendiricilere takılır.' };
+                }
+                if (/^FPR2K-NM/.test(pSku)) {
+                    return fam === 'fpr_ngfw'
+                        ? { compatible: true, role: 'nm', note: 'Firepower NGFW NetMod yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'nm', reason: 'Firepower NetMod kartları yalnızca FPR2100/4100 güvenlik duvarlarına uyar.' };
+                }
+            }
+
+            // 2. Güç Kaynakları (PSU)
+            if (/^(PWR-|C9K-PWR|C9600-PWR|NXA-PAC|AIR-PWRINJ)/.test(pSku)) {
+                if (/^PWR-C5-/.test(pSku)) {
+                    return fam === 'cat9200l_fix'
+                        ? { compatible: true, role: 'psu', note: 'C9200L Config-5 PSU yuvasıyla birebir uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'Config-5 (PWR-C5) yalnızca sabit C9200L içindir; modüler C9200 Config-6 (PWR-C6) kullanır.' };
+                }
+                if (/^PWR-C6-/.test(pSku)) {
+                    return fam === 'cat9200_mod'
+                        ? { compatible: true, role: 'psu', note: 'Modüler C9200 Config-6 PSU yuvasıyla birebir uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'Config-6 (PWR-C6) yalnızca modüler C9200 şasilerle uyumludur (C9200L Config-5 gerektirir).' };
+                }
+                if (/^PWR-C1-/.test(pSku)) {
+                    return (fam === 'cat9300_mod' || fam === 'cat9300l_fix')
+                        ? { compatible: true, role: 'psu', note: 'Catalyst 9300/9300L Config-1 PSU yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'Config-1 (PWR-C1) yalnızca Catalyst 9300/3850 şasileriyle uyumludur.' };
+                }
+                if (/^C9K-PWR-/.test(pSku)) {
+                    return fam === 'cat9500'
+                        ? { compatible: true, role: 'psu', note: 'Catalyst 9500 Config-4 PSU yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'C9K-PWR-650WAC yalnızca Catalyst 9500 Core serisi içindir.' };
+                }
+                if (/^C9600-PWR/.test(pSku)) {
+                    return fam === 'cat9600'
+                        ? { compatible: true, role: 'psu', note: 'Catalyst 9600 2000W PSU yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'C9600-PWR-2KWAC yalnızca 8RU Catalyst 9600 şasisine uyar.' };
+                }
+                if (/^NXA-PAC/.test(pSku)) {
+                    return fam === 'nexus9300'
+                        ? { compatible: true, role: 'psu', note: 'Nexus 9300 Hot-Plug PSU yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'NXA-PAC güç ünitesi yalnızca Cisco Nexus 9000 serisiyle uyumludur.' };
+                }
+                if (/^PWR-IE/.test(pSku)) {
+                    return fam === 'ie_rugged'
+                        ? { compatible: true, role: 'psu', note: 'Catalyst IE DIN-Ray güç girişiyle uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'DIN-Ray endüstriyel PSU yalnızca IE saha switchleriyle kullanılır.' };
+                }
+                if (/^AIR-PWRINJ/.test(pSku)) {
+                    return hostModel.isWirelessAp
+                        ? { compatible: true, role: 'psu', note: 'Cisco Access Point PoE güç enjektörü.' }
+                        : { compatible: false, role: 'psu', reason: 'PoE Enjektör yalnızca kablosuz Access Point beslemesi içindir.' };
+                }
+                if (/^PWR-CC1/.test(pSku)) {
+                    return (fam === 'cat8300' || fam === 'cat9800')
+                        ? { compatible: true, role: 'psu', note: 'Router / WLC AC güç yuvasıyla uyumlu.' }
+                        : { compatible: false, role: 'psu', reason: 'PWR-CC1 güç kaynağı switch şasileriyle uyumsuzdur.' };
+                }
+            }
+
+            // 3. Yığınlama (Stack Kit & Stack Kabloları)
+            if (/STACK|CAB-SPWR/.test(pSku)) {
+                if (/CAB-SPWR/.test(pSku)) {
+                    return fam === 'cat9300_mod'
+                        ? { compatible: true, role: 'stack', note: 'Modüler C9300 StackPower güç paylaşım kablosu.' }
+                        : { compatible: false, role: 'stack', reason: 'StackPower yalnızca modüler C9300 serisinde vardır (C9300L ve C9200 desteklemez).' };
+                }
+                if (/C9200L-STACK-KIT/.test(pSku)) {
+                    return fam === 'cat9200l_fix'
+                        ? { compatible: true, role: 'stack', note: 'C9200L StackWise-80 yığınlama kiti.' }
+                        : { compatible: false, role: 'stack', reason: 'C9200L-STACK-KIT= (StackWise-80) modüler C9200 veya C9300 şasilere takılamaz.' };
+                }
+                if (/C9200-STACK-KIT/.test(pSku)) {
+                    return fam === 'cat9200_mod'
+                        ? { compatible: true, role: 'stack', note: 'Modüler C9200 StackWise-160 yığınlama kiti.' }
+                        : { compatible: false, role: 'stack', reason: 'C9200-STACK-KIT= (StackWise-160) sabit C9200L şasilere takılamaz.' };
+                }
+                if (/STACK-T4/.test(pSku)) {
+                    return (fam === 'cat9200_mod' || fam === 'cat9200l_fix')
+                        ? { compatible: true, role: 'stack', note: 'Catalyst 9200/9200L Type-4 StackWise kablosu.' }
+                        : { compatible: false, role: 'stack', reason: 'Type-4 Stack kablosu yalnızca C9200 ailesi içindir (C9300 Type-1 kullanır).' };
+                }
+                if (/C9300L-STACK-KIT/.test(pSku)) {
+                    return fam === 'cat9300l_fix'
+                        ? { compatible: true, role: 'stack', note: 'C9300L StackWise-320 yığınlama kiti.' }
+                        : { compatible: false, role: 'stack', reason: 'C9300L-STACK-KIT= yalnızca sabit C9300L modelleri içindir.' };
+                }
+                if (/C9300-STACK-KIT|STACK-T1/.test(pSku)) {
+                    return fam === 'cat9300_mod'
+                        ? { compatible: true, role: 'stack', note: 'Modüler C9300 StackWise-480 Type-1 donanımı.' }
+                        : { compatible: false, role: 'stack', reason: 'Type-1 StackWise-480 yalnızca modüler C9300 serisiyle uyumludur.' };
+                }
+            }
+
+            // 4. Fan & USB SSD
+            if (/^FAN-T1/.test(pSku)) {
+                return fam === 'cat9200_mod'
+                    ? { compatible: true, role: 'fan', note: 'Modüler C9200 Hot-Swap FRU fan modülü.' }
+                    : { compatible: false, role: 'fan', reason: fam === 'cat9200l_fix' ? 'C9200L sabit entegre fanlıdır; sök-tak FAN-T1= takılamaz.' : 'FAN-T1= yalnızca modüler C9200 şasisi içindir.' };
+            }
+            if (/^FAN-T2/.test(pSku)) {
+                return (fam === 'cat9300_mod' || fam === 'cat9300l_fix')
+                    ? { compatible: true, role: 'fan', note: 'Catalyst 9300 Hot-Swap FRU fan modülü.' }
+                    : { compatible: false, role: 'fan', reason: 'FAN-T2= yalnızca Catalyst 9300 şasi ailesiyle uyumludur.' };
+            }
+            if (/^SSD-240G/.test(pSku)) {
+                return fam === 'cat9300_mod'
+                    ? { compatible: true, role: 'extra', note: 'Catalyst 9300 arka USB 3.0 App-Hosting SSD yuvasıyla uyumlu.' }
+                    : { compatible: false, role: 'extra', reason: 'USB 3.0 SSD uygulama depolama desteği yalnızca C9300 serisindedir.' };
+            }
+
+            // 5. SFP / SFP+ / SFP28 / QSFP28 Optik & Twinax DAC
+            if (/^(SFP-|QSFP-|GLC-)/.test(pSku)) {
+                if (/^QSFP-100G/.test(pSku)) {
+                    return ['cat9500', 'cat9600', 'nexus9300', 'ai_server'].includes(fam)
+                        ? { compatible: true, role: 'gbic', note: '40/100G QSFP28 optik portlarla tam uyumlu.' }
+                        : { compatible: false, role: 'gbic', reason: 'Bu şaside 100G QSFP28 fiziksel optik yuvası bulunmuyor.' };
+                }
+                if (/^SFP-25G/.test(pSku)) {
+                    return ['cat9500', 'cat9600', 'nexus9300', 'cat9300_mod', 'cat9200_mod'].includes(fam)
+                        ? { compatible: true, role: 'gbic', note: '25G SFP28 / 10G optik uplink uyumlu.' }
+                        : { compatible: false, role: 'gbic', reason: 'Bu modelde 25G SFP28 port hızı desteklenmiyor.' };
+                }
+                if (/^SFP-10G|^SFP-H10GB/.test(pSku)) {
+                    return !is1GOnlyHost && !hostModel.isWirelessAp
+                        ? { compatible: true, role: pSku.includes('CU') ? 'stack' : 'gbic', note: '10G SFP+ uplink yuvalarıyla tam uyumlu.' }
+                        : { compatible: false, role: 'gbic', reason: `${hostSku} üzerinde yalnızca 1G SFP veya bakır port var; 10G SFP+ çalışmaz.` };
+                }
+                if (/^GLC-/.test(pSku)) {
+                    return !hostModel.isWirelessAp && fam !== 'ai_server'
+                        ? { compatible: true, role: 'gbic', note: '1G SFP optik/bakır yuva uyumlu.' }
+                        : { compatible: false, role: 'gbic', reason: 'Bu cihazda 1G SFP optik yuvası bulunmuyor.' };
+                }
+            }
+
+            if (Array.isArray(part.families)) {
+                return part.families.includes(fam)
+                    ? { compatible: true, role: part.role || 'extra', note: 'Cisco Resmi Mimari Uyumlu Opsiyon' }
+                    : { compatible: false, role: part.role || 'extra', reason: 'Farklı bir Cisco şasi serisine ait donanım.' };
+            }
+            return { skip: true };
+        }
+
+        function setCompatFilter(mode) {
+            compatFilterMode = mode;
+            document.querySelectorAll('#compat-filter-tabs button').forEach(b => {
+                const act = b.dataset.cf === mode;
+                if (b.dataset.cf === 'incompatible') {
+                    b.className = act ? 'py-1 px-1 rounded-lg bg-rose-500 text-white font-black' : 'py-1 px-1 rounded-lg bg-cyber-900 text-rose-400 font-bold hover:bg-cyber-800';
+                } else if (b.dataset.cf === 'outofstock') {
+                    b.className = act ? 'py-1 px-1 rounded-lg bg-amber-400 text-slate-950 font-black' : 'py-1 px-1 rounded-lg bg-cyber-900 text-amber-300 font-bold hover:bg-cyber-800';
+                } else {
+                    b.className = act ? 'py-1 px-1 rounded-lg bg-emerald-500 text-slate-950 font-black' : 'py-1 px-1 rounded-lg bg-cyber-900 text-slate-300 font-bold hover:bg-cyber-800';
+                }
+            });
+            renderCompatibilityMatrix();
+        }
+
+        function getMergedPartsPoolForSimulator() {
+            const bySku = new Map();
+            (liveCatalogInventory || []).forEach(p => {
+                if (!p || !p.sku) return;
+                bySku.set(p.sku.toUpperCase(), {
+                    sku: p.sku.toUpperCase(),
+                    brand: p.brand || 'Cisco',
+                    title: p.title || p.sku,
+                    category: p.category || '',
+                    unitUSD: Number(p.priceUSD) || 150,
+                    stock: Number(p.stock) || 0,
+                    inCatalog: true
+                });
+            });
+            OFFICIAL_CISCO_OUT_OF_STOCK_CATALOG.forEach(op => {
+                const k = op.sku.toUpperCase();
+                if (!bySku.has(k)) {
+                    bySku.set(k, {
+                        sku: k,
+                        brand: 'Cisco',
+                        title: op.title,
+                        category: op.category,
+                        role: op.role,
+                        families: op.families,
+                        unitUSD: op.unitUSD,
+                        stock: 0,
+                        inCatalog: false
+                    });
+                }
+            });
+            customSimAddons.forEach(ca => {
+                const k = String(ca.sku || '').toUpperCase();
+                if (!k) return;
+                if (!bySku.has(k)) {
+                    bySku.set(k, {
+                        sku: k,
+                        brand: ca.brand || 'Cisco',
+                        title: ca.title || k,
+                        category: ca.category || 'Modüller & Kartlar',
+                        role: ca.role || 'extra',
+                        customForSku: ca.customForSku || activeModel.sku.toUpperCase(),
+                        unitUSD: Number(ca.priceUSD || ca.unitUSD) || 350,
+                        stock: Number(ca.stock) || 0,
+                        inCatalog: Boolean(ca.registeredInCatalog)
+                    });
+                }
+            });
+            return Array.from(bySku.values());
+        }
+
+        function getEffectiveMountedQtyForPart(sku, role) {
+            const up = sku.toUpperCase();
+            if (mountedAddonQuantities[up] !== undefined) return mountedAddonQuantities[up];
+            if (role === 'nm' && activeModel.hasModularNm && hotSwapState.nmInstalled && String(activeModel.nmSku || '').toUpperCase() === up) return 1;
+            if (role === 'gbic' && String(activeModel.sfpSku || '').toUpperCase() === up) {
+                const nmOk = activeModel.hasModularNm === false ? true : hotSwapState.nmInstalled;
+                return nmOk ? hotSwapState.gbicSlots.filter(Boolean).length : 0;
+            }
+            if (role === 'psu' && String(activeModel.psuSku || '').toUpperCase() === up) {
+                return hotSwapState.psuSlots.filter(Boolean).length >= 2 ? 1 : 0;
+            }
+            if (role === 'stack' && hotSwapState.stackCable && String(activeModel.stackSku || '').toUpperCase() === up) return 1;
+            return 0;
+        }
+
+        function getExtraMountedAddonsForBom(existingBom) {
+            const extras = [];
+            const pool = getMergedPartsPoolForSimulator();
+            Object.keys(mountedAddonQuantities).forEach(skuKey => {
+                const q = mountedAddonQuantities[skuKey];
+                if (!(q > 0)) return;
+                if (existingBom.some(b => String(b.sku || '').toUpperCase() === skuKey)) return;
+                const found = pool.find(x => x.sku === skuKey);
+                extras.push({
+                    sku: skuKey,
+                    label: found ? `${found.title}${found.stock <= 0 ? ' [Proje / Yeni Ürün]' : ''}` : `${skuKey} [Yeni Ürün]`,
+                    qty: q,
+                    unit: found ? found.unitUSD : 350
+                });
+            });
+            return extras;
+        }
+
+        function mountOrUnmountCompatiblePart(sku, role, unitUSD, title, delta) {
+            const up = String(sku || '').toUpperCase();
+            const cur = getEffectiveMountedQtyForPart(up, role);
+            const next = Math.max(0, cur + delta);
+            if (next === 0) delete mountedAddonQuantities[up];
+            else mountedAddonQuantities[up] = next;
+
+            if (role === 'nm') {
+                activeModel.hasModularNm = true;
+                activeModel.nmSku = up;
+                activeModel.nmLabel = title;
+                activeModel.nmUnitUSD = unitUSD;
+                hotSwapState.nmInstalled = next > 0;
+            } else if (role === 'psu') {
+                activeModel.psuSku = up;
+                activeModel.psuLabel = title;
+                activeModel.psuUnitUSD = unitUSD;
+                hotSwapState.psuSlots[1] = next > 0;
+                if (next >= 2) hotSwapState.psuSlots[0] = true;
+            } else if (role === 'gbic') {
+                activeModel.sfpSku = up;
+                activeModel.sfpLabel = title;
+                activeModel.sfpUnitUSD = unitUSD;
+                if (activeModel.hasModularNm && next > 0) hotSwapState.nmInstalled = true;
+                const clamped = Math.min(8, next);
+                hotSwapState.gbicSlots = hotSwapState.gbicSlots.map((_, i) => i < clamped);
+            } else if (role === 'fan') {
+                hotSwapState.fanSlots[2] = next > 0;
+            } else if (role === 'stack') {
+                activeModel.stackSku = up;
+                activeModel.stackUnitUSD = unitUSD;
+                hotSwapState.stackCable = next > 0;
+            }
+
+            playHotSwapSound(delta > 0);
+            showHudActionToast(delta > 0 ? `✓ ${up} cihaza eklendi (${next} Adet)` : `⏏ ${up} çıkarıldı (${next} Adet)`);
+            syncAllSimulatorViews();
+            renderCompatibilityMatrix();
+        }
+
+        async function createAndMountOutofStockCustomSku() {
+            const skuInp = document.getElementById('new-sim-sku');
+            const roleSel = document.getElementById('new-sim-role');
+            const titleInp = document.getElementById('new-sim-title');
+            const priceInp = document.getElementById('new-sim-price');
+
+            const sku = (skuInp?.value || '').trim().toUpperCase();
+            if (!sku) { showHudActionToast('Lütfen eklenecek yeni ürünün SKU kodunu yazın!'); return; }
+            const role = roleSel?.value || 'extra';
+            const title = (titleInp?.value || '').trim() || `Cisco ${sku} (Proje Tedarik Donanımı)`;
+            const priceUSD = Math.max(1, parseFloat(priceInp?.value) || 350);
+
+            const newItem = {
+                sku,
+                brand: activeModel.brand || 'Cisco',
+                title,
+                role,
+                priceUSD,
+                unitUSD: priceUSD,
+                stock: 0,
+                customForSku: activeModel.sku.toUpperCase(),
+                registeredInCatalog: true
+            };
+            customSimAddons = customSimAddons.filter(x => x.sku !== sku);
+            customSimAddons.unshift(newItem);
+
+            await registerNewSimulatorProductToCatalog(newItem);
+            mountOrUnmountCompatiblePart(sku, role, priceUSD, title, 1);
+
+            if (skuInp) skuInp.value = '';
+            if (titleInp) titleInp.value = '';
+            document.getElementById('sim-custom-new-sku-form')?.classList.add('hidden');
+        }
+
+        async function registerNewSimulatorProductToCatalog(item) {
+            const sku = String(item.sku || '').trim().toUpperCase();
+            if (!sku) return;
+            const payload = {
+                id: Date.now(),
+                sku,
+                brand: item.brand || 'Cisco',
+                title: item.title || item.name || sku,
+                spec: item.ports || item.note || 'Cisco Resmi Donanım · Simülatör Yeni Ürün (Proje Tedarik)',
+                priceUSD: Math.max(1, Number(item.priceUSD || item.unitUSD) || 350),
+                stock: 0
+            };
+
+            try {
+                const savedList = JSON.parse(localStorage.getItem('ecorp_sim_new_catalog_items_v1') || '[]');
+                if (!savedList.some(x => String(x.sku).toUpperCase() === sku)) {
+                    savedList.unshift(payload);
+                    localStorage.setItem('ecorp_sim_new_catalog_items_v1', JSON.stringify(savedList));
+                }
+            } catch (e) {}
+
+            if (!liveCatalogInventory.some(x => String(x.sku || '').toUpperCase() === sku)) {
+                liveCatalogInventory.unshift({ ...payload, category: 'Modüller & Kartlar', active: true });
+                populateDatalistFromCatalog(liveCatalogInventory);
+            }
+
+            // Yönetici oturumu açıksa doğrudan Cloudflare D1 veritabanına da kalıcı ekle
+            const admToken = sessionStorage.getItem('ecorp_cloud_admin_token') || localStorage.getItem('ecorp_cloud_admin_token') || '';
+            if (admToken && window.location.protocol !== 'file:') {
+                try {
+                    await fetch('/api/admin/simulator-register-sku', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': admToken },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (e) {}
+            }
+
+            document.getElementById('btn-register-main-chassis')?.classList.add('hidden');
+            showHudActionToast(`✓ ${sku} yeni ürün olarak kataloğa eklendi!`);
+            renderCompatibilityMatrix();
+        }
+
+        function renderCompatibilityMatrix() {
+            const box = document.getElementById('sim-compat-list');
+            if (!box) return;
+
+            const evaluated = [];
+            getMergedPartsPoolForSimulator().forEach(part => {
+                const ev = evaluatePartCompatibility(part, activeModel);
+                if (ev.skip) return;
+                evaluated.push({ ...part, ...ev });
+            });
+
+            const compAll = evaluated.filter(x => x.compatible);
+            const compIn = compAll.filter(x => x.stock > 0);
+            const compOut = compAll.filter(x => x.stock <= 0);
+            const incomp = evaluated.filter(x => !x.compatible);
+
+            // Sekme sayaçlarını güncelle
+            const tabLabels = {
+                compatible: `✓ Uyumlu (${compAll.length})`,
+                instock: `Stokta (${compIn.length})`,
+                outofstock: `Stok Dışı (${compOut.length})`,
+                incompatible: `✕ Uyumsuz (${incomp.length})`
+            };
+            document.querySelectorAll('#compat-filter-tabs button').forEach(b => {
+                if (tabLabels[b.dataset.cf]) b.textContent = tabLabels[b.dataset.cf];
+            });
+
+            const list = compatFilterMode === 'instock' ? compIn
+                : (compatFilterMode === 'outofstock' ? compOut
+                : (compatFilterMode === 'incompatible' ? incomp : compAll));
+
+            if (!list.length) {
+                box.innerHTML = `<div class="p-3 rounded-xl bg-cyber-900 border border-cyber-800 text-center text-[11px] text-slate-400">Bu filtrede parça yok. Üstteki <strong>+ Stok Dışı Yeni Ürün</strong> butonuyla yeni parça tanımlayabilirsiniz.</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(item => {
+                if (!item.compatible) {
+                    return `
+                        <div class="p-2 rounded-xl bg-rose-950/25 border border-rose-500/30 space-y-1 opacity-85">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-mono text-[10px] font-black text-rose-300">${escHtmlSim(item.sku)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[8px] font-bold">✕ UYUMSUZ</span>
+                            </div>
+                            <div class="text-[10px] text-slate-300 truncate">${escHtmlSim(item.title)}</div>
+                            <div class="text-[9px] text-rose-300/90 leading-snug">Neden: ${escHtmlSim(item.reason || 'Fiziksel yuva uyumsuz.')}</div>
+                        </div>`;
+                }
+
+                const qty = getEffectiveMountedQtyForPart(item.sku, item.role);
+                const stockBadge = item.stock > 0
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[8px] font-bold">STOK: ${item.stock}</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[8px] font-bold">YENİ / PROJE TEDARİK</span>`;
+                const safeTitleJs = escHtmlSim(item.title).replace(/'/g, "\\'");
+
+                return `
+                    <div class="p-2 rounded-xl ${qty > 0 ? 'bg-emerald-500/10 border-emerald-400/50' : 'bg-cyber-900/90 border-cyber-800'} border space-y-1.5 transition-all">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-mono text-[10px] font-black text-cyan-300">${escHtmlSim(item.sku)}</span>
+                            <div class="flex items-center gap-1">${stockBadge}<span class="font-mono text-[10px] font-bold text-white">$${Number(item.unitUSD).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}</span></div>
+                        </div>
+                        <div class="text-[10px] text-slate-200 truncate" title="${escHtmlSim(item.title)}">${escHtmlSim(item.title)}</div>
+                        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                            <span class="text-[9px] text-slate-400 truncate">${escHtmlSim(item.note || 'Resmi Uyumlu')}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${!item.inCatalog ? `<button type="button" onclick="registerNewSimulatorProductToCatalog({sku:'${escHtmlSim(item.sku)}',title:'${safeTitleJs}',unitUSD:${Number(item.unitUSD) || 250}})" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 font-mono text-[9px] font-bold" title="Yeni ürün olarak kataloğa ekle">+Katalog</button>` : ''}
+                                <button type="button" onclick="mountOrUnmountCompatiblePart('${escHtmlSim(item.sku)}','${escHtmlSim(item.role)}',${Number(item.unitUSD) || 150},'${safeTitleJs}',-1)" class="w-6 h-5 rounded bg-cyber-950 hover:bg-rose-500 hover:text-white border border-cyber-700 font-mono font-black text-xs leading-none">-</button>
+                                <span class="font-mono text-[10px] font-black min-w-[18px] text-center ${qty > 0 ? 'text-emerald-400' : 'text-slate-400'}">${qty}</span>
+                                <button type="button" onclick="mountOrUnmountCompatiblePart('${escHtmlSim(item.sku)}','${escHtmlSim(item.role)}',${Number(item.unitUSD) || 150},'${safeTitleJs}',1)" class="w-6 h-5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-black text-xs leading-none">+</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // Adım 1 & Adım 2: Cisco.com Resmi Teknik Görünüm Özellikleri + Collateral Mimari Görsel Oluşturucu
+        function buildCiscoCollateralFrontRearSheetImage(sku, specs) {
+            const c = document.createElement('canvas');
+            c.width = 1360;
+            c.height = 520;
+            const g = c.getContext('2d');
+            g.fillStyle = '#FFFFFF';
+            g.fillRect(0, 0, c.width, c.height);
+
+            // Başlık Şeridi
+            g.fillStyle = '#0f172a';
+            g.font = '800 22px Inter, sans-serif';
+            g.fillText(`Cisco ${sku} — 1:1 Ön & Arka Fiziksel Şasi Mimarisi (Cisco Collateral Referansı)`, 48, 44);
+            g.fillStyle = '#0284c7';
+            g.font = '700 14px "JetBrains Mono", monospace';
+            g.fillText(`${specs.downlinks}  |  ${specs.uplinkArch}  |  ${specs.psuArch}`, 48, 70);
+
+            // 1. ÖN PANEL (FRONT VIEW)
+            g.fillStyle = '#334155';
+            g.font = '800 14px "JetBrains Mono", monospace';
+            g.fillText('FIGURE A · ÖN PANEL (FRONT PANEL ARCHITECTURE)', 62, 112);
+            const fx = 62, fy = 124, fw = 1236, fh = 142;
+            g.fillStyle = '#94a3b8'; g.fillRect(fx - 22, fy + 8, 22, fh - 16); g.fillRect(fx + fw, fy + 8, 22, fh - 16);
+            const fGrad = g.createLinearGradient(fx, fy, fx, fy + fh);
+            fGrad.addColorStop(0, '#e2e8f0'); fGrad.addColorStop(1, '#94a3b8');
+            g.fillStyle = fGrad; g.fillRect(fx, fy, fw, fh);
+            g.fillStyle = '#0f172a'; g.fillRect(fx + 12, fy + 12, fw - 24, fh - 24);
+            g.fillStyle = '#06b6d4'; g.fillRect(fx + 22, fy + 22, 14, fh - 44);
+
+            const rjTotal = Number(specs.rj45Ports) || 48;
+            const mGigCnt = Number(specs.mGigPorts) || 0;
+            const cols = Math.min(24, Math.max(4, Math.ceil(rjTotal / 2)));
+            for (let col = 0; col < cols; col++) {
+                const px = fx + 150 + col * 32 + Math.floor(col / 6) * 14;
+                const isMgigCol = col >= (cols - Math.ceil(mGigCnt / 2));
+                [fy + 28, fy + 76].forEach(py => {
+                    g.fillStyle = '#020617'; g.fillRect(px, py, 24, 34);
+                    g.strokeStyle = isMgigCol ? '#38bdf8' : '#64748b'; g.lineWidth = isMgigCol ? 2 : 1.2; g.strokeRect(px, py, 24, 34);
+                    g.fillStyle = '#eab308';
+                    for (let k = 0; k < 5; k++) g.fillRect(px + 4 + k * 3.5, py + 5, 1.5, 7);
+                });
+            }
+            // Sağ Uplink Modülü (Modüler vs Sabit Çerçeve)
+            const ux = fx + fw - 245;
+            g.fillStyle = specs.hasModularNm ? '#1e293b' : '#111827';
+            g.fillRect(ux, fy + 20, 220, fh - 40);
+            g.strokeStyle = specs.hasModularNm ? '#10b981' : '#38bdf8';
+            g.lineWidth = 2; g.strokeRect(ux, fy + 20, 220, fh - 40);
+            g.fillStyle = '#e2e8f0'; g.font = '700 11px "JetBrains Mono", monospace';
+            g.fillText(specs.hasModularNm ? 'MODULAR NM SLOT' : 'FIXED SFP/SFP+ UPLINKS', ux + 16, fy + 38);
+            const upCnt = Math.min(8, Math.max(2, Number(specs.sfpPorts) || 4));
+            for (let u = 0; u < upCnt; u++) {
+                const uCol = u % 4, uRow = Math.floor(u / 4);
+                g.fillStyle = '#020617';
+                g.fillRect(ux + 18 + uCol * 48, fy + 48 + (upCnt > 4 ? uRow * 32 : 16), 38, 26);
+                g.strokeStyle = '#06b6d4'; g.strokeRect(ux + 18 + uCol * 48, fy + 48 + (upCnt > 4 ? uRow * 32 : 16), 38, 26);
+            }
+
+            // 2. ARKA PANEL (REAR VIEW: PSU BAYS, FRU/FIXED FANS & STACKWISE PORTS)
+            g.fillStyle = '#334155';
+            g.font = '800 14px "JetBrains Mono", monospace';
+            g.fillText('FIGURE B · ARKA PANEL (DUAL REDUNDANT PSU · COOLING FANS · STACKWISE ARCHITECTURE)', 62, 306);
+            const rx = 62, ry = 318, rw = 1236, rh = 142;
+            g.fillStyle = '#cbd5e1'; g.fillRect(rx, ry, rw, rh);
+            g.strokeStyle = '#475569'; g.lineWidth = 2; g.strokeRect(rx, ry, rw, rh);
+
+            // StackWise Konnektörleri
+            for (let st = 0; st < 2; st++) {
+                g.fillStyle = '#1e293b'; g.fillRect(rx + 36 + st * 130, ry + 42, 110, 56);
+                g.strokeStyle = '#0284c7'; g.strokeRect(rx + 36 + st * 130, ry + 42, 110, 56);
+                g.fillStyle = '#38bdf8'; g.font = '700 11px "JetBrains Mono", monospace';
+                g.fillText(`STACK PORT ${st + 1}`, rx + 46 + st * 130, ry + 74);
+            }
+            // Fan Yuvaları (FRU vs Fixed)
+            for (let fn = 0; fn < 3; fn++) {
+                const fnx = rx + 330 + fn * 135;
+                g.fillStyle = '#0f172a'; g.fillRect(fnx, ry + 24, 118, 94);
+                g.strokeStyle = specs.fanHotSwappable ? '#0ea5e9' : '#64748b'; g.strokeRect(fnx, ry + 24, 118, 94);
+                g.beginPath(); g.arc(fnx + 59, ry + 71, 32, 0, Math.PI * 2); g.strokeStyle = '#38bdf8'; g.stroke();
+                g.fillStyle = '#e2e8f0'; g.font = '700 10px "JetBrains Mono", monospace';
+                g.fillText(specs.fanHotSwappable ? `FRU FAN-${fn + 1}` : `FIXED FAN-${fn + 1}`, fnx + 22, ry + 110);
+            }
+            // PSU-1 ve PSU-2 Yuvaları
+            for (let p = 0; p < 2; p++) {
+                const px = rx + 765 + p * 225;
+                g.fillStyle = '#334155'; g.fillRect(px, ry + 22, 205, 98);
+                g.fillStyle = '#020617'; g.fillRect(px + 95, ry + 44, 52, 40);
+                g.fillStyle = '#f97316'; g.fillRect(px + 168, ry + 32, 22, 78);
+                g.fillStyle = '#22c55e'; g.beginPath(); g.arc(px + 24, ry + 42, 6, 0, Math.PI * 2); g.fill();
+                g.fillStyle = '#f8fafc'; g.font = '800 12px "JetBrains Mono", monospace';
+                g.fillText(`PSU-${p + 1} HOT-PLUG`, px + 18, ry + 105);
+            }
+
+            const im = new Image();
+            im.src = c.toDataURL('image/webp', 0.92);
+            return im;
+        }
+
+        async function syncActiveSkuFromCiscoOfficial(forceRefresh = false) {
+            const sku = String(activeModel.sku || '').trim().toUpperCase();
+            if (!sku) return;
+            const customUrl = (document.getElementById('sim-cisco-collateral-url')?.value || '').trim();
+            const badge = document.getElementById('cisco-sync-badge');
+            if (badge) badge.textContent = 'Cisco.com Çekiliyor...';
+
+            if (window.location.protocol === 'file:') {
+                if (badge) badge.textContent = 'Yerel Mod';
+                renderCompatibilityMatrix();
+                return;
+            }
+
+            try {
+                const qs = `?sku=${encodeURIComponent(sku)}${forceRefresh ? '&refresh=1' : ''}${customUrl ? '&collateralUrl=' + encodeURIComponent(customUrl) : ''}`;
+                const r = await fetch(`/api/simulator/cisco-sync${qs}`, { cache: 'no-store' });
+                const res = r.ok ? await r.json() : null;
+                if (!res || !res.ok) {
+                    if (badge) badge.textContent = 'Profil Aktif';
+                    renderCompatibilityMatrix();
+                    return;
+                }
+
+                if (badge) badge.textContent = '✓ Cisco.com Senkron';
+                activeModel.familyKey = res.familyKey || activeModel.familyKey;
+
+                if (res.specs) {
+                    activeModel.hasModularNm = Boolean(res.specs.hasModularNm);
+                    activeModel.dims = res.specs.dimensions || activeModel.dims;
+                    activeModel.portCount = Number(res.specs.rj45Ports) || Number(res.specs.sfpPorts) || activeModel.portCount;
+                    setInspectComponentInfo(
+                        res.seriesTitle || 'CISCO RESMİ MİMARİ',
+                        res.inCatalog ? (res.stock > 0 ? `STOKTA (${res.stock} ADET)` : 'PROJE TEDARİK (0 STOK)') : 'YENİ ÜRÜN (KATALOG DIŞI)',
+                        true,
+                        `${res.specs.asic} · ${res.specs.cpuRamFlash}`,
+                        `Port: ${res.specs.downlinks} | Uplink: ${res.specs.uplinkArch} | Fan: ${res.specs.fanArch} | PSU: ${res.specs.psuArch}`
+                    );
+                }
+
+                // Stokta/katalogda hiç olmayan yeni bir SKU aratıldıysa "+ Yeni Ürün" kayıt butonunu göster
+                const regBtn = document.getElementById('btn-register-main-chassis');
+                const existsLocal = liveCatalogInventory.some(x => String(x.sku || '').toUpperCase() === sku);
+                if (regBtn) regBtn.classList.toggle('hidden', Boolean(res.inCatalog || existsLocal));
+
+                const linksEl = document.getElementById('cisco-official-links');
+                if (linksEl) {
+                    linksEl.innerHTML = [
+                        res.catalogIndexUrl ? `<a href="${res.catalogIndexUrl}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline">↗ Cisco Products</a>` : '',
+                        res.architectureUrl ? `<a href="${res.architectureUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline">↗ Architecture</a>` : '',
+                        res.datasheetUrl ? `<a href="${res.datasheetUrl}" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">↗ Data Sheet</a>` : ''
+                    ].filter(Boolean).join('');
+                }
+
+                // İndirilen Cisco Collateral görsellerini + 1:1 Ön/Arka Mimari Şemayı galeriye ekle
+                const preload = (entry) => new Promise(resolve => {
+                    const im = new Image();
+                    im.crossOrigin = 'anonymous';
+                    im.onload = () => resolve({ ...entry, imgObj: im });
+                    im.onerror = () => resolve(null);
+                    im.src = entry.url;
+                });
+
+                const remoteGal = Array.isArray(res.gallery) ? res.gallery : [];
+                const loadedList = (await Promise.all(remoteGal.map(preload))).filter(Boolean);
+
+                if (res.specs) {
+                    const sheetImg = buildCiscoCollateralFrontRearSheetImage(sku, res.specs);
+                    await new Promise(rsv => { sheetImg.onload = rsv; sheetImg.onerror = rsv; });
+                    loadedList.push({
+                        angle: 'arch_front_rear',
+                        kind: 'architecture_diagram',
+                        label: `0${loadedList.length + 1} · 1:1 Ön & Arka Şasi Mimari Planı`,
+                        url: sheetImg.src,
+                        sourceLabel: 'Cisco Collateral 1:1 Plan',
+                        imgObj: sheetImg
+                    });
+                }
+
+                if (loadedList.length > 0 && activeModel.sku.toUpperCase() === sku) {
+                    multiAngleGalleries[sku] = loadedList;
+                    if (loadedList[0].imgObj) {
+                        const tex = new THREE.Texture(loadedList[0].imgObj);
+                        tex.encoding = THREE.sRGBEncoding;
+                        tex.needsUpdate = true;
+                        loadedPhotoTextures[sku] = tex;
+                    }
+                    if (forceRefresh) activePhotoAngleIdx = 0;
+                    renderPhotoAngleStripAndActivePhoto();
+                    if (stageMode === 'webgl') rebuild3DHardware();
+                }
+
+                renderWorkbenchAndBomUI();
+                renderCompatibilityMatrix();
+            } catch (e) {
+                if (badge) badge.textContent = 'Yerel Profil';
+                renderCompatibilityMatrix();
             }
         }
 
@@ -2482,6 +3343,8 @@
                 loadCustomSkuInto3dStudio(initUrlSku);
             } else {
                 loadRealManufacturerGallery(activeModel.sku);
+                renderCompatibilityMatrix();
+                syncActiveSkuFromCiscoOfficial(false);
             }
 
             animateSimulatorLoop();
@@ -2506,6 +3369,7 @@
                                 });
                             }
                             renderWorkbenchAndBomUI();
+                            renderCompatibilityMatrix();
                         }
                     })
                     .catch(() => {});
