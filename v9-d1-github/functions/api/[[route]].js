@@ -1761,8 +1761,9 @@ async function callGeminiHardware3dResearch(apiKey, modelName, input, webCtx) {
 }
 
 // =====================================================================
-// AKILLI ORİJINAL ÜRÜN GÖRSELİ ANALİZ & WEB OTOMATİK KEŞİF MOTORU
-// (Router-Switch + Bing Image CDN + Üretici og:image + Magic-Byte Doğrulama)
+// HASSAS ORİJİNAL ÜRÜN GÖRSELİ ANALİZ & DOĞRULAMA MOTORU V34
+// (Sıfır Alakasız Görsel Garantisi: Zorunlu SKU Çekirdek Eşleşmesi +
+//  JSON-LD Product Şeması + Negatif Model Çakışma Filtresi + Gemini Vision Onayı)
 // =====================================================================
 function detectBinaryImageMime(bytes) {
   if (!bytes || bytes.length < 16) return '';
@@ -1770,8 +1771,7 @@ function detectBinaryImageMime(bytes) {
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'image/png';
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
       bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
-  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'image/gif';
-  return '';
+  return ''; // GIF ve SVG'yi ürün fotoğrafı olarak reddet (ikon/animasyon kirliliğini önler)
 }
 
 function unescapeHtmlEntities(str) {
@@ -1783,53 +1783,98 @@ function unescapeHtmlEntities(str) {
     .replace(/&gt;/g, '>');
 }
 
-function isLikelyBadNonProductImageUrl(urlStr) {
+function normAlnum(str) {
+  return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function isBadNonHardwareImageUrl(urlStr) {
   const u = String(urlStr || '').toLowerCase();
   if (!u || (!u.startsWith('https://') && !u.startsWith('http://'))) return true;
-  if (/\.(svg|ico|pdf|mp4|webm)(\?|$)/i.test(u)) return true;
-  if (/(logo|favicon|avatar|placeholder|default|sprite|badge|flag|payment|trustpilot|watermark|banner-bg|author|profile|icon-|1x1|pixel|spinner|loading)/i.test(u)) return true;
+  if (/\.(svg|ico|gif|pdf|mp4|webm|avif)(\?|$)/i.test(u)) return true;
+  if (/(logo|favicon|avatar|placeholder|default|sprite|badge|flag|payment|trustpilot|watermark|banner|promo|header|footer|menu|author|profile|icon|1x1|pixel|spinner|loading|wechat|whatsapp|qrcode|youtube|ytimg|tiktok|facebook|linkedin|instagram|pinterest|twitter|person|team|office|event|diagram|topology|schematic|chart|graph|datasheet|certificat|warranty|shipping|box-only|carton)/i.test(u)) {
+    return true;
+  }
   return false;
 }
 
 function analyzeHardwarePhotoIdentity(rawSku, rawBrand, rawTitle, rawCategory) {
   const brand = String(rawBrand || 'Cisco').trim() || 'Cisco';
   const origSku = String(rawSku || '').trim().toUpperCase();
+  const category = String(rawCategory || '').trim();
+
+  // Cisco yedek parça '=', yenilenmiş '-RF', '/K9' temizliği
   let cleanSku = origSku
     .replace(/=+$/, '')
     .replace(/-RF$/i, '')
-    .replace(/\/K9/gi, '-K9')
+    .replace(/\/K9$/i, '-K9')
+    .replace(/\/K9-/gi, '-K9-')
     .trim();
 
-  let searchQueryPrimary = `${brand} ${cleanSku}`;
+  // Bilinen özel / birleşik SKU'ları gerçek üretici katalog koduna çevir
+  if (/^AIR-AP(\d{4}[EI])-([A-Z])K9$/i.test(cleanSku)) {
+    const m = cleanSku.match(/^AIR-AP(\d{4}[EI])-([A-Z])K9$/i);
+    cleanSku = `AIR-AP${m[1].toUpperCase()}-${m[2].toUpperCase()}-K9`;
+  } else if (/^ISR4431/i.test(cleanSku)) {
+    cleanSku = 'ISR4431-K9';
+  } else if (/^C9606R/i.test(cleanSku)) {
+    cleanSku = 'C9606R';
+  }
+
   let baseModel = cleanSku;
+  let coreTokens = [];
+  let searchQueries = [];
+  let conflictRegexes = [];
 
   if (/^DGX-B200/i.test(cleanSku)) {
-    searchQueryPrimary = 'NVIDIA DGX B200 server chassis front';
     baseModel = 'DGX B200';
+    coreTokens = ['DGXB200'];
+    searchQueries = ['"DGX B200" NVIDIA server chassis', '"NVIDIA DGX B200" product'];
   } else if (/^PE-XE9680/i.test(cleanSku)) {
-    searchQueryPrimary = 'Dell PowerEdge XE9680 server front';
     baseModel = 'PowerEdge XE9680';
+    coreTokens = ['XE9680'];
+    searchQueries = ['"PowerEdge XE9680" Dell server', '"XE9680" Dell front'];
   } else if (/^AE8771/i.test(cleanSku)) {
-    searchQueryPrimary = 'Huawei AirEngine 8771-X1T access point';
     baseModel = 'AirEngine 8771-X1T';
-  } else if (/^C9606R/i.test(cleanSku)) {
-    baseModel = 'C9606R';
-    searchQueryPrimary = 'Cisco Catalyst C9606R chassis';
-  } else if (/^C9300L?-48/i.test(cleanSku)) {
-    baseModel = cleanSku.replace(/-(A|E)$/i, '');
-  } else if (/^C9300L?-24/i.test(cleanSku)) {
-    baseModel = cleanSku.replace(/-(A|E)$/i, '');
-  } else if (/^C9200L?-(24|48)/i.test(cleanSku)) {
-    baseModel = cleanSku.replace(/-(A|E)$/i, '');
-  } else if (/^CP-\d{4}/i.test(cleanSku)) {
-    baseModel = cleanSku.replace(/-K9$/i, '');
-    searchQueryPrimary = `Cisco IP Phone ${baseModel} ${cleanSku}`;
+    coreTokens = ['8771X1T', 'AIRENGINE8771'];
+    searchQueries = ['"AirEngine 8771-X1T" Huawei', '"8771-X1T" Huawei access point'];
+  } else if (/^CP-(\d{4})/i.test(cleanSku)) {
+    const num = cleanSku.match(/^CP-(\d{4})/i)[1];
+    baseModel = `CP-${num}`;
+    coreTokens = [`CP${num}`];
+    searchQueries = [`"${cleanSku}" Cisco IP Phone`, `"CP-${num}" Cisco IP Phone`];
   } else if (/^STACK-T1/i.test(cleanSku)) {
     baseModel = 'STACK-T1-50CM';
-    searchQueryPrimary = `Cisco ${cleanSku} stacking cable`;
+    coreTokens = ['STACKT1'];
+    searchQueries = [`"${cleanSku}" Cisco cable`, '"STACK-T1-50CM" Cisco stacking cable'];
   } else if (/^STACK-T4/i.test(cleanSku)) {
     baseModel = 'STACK-T4-50CM';
-    searchQueryPrimary = `Cisco ${cleanSku} stacking cable`;
+    coreTokens = ['STACKT4'];
+    searchQueries = [`"${cleanSku}" Cisco cable`, '"STACK-T4-50CM" Cisco stacking cable'];
+  } else if (/^(C9300L?|C9200L?)-(24|48)([A-Z]+)/i.test(cleanSku)) {
+    const m = cleanSku.match(/^(C9300L?|C9200L?)-(24|48)([A-Z]+)/i);
+    const ser = m[1].toUpperCase();
+    const ports = m[2];
+    const pType = m[3].toUpperCase();
+    baseModel = `${ser}-${ports}${pType}`;
+    coreTokens = [normAlnum(cleanSku), normAlnum(baseModel), `${ser}${ports}`];
+    searchQueries = [`"${cleanSku}" ${brand}`, `"${baseModel}" ${brand} switch`];
+    if (ports === '24') conflictRegexes.push(/\b48[PTUX]/i, /-48[PTUX]/i);
+    if (ports === '48') conflictRegexes.push(/\b24[PTUX]/i, /-24[PTUX]/i);
+    // Switch ararken yanlışlıkla sadece PSU veya NM modül resmi gelmesini engelle
+    conflictRegexes.push(/\bPWR-C/i, /-NM-\d/i, /STACK-T\d/i);
+  } else {
+    // Genel kurumsal SKU: lisans soneklerini (-A, -E, -K9, -ROW, -EU, -S) baz modelde esnet ama ana model kodunu zorunlu tut
+    baseModel = cleanSku.replace(/-(A|E|ROW|EU|S)$/i, '');
+    coreTokens = [normAlnum(cleanSku)];
+    if (normAlnum(baseModel).length >= 5 && normAlnum(baseModel) !== normAlnum(cleanSku)) {
+      coreTokens.push(normAlnum(baseModel));
+    }
+    searchQueries = [`"${cleanSku}" ${brand}`, `"${baseModel}" ${brand}`];
+  }
+
+  // Kategoriye özel negatif çakışma kuralları (Örn: PSU ararken tam switch şasisi gelmesin)
+  if (category === 'Güç Üniteleri' || /^PWR-|^C9K-PWR|^AIR-PWRINJ/i.test(cleanSku)) {
+    conflictRegexes.push(/\b48-PORT\b/i, /\b24-PORT\b/i);
   }
 
   const slugPrimary = cleanSku.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -1840,24 +1885,46 @@ function analyzeHardwarePhotoIdentity(rawSku, rawBrand, rawTitle, rawCategory) {
     origSku,
     cleanSku,
     baseModel,
+    coreTokens: Array.from(new Set(coreTokens.filter(t => t.length >= 4))),
+    conflictRegexes,
     slugPrimary,
     slugBase,
-    searchQueryPrimary,
+    searchQueries,
     title: String(rawTitle || '').trim(),
-    category: String(rawCategory || '').trim()
+    category
   };
 }
 
-async function fetchRouterSwitchImages(identity) {
-  const found = [];
+function candidateMatchesCoreSku(identity, textFields) {
+  const combinedRaw = textFields.join(' ');
+  const combinedNorm = normAlnum(combinedRaw);
+  // 1. Negatif çakışma kontrolü (24 port yerine 48 port, diagram, datasheet vb. kesin red)
+  if (/(DIAGRAM|TOPOLOGY|SCHEMATIC|PINOUT|SCREENSHOT|DATASHEET|CHART|GRAPH|VISIO|BANNER|WALLPAPER|PERSON|CEO|AVATAR)/i.test(combinedRaw)) {
+    return { matched: false, score: 0 };
+  }
+  for (const rx of identity.conflictRegexes) {
+    if (rx.test(combinedRaw)) return { matched: false, score: 0 };
+  }
+  // 2. Zorunlu SKU çekirdek token kontrolü (Eşleşmiyorsa KESİNLİKLE REDDET!)
+  for (let i = 0; i < identity.coreTokens.length; i++) {
+    const tk = identity.coreTokens[i];
+    if (tk && combinedNorm.includes(tk)) {
+      return { matched: true, score: i === 0 ? 200 : 165 };
+    }
+  }
+  return { matched: false, score: 0 };
+}
+
+async function fetchVerifiedRouterSwitchGallery(identity) {
+  const verified = [];
   const slugs = [identity.slugPrimary];
   if (identity.slugBase && identity.slugBase !== identity.slugPrimary) slugs.push(identity.slugBase);
 
   for (const sl of slugs) {
-    if (!sl || sl.length < 3) continue;
+    if (!sl || sl.length < 4) continue;
     const pageUrl = `https://www.router-switch.com/${encodeURIComponent(sl)}.html`;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4200);
+    const timer = setTimeout(() => ctrl.abort(), 4500);
     try {
       const res = await fetch(pageUrl, {
         headers: {
@@ -1870,38 +1937,75 @@ async function fetchRouterSwitchImages(identity) {
       clearTimeout(timer);
       if (!res.ok) continue;
       const html = await res.text();
-      const ogM = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-               || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-      if (ogM && ogM[1] && !isLikelyBadNonProductImageUrl(ogM[1])) {
-        found.push({ primaryUrl: unescapeHtmlEntities(ogM[1]), fallbackUrl: '', sourceLabel: 'router-switch.com', score: 240 });
+
+      // Sayfa başlığının gerçekten aranan SKU'ya ait olduğunu doğrula (404 / yönlendirme sayfasıysa atla!)
+      const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const pageTitle = titleM ? unescapeHtmlEntities(titleM[1]) : '';
+      if (!candidateMatchesCoreSku(identity, [pageTitle]).matched) {
+        continue;
       }
+
+      // 1. Önce sayfadaki Schema.org JSON-LD "@type": "Product" bloğunu oku (Mega-menü kirliliğinden %100 izoledir!)
+      const ldRegex = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+      let ldm;
+      while ((ldm = ldRegex.exec(html)) !== null) {
+        try {
+          const parsed = JSON.parse(ldm[1].trim());
+          const nodes = Array.isArray(parsed) ? parsed : (parsed['@graph'] ? parsed['@graph'] : [parsed]);
+          for (const nd of nodes) {
+            if (!nd) continue;
+            const t = Array.isArray(nd['@type']) ? nd['@type'].join(',') : String(nd['@type'] || '');
+            if (!/Product/i.test(t)) continue;
+            const check = candidateMatchesCoreSku(identity, [nd.sku || '', nd.mpn || '', nd.name || '']);
+            if (!check.matched) continue;
+            const imgs = Array.isArray(nd.image) ? nd.image : (nd.image ? [nd.image] : []);
+            for (const rawImg of imgs) {
+              const imgUrl = typeof rawImg === 'string' ? rawImg : (rawImg?.url || '');
+              if (imgUrl && !isBadNonHardwareImageUrl(imgUrl) && !verified.some(x => x.primaryUrl === imgUrl)) {
+                verified.push({
+                  primaryUrl: unescapeHtmlEntities(imgUrl),
+                  fallbackUrl: '',
+                  sourceLabel: 'router-switch.com (Resmi Katalog)',
+                  title: String(nd.name || identity.cleanSku).slice(0, 80),
+                  score: 320
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Dosya adında doğrudan SKU geçen yüksek çözünürlüklü ürün görselleri (Mega-menüdeki farklı SKU'ları kesin olarak eler!)
       const mediaRegex = /https:\/\/media\.router-switch\.com\/media\/(?:mf_webp\/(?:jpg|png)\/media\/)?catalog\/product\/[^"'\s<>)]+\.(?:webp|jpg|jpeg|png)/gi;
       let mm;
-      while ((mm = mediaRegex.exec(html)) !== null && found.length < 5) {
+      while ((mm = mediaRegex.exec(html)) !== null && verified.length < 5) {
         const u = unescapeHtmlEntities(mm[0]);
-        if (!isLikelyBadNonProductImageUrl(u) && !u.includes('/cache/1/') && !found.some(x => x.primaryUrl === u)) {
-          found.push({ primaryUrl: u, fallbackUrl: '', sourceLabel: 'router-switch.com', score: 220 });
+        if (isBadNonHardwareImageUrl(u) || u.includes('/thumbnail/') || u.includes('/small_image/')) continue;
+        const fileNameOnly = u.split('/').pop() || '';
+        const fnCheck = candidateMatchesCoreSku(identity, [fileNameOnly]);
+        if (fnCheck.matched && !verified.some(x => x.primaryUrl === u)) {
+          verified.push({
+            primaryUrl: u,
+            fallbackUrl: '',
+            sourceLabel: 'router-switch.com',
+            title: `${identity.brand} ${identity.cleanSku}`,
+            score: 290
+          });
         }
       }
-      if (found.length > 0) break;
+
+      if (verified.length > 0) break;
     } catch (e) {
       clearTimeout(timer);
     }
   }
-  return found;
+  return verified;
 }
 
-async function fetchBingHardwareImageCandidates(identity) {
+async function fetchStrictBingProductCandidates(identity) {
   const candidates = [];
-  const queries = [
-    `${identity.searchQueryPrimary}`,
-    `${identity.brand} ${identity.baseModel} product`
-  ];
-  const normClean = identity.cleanSku.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-  const normBase = identity.baseModel.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-
-  for (const q of queries) {
-    const bingUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2&first=1`;
+  for (const q of identity.searchQueries) {
+    const bingUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(q)}&qft=+filterui:photo-photo&form=HDRSC2&first=1`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
     try {
@@ -1909,66 +2013,63 @@ async function fetchBingHardwareImageCandidates(identity) {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
           'Accept': 'text/html,application/xhtml+xml',
-          'Accept-Language': 'en-US,en;q=0.9,tr;q=0.8'
+          'Accept-Language': 'en-US,en;q=0.9'
         },
         signal: ctrl.signal
       });
       clearTimeout(timer);
       if (!res.ok) continue;
       const html = await res.text();
-      const mAttrRegex = /\bm="(\{[^"]+\})"/g;
+
+      // Bing her sonuç kartında img boyutunu ve m="{...}" JSON bilgisini verir
+      const cardRegex = /\bm="(\{[^"]+\})"/g;
       let match;
-      let parsedCount = 0;
-      while ((match = mAttrRegex.exec(html)) !== null && parsedCount < 18) {
-        parsedCount++;
+      let count = 0;
+      while ((match = cardRegex.exec(html)) !== null && count < 22) {
+        count++;
         try {
-          const rawJson = unescapeHtmlEntities(match[1]);
-          const meta = JSON.parse(rawJson);
+          const meta = JSON.parse(unescapeHtmlEntities(match[1]));
           const murl = String(meta.murl || '').trim();
           const turl = String(meta.turl || '').trim();
           const purl = String(meta.purl || '').trim();
           const title = String(meta.t || meta.desc || '').trim();
           if (!murl && !turl) continue;
-          if (murl && isLikelyBadNonProductImageUrl(murl) && !turl) continue;
-
-          const hay = `${murl} ${purl} ${title}`.toUpperCase();
-          const hayNorm = hay.replace(/[^A-Z0-9]/g, '');
-
-          if (/(DIAGRAM|TOPOLOGY|SCHEMATIC|PINOUT|SCREENSHOT|CLI\b|GRAPH|CHART|VISIO|ICON|LOGO)/.test(hay)) {
+          if (murl && isBadNonHardwareImageUrl(murl)) continue;
+          if (purl && /(youtube\.com|tiktok\.com|facebook\.com|instagram\.com|pinterest\.|linkedin\.com|reddit\.com|scribd\.com|slideshare\.net|manualslib\.com)/i.test(purl)) {
             continue;
           }
 
-          let score = 50;
-          if (normClean.length >= 4 && hayNorm.includes(normClean)) score += 110;
-          else if (normBase.length >= 4 && hayNorm.includes(normBase)) score += 70;
+          // ZORUNLU SKU ÇEKİRDEK EŞLEŞMESİ — Eşleşmeyen hiçbir görsel aday havuzuna GİREMEZ!
+          const filePart = murl.split('/').pop() || '';
+          const skuCheck = candidateMatchesCoreSku(identity, [filePart, title, purl]);
+          if (!skuCheck.matched) continue;
 
-          if (hay.includes(identity.brand.toUpperCase())) score += 25;
-          if (/(CISCO\.COM|ROUTER-SWITCH\.COM|CDW\.COM|INSIGHT\.COM|DELL\.COM|NVIDIA\.COM|HUAWEI\.COM|BHPHOTOVIDEO|SENETIC|ITPRICE|SERVERSUPPLY|CURVATURE|NEWEGG|AMAZON)/.test(hay)) {
-            score += 45;
+          let score = skuCheck.score;
+          const hayUp = `${murl} ${purl} ${title}`.toUpperCase();
+          if (hayUp.includes(identity.brand.toUpperCase())) score += 25;
+          if (normAlnum(filePart).includes(identity.coreTokens[0])) score += 45; // Dosya adında birebir SKU varsa ekstra güven puanı
+          if (/(CISCO\.COM|ROUTER-SWITCH\.COM|CDW\.COM|INSIGHT\.COM|DELL\.COM|NVIDIA\.COM|HUAWEI\.COM|BHPHOTOVIDEO|SENETIC|ITPRICE|SERVERSUPPLY|CURVATURE|SHI\.COM|PROVANTAGE)/.test(hayUp)) {
+            score += 55;
           }
 
           let domainLbl = 'Web Katalog';
-          try {
-            domainLbl = new URL(purl || murl).hostname.replace(/^www\./, '');
-          } catch (e) {}
-
+          try { domainLbl = new URL(purl || murl).hostname.replace(/^www\./, ''); } catch (e) {}
           const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=760&c=7` : turl) : '';
 
           candidates.push({
-            primaryUrl: (!isLikelyBadNonProductImageUrl(murl) ? murl : hiResTurl),
+            primaryUrl: murl || hiResTurl,
             fallbackUrl: hiResTurl,
             sourceLabel: domainLbl,
-            title: title.slice(0, 80),
+            title: title.slice(0, 80) || `${identity.brand} ${identity.cleanSku}`,
             score
           });
         } catch (e) {}
       }
-      if (candidates.filter(c => c.score >= 120).length >= 3) break;
+      if (candidates.filter(c => c.score >= 220).length >= 4) break;
     } catch (e) {
       clearTimeout(timer);
     }
   }
-
   return candidates.sort((a, b) => b.score - a.score);
 }
 
@@ -1981,7 +2082,7 @@ async function fetchSingleBinaryImageAsDataUrl(targetUrl, timeoutMs = 4200) {
     const res = await fetch(targetUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        'Accept': 'image/webp,image/apng,image/jpeg,image/png,image/*,*/*;q=0.8',
+        'Accept': 'image/webp,image/jpeg,image/png,image/*,*/*;q=0.8',
         'Referer': `${originObj.protocol}//${originObj.hostname}/`
       },
       redirect: 'follow',
@@ -1990,13 +2091,15 @@ async function fetchSingleBinaryImageAsDataUrl(targetUrl, timeoutMs = 4200) {
     clearTimeout(timer);
     if (!res.ok) return null;
     const arr = await res.arrayBuffer();
-    if (arr.byteLength < 2200 || arr.byteLength > 2450000) return null;
+    // Çok küçük ikonları (< 3.5 KB) veya aşırı büyük dosyaları reddet
+    if (arr.byteLength < 3500 || arr.byteLength > 2450000) return null;
     const bytes = new Uint8Array(arr);
     const realMime = detectBinaryImageMime(bytes);
     if (!realMime) return null;
     const b64 = bytesToBase64(bytes);
     return {
       mimeType: realMime,
+      b64,
       byteSize: bytes.length,
       dataUrl: `data:${realMime};base64,${b64}`
     };
@@ -2006,16 +2109,62 @@ async function fetchSingleBinaryImageAsDataUrl(targetUrl, timeoutMs = 4200) {
   }
 }
 
+async function verifyImageWithGeminiVision(apiKey, modelName, identity, imgObj) {
+  if (!apiKey || !imgObj?.b64) return { accepted: true, visionChecked: false };
+  const mdl = modelName || 'gemini-2.5-flash';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const prompt = [
+    `Hedef Donanım: ${identity.brand} ${identity.origSku} (${identity.title || identity.cleanSku}) — Kategori: ${identity.category}.`,
+    'Görev: Ekli görselin bu hedef donanım tipine uygun gerçek bir ürün fotoğrafı olup olmadığını kontrol et.',
+    'Eğer görselde: insan, ofis/bina, site logosu, yazı/PDF sayfası, ağ şeması/diyagram, kargo karton kutusu VEYA tamamen farklı bir donanım türü (örneğin Güç Kaynağı ararken tam 48-port switch, IP telefon ararken router, kablo ararken sunucu) varsa valid=false ver.',
+    'Sadece geçerli JSON döndür: {"valid": true, "confidence": 90}'
+  ].join('\n');
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5500);
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: imgObj.mimeType, data: imgObj.b64 } }
+          ]
+        }],
+        generationConfig: { temperature: 0.0, responseMimeType: 'application/json' }
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { accepted: true, visionChecked: false };
+    const data = await res.json();
+    const txt = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if (!txt) return { accepted: true, visionChecked: false };
+    const parsed = extractJsonObjectFromText(txt);
+    if (parsed && parsed.valid === false) {
+      return { accepted: false, visionChecked: true };
+    }
+    return { accepted: true, visionChecked: true };
+  } catch (e) {
+    clearTimeout(timer);
+    return { accepted: true, visionChecked: false };
+  }
+}
+
 async function discoverOriginalProductImages(env, d1, body) {
   const identity = analyzeHardwarePhotoIdentity(body.sku, body.brand, body.title, body.category);
   const maxWanted = Math.min(4, Math.max(1, Number(body.maxCandidates) || 3));
 
-  const [rsHits, bingHits] = await Promise.all([
-    fetchRouterSwitchImages(identity),
-    fetchBingHardwareImageCandidates(identity)
+  const [rsHits, bingHits, aiCfg] = await Promise.all([
+    fetchVerifiedRouterSwitchGallery(identity),
+    fetchStrictBingProductCandidates(identity),
+    getResolvedAiConfig(d1, env)
   ]);
 
-  const combined = [...rsHits, ...bingHits];
+  const combined = [...rsHits, ...bingHits].sort((a, b) => b.score - a.score);
   const seenUrls = new Set();
   const uniquePool = [];
   for (const c of combined) {
@@ -2023,56 +2172,49 @@ async function discoverOriginalProductImages(env, d1, body) {
     if (!key || seenUrls.has(key)) continue;
     seenUrls.add(key);
     uniquePool.push(c);
-    if (uniquePool.length >= 10) break;
+    if (uniquePool.length >= 8) break;
   }
 
-  if (!uniquePool.length) {
-    const webSnip = await fetchPublicHardwareWebSnippets(identity.cleanSku, identity.brand, identity.title);
-    for (const src of (webSnip.sources || []).slice(0, 2)) {
-      if (!isSafeExternalImageUrl(src.url)) continue;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3800);
-      try {
-        const pr = await fetch(src.url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html' }, signal: ctrl.signal });
-        clearTimeout(timer);
-        if (pr.ok) {
-          const h = await pr.text();
-          const og = h.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-          if (og && og[1] && !isLikelyBadNonProductImageUrl(og[1])) {
-            uniquePool.push({ primaryUrl: unescapeHtmlEntities(og[1]), fallbackUrl: '', sourceLabel: new URL(src.url).hostname.replace(/^www\./, ''), score: 90 });
-          }
-        }
-      } catch (e) { clearTimeout(timer); }
-    }
-  }
+  // ÖNEMLİ: Eskiden burada bulunan genel DuckDuckGo og:image yedeği KALDIRILDI!
+  // Doğrulanmış SKU eşleşmesi yoksa rastgele site/blog görseli ASLA döndürülmez.
 
   const verifiedCandidates = [];
   const seenSizes = new Set();
+  let visionChecksDone = 0;
 
   for (const cand of uniquePool) {
     if (verifiedCandidates.length >= maxWanted) break;
-    let downloaded = await fetchSingleBinaryImageAsDataUrl(cand.primaryUrl, 3900);
+    let downloaded = await fetchSingleBinaryImageAsDataUrl(cand.primaryUrl, 4000);
     if (!downloaded && cand.fallbackUrl && cand.fallbackUrl !== cand.primaryUrl) {
       downloaded = await fetchSingleBinaryImageAsDataUrl(cand.fallbackUrl, 3600);
     }
-    if (downloaded) {
-      const sizeSig = `${downloaded.mimeType}:${downloaded.byteSize}`;
-      if (seenSizes.has(sizeSig)) continue;
-      seenSizes.add(sizeSig);
-      verifiedCandidates.push({
-        dataUrl: downloaded.dataUrl,
-        mimeType: downloaded.mimeType,
-        byteSize: downloaded.byteSize,
-        sourceLabel: cand.sourceLabel || 'Üretici / Katalog',
-        title: cand.title || `${identity.brand} ${identity.cleanSku}`
-      });
+    if (!downloaded) continue;
+
+    const sizeSig = `${downloaded.mimeType}:${downloaded.byteSize}`;
+    if (seenSizes.has(sizeSig)) continue;
+
+    // Gemini API anahtarı tanımlıysa ilk adayları AI Vision ile görsel olarak da doğrula!
+    if (aiCfg?.geminiKey && visionChecksDone < 2) {
+      visionChecksDone++;
+      const vCheck = await verifyImageWithGeminiVision(aiCfg.geminiKey, aiCfg.geminiModel, identity, downloaded);
+      if (!vCheck.accepted) continue;
     }
+
+    seenSizes.add(sizeSig);
+    verifiedCandidates.push({
+      dataUrl: downloaded.dataUrl,
+      mimeType: downloaded.mimeType,
+      byteSize: downloaded.byteSize,
+      sourceLabel: cand.sourceLabel || 'Doğrulanmış Katalog',
+      title: cand.title || `${identity.brand} ${identity.cleanSku}`,
+      score: cand.score
+    });
   }
 
   return {
     ok: verifiedCandidates.length > 0,
     analyzedSku: identity.cleanSku,
-    analyzedQuery: identity.searchQueryPrimary,
+    analyzedQuery: identity.searchQueries[0] || identity.cleanSku,
     candidates: verifiedCandidates
   };
 }

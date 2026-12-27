@@ -1367,7 +1367,15 @@
                 <span class="px-2 py-0.5 rounded bg-slate-950 text-cyan-400 font-mono text-[10px]">ADMİN OTURUMU AKTİF</span>
                 <span>Şu anda müşteri & B2B bayi vitrinini önizliyorsunuz. Yaptığınız tüm kur, fiyat, görsel ve stok güncellemeleri canlıdır.</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="adm-float-undo-btn" onclick="undoAdminChange()" disabled class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 disabled:opacity-40 text-white font-mono text-xs flex items-center gap-1 transition-all" title="Son Değişikliği Geri Al (Ctrl+Z)">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Geri Al</span>
+                </button>
+                <button type="button" id="adm-float-save-btn" onclick="commitAdminChangesToCloud()" class="px-3 py-1 rounded-lg bg-emerald-950 text-emerald-300 hover:bg-slate-900 font-mono text-xs flex items-center gap-1.5 transition-all" title="Değişiklikleri Kalıcı Kaydet (Ctrl+S)">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span id="adm-float-save-lbl">Kaydet</span>
+                </button>
                 <button onclick="switchAppMode('admin')" class="px-3.5 py-1 rounded-lg bg-slate-950 text-white hover:bg-slate-800 font-mono text-xs flex items-center gap-1.5 transition-colors">
                     <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-cyan-400"></i>
                     Yönetim Paneline Dön →
@@ -2645,7 +2653,29 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- HER ZAMAN GÖRÜNÜR GERİ AL / İLERİ AL / DEĞİŞİKLİKLERİ KAYDET ÇUBUĞU -->
+                    <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-cyber-950 border border-slate-200 dark:border-cyber-700">
+                        <button type="button" id="adm-top-undo-btn" onclick="undoAdminChange()" disabled
+                            class="px-2.5 py-1.5 rounded-lg font-bold text-xs inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-cyber-800 disabled:opacity-35 disabled:pointer-events-none transition-all"
+                            title="Son işlemi geri al (Ctrl+Z)">
+                            <i data-lucide="undo-2" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span class="hidden sm:inline">Geri Al</span>
+                            <span id="adm-top-undo-cnt" class="hidden px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-black">0</span>
+                        </button>
+                        <button type="button" id="adm-top-redo-btn" onclick="redoAdminChange()" disabled
+                            class="p-1.5 rounded-lg font-bold text-xs inline-flex items-center text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-cyber-800 disabled:opacity-35 disabled:pointer-events-none transition-all"
+                            title="Geri alınanı ileri al (Ctrl+Y)">
+                            <i data-lucide="redo-2" class="w-3.5 h-3.5 text-cyan-500"></i>
+                        </button>
+                        <button type="button" id="adm-top-save-btn" onclick="commitAdminChangesToCloud()"
+                            class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-cyber-800 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition-all"
+                            title="Yapılan değişiklikleri veritabanına kalıcı kaydet (Ctrl+S)">
+                            <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span id="adm-top-save-lbl">Kaydet</span>
+                        </button>
+                    </div>
+
                     <button type="button" id="adm-d1-sync-pill" onclick="switchAdminTab('settings'); setTimeout(function(){ var el = document.getElementById('adm-d1-center-card'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);"
                         class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300 transition-all"
                         title="Cloudflare D1 Bulut Veritabanı Senkronizasyon Durumu">
@@ -4317,6 +4347,27 @@
         </div>
     </div>
 
+    <!-- HER ZAMAN ERİŞİLEBİLİR YÜZEN KAYDET / GERİ AL / İPTAL ÇUBUĞU -->
+    <div id="admin-unsaved-dock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[55] max-w-[95vw]">
+        <div class="bg-slate-950/95 text-white border-2 border-emerald-400/60 rounded-2xl px-4 py-2.5 shadow-2xl shadow-emerald-500/20 backdrop-blur-md flex flex-wrap items-center gap-2.5 text-xs">
+            <div class="flex items-center gap-2 pr-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                <span id="adm-dock-status-txt" class="font-mono font-bold text-slate-100 whitespace-nowrap">1 kaydedilmemiş değişiklik</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="undoAdminChange()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold inline-flex items-center gap-1 transition-colors" title="Son Adımı Geri Al (Ctrl+Z)">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Geri Al
+                </button>
+                <button type="button" onclick="discardUnsavedAdminChanges()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold inline-flex items-center gap-1 transition-colors" title="Kaydedilmemiş tüm değişiklikleri iptal edip son kayda dön">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Tümünü İptal Et
+                </button>
+                <button type="button" onclick="commitAdminChangesToCloud()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-extrabold inline-flex items-center gap-1.5 shadow-lg transition-all" title="Değişiklikleri Kalıcı Kaydet (Ctrl+S)">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Değişiklikleri Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 4A. KALICI ÜRÜN GÖRSEL MERKEZİ & TOPLU TAMAMLAMA STÜDYOSU -->
     <div id="image-studio-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[56] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-3xl max-w-6xl w-full max-h-[93vh] flex flex-col overflow-hidden shadow-2xl">
@@ -4333,8 +4384,14 @@
                         <h3 class="font-black text-sm sm:text-base text-white truncate mt-0.5">Katalog Görsellerini Seri Bazlı, Toplu Sürükle-Bırak veya Ctrl+V ile Tamamlayın</h3>
                     </div>
                 </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span id="ims-completion-pill" class="px-3 py-1 rounded-xl bg-slate-800 border border-slate-700 font-mono text-xs font-bold text-cyan-300">0 / 95 Görselli</span>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span id="ims-completion-pill" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 font-mono text-xs font-bold text-cyan-300">0 / 95 Görselli</span>
+                    <button type="button" id="ims-top-undo-btn" onclick="undoAdminChange()" disabled class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-xs inline-flex items-center gap-1 disabled:opacity-35 disabled:pointer-events-none transition-all" title="Son görsel değişikliğini geri al (Ctrl+Z)">
+                        <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Geri Al
+                    </button>
+                    <button type="button" id="ims-top-save-btn" onclick="commitAdminChangesToCloud()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-md transition-all" title="Tüm görsel değişikliklerini kalıcı kaydet (Ctrl+S)">
+                        <i data-lucide="save" class="w-3.5 h-3.5"></i> <span id="ims-top-save-lbl">Kaydet</span>
+                    </button>
                     <button type="button" onclick="closeImageStudioModal()" aria-label="Görsel Merkezini Kapat" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
@@ -4411,8 +4468,23 @@
             </div>
 
             <div class="px-5 sm:px-6 py-3.5 bg-white dark:bg-cyber-900 border-t border-slate-200 dark:border-cyber-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span class="text-slate-500 dark:text-slate-400">Tüm görseller otomatik WebP/JPEG optimize edilerek kendi alan adınız altında (<code>/api/media/...</code>) kalıcı saklanır; dış link kırılması yaşanmaz.</span>
-                <button type="button" onclick="closeImageStudioModal()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-extrabold">Tamam &amp; Kapat</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="ims-undo-btn" onclick="undoAdminChange()" disabled class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-cyber-800 hover:bg-amber-500/15 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold inline-flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition-all">
+                        <i data-lucide="undo-2" class="w-3.5 h-3.5 text-amber-500"></i> Geri Al
+                    </button>
+                    <button type="button" id="ims-redo-btn" onclick="redoAdminChange()" disabled class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-cyber-800 border border-slate-200 dark:border-cyber-700 text-slate-700 dark:text-slate-200 font-bold inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-all" title="İleri Al (Ctrl+Y)">
+                        <i data-lucide="redo-2" class="w-3.5 h-3.5 text-cyan-500"></i> İleri Al
+                    </button>
+                    <button type="button" onclick="revertImageStudioToOpenState()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-bold inline-flex items-center gap-1.5 transition-all" title="Görsel Merkezi açıldığındaki görsellere geri dön">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Açılış Haline Dön
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 ml-auto">
+                    <button type="button" id="ims-save-btn" onclick="commitAdminChangesToCloud()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 shadow-md transition-all">
+                        <i data-lucide="save" class="w-4 h-4"></i> <span id="ims-save-lbl">Değişiklikleri Kaydet</span>
+                    </button>
+                    <button type="button" onclick="closeImageStudioModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-cyber-800 hover:bg-slate-300 dark:hover:bg-cyber-700 text-slate-800 dark:text-slate-200 font-bold">Kapat</button>
+                </div>
             </div>
         </div>
     </div>
@@ -4813,6 +4885,6 @@
         <span id="toast-msg">İşlem tamamlandı</span>
     </div>
 
-    <script src="/js/portal-app.js?v=2026v32"></script>
+    <script src="/js/portal-app.js?v=2026v34"></script>
 </body>
 </html>

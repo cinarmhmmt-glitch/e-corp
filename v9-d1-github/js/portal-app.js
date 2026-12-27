@@ -4301,7 +4301,7 @@
             }
             if (!isAdminHost()) {
                 document.documentElement.classList.remove('is-panel-route', 'panel-authenticated', 'panel-preview-store');
-                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-product-modal', 'image-studio-modal', 'order-revise-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
+                ['admin-gateway', 'admin-app', 'admin-floating-bar', 'admin-unsaved-dock', 'admin-product-modal', 'image-studio-modal', 'order-revise-modal', 'bulk-import-modal', 'manual-order-modal', 'admin-dealer-edit-modal', 'notif-overlay', 'notif-drawer'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.remove();
                 });
@@ -5092,7 +5092,7 @@
         }
 
         async function pullCloudState(onlyIfChanged = false, manualToast = false) {
-            if (cloudD1.syncing || _cloudPushTimer) return false;
+            if (cloudD1.syncing || _cloudPushTimer || (typeof hasUnsavedAdminChanges === 'function' && hasUnsavedAdminChanges() && onlyIfChanged && !manualToast)) return false;
             const expectedRole = (isAdminHost() && isAdminAuthenticated && getCloudAdminToken()) ? 'admin' : (activeDealerId && getCloudDealerToken() ? 'dealer' : 'guest');
             const qs = onlyIfChanged && cloudD1.version > 0 ? `?since=${encodeURIComponent(cloudD1.version)}&role=${encodeURIComponent(expectedRole)}` : '';
             const res = await cloudApiFetch(`/api/state${qs}`, 'GET');
@@ -5132,21 +5132,26 @@
             return true;
         }
 
-        async function pushAdminStateToD1Now(manualToast = false) {
+        async function pushAdminStateToD1Now(manualCommit = false) {
+            // Otomatik arka plan çağrılarını (manualCommit === false) beklemeye al: kullanıcı "Değişiklikleri Kaydet" tuşuna basana kadar D1'e yazma!
+            if (!manualCommit && isAdminHost() && isAdminAuthenticated) {
+                if (typeof updateAdminHistoryAndSaveUI === 'function') updateAdminHistoryAndSaveUI();
+                return false;
+            }
             if (!cloudD1.d1Bound || !getCloudAdminToken() || !isAdminSessionValid()) {
-                if (manualToast && !cloudD1.d1Bound) showToast('Önce Cloudflare Pages -> Settings -> Bindings üzerinden DB (D1) bağlayın.');
+                if (manualCommit && !cloudD1.d1Bound) showToast('Yerel tarayıcı belleğine kaydedildi (Cloudflare D1 bağlı değil).');
                 return false;
             }
             cloudD1.syncing = true;
             updateCloudD1StatusUI();
-            const res = await cloudApiFetch('/api/admin/state', 'PUT', { state: db }, 15000);
+            const res = await cloudApiFetch('/api/admin/state', 'PUT', { state: db }, 18000);
             cloudD1.syncing = false;
 
             if (res && res.ok && res.d1Bound) {
                 cloudD1.version = Number(res.version) || Date.now();
                 cloudD1.lastSyncAt = Date.now();
                 updateCloudD1StatusUI();
-                if (manualToast) showToast('Tüm envanter, kur, bayi ve sipariş verileri Cloudflare D1 bulutuna yazıldı.');
+                if (manualCommit) showToast('✓ Tüm değişiklikler Cloudflare D1 veritabanına kalıcı olarak kaydedildi.');
                 return true;
             }
             if (res && res._httpStatus === 401) {
@@ -5155,25 +5160,30 @@
                 return false;
             }
             updateCloudD1StatusUI();
-            if (manualToast) showToast('D1 bulut kaydı sırasında bağlantı hatası oluştu.');
+            if (manualCommit) showToast('D1 bulut kaydı sırasında bağlantı hatası oluştu.');
             return false;
         }
 
-        function forcePushLocalStateToD1() { pushAdminStateToD1Now(true); }
+        function forcePushLocalStateToD1() {
+            if (typeof commitAdminChangesToCloud === 'function') commitAdminChangesToCloud();
+            else pushAdminStateToD1Now(true);
+        }
 
         function scheduleAdminCloudPush() {
-            if (_suppressCloudPush || !cloudD1.d1Bound || !isAdminHost() || !isAdminSessionValid() || !getCloudAdminToken()) return;
-            if (_cloudPushTimer) clearTimeout(_cloudPushTimer);
-            cloudD1.syncing = true;
-            updateCloudD1StatusUI();
-            _cloudPushTimer = setTimeout(async () => {
-                _cloudPushTimer = null;
-                await pushAdminStateToD1Now(false);
-            }, 240);
+            // Değişiklikler artık otomatik olarak değil, yönetici "Değişiklikleri Kaydet" butonuna bastığında kalıcı kaydedilir
+            if (typeof updateAdminHistoryAndSaveUI === 'function') updateAdminHistoryAndSaveUI();
         }
 
         const _localSaveStateOrig = saveState;
-        saveState = function () { _localSaveStateOrig(); scheduleAdminCloudPush(); };
+        saveState = function (actionLabel) {
+            if (typeof recordAdminStateMutation === 'function') {
+                recordAdminStateMutation(actionLabel);
+            }
+            _localSaveStateOrig();
+            if (typeof updateAdminHistoryAndSaveUI === 'function') {
+                updateAdminHistoryAndSaveUI();
+            }
+        };
 
         const _localSubmitAdminLoginOrig = submitAdminLogin;
         submitAdminLogin = async function (e) {
@@ -8017,10 +8027,14 @@
             return out;
         }
 
+        let _imsOpenImageSnapshot = {};
         async function openImageStudioModal() {
             if (!isAdminSessionValid()) { logoutAdmin('Oturum süresi doldu.'); return; }
             const m = document.getElementById('image-studio-modal');
             if (!m) return;
+            _imsOpenImageSnapshot = {};
+            (db.inventory || []).forEach(p => { _imsOpenImageSnapshot[p.sku] = p.imageUrl || ''; });
+            if (typeof ensureAdminBaselineInitialized === 'function') ensureAdminBaselineInitialized();
             m.classList.remove('hidden');
             m.classList.add('flex');
             renderImageStudioGrid();
@@ -8333,14 +8347,10 @@
                     setImsProgress(true, `Kalıcı buluta yükleniyor: ${done} / ${missingProds.length} SKU`, pct);
                 }
 
-                saveState();
-                if (cloudD1.d1Bound && getCloudAdminToken()) {
-                    setImsProgress(true, 'Katalog D1 veritabanı ile senkronize ediliyor...', 99);
-                    await pushAdminStateToD1Now(false);
-                }
-                setImsProgress(true, `✓ Tamamlandı: ${missingProds.length} ürüne kalıcı teknik donanım görseli atandı.`, 100);
+                saveState('Toplu teknik görsel ataması');
+                setImsProgress(true, `✓ ${missingProds.length} ürüne teknik görsel atandı. Kalıcı yapmak için "Değişiklikleri Kaydet" butonuna basın (veya Geri Al ile iptal edin).`, 100);
                 renderImageStudioGrid();
-                showToast(`${missingProds.length} ürüne kalıcı teknik donanım görseli atandı ve D1'e kaydedildi.`);
+                showToast(`${missingProds.length} ürüne teknik görsel hazırlandı. Onaylamak için "Değişiklikleri Kaydet" tuşuna basın.`);
             } finally {
                 _imsBusy = false;
             }
@@ -8714,7 +8724,7 @@
         }
 
         // =====================================================================
-        // GÖRSEL MERKEZİ & ÜRÜN FORMU: OTOMATİK ORİJİNAL ÜRÜN FOTOĞRAFI KEŞİF İSTEMCİSİ
+        // GÖRSEL MERKEZİ & ÜRÜN FORMU: DOĞRULANMIŞ ORİJİNAL ÜRÜN FOTOĞRAFI İSTEMCİSİ V34
         // =====================================================================
         window._imsDiscoveredCandidates = {};
 
@@ -8722,8 +8732,17 @@
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.onload = () => {
-                    let w = img.naturalWidth || img.width || 640;
-                    let h = img.naturalHeight || img.height || 480;
+                    let w = img.naturalWidth || img.width || 0;
+                    let h = img.naturalHeight || img.height || 0;
+                    // Bozuk/ikon boyutlu (<140px) veya dikey A4 PDF/doküman taraması (h > w * 1.42) olan görselleri istemcide de reddet!
+                    if (w < 140 || h < 80) {
+                        reject(new Error('Görsel çözünürlüğü çok düşük (ikon/rozet reddedildi)'));
+                        return;
+                    }
+                    if (h > w * 1.42) {
+                        reject(new Error('Dikey doküman/sayfa görseli reddedildi'));
+                        return;
+                    }
                     if (w > h && w > maxDim) {
                         h = Math.max(1, Math.round((h * maxDim) / w));
                         w = maxDim;
@@ -8763,42 +8782,44 @@
             const stEl = document.getElementById('ap-image-status');
             if (btn) btn.disabled = true;
             if (stEl) {
-                stEl.textContent = `🔍 ${brand} ${sku} analiz ediliyor ve web kataloglarından orijinal ürün fotoğrafı aranıyor...`;
+                stEl.textContent = `🔍 ${brand} ${sku} analiz ediliyor (yalnızca SKU doğrulamalı orijinal ürün fotoğrafları taranıyor)...`;
                 stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
             }
 
             const res = await cloudApiFetch('/api/admin/media/auto-discover', 'POST', {
-                sku, brand, title, category, maxCandidates: 3
-            }, 22000);
+                sku, brand, title, category, maxCandidates: 4
+            }, 24000);
 
             if (!res || !res.ok || !Array.isArray(res.candidates) || !res.candidates.length) {
                 if (btn) btn.disabled = false;
-                const msg = (res && res.error) || `${sku} için orijinal ürün fotoğrafı bulunamadı.`;
+                const msg = (res && res.error) || `${sku} için doğrulanmış orijinal fotoğraf bulunamadı (alakasız görsel atanmadı).`;
                 if (stEl) { stEl.textContent = msg; stEl.className = 'text-[10px] font-mono text-amber-600 dark:text-amber-400'; }
                 showToast(msg);
                 return;
             }
 
-            try {
-                const best = res.candidates[0];
-                const cleanWebp = await normalizeDiscoveredDataUrlToStudioWebp(best.dataUrl, 760);
-                const up = await uploadDataUrlToPermanentCloud(sku, sku, cleanWebp, 'photo');
-                if (btn) btn.disabled = false;
-                if (up.ok && up.url) {
-                    modalImageData = up.url;
-                    const inp = document.getElementById('ap-image-url');
-                    if (inp) inp.value = up.url;
-                    updateProductImagePreview();
-                    if (stEl) {
-                        stEl.textContent = `✓ Orijinal ürün fotoğrafı bulundu (${best.sourceLabel}) ve kalıcı buluta kaydedildi!`;
-                        stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+            let applied = false;
+            for (const cand of res.candidates) {
+                try {
+                    const cleanWebp = await normalizeDiscoveredDataUrlToStudioWebp(cand.dataUrl, 760);
+                    const up = await uploadDataUrlToPermanentCloud(sku, sku, cleanWebp, 'photo');
+                    if (up.ok && up.url) {
+                        modalImageData = up.url;
+                        const inp = document.getElementById('ap-image-url');
+                        if (inp) inp.value = up.url;
+                        updateProductImagePreview();
+                        if (stEl) {
+                            stEl.textContent = `✓ Doğrulanmış orijinal ürün fotoğrafı bulundu (${cand.sourceLabel}) — Kaydet ile yayınlayın.`;
+                            stEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+                        }
+                        showToast(`✓ ${sku} doğrulanmış fotoğrafı (${cand.sourceLabel}) getirildi.`);
+                        applied = true;
+                        break;
                     }
-                    showToast(`✓ ${sku} orijinal fotoğrafı (${best.sourceLabel}) getirildi.`);
-                }
-            } catch (e) {
-                if (btn) btn.disabled = false;
-                showToast('Bulunan fotoğraf işlenirken hata oluştu: ' + e.message);
+                } catch (e) {}
             }
+            if (btn) btn.disabled = false;
+            if (!applied) showToast('Bulunan aday görseller kalite filtresini geçemedi; mevcut görsel korundu.');
         }
 
         async function fetchOriginalPhotoForStudioCard(targetKey, silentMode = false) {
@@ -8809,39 +8830,46 @@
                 return false;
             }
             const p = bucket.repProduct;
-            if (!silentMode) showToast(`🔍 ${p.brand} ${p.sku} orijinal ürün fotoğrafı aranıyor...`);
+            if (!silentMode) showToast(`🔍 ${p.brand} ${p.sku} için doğrulanmış orijinal fotoğraf aranıyor...`);
 
             const res = await cloudApiFetch('/api/admin/media/auto-discover', 'POST', {
                 sku: p.sku,
                 brand: p.brand,
                 title: p.title,
                 category: p.category,
-                maxCandidates: silentMode ? 1 : 4
-            }, 22000);
+                maxCandidates: silentMode ? 2 : 4
+            }, 24000);
 
             if (!res || !res.ok || !Array.isArray(res.candidates) || !res.candidates.length) {
-                if (!silentMode) showToast((res && res.error) || `${p.sku} için orijinal fotoğraf bulunamadı.`);
+                if (!silentMode) showToast(`${p.sku}: Doğrulanmış fotoğraf bulunamadı (alakasız görsel atanmadı).`);
                 return false;
             }
 
-            window._imsDiscoveredCandidates[targetKey] = res.candidates;
-            try {
-                const cleanWebp = await normalizeDiscoveredDataUrlToStudioWebp(res.candidates[0].dataUrl, 760);
-                const up = await uploadDataUrlToPermanentCloud(targetKey, p.sku, cleanWebp, 'photo');
-                if (!up.ok || !up.url) return false;
-
-                bucket.products.forEach(prod => { prod.imageUrl = up.url; });
-                if (!silentMode) {
-                    saveState();
-                    await pushAdminStateToD1Now(false);
-                    renderImageStudioGrid();
-                    showToast(`✓ ${bucket.shortLabel} orijinal fotoğrafı (${res.candidates[0].sourceLabel}) ${bucket.products.length} SKU'ya uygulandı.`);
-                }
-                return true;
-            } catch (e) {
-                if (!silentMode) showToast('Görsel optimize edilemedi: ' + e.message);
+            // Adayları istemci boyut/oran filtresinden geçir
+            const validCands = [];
+            for (const c of res.candidates) {
+                try {
+                    const cleanWebp = await normalizeDiscoveredDataUrlToStudioWebp(c.dataUrl, 760);
+                    validCands.push({ ...c, cleanWebp });
+                } catch (e) {}
+            }
+            if (!validCands.length) {
+                if (!silentMode) showToast(`${p.sku}: Aday görseller boyut/doküman filtresini geçemedi.`);
                 return false;
             }
+
+            window._imsDiscoveredCandidates[targetKey] = validCands;
+            const best = validCands[0];
+            const up = await uploadDataUrlToPermanentCloud(targetKey, p.sku, best.cleanWebp, 'photo');
+            if (!up.ok || !up.url) return false;
+
+            bucket.products.forEach(prod => { prod.imageUrl = up.url; });
+            if (!silentMode) {
+                saveState(`${bucket.shortLabel} görseli güncellendi`);
+                renderImageStudioGrid();
+                showToast(`✓ ${bucket.shortLabel} fotoğrafı (${best.sourceLabel}) önizlemeye alındı. Beğenmezseniz "Geri Al" veya onaylamak için "Değişiklikleri Kaydet" tuşuna basın.`);
+            }
+            return true;
         }
 
         async function selectDiscoveredCandidatePhoto(targetKey, candIdx) {
@@ -8850,13 +8878,16 @@
             const bucket = findBucketProductsByTargetKey(targetKey);
             if (!cand || !bucket) return;
             try {
-                const cleanWebp = await normalizeDiscoveredDataUrlToStudioWebp(cand.dataUrl, 760);
-                const up = await uploadDataUrlToPermanentCloud(targetKey, bucket.repProduct.sku, cleanWebp, 'photo');
+                const webpData = cand.cleanWebp || await normalizeDiscoveredDataUrlToStudioWebp(cand.dataUrl, 760);
+                const up = await uploadDataUrlToPermanentCloud(targetKey, bucket.repProduct.sku, webpData, 'photo');
                 if (up.ok && up.url) {
-                    await saveStudioTargetImageUrl(targetKey, up.url, `${bucket.shortLabel} alternatif orijinal fotoğrafı (${cand.sourceLabel}) seçildi`);
+                    bucket.products.forEach(p => { p.imageUrl = up.url; });
+                    saveState(`${bucket.shortLabel} alternatif fotoğraf seçildi`);
+                    renderImageStudioGrid();
+                    showToast(`${bucket.shortLabel} alternatif fotoğrafı seçildi. Onaylamak için "Değişiklikleri Kaydet" tuşuna basın.`);
                 }
             } catch (e) {
-                showToast('Alternatif görsel kaydedilemedi.');
+                showToast('Alternatif görsel uygulanamadı.');
             }
         }
 
@@ -8866,43 +8897,326 @@
                 showToast('Web üzerinden toplu orijinal görsel çekimi için aktif Cloudflare D1 oturumu gereklidir.');
                 return;
             }
-            // Gerçek fotoğrafı olmayan (görselsiz veya sadece teknik çizimli) tüm kasa/SKU gruplarını tara
             const targets = getImageStudioBuckets().filter(b =>
                 b.products.some(p => classifyProductImageType(p.imageUrl) !== 'photo')
             );
             if (!targets.length) {
-                showToast('Harika! Tüm ürünlerde zaten gerçek ürün fotoğrafı kayıtlı.');
+                showToast('Tüm ürünlerde zaten gerçek ürün fotoğrafı bulunuyor.');
                 return;
             }
 
             _imsBusy = true;
             const btn = document.getElementById('ims-autodiscover-orig-btn');
             if (btn) btn.disabled = true;
-            let updatedSkus = 0, matchedGroups = 0;
+            let updatedSkus = 0, matchedGroups = 0, skippedGroups = 0;
 
             try {
                 for (let i = 0; i < targets.length; i++) {
                     const b = targets[i];
-                    const pct = Math.max(4, Math.round(((i + 1) / targets.length) * 95));
-                    setImsProgress(true, `🔍 Orijinal ürün fotoğrafı analiz ediliyor (${i + 1}/${targets.length}): ${b.repProduct.brand} ${b.repProduct.sku}...`, pct);
+                    const pct = Math.max(4, Math.round(((i + 1) / targets.length) * 96));
+                    setImsProgress(true, `🔍 Doğrulanmış SKU fotoğrafı taranıyor (${i + 1}/${targets.length}): ${b.repProduct.brand} ${b.repProduct.sku}...`, pct);
                     const ok = await fetchOriginalPhotoForStudioCard(b.targetKey, true);
                     if (ok) {
                         matchedGroups++;
                         updatedSkus += b.products.length;
                         renderImageStudioGrid();
+                    } else {
+                        skippedGroups++;
                     }
                 }
-                saveState();
-                setImsProgress(true, 'Bulunan orijinal fotoğraflar Cloudflare D1 kataloğuna kaydediliyor...', 98);
-                await pushAdminStateToD1Now(false);
-                setImsProgress(true, `✓ Tamamlandı: ${matchedGroups} seri/model için orijinal ürün fotoğrafı bulundu ve toplam ${updatedSkus} SKU güncellendi.`, 100);
+                if (matchedGroups > 0) {
+                    saveState(`Toplu orijinal görsel keşfi (${updatedSkus} SKU)`);
+                }
+                setImsProgress(
+                    true,
+                    `✓ Tarama bitti: ${matchedGroups} seri doğrulandı (${updatedSkus} SKU), ${skippedGroups} seride alakasız görsel engellendi. Kalıcı yapmak için "Değişiklikleri Kaydet" veya iptal için "Geri Al" tuşuna basın.`,
+                    100
+                );
                 renderImageStudioGrid();
-                showToast(`✓ ${updatedSkus} SKU orijinal ürün fotoğraflarıyla güncellendi!`);
+                showToast(matchedGroups > 0
+                    ? `✓ ${updatedSkus} SKU önizlemeye alındı. Kalıcı yapmak için "Değişiklikleri Kaydet" tuşuna basın.`
+                    : 'Yeni doğrulanmış fotoğraf bulunamadı; hiçbir ürün görseli bozulmadı.');
             } finally {
                 _imsBusy = false;
                 if (btn) btn.disabled = false;
             }
         }
+
+        function revertImageStudioToOpenState() {
+            if (!_imsOpenImageSnapshot || !Object.keys(_imsOpenImageSnapshot).length) {
+                showToast('Geri dönülecek açılış kaydı bulunamadı.');
+                return;
+            }
+            let changed = 0;
+            db.inventory.forEach(p => {
+                if (_imsOpenImageSnapshot[p.sku] !== undefined && (p.imageUrl || '') !== _imsOpenImageSnapshot[p.sku]) {
+                    p.imageUrl = _imsOpenImageSnapshot[p.sku];
+                    changed++;
+                }
+            });
+            if (!changed) {
+                showToast('Görseller zaten Görsel Merkezi açıldığındaki durumda.');
+                return;
+            }
+            saveState('Görsel Merkezi açılış haline dönüldü');
+            renderImageStudioGrid();
+            showToast(`↺ ${changed} SKU görseli açılış haline geri döndürüldü.`);
+        }
+
+        // =====================================================================
+        // GLOBAL GERİ AL (UNDO) / İLERİ AL (REDO) / DEĞİŞİKLİKLERİ KAYDET MOTORU V34
+        // (Tüm Admin Sekmelerinde, Görsel Merkezinde ve Ctrl+Z / Ctrl+Y / Ctrl+S İle Çalışır)
+        // =====================================================================
+        const MAX_ADMIN_UNDO_STEPS = 35;
+        let _adminHistoryPast = [];
+        let _adminHistoryFuture = [];
+        let _adminCurrentBaselineJson = '';
+        let _adminLastSavedJson = '';
+        let _adminUnsavedCount = 0;
+        let _suppressAdminHistoryRecord = false;
+        let _commitSavingNow = false;
+
+        function ensureAdminBaselineInitialized() {
+            const snap = JSON.stringify(db);
+            if (!_adminCurrentBaselineJson) _adminCurrentBaselineJson = snap;
+            if (!_adminLastSavedJson) _adminLastSavedJson = snap;
+        }
+
+        function hasUnsavedAdminChanges() {
+            return _adminUnsavedCount > 0;
+        }
+
+        function recordAdminStateMutation(actionLabel) {
+            if (_suppressAdminHistoryRecord || _suppressCloudPush) return;
+            if (!(isAdminHost() && isAdminAuthenticated)) return;
+
+            const nextSnap = JSON.stringify(db);
+            if (!_adminCurrentBaselineJson) {
+                _adminCurrentBaselineJson = nextSnap;
+                if (!_adminLastSavedJson) _adminLastSavedJson = nextSnap;
+                return;
+            }
+            if (nextSnap === _adminCurrentBaselineJson) return;
+
+            _adminHistoryPast.push({
+                snapJson: _adminCurrentBaselineJson,
+                label: String(actionLabel || 'Değişiklik'),
+                time: new Date().toTimeString().slice(0, 5)
+            });
+            if (_adminHistoryPast.length > MAX_ADMIN_UNDO_STEPS) {
+                _adminHistoryPast.shift();
+            }
+            _adminHistoryFuture = [];
+            _adminCurrentBaselineJson = nextSnap;
+
+            if (nextSnap === _adminLastSavedJson) {
+                _adminUnsavedCount = 0;
+            } else {
+                _adminUnsavedCount++;
+            }
+        }
+
+        function updateAdminHistoryAndSaveUI() {
+            const undoCount = _adminHistoryPast.length;
+            const redoCount = _adminHistoryFuture.length;
+            const dirty = _adminUnsavedCount > 0;
+
+            // 1. Üst Header, Görsel Merkezi ve Yüzen Vitrin Geri Al / İleri Al butonları
+            ['adm-top-undo-btn', 'ims-undo-btn', 'ims-top-undo-btn', 'adm-float-undo-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = undoCount === 0;
+            });
+            ['adm-top-redo-btn', 'ims-redo-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = redoCount === 0;
+            });
+
+            const undoCntBadge = document.getElementById('adm-top-undo-cnt');
+            if (undoCntBadge) {
+                undoCntBadge.textContent = String(undoCount);
+                undoCntBadge.classList.toggle('hidden', undoCount === 0);
+            }
+
+            // 2. Kaydet Butonlarının Durumu (Değişiklik Varken Parlak Yeşil/Kehribar, Kayıtlıyken Sakin)
+            const topSaveBtn = document.getElementById('adm-top-save-btn');
+            const topSaveLbl = document.getElementById('adm-top-save-lbl');
+            if (topSaveBtn && topSaveLbl) {
+                if (_commitSavingNow) {
+                    topSaveLbl.textContent = 'Kaydediliyor...';
+                } else if (dirty) {
+                    topSaveBtn.className = 'px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all';
+                    topSaveLbl.textContent = `Değişiklikleri Kaydet (${_adminUnsavedCount})`;
+                } else {
+                    topSaveBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-cyber-800 hover:bg-slate-700 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-all';
+                    topSaveLbl.textContent = 'Kayıtlı ✓';
+                }
+            }
+
+            ['ims-save-lbl', 'ims-top-save-lbl', 'adm-float-save-lbl'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (_commitSavingNow) el.textContent = 'Kaydediliyor...';
+                else if (dirty) el.textContent = id === 'ims-save-lbl' ? `Değişiklikleri Kaydet (${_adminUnsavedCount})` : `Kaydet (${_adminUnsavedCount})`;
+                else el.textContent = 'Kayıtlı ✓';
+            });
+
+            // 3. Alt Yüzen Kaydet / Geri Al / İptal Çubuğu (#admin-unsaved-dock)
+            const dock = document.getElementById('admin-unsaved-dock');
+            const dockTxt = document.getElementById('adm-dock-status-txt');
+            const imsOpen = !document.getElementById('image-studio-modal')?.classList.contains('hidden');
+            if (dock) {
+                const shouldShowDock = isAdminHost() && isAdminAuthenticated && appMode === 'admin' && dirty && !imsOpen;
+                dock.classList.toggle('hidden', !shouldShowDock);
+                if (dockTxt) dockTxt.textContent = `${_adminUnsavedCount} kaydedilmemiş değişiklik var`;
+            }
+        }
+
+        function undoAdminChange() {
+            if (!isAdminHost() || !isAdminAuthenticated) return;
+            if (!_adminHistoryPast.length) {
+                showToast('Geri alınacak değişiklik bulunmuyor.');
+                return;
+            }
+            const lastEntry = _adminHistoryPast.pop();
+            _adminHistoryFuture.push({
+                snapJson: JSON.stringify(db),
+                label: lastEntry.label,
+                time: new Date().toTimeString().slice(0, 5)
+            });
+
+            _suppressAdminHistoryRecord = true;
+            try {
+                db = JSON.parse(lastEntry.snapJson);
+                _adminCurrentBaselineJson = lastEntry.snapJson;
+                _adminUnsavedCount = (lastEntry.snapJson === _adminLastSavedJson) ? 0 : Math.max(1, _adminUnsavedCount - 1);
+                _localSaveStateOrig();
+                if (!document.getElementById('image-studio-modal')?.classList.contains('hidden')) {
+                    renderImageStudioGrid();
+                }
+            } finally {
+                _suppressAdminHistoryRecord = false;
+            }
+            updateAdminHistoryAndSaveUI();
+            showToast(`↩ Geri alındı: ${lastEntry.label}`);
+        }
+
+        function redoAdminChange() {
+            if (!isAdminHost() || !isAdminAuthenticated) return;
+            if (!_adminHistoryFuture.length) {
+                showToast('İleri alınacak işlem bulunmuyor.');
+                return;
+            }
+            const nextEntry = _adminHistoryFuture.pop();
+            _adminHistoryPast.push({
+                snapJson: JSON.stringify(db),
+                label: nextEntry.label,
+                time: new Date().toTimeString().slice(0, 5)
+            });
+
+            _suppressAdminHistoryRecord = true;
+            try {
+                db = JSON.parse(nextEntry.snapJson);
+                _adminCurrentBaselineJson = nextEntry.snapJson;
+                _adminUnsavedCount = (nextEntry.snapJson === _adminLastSavedJson) ? 0 : (_adminUnsavedCount + 1);
+                _localSaveStateOrig();
+                if (!document.getElementById('image-studio-modal')?.classList.contains('hidden')) {
+                    renderImageStudioGrid();
+                }
+            } finally {
+                _suppressAdminHistoryRecord = false;
+            }
+            updateAdminHistoryAndSaveUI();
+            showToast(`↪ İleri alındı: ${nextEntry.label}`);
+        }
+
+        function discardUnsavedAdminChanges() {
+            if (!isAdminHost() || !isAdminAuthenticated || !_adminLastSavedJson) return;
+            if (_adminUnsavedCount <= 0) {
+                showToast('İptal edilecek kaydedilmemiş değişiklik yok.');
+                return;
+            }
+            if (_adminUnsavedCount > 1 && !confirm(`Kaydedilmemiş ${_adminUnsavedCount} değişikliği iptal edip son kaydedilen duruma dönmek istiyor musunuz?`)) {
+                return;
+            }
+            // Mevcut durumu da geçmişe at ki isterse İleri Al yapabilsin
+            _adminHistoryFuture.push({
+                snapJson: JSON.stringify(db),
+                label: 'İptal edilen değişiklikler',
+                time: new Date().toTimeString().slice(0, 5)
+            });
+            _suppressAdminHistoryRecord = true;
+            try {
+                db = JSON.parse(_adminLastSavedJson);
+                _adminCurrentBaselineJson = _adminLastSavedJson;
+                _adminUnsavedCount = 0;
+                _localSaveStateOrig();
+                if (!document.getElementById('image-studio-modal')?.classList.contains('hidden')) {
+                    renderImageStudioGrid();
+                }
+            } finally {
+                _suppressAdminHistoryRecord = false;
+            }
+            updateAdminHistoryAndSaveUI();
+            showToast('↺ Kaydedilmemiş tüm değişiklikler iptal edildi, son kayıtlı duruma dönüldü.');
+        }
+
+        async function commitAdminChangesToCloud() {
+            if (!isAdminHost() || !isAdminAuthenticated || _commitSavingNow) return;
+            _commitSavingNow = true;
+            updateAdminHistoryAndSaveUI();
+            try {
+                _localSaveStateOrig();
+                let cloudOk = true;
+                if (cloudD1.d1Bound && getCloudAdminToken()) {
+                    cloudOk = await pushAdminStateToD1Now(true);
+                } else {
+                    showToast('✓ Tüm değişiklikler yerel veritabanına kalıcı olarak kaydedildi.');
+                }
+                if (cloudOk) {
+                    const committedSnap = JSON.stringify(db);
+                    _adminLastSavedJson = committedSnap;
+                    _adminCurrentBaselineJson = committedSnap;
+                    _adminUnsavedCount = 0;
+                }
+            } finally {
+                _commitSavingNow = false;
+                updateAdminHistoryAndSaveUI();
+            }
+        }
+
+        // Klavye Kısayolları: Ctrl+S (Kaydet), Ctrl+Z (Geri Al), Ctrl+Y / Ctrl+Shift+Z (İleri Al)
+        window.addEventListener('keydown', (ev) => {
+            if (!isAdminHost() || !isAdminAuthenticated) return;
+            const mod = ev.ctrlKey || ev.metaKey;
+            if (!mod) return;
+            const key = (ev.key || '').toLowerCase();
+
+            if (key === 's') {
+                ev.preventDefault();
+                commitAdminChangesToCloud();
+                return;
+            }
+
+            const tag = (ev.target?.tagName || '').toUpperCase();
+            const isTextField = (tag === 'INPUT' || tag === 'TEXTAREA') && !['checkbox', 'radio', 'button'].includes((ev.target?.type || '').toLowerCase());
+            if (isTextField) return;
+
+            if (key === 'z' && !ev.shiftKey) {
+                ev.preventDefault();
+                undoAdminChange();
+            } else if (key === 'y' || (key === 'z' && ev.shiftKey)) {
+                ev.preventDefault();
+                redoAdminChange();
+            }
+        });
+
+        // Sayfadan çıkarken kaydedilmemiş değişiklik varsa uyar
+        window.addEventListener('beforeunload', (ev) => {
+            if (isAdminHost() && isAdminAuthenticated && _adminUnsavedCount > 0) {
+                ev.preventDefault();
+                ev.returnValue = '';
+            }
+        });
 
         const _origApplyCloudStateV30 = applyCloudStateToLocal;
         applyCloudStateToLocal = function (remoteState, version, role) {
@@ -8915,6 +9229,13 @@
                 });
             }
             _origApplyCloudStateV30(remoteState, version, role);
+            if (isAdminHost() && role === 'admin') {
+                const syncedSnap = JSON.stringify(db);
+                _adminLastSavedJson = syncedSnap;
+                _adminCurrentBaselineJson = syncedSnap;
+                _adminUnsavedCount = 0;
+                updateAdminHistoryAndSaveUI();
+            }
         };
 
         let _ecorpBooted = false;
@@ -8922,7 +9243,9 @@
             if (_ecorpBooted) return;
             _ecorpBooted = true;
             initHostSecurityRouting();
+            ensureAdminBaselineInitialized();
             refreshAllUI();
+            updateAdminHistoryAndSaveUI();
             handleInitialSeoUrlParams();
             initCloudD1SyncEngine().finally(() => {
                 startHourlyTcmbRateScheduler();
