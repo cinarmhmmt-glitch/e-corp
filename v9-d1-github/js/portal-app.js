@@ -170,23 +170,22 @@
         function classifyProductByPrompt(item, promptText) {
             const skuUpper = String(item.sku || '').trim().toUpperCase();
             const hayUpper = `${skuUpper} ${item.brand || ''} ${item.title || ''} ${item.spec || ''}`.toUpperCase();
-            if (/-(DNA)-|^CON-|\bDNA\s*(ESSENTIALS|ADVANTAGE)\b|\bTERM\s*LICENSE\b|\bLİSANS\b/.test(hayUpper)) return 'Modüller & Kartlar';
+
+            // 1. Öncelikli donanım imzası (Ana şasilerin açıklamasındaki "PSU/SFP" kelimeleriyle karışmasını kesin olarak önler)
             if (/^(CP-|DP-|ATA\d|VG\d)/.test(skuUpper) || /\bIP\s*PHONE\b|\bIP\s*TELEFON|\bVOIP\s*PHONE/.test(hayUpper)) return 'IP Telefon';
-            if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(skuUpper) || /HAZLOC\s*PWR/.test(hayUpper)) return 'Güç Üniteleri';
-            if (/-(NM)-|^IEM-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|EXPANSION\s*MODULE|UPLINK\s*KARTI/.test(skuUpper) || (
-                /NETWORK\s*MODULE|EXPANSION\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hayUpper) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d|IE-\d)/.test(skuUpper)
+            if (/^(PWR-|C9K-PWR|NXA-PAC|AIR-PWRINJ|FPR\d*K-PWR)/.test(skuUpper)) return 'Güç Üniteleri';
+            if (/-(NM)-|STACK-KIT|STACK\s*MODULE|NETWORK\s*MODULE|UPLINK\s*KARTI/.test(skuUpper) || (
+                /NETWORK\s*MODULE|STACK\s*MODULE|UPLINK\s*KARTI/.test(hayUpper) && !/^(C9[23456]\d{2}L?-\d|FPR\d|C8[235]\d{2}|ISR\d)/.test(skuUpper)
             )) return 'Modüller & Kartlar';
-            if (
-                /^(STACK-T|CAB-SPWR|CAB-)/.test(skuUpper) ||
-                /-(CU|ACU|AC|AOC)\d+(?:-\d+)?M=?$/i.test(skuUpper) ||
-                /\b(DAC|AOC)\b|TWINAX|DIRECT\s*ATTACH|ACTIVE\s*OPTICAL.*CABLE|SPLITTER\s*CABLE|PASSIVE\s*COPPER.*CABLE|ACTIVE\s*COPPER.*CABLE|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hayUpper)
-            ) return 'DAC Kablolar';
-            if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|X2-|DS-SFP-|GBIC)/.test(skuUpper) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-|100GBASE-|1000BASE-|25GBASE-|40GBASE-|FIBRE\s*CHANNEL.*SFP|\bX2\s*MODULE\b|\bGBIC\b/.test(hayUpper)) return 'SFP / Gbic';
+            if (/^(STACK-T|CAB-SPWR|CAB-)/.test(skuUpper) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hayUpper)) return 'DAC Kablolar';
+            if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(skuUpper) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hayUpper)) return 'SFP / Gbic';
             if (/^(C9800|AIR-CT|CT55\d{2}|CT35\d{2}|WLC|AC650|AC680)/.test(skuUpper) || /WIRELESS\s*CONTROLLER|\bWLC\b|KABLOSUZ\s*KONTROLCÜ/.test(hayUpper)) return 'Controller';
             if (/^(CW91|C91\d{2}|AIR-AP|AE87)/.test(skuUpper) || /ACCESS\s*POINT|AIRONET|AIRENGINE|\bWI-FI\b/.test(hayUpper)) return 'Access Point';
-            if (/^(DGX|HGX|PE-XE|UCS|R760|DL380|G894)/.test(skuUpper) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hayUpper)) return 'Server & Storage';
+            if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(skuUpper) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hayUpper)) return 'Server & Storage';
             if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(skuUpper) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hayUpper)) return 'Router';
             if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(skuUpper) || /\bSWITCH\b/.test(hayUpper)) return 'Switch';
+
+            // 2. Özel kullanıcı prompt kuralları
             const pText = String(promptText || DEFAULT_AI_CATEGORY_PROMPT);
             const hayLow = hayUpper.toLocaleLowerCase('tr-TR');
             let bestCat = null, bestScore = 0;

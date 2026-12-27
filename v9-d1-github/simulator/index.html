@@ -405,80 +405,7 @@
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(14,165,233,0.16); color: var(--accent-2); }
       footer { max-width: 1440px; margin: 0 auto 30px; padding: 0 22px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-    
-      /* V41 Gerçekçi Cisco Donanım Bezel & Detay Katmanları */
-      .face-front.cisco-real-bezel {
-        background:
-          linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 14%, rgba(15,23,42,0.12) 86%, rgba(2,6,23,0.45) 100%),
-          linear-gradient(90deg, #94a3b8 0%, #cbd5e1 18%, #64748b 82%, #475569 100%) !important;
-        border: 1.5px solid #94a3b8;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 28px rgba(0,0,0,0.55);
-      }
-      .cisco-rack-ear {
-        position: absolute; top: 0; bottom: 0; width: 24px;
-        background: linear-gradient(180deg, #64748b 0%, #334155 50%, #1e293b 100%);
-        border: 1px solid #94a3b8; z-index: 3; pointer-events: none;
-        display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 0;
-      }
-      .cisco-rack-ear.left { left: 0; border-right: 1px solid #0f172a; }
-      .cisco-rack-ear.right { right: 0; border-left: 1px solid #0f172a; }
-      .rack-screw {
-        width: 9px; height: 9px; border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #f8fafc, #475569);
-        border: 1px solid #0f172a; box-shadow: inset 0 0 2px rgba(0,0,0,0.7);
-      }
-      .cisco-brand-plate {
-        position: absolute; left: 32px; top: 6px; bottom: 6px; width: 96px;
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        border: 1px solid rgba(148,163,184,0.45); border-radius: 3px;
-        padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;
-        font-family: ui-monospace, monospace; pointer-events: none; z-index: 4;
-      }
-      .cisco-led-matrix {
-        display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 4px;
-      }
-      .cisco-led-row { display: flex; align-items: center; gap: 3px; font-size: 6px; color: #cbd5e1; font-weight: 700; }
-      .cisco-led-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 5px #22c55e; }
-      .cisco-led-dot.amber { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; }
-      .cisco-led-dot.off { background: #334155; box-shadow: none; }
-      .cisco-port-bank-frame {
-        position: absolute; background: linear-gradient(180deg, #0b1220 0%, #020617 100%);
-        border: 1.5px solid #475569; border-radius: 3px; padding: 3px;
-        box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
-      }
-      .cisco-rj45-socket {
-        position: relative; border-radius: 1.5px;
-        background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
-        border: 1px solid #475569; cursor: pointer;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: inset 0 1px 2px rgba(0,0,0,0.85);
-      }
-      .cisco-rj45-socket::before {
-        content: ""; position: absolute; top: 1px; left: 22%; right: 22%; height: 22%;
-        background: rgba(148,163,184,0.28); border-radius: 0 0 1px 1px; pointer-events: none;
-      }
-      .cisco-rj45-socket:hover { border-color: #38bdf8; box-shadow: 0 0 7px rgba(56,189,248,0.8); }
-      .cisco-uplink-bay-frame {
-        position: absolute; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        border: 1.5px solid #94a3b8; border-radius: 3px; padding: 3px 5px;
-        display: flex; flex-direction: column; justify-content: space-between;
-        box-shadow: inset 0 0 8px rgba(0,0,0,0.65);
-      }
-      .cisco-sfp-bay {
-        background: #020617; border: 1px solid #64748b; border-radius: 2px;
-        display: flex; align-items: center; justify-content: center;
-        font-family: ui-monospace, monospace; font-size: 6.5px; font-weight: 800; color: #7dd3fc;
-      }
-      .cisco-console-cluster {
-        position: absolute; left: 134px; top: 10px; bottom: 10px; width: 64px;
-        display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
-        font-family: ui-monospace, monospace; font-size: 5.5px; color: #e2e8f0; pointer-events: none; z-index: 4;
-      }
-      .cisco-mini-jack {
-        background: #020617; border: 1px solid #475569; border-radius: 2px;
-        padding: 1px 3px; text-align: center; font-weight: 700;
-      }
-</style>
+    </style>
     <script>
       (function () {
         document.documentElement.classList.add('ecorp-shield-active');
@@ -1049,62 +976,481 @@ function buildUniversal3dSpec(rawSku) {
 // 1U PoE+/Data Catalyst (C9300 & C9200) modellerinde gerçek gömülü fotoğraf dokusunu + alt-piksel GEOM koordinatlarını kullan;
 // diğer form faktörlerinde (Nexus 100G, 8U Core, AI GPU Server, DIN-Ray, Router/FW, AP, IP Tel) piksel hizalı yüksek DPI Bezel üret!
 function buildCalibratedFaceAndGeom(spec) {
-  const key = spec.sku + ":" + spec.ports + ":" + (spec.isUpoe ? "U" : "P");
+  const key = spec.sku + ":" + spec.ports;
   if (texCache[key]) return texCache[key];
 
-  const isCatalyst9kAccess = (spec.isC9300Mod || spec.isC9300L || spec.isC9200Mod || spec.isC9200L) && (spec.ports === 24 || spec.ports === 48) && spec.brushMode === "poe";
-  const banks = [];
-  if (spec.ports === 24) {
-    banks.push(
-      { left: 33.5, top: 24, width: 21.5, height: 58, cols: 6, rows: 2, interleaved: true },
-      { left: 56.2, top: 24, width: 21.5, height: 58, cols: 6, rows: 2, interleaved: true }
-    );
-  } else if (spec.ports === 48) {
-    banks.push(
-      { left: 16.2, top: 24, width: 15.2, height: 58, cols: 6, rows: 2, interleaved: true },
-      { left: 32.1, top: 24, width: 15.2, height: 58, cols: 6, rows: 2, interleaved: true },
-      { left: 48.0, top: 24, width: 15.2, height: 58, cols: 6, rows: 2, interleaved: true },
-      { left: 63.9, top: 24, width: 15.2, height: 58, cols: 6, rows: 2, interleaved: true }
-    );
+  const useAuthenticPhotoFront = (spec.isC9300Mod || spec.isC9300L || spec.isC9200Mod || spec.isC9200L) && (spec.ports === 24 || spec.ports === 48) && spec.brushMode === "poe";
+  if (useAuthenticPhotoFront) {
+    const gFront = spec.ports === 24 ? REF_GEOM_C9200["24"] : REF_GEOM_C9200["48"];
+    const frontPhoto = spec.ports === 24 ? TEX3D_REF["C9200-24P"] : TEX3D_REF["C9200-48P"];
+
+    // C9200 arkada 2 fanlı gerçek REAR fotoğrafını kullanır; C9300 arkada 3× FAN-T2 + StackPower'lı kalibre arka yüz kullanır
+    let rearPhoto = TEX3D_REF["REAR"];
+    let rearGeom = JSON.parse(JSON.stringify(REF_GEOM_C9200["REAR"]));
+    if (spec.fanCount === 3) {
+      rearGeom = {
+        mgmt:   { left: 0.8,  top: 4.0, width: 7.4, height: 92.0 },
+        stack1: { left: 8.6,  top: 4.0, width: 5.8, height: 92.0 },
+        stack2: { left: 14.8, top: 4.0, width: 5.8, height: 92.0 },
+        fans: [
+          { left: 21.4, top: 4.0, width: 8.4, height: 92.0 },
+          { left: 30.3, top: 4.0, width: 8.4, height: 92.0 },
+          { left: 39.2, top: 4.0, width: 8.4, height: 92.0 }
+        ],
+        psu2:   { left: 49.0, top: 4.0, width: 23.4, height: 92.0 },
+        psu1:   { left: 74.6, top: 4.0, width: 23.4, height: 92.0 }
+      };
+    }
+
+    const res = {
+      frontUrl: frontPhoto,
+      rearUrl: rearPhoto,
+      beacon: gFront.beacon,
+      banks: gFront.banks,
+      nmBay: gFront.nmBay,
+      rear: rearGeom
+    };
+    texCache[key] = res;
+    return res;
+  }
+
+  const fc = document.createElement("canvas");
+  fc.width = 1280; fc.height = Math.max(128, Math.round(1280 * (spec.cssH / spec.cssW)));
+  const fg = fc.getContext("2d");
+  const W = fc.width, H = fc.height;
+
+  const darkChassis = spec.isFiberCore || spec.isServer || spec.isDinRail || spec.isPhone || /FPR|C8300/.test(spec.sku);
+  const bodyGrad = fg.createLinearGradient(0, 0, 0, H);
+  if (spec.isAp) {
+    bodyGrad.addColorStop(0, "#f8fafc"); bodyGrad.addColorStop(1, "#cbd5e1");
+  } else if (darkChassis) {
+    bodyGrad.addColorStop(0, "#263248"); bodyGrad.addColorStop(0.5, "#131c2e"); bodyGrad.addColorStop(1, "#090e18");
   } else {
-    const pTotal = spec.ports;
-    const colsPerBank = pTotal <= 4 ? pTotal : (pTotal <= 16 ? 4 : 6);
-    const rowsPerBank = pTotal <= 2 ? 1 : 2;
-    const bankCount = Math.max(1, Math.ceil(pTotal / (colsPerBank * rowsPerBank)));
-    const startPct = 18.0, endPct = spec.hasModNm ? 79.0 : 94.0;
-    const wEach = (endPct - startPct - (bankCount - 1) * 1.2) / bankCount;
-    for (let b = 0; b < bankCount; b++) {
-      banks.push({ left: startPct + b * (wEach + 1.2), top: 24, width: wEach, height: 56, cols: colsPerBank, rows: rowsPerBank });
+    bodyGrad.addColorStop(0, "#dce3ec"); bodyGrad.addColorStop(0.18, "#aebacc"); bodyGrad.addColorStop(0.85, "#1a2436"); bodyGrad.addColorStop(1, "#0d1422");
+  }
+  fg.fillStyle = bodyGrad; fg.fillRect(0, 0, W, H);
+  fg.strokeStyle = "#475569"; fg.lineWidth = 4; fg.strokeRect(2, 2, W - 4, H - 4);
+
+  fg.fillStyle = spec.brand === "NVIDIA" ? "#22c55e" : (spec.brand === "Huawei" ? "#ef4444" : "#0ea5e9");
+  fg.fillRect(16, 16, 10, H - 32);
+  fg.fillStyle = spec.isAp ? "#0f172a" : "#e2e8f0";
+  fg.font = "900 20px Inter, sans-serif";
+  fg.fillText(spec.brand.toUpperCase(), 38, 42);
+  fg.fillStyle = spec.isAp ? "#0284c7" : "#38bdf8";
+  fg.font = "800 16px monospace";
+  fg.fillText(spec.sku, 38, 66);
+
+  if (spec.isPhone) {
+    fg.fillStyle = "#0284c7"; fg.fillRect(360, 28, 520, 260);
+    fg.fillStyle = "#e0f2fe"; fg.font = "800 26px monospace";
+    fg.fillText("e-corptech VoIP · DAHİLİ 401", 400, 110);
+    fg.font = "700 20px monospace"; fg.fillText("SIP REGISTERED · PoE 802.3af", 400, 165);
+  }
+
+  const banks = [];
+  const pTotal = spec.ports;
+  const startPct = pTotal <= 16 ? 34 : (pTotal <= 24 ? 38 : 11.5);
+  const endPct = spec.hasModNm ? 81.0 : 95.5;
+  const availPct = endPct - startPct;
+  const colsPerBank = pTotal <= 4 ? pTotal : (pTotal <= 16 ? 4 : 6);
+  const rowsPerBank = pTotal <= 2 ? 1 : 2;
+  const portsPerBank = colsPerBank * rowsPerBank;
+  const bankCount = Math.max(1, Math.ceil(pTotal / portsPerBank));
+  const gapPct = 1.1;
+  const bankWidthPct = (availPct - gapPct * (bankCount - 1)) / bankCount;
+  const bankTopPct = spec.isC9606 || spec.isServer ? 18 : 23;
+  const bankHeightPct = spec.isC9606 || spec.isServer ? 44 : 58;
+
+  for (let b = 0; b < bankCount; b++) {
+    const bLeft = startPct + b * (bankWidthPct + gapPct);
+    banks.push({ left: bLeft, top: bankTopPct, width: bankWidthPct, height: bankHeightPct, cols: colsPerBank, rows: rowsPerBank });
+    const px = (bLeft / 100) * W, py = (bankTopPct / 100) * H;
+    const pw = (bankWidthPct / 100) * W, ph = (bankHeightPct / 100) * H;
+    fg.fillStyle = "#060a12"; fg.fillRect(px - 3, py - 3, pw + 6, ph + 6);
+    fg.strokeStyle = "#64748b"; fg.lineWidth = 2; fg.strokeRect(px - 3, py - 3, pw + 6, ph + 6);
+    const cellW = pw / colsPerBank, cellH = ph / rowsPerBank;
+    for (let r = 0; r < rowsPerBank; r++) {
+      for (let c = 0; c < colsPerBank; c++) {
+        const cx = px + c * cellW + 2, cy = py + r * cellH + 2;
+        fg.fillStyle = "#020617"; fg.fillRect(cx, cy, cellW - 4, cellH - 4);
+        fg.strokeStyle = spec.brushMode === "fiber" ? "#0ea5e9" : "#475569";
+        fg.lineWidth = 1.2; fg.strokeRect(cx, cy, cellW - 4, cellH - 4);
+      }
     }
   }
 
-  let rearGeom = JSON.parse(JSON.stringify(REF_GEOM_C9200["REAR"]));
-  if (spec.fanCount === 3) {
-    rearGeom = {
-      mgmt:   { left: 0.8,  top: 4.0, width: 7.4, height: 92.0 },
-      stack1: { left: 8.6,  top: 4.0, width: 5.8, height: 92.0 },
-      stack2: { left: 14.8, top: 4.0, width: 5.8, height: 92.0 },
-      fans: [
-        { left: 21.4, top: 4.0, width: 8.4, height: 92.0 },
-        { left: 30.3, top: 4.0, width: 8.4, height: 92.0 },
-        { left: 39.2, top: 4.0, width: 8.4, height: 92.0 }
-      ],
-      psu2:   { left: 49.0, top: 4.0, width: 23.4, height: 92.0 },
-      psu1:   { left: 74.6, top: 4.0, width: 23.4, height: 92.0 }
-    };
+  const nmBay = { left: 82.2, top: spec.isC9606 || spec.isServer ? 16 : 6, width: 15.8, height: spec.isC9606 || spec.isServer ? 48 : 88 };
+
+  const rc = document.createElement("canvas");
+  rc.width = 1280; rc.height = fc.height;
+  const rg = rc.getContext("2d");
+  const rGrad = rg.createLinearGradient(0, 0, 0, H);
+  rGrad.addColorStop(0, "#94a3b8"); rGrad.addColorStop(0.5, "#64748b"); rGrad.addColorStop(1, "#334155");
+  rg.fillStyle = rGrad; rg.fillRect(0, 0, W, H);
+  rg.strokeStyle = "#1e293b"; rg.lineWidth = 4; rg.strokeRect(2, 2, W - 4, H - 4);
+  rg.fillStyle = "#0f172a"; rg.fillRect(14, H * 0.14, 96, H * 0.72);
+  rg.fillStyle = "#1e293b"; rg.fillRect(128, H * 0.14, 150, H * 0.72);
+  rg.fillStyle = "#1e293b";
+  rg.fillRect(W * 0.50, H * 0.08, W * 0.23, H * 0.84);
+  rg.fillRect(W * 0.75, H * 0.08, W * 0.23, H * 0.84);
+
+  const rearGeom = {
+    mgmt: { left: 1.1, top: 12, width: 7.5, height: 76 },
+    stack1: { left: 10.0, top: 12, width: 5.6, height: 76 },
+    stack2: { left: 16.2, top: 12, width: 5.6, height: 76 },
+    fans: [],
+    psu2: { left: 50.0, top: 8, width: 23.0, height: 84 },
+    psu1: { left: 75.0, top: 8, width: 23.0, height: 84 }
+  };
+  const fCnt = spec.fanCount;
+  if (fCnt > 0) {
+    const fStart = 23.2, fAvail = 25.0, fW = (fAvail - (fCnt - 1) * 0.8) / fCnt;
+    for (let i = 0; i < fCnt; i++) {
+      const fl = fStart + i * (fW + 0.8);
+      rearGeom.fans.push({ left: fl, top: 10, width: fW, height: 80 });
+      rg.fillStyle = "#0b1120";
+      rg.fillRect((fl / 100) * W, H * 0.10, (fW / 100) * W, H * 0.80);
+    }
   }
 
-  const res = {
-    useProceduralCiscoBezel: isCatalyst9kAccess,
-    frontUrl: isCatalyst9kAccess ? "" : TEX3D_REF["C9200-24P"],
-    rearUrl: TEX3D_REF["REAR"],
-    beacon: spec.ports === 48 ? { left: 4.6, top: 50 } : { left: 22.8, top: 50 },
-    banks,
-    nmBay: spec.ports === 48 ? { left: 80.2, top: 6, width: 16.2, height: 88 } : { left: 79.2, top: 6, width: 17.2, height: 88 },
-    rear: rearGeom
+  const out = {
+    frontUrl: fc.toDataURL("image/webp", 0.9),
+    rearUrl: rc.toDataURL("image/webp", 0.9),
+    beacon: { left: 2.2, top: 72 },
+    banks, nmBay, rear: rearGeom
   };
-  texCache[key] = res;
-  return res;
+  texCache[key] = out;
+  return out;
+}
+
+// Modele Göre Uyumluluk & Proje Tedarik Filtreleme Motoru
+function checkPartCompat(part, spec) {
+  const fam = spec.familyKey;
+  const pSku = String(part.sku || "").toUpperCase();
+  if (pSku === spec.sku) return { skip: true };
+  if (["Switch", "Server & Storage", "Router", "IP Telefon", "Access Point", "Controller"].includes(part.category)) return { skip: true };
+  if (part.customFor === spec.sku) return { compatible: true, note: "Özel tanımlı proje kalemi" };
+
+  const is1GOnlyHost = /-4G\b|-2S\b|IE-3[23]00|IE-4010|C8200/i.test(spec.sku);
+  if (/^C9200-NM/.test(pSku)) return fam === "cat9200_mod" ? { compatible: true, note: "Modüler C9200 NM yuvası uyumlu" } : { compatible: false, reason: fam === "cat9200l_fix" ? "C9200L sabit uplinklidir; NM yuvası yoktur." : "Yalnızca modüler C9200 şasilere takılır." };
+  if (/^C9300X?-NM|^C3850-NM/.test(pSku)) return fam === "cat9300_mod" ? { compatible: true, note: "Modüler C9300 NM yuvası uyumlu" } : { compatible: false, reason: fam === "cat9300l_fix" ? "C9300L sabit uplinklidir; NM yuvası yoktur." : "Yalnızca modüler C9300 şasilere takılır." };
+  if (/^C9600-(SUP|LC|PWR)/.test(pSku)) return fam === "cat9600" ? { compatible: true, note: "Catalyst 9600 8U şasi uyumlu" } : { compatible: false, reason: "Yalnızca 8U Catalyst 9600 şasisiyle uyumludur." };
+  if (/^PWR-C5/.test(pSku)) return fam === "cat9200l_fix" ? { compatible: true, note: "C9200L Config-5 PSU uyumlu" } : { compatible: false, reason: "Config-5 PSU yalnızca sabit C9200L serisi içindir (C9200 Config-6 kullanır)." };
+  if (/^PWR-C6/.test(pSku)) return fam === "cat9200_mod" ? { compatible: true, note: "Modüler C9200 Config-6 PSU uyumlu" } : { compatible: false, reason: "Config-6 PSU yalnızca modüler C9200 içindir." };
+  if (/^PWR-C1/.test(pSku)) return (fam === "cat9300_mod" || fam === "cat9300l_fix") ? { compatible: true, note: "Catalyst 9300 Config-1 PSU uyumlu" } : { compatible: false, reason: "Config-1 PSU yalnızca Catalyst 9300 serisiyle uyumludur." };
+  if (/^C9K-PWR/.test(pSku)) return fam === "cat9500" ? { compatible: true, note: "Catalyst 9500 Config-4 PSU uyumlu" } : { compatible: false, reason: "Yalnızca Catalyst 9500 Core serisiyle uyumludur." };
+  if (/^PWR-IE/.test(pSku)) return fam === "ie_rugged" ? { compatible: true, note: "Endüstriyel DIN-Ray PSU uyumlu" } : { compatible: false, reason: "DIN-Ray PSU yalnızca IE serisiyle kullanılır." };
+  if (/^AIR-PWRINJ/.test(pSku)) return spec.isAp ? { compatible: true, note: "Access Point PoE enjektörü" } : { compatible: false, reason: "PoE enjektör yalnızca Access Point beslemesi içindir." };
+  if (/CAB-SPWR/.test(pSku)) return fam === "cat9300_mod" ? { compatible: true, note: "C9300 StackPower güç paylaşım kablosu" } : { compatible: false, reason: "StackPower yalnızca modüler C9300 serisinde desteklenir." };
+  if (/C9200L-STACK-KIT/.test(pSku)) return fam === "cat9200l_fix" ? { compatible: true, note: "C9200L StackWise-80 kiti" } : { compatible: false, reason: "Yalnızca sabit C9200L şasilerle uyumludur." };
+  if (/C9200-STACK-KIT/.test(pSku)) return fam === "cat9200_mod" ? { compatible: true, note: "C9200 StackWise-160 kiti" } : { compatible: false, reason: "Sabit C9200L veya C9300 şasilere takılamaz." };
+  if (/STACK-T4/.test(pSku)) return (fam === "cat9200_mod" || fam === "cat9200l_fix") ? { compatible: true, note: "Catalyst 9200 Type-4 Stack kablosu" } : { compatible: false, reason: "Type-4 kablo yalnızca C9200 ailesi içindir." };
+  if (/C9300-STACK-KIT|STACK-T1/.test(pSku)) return fam === "cat9300_mod" ? { compatible: true, note: "C9300 StackWise-480 Type-1 donanımı" } : { compatible: false, reason: "Type-1 StackWise-480 yalnızca modüler C9300 ile uyumludur." };
+  if (/^QSFP-100G/.test(pSku)) return ["cat9500", "cat9600", "nexus9300", "ai_server"].includes(fam) ? { compatible: true, note: "100G QSFP28 optik port uyumlu" } : { compatible: false, reason: "Bu cihazda 100G QSFP28 optik yuvası yoktur." };
+  if (/^SFP-25G/.test(pSku)) return ["cat9500", "cat9600", "nexus9300", "cat9300_mod", "cat9200_mod"].includes(fam) ? { compatible: true, note: "25G SFP28 / 10G optik uyumlu" } : { compatible: false, reason: "25G SFP28 hız desteği bulunmuyor." };
+  if (/^SFP-10G|^SFP-H10GB/.test(pSku)) return (!is1GOnlyHost && !spec.isAp && !spec.isPhone) ? { compatible: true, note: "10G SFP+ uplink yuvası uyumlu" } : { compatible: false, reason: "Bu modelde 10G SFP+ optik yuvası yoktur." };
+  if (/^GLC-/.test(pSku)) return (!spec.isAp && !spec.isPhone && !spec.isServer) ? { compatible: true, note: "1G SFP optik/bakır yuva uyumlu" } : { compatible: false, reason: "1G SFP yuvası bulunmuyor." };
+  if (Array.isArray(part.families)) return part.families.includes(fam) ? { compatible: true, note: "Mimari uyumlu opsiyon" } : { compatible: false, reason: "Farklı şasi serisine ait donanım." };
+  return { skip: true };
+}
+
+function getAllPartsPool() {
+  const map = new Map();
+  catalogItems.forEach(p => { if (p?.sku) map.set(p.sku.toUpperCase(), { ...p, sku: p.sku.toUpperCase(), inCatalog: true }); });
+  PROJECT_SUPPLY_PARTS.forEach(op => { const k = op.sku.toUpperCase(); if (!map.has(k)) map.set(k, { ...op, sku: k, brand: "Cisco", inCatalog: false }); });
+  customProjectParts.forEach(cp => { const k = cp.sku.toUpperCase(); map.set(k, { ...cp, sku: k, inCatalog: false }); });
+  return Array.from(map.values());
+}
+
+function setCompatTab(mode) {
+  compatTab = mode;
+  document.querySelectorAll("#compatTabs button[data-cf]").forEach(b => {
+    b.classList.toggle("active-brush", b.dataset.cf === mode);
+  });
+  renderCompatMatrix();
+}
+
+function toggleCustomAddonForm() {
+  const f = document.getElementById("customAddonForm");
+  f.style.display = f.style.display === "none" ? "block" : "none";
+}
+
+function addCustomProjectPart() {
+  const sku = (document.getElementById("caSku").value || "").trim().toUpperCase();
+  if (!sku) return;
+  const title = (document.getElementById("caTitle").value || "").trim() || `${sku} Proje Tedarik Parçası`;
+  const priceUSD = Math.max(1, parseFloat(document.getElementById("caPrice").value) || 450);
+  const item = { sku, brand: activeSpec.brand || "Cisco", category: "Modüller & Kartlar", title, priceUSD, stock: 0, customFor: activeSpec.sku };
+  customProjectParts = customProjectParts.filter(x => x.sku !== sku);
+  customProjectParts.unshift(item);
+  try {
+    const saved = JSON.parse(localStorage.getItem(NEW_ITEMS_KEY) || "[]");
+    if (!saved.some(x => x.sku === sku)) { saved.unshift(item); localStorage.setItem(NEW_ITEMS_KEY, JSON.stringify(saved)); }
+  } catch (e) {}
+  extraAddonsQty[sku] = (extraAddonsQty[sku] || 0) + 1;
+  document.getElementById("caSku").value = "";
+  document.getElementById("caTitle").value = "";
+  document.getElementById("customAddonForm").style.display = "none";
+  setCompatTab("compatible");
+  render();
+}
+
+function changeAddonQty(sku, delta) {
+  const next = Math.max(0, (extraAddonsQty[sku] || 0) + delta);
+  if (next === 0) delete extraAddonsQty[sku];
+  else extraAddonsQty[sku] = next;
+  render();
+}
+
+function renderCompatMatrix() {
+  const grid = document.getElementById("compatGrid");
+  if (!grid || !activeSpec) return;
+  const evals = [];
+  getAllPartsPool().forEach(p => {
+    const ev = checkPartCompat(p, activeSpec);
+    if (!ev.skip) evals.push({ ...p, ...ev });
+  });
+  const comp = evals.filter(x => x.compatible);
+  const inStock = comp.filter(x => Number(x.stock) > 0);
+  const outStock = comp.filter(x => Number(x.stock) <= 0);
+  const incomp = evals.filter(x => !x.compatible);
+
+  const counts = { compatible: `✓ Uyumlu (${comp.length})`, instock: `Stokta (${inStock.length})`, outofstock: `Proje Tedarik (${outStock.length})`, incompatible: `✕ Uyumsuz (${incomp.length})` };
+  document.querySelectorAll("#compatTabs button[data-cf]").forEach(b => { if (counts[b.dataset.cf]) b.textContent = counts[b.dataset.cf]; });
+
+  const list = compatTab === "instock" ? inStock : (compatTab === "outofstock" ? outStock : (compatTab === "incompatible" ? incomp : comp));
+  if (!list.length) {
+    grid.innerHTML = `<div class="compat-item"><span>Bu filtrede parça bulunmuyor. <strong>+ Özel Proje Parçası Ekle</strong> ile yeni SKU ekleyebilirsiniz.</span></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(it => {
+    if (!it.compatible) {
+      return `<div class="compat-item incomp">
+        <div style="display:flex;justify-content:space-between;gap:6px;"><strong class="mono" style="color:#fca5a5;font-size:11.5px;">${escH(it.sku)}</strong><span class="pill" style="background:rgba(239,68,68,0.2);color:#fca5a5;">✕ UYUMSUZ</span></div>
+        <div style="font-size:11.5px;">${escH(it.title)}</div>
+        <div style="font-size:10.5px;color:#fca5a5;">Neden: ${escH(it.reason)}</div>
+      </div>`;
+    }
+    const q = extraAddonsQty[it.sku] || 0;
+    const stTxt = Number(it.stock) > 0 ? `Stok: ${it.stock}` : "Proje Tedarik";
+    return `<div class="compat-item ${q > 0 ? "mounted" : ""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong class="mono" style="color:var(--accent-2);font-size:11.5px;">${escH(it.sku)}</strong>
+        <span class="pill" style="${Number(it.stock) > 0 ? "background:rgba(34,197,94,0.16);color:#86efac;" : "background:rgba(245,158,11,0.18);color:#fde68a;"}">${stTxt} · $${Number(it.priceUSD).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text);">${escH(it.title)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:10.5px;color:var(--muted);">${escH(it.note)}</span>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" class="btn" style="padding:2px 8px;" onclick="changeAddonQty('${escH(it.sku)}', -1)">-</button>
+          <strong class="mono" style="min-width:18px;text-align:center;">${q}</strong>
+          <button type="button" class="btn active-brush" style="padding:2px 8px;" onclick="changeAddonQty('${escH(it.sku)}', 1)">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+let activeSpec = null;
+let currentBrush = "ap";
+let portsState = [];
+let psuFault = false, fanFault = false, nmEjected = false, beaconOn = false, isReloading = false;
+let lastCliCmd = "show power inline";
+let lastState = {};
+let activeCategory = "Tümü";
+
+let rotY = -18, rotX = -14, zoom3d = 1.04;
+let isDragging = false, dragMoved = false, downX = 0, downY = 0, prevX = 0, prevY = 0;
+let autoSpin = false, spinTimer = null;
+
+function apply3dTransform(smooth) {
+  const pivot = document.getElementById("pivot3d");
+  pivot.classList.toggle("smooth-cam", !!smooth);
+  pivot.style.transform = `scale(${zoom3d.toFixed(2)}) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+}
+
+function setCam(y, x, z) {
+  autoSpin = false;
+  document.getElementById("btnAutoSpin").classList.remove("active-on");
+  if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
+  rotY = y; rotX = x;
+  if (typeof z === "number") zoom3d = z;
+  apply3dTransform(true);
+}
+
+function toggleAutoSpin() {
+  autoSpin = !autoSpin;
+  document.getElementById("btnAutoSpin").classList.toggle("active-on", autoSpin);
+  if (autoSpin) {
+    spinTimer = setInterval(() => { rotY = (rotY + 1.0) % 360; apply3dTransform(false); }, 24);
+  } else if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
+}
+
+(function init3dControls() {
+  const wrap = document.getElementById("stage3dWrap");
+  wrap.addEventListener("pointerdown", e => {
+    if (e.target.closest(".hud-top") || e.target.closest(".hud-bottom")) return;
+    isDragging = true; dragMoved = false; downX = prevX = e.clientX; downY = prevY = e.clientY;
+    if (autoSpin) toggleAutoSpin();
+  });
+  window.addEventListener("pointermove", e => {
+    if (!isDragging) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) dragMoved = true;
+    rotY += (e.clientX - prevX) * 0.42;
+    rotX = Math.max(-85, Math.min(85, rotX - (e.clientY - prevY) * 0.35));
+    prevX = e.clientX; prevY = e.clientY;
+    apply3dTransform(false);
+  });
+  window.addEventListener("pointerup", () => { isDragging = false; });
+  wrap.addEventListener("wheel", e => {
+    e.preventDefault();
+    zoom3d = Math.max(0.48, Math.min(1.85, zoom3d - e.deltaY * 0.0008));
+    apply3dTransform(false);
+  }, { passive: false });
+})();
+
+function safeClick(fn) { if (!dragMoved) fn(); }
+
+function getBrushDef(key) {
+  const all = [...BRUSH_SETS.poe, ...BRUSH_SETS.fiber];
+  return all.find(b => b.key === key) || BRUSH_SETS.poe[5];
+}
+
+function renderBrushToolbar() {
+  const set = BRUSH_SETS[activeSpec.brushMode].filter(b => !b.upoeOnly || activeSpec.isUpoe);
+  if (!set.some(b => b.key === currentBrush)) currentBrush = set[0].key;
+  document.getElementById("brushToolbar").innerHTML =
+    `<strong style="font-size:11.5px;color:var(--muted);">${activeSpec.brushMode === "fiber" ? "Optik Fırçası:" : "Kablo Fırçası:"}</strong>` +
+    set.map(b => `<button class="btn ${b.key === currentBrush ? "active-brush" : ""}" onclick="setBrush('${b.key}')">${b.label}</button>`).join("");
+}
+
+function setBrush(k) { currentBrush = k; renderBrushToolbar(); }
+
+function loadSkuProfile(rawSku) {
+  activeSpec = buildUniversal3dSpec(rawSku);
+  extraAddonsQty = {};
+  document.documentElement.style.setProperty("--sw-w", activeSpec.cssW + "px");
+  document.documentElement.style.setProperty("--sw-h", activeSpec.cssH + "px");
+  document.documentElement.style.setProperty("--sw-d", activeSpec.cssD + "px");
+
+  document.getElementById("hdrTitle").textContent = `${activeSpec.sku} — 360° 3D Gerçek Cihaz Simülatörü`;
+  document.getElementById("hdrSub").textContent = `${activeSpec.title} · 1:1 Ölçekli Ön & Arka Sök-Tak 3D Stüdyo`;
+  document.getElementById("topSeriesTitle").textContent = `${activeSpec.brand.toUpperCase()} ${activeSpec.sku} · ${activeSpec.dimsTxt}`;
+  document.getElementById("dimBadge").textContent = `Gerçek Ölçüler (1:1): ${activeSpec.dimsTxt} · ${activeSpec.weightKg} kg`;
+  document.getElementById("osPill").textContent = `${activeSpec.osName} · Canlı`;
+
+  const hostBtn = document.getElementById("hostTestBtn");
+  hostBtn.style.display = activeSpec.hostTestSku ? "inline-flex" : "none";
+  if (activeSpec.hostTestSku) hostBtn.textContent = `Bu Parçayı ${activeSpec.hostTestSku} Şasisinde Test Et →`;
+
+  document.getElementById("uplinkSel").innerHTML = activeSpec.uplinkOpts.map(o => `<option value="${o.sku}">${o.label}</option>`).join("");
+  document.getElementById("psuSel").innerHTML = activeSpec.psuOpts.map(o => `<option value="${o.id}">${o.label}</option>`).join("");
+  document.getElementById("stackCableSel").innerHTML = activeSpec.stackCables.map(o => `<option value="${o.sku}">${o.label}</option>`).join("");
+  document.getElementById("stackCount").max = String(activeSpec.maxStack);
+  document.getElementById("stackCount").value = "1";
+  document.getElementById("btnNmEject").style.display = activeSpec.hasModNm ? "inline-flex" : "none";
+
+  renderSiblingTabs();
+  renderBrushToolbar();
+
+  portsState = Array(activeSpec.ports).fill("empty");
+  psuFault = false; fanFault = false; nmEjected = false;
+  zoom3d = activeSpec.cssH > 200 ? 0.88 : 1.04;
+  if (window.history) window.history.replaceState({}, "", `/simulator/?sku=${encodeURIComponent(activeSpec.sku)}`);
+  const sel = document.getElementById("skuSelect");
+  if (sel && sel.value !== activeSpec.sku) sel.value = activeSpec.sku;
+
+  applyPreset("office");
+  apply3dTransform(true);
+}
+
+function renderSiblingTabs() {
+  const box = document.getElementById("siblingTabs");
+  const s = activeSpec.sku;
+  let sibs = [];
+  if (/^C9300/.test(s)) sibs = ["C9300-24P-E", "C9300-48P-E", "C9300-48P-A", "C9300-48U-A"];
+  else if (/^C9200/.test(s)) sibs = ["C9200-24P-E", "C9200-48P-A", "C9200L-24P-4X-E", "C9200L-48P-4X-E"];
+  else if (/^N9K/.test(s)) sibs = ["N9K-C9336C-FX2", "N9K-C93180YC-FX3", "N9K-C93360YC-FX2"];
+  box.innerHTML = sibs.map(k => `<button class="model-tab ${k === s ? "active" : ""}" onclick="loadSkuProfile('${k}')">${k}</button>`).join("");
+  box.style.display = sibs.length ? "flex" : "none";
+}
+
+function testComponentInHostChassis() {
+  if (activeSpec && activeSpec.hostTestSku) loadSkuProfile(activeSpec.hostTestSku);
+}
+
+function togglePort(idx) {
+  portsState[idx] = (portsState[idx] === currentBrush) ? "empty" : currentBrush;
+  render();
+}
+
+function showPortHover(idx) {
+  const s = lastState;
+  const dev = getBrushDef(portsState[idx]);
+  const denied = s.portDeniedFlags[idx];
+  const ifPrefix = activeSpec.brushMode === "fiber" ? (activeSpec.swCap >= 7000 ? "Hu1/0/" : "Te1/0/") : "Gi1/0/";
+  const statusTxt = s.switchDown ? "GÜÇ YOK" : (portsState[idx] === "empty" ? "Link DOWN (Tıklayarak takın)" : (denied ? "POWER-DENIED (Güç Bütçesi Aşıldı!)" : (isReloading ? "Perpetual PoE / HA Aktif" : `Link UP · ${dev.watts > 0 ? dev.watts + "W" : "Veri/Optik"}`)));
+  document.getElementById("hoverReadout").firstElementChild.innerHTML =
+    `<strong style="color:var(--accent-2);">${ifPrefix}${idx + 1}</strong> · ${dev.label} · <span>${statusTxt}</span>`;
+}
+
+function applyPreset(name) {
+  const n = activeSpec.ports;
+  portsState = Array(n).fill("empty");
+  if (activeSpec.brushMode === "fiber") {
+    const p1 = activeSpec.swCap >= 7000 ? "opt100" : "opt25";
+    if (name === "office") for (let i = 0; i < Math.ceil(n * 0.5); i++) portsState[i] = (i % 3 === 0) ? p1 : "opt10";
+    else if (name === "cctv") for (let i = 0; i < Math.ceil(n * 0.8); i++) portsState[i] = p1;
+    else if (name === "fullpoe") for (let i = 0; i < n; i++) portsState[i] = p1;
+  } else {
+    const hiKey = activeSpec.isUpoe ? "upoe" : "ap";
+    if (name === "office") {
+      for (let i = 0; i < n; i++) {
+        if (i < n * 0.25) portsState[i] = "ap";
+        else if (i < n * 0.65) portsState[i] = "phone";
+        else if (i < n * 0.85) portsState[i] = "data";
+      }
+    } else if (name === "cctv") {
+      for (let i = 0; i < n; i++) portsState[i] = (i % 3 === 0) ? hiKey : "cam";
+    } else if (name === "fullpoe") {
+      for (let i = 0; i < n; i++) portsState[i] = hiKey;
+    }
+  }
+  render();
+}
+
+function onUplinkChange() {
+  if (!activeSpec.hasModNm) { render(); return; }
+  nmEjected = true; render();
+  setTimeout(() => { nmEjected = false; render(); }, 620);
+}
+function toggleNmEject() { if (!activeSpec.hasModNm) return; nmEjected = !nmEjected; setCam(-24, -14, zoom3d); render(); }
+function togglePsuFault() { psuFault = !psuFault; setCam(158, -14, zoom3d); render(); }
+function toggleFanFault() { if (activeSpec.fanCount === 0) return; fanFault = !fanFault; setCam(175, -12, zoom3d); render(); }
+function toggleBeacon() { beaconOn = !beaconOn; render(); }
+function toggleSecondPsu() {
+  const psuSel = document.getElementById("psuSel");
+  const opts = activeSpec.psuOpts;
+  if (opts.length < 2) return;
+  const cur = opts.find(o => o.id === psuSel.value) || opts[0];
+  const target = cur.count === 1 ? (opts.find(o => o.count === 2) || opts[1]) : opts[0];
+  psuSel.value = target.id;
+  setCam(158, -14, zoom3d);
+  render();
+}
+function cycleStack() {
+  if (activeSpec.maxStack <= 1) return;
+  const el = document.getElementById("stackCount");
+  const cur = parseInt(el.value, 10);
+  el.value = cur >= activeSpec.maxStack ? 1 : cur + 1;
+  render();
+}
+function simulateReload() {
+  if (isReloading) return;
+  isReloading = true;
+  document.getElementById("stage3dWrap").classList.add("reloading");
+  render();
+  setTimeout(() => { isReloading = false; document.getElementById("stage3dWrap").classList.remove("reloading"); render(); }, 3000);
 }
 
 function render3dFaces() {
@@ -1115,52 +1461,13 @@ function render3dFaces() {
   document.getElementById("topModelEngrave").textContent = `${activeSpec.sku} · ${activeSpec.weightKg} kg · ${activeSpec.asic}`;
 
   const front = document.getElementById("faceFront3d");
-  front.classList.toggle("cisco-real-bezel", !!fgData.useProceduralCiscoBezel);
-  front.style.backgroundImage = fgData.useProceduralCiscoBezel ? "none" : `url('${fgData.frontUrl}')`;
-
-  let fHtml = `
-    <div class="cisco-rack-ear left"><span class="rack-screw"></span><span class="rack-screw"></span></div>
-    <div class="cisco-rack-ear right"><span class="rack-screw"></span><span class="rack-screw"></span></div>
-  `;
-
-  if (fgData.useProceduralCiscoBezel) {
-    const is48 = activeSpec.ports === 48;
-    const plateLeft = is48 ? 30 : 34;
-    const seriesTxt = activeSpec.isC9300Mod ? "Catalyst 9300" : (activeSpec.isC9300L ? "Catalyst 9300L" : (activeSpec.isC9200Mod ? "Catalyst 9200" : "Catalyst 9200L"));
-    const powerTag = activeSpec.isUpoe ? "UPOE+" : (activeSpec.maxPortW > 0 ? "PoE+" : "DATA");
-    fHtml += `
-      <div class="cisco-brand-plate" style="left:${plateLeft}px;width:${is48 ? 82 : 106}px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="color:#38bdf8;font-weight:900;font-size:8.5px;">CISCO</span>
-          <span style="background:#0284c7;color:#fff;font-size:6px;padding:0 3px;border-radius:2px;font-weight:800;">${powerTag}</span>
-        </div>
-        <div style="color:#f8fafc;font-size:7px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${seriesTxt}</div>
-        <div class="cisco-led-matrix">
-          <div class="cisco-led-row"><span class="cisco-led-dot ${s.switchDown ? "off" : ""}"></span>SYST</div>
-          <div class="cisco-led-row"><span class="cisco-led-dot ${psuFault ? "amber" : (s.switchDown ? "off" : "")}"></span>RPS</div>
-          <div class="cisco-led-row"><span class="cisco-led-dot ${activeLinks > 0 ? "" : "off"}"></span>STAT</div>
-          <div class="cisco-led-row"><span class="cisco-led-dot ${activeSpec.maxPortW > 0 ? "" : "off"}"></span>PoE</div>
-        </div>
-      </div>
-    `;
-    if (!is48) {
-      fHtml += `
-        <div class="cisco-console-cluster">
-          <div class="cisco-mini-jack">MGMT</div>
-          <div class="cisco-mini-jack">CON</div>
-          <div class="cisco-mini-jack">USB</div>
-        </div>
-      `;
-    }
-  }
-
-  fHtml += `<div class="photo-beacon ${beaconOn ? "on" : ""}" style="left:${fgData.beacon.left}%;top:${fgData.beacon.top}%;" onclick="safeClick(toggleBeacon)" title="Blue Beacon LED"></div>`;
+  front.style.backgroundImage = `url('${fgData.frontUrl}')`;
+  let fHtml = `<div class="photo-beacon ${beaconOn ? "on" : ""}" style="left:${fgData.beacon.left}%;top:${fgData.beacon.top}%;" onclick="safeClick(toggleBeacon)" title="Blue Beacon LED"></div>`;
 
   let pCursor = 0;
   const interleave12 = [0,2,4,6,8,10, 1,3,5,7,9,11];
   fgData.banks.forEach((bk, bIdx) => {
-    const bankFrameCls = fgData.useProceduralCiscoBezel ? "photo-bank cisco-port-bank-frame" : "photo-bank";
-    fHtml += `<div class="${bankFrameCls}" style="left:${bk.left}%;top:${bk.top}%;width:${bk.width}%;height:${bk.height}%;grid-template-columns:repeat(${bk.cols},1fr);grid-template-rows:repeat(${bk.rows},1fr);">`;
+    fHtml += `<div class="photo-bank" style="left:${bk.left}%;top:${bk.top}%;width:${bk.width}%;height:${bk.height}%;grid-template-columns:repeat(${bk.cols},1fr);grid-template-rows:repeat(${bk.rows},1fr);">`;
     const countInBank = bk.cols * bk.rows;
     for (let k = 0; k < countInBank; k++) {
       const idx = bk.interleaved && countInBank === 12 ? (bIdx * 12 + interleave12[k]) : (pCursor++);
@@ -1171,8 +1478,7 @@ function render3dFaces() {
       const plugged = st !== "empty";
       const activeLink = plugged && !s.switchDown && !denied && !isReloading;
       const capTxt = s.switchDown ? "OFF" : (denied ? "ERR" : dev.short);
-      const portCls = fgData.useProceduralCiscoBezel ? "cisco-rj45-socket" : "photo-port";
-      fHtml += `<div class="${portCls} type-${st}${plugged ? " plugged" : ""}${activeLink ? " active-link" : ""}${denied ? " denied" : ""}" onclick="safeClick(()=>togglePort(${idx}))" onmouseenter="showPortHover(${idx})">
+      fHtml += `<div class="photo-port type-${st}${plugged ? " plugged" : ""}${activeLink ? " active-link" : ""}${denied ? " denied" : ""}" onclick="safeClick(()=>togglePort(${idx}))" onmouseenter="showPortHover(${idx})">
         <span class="port-glow"></span><div class="plug-cap">${capTxt}</div>
       </div>`;
     }
@@ -1182,28 +1488,10 @@ function render3dFaces() {
   if (activeSpec.hasModNm) {
     const nb = fgData.nmBay;
     const isBlank = s.uplink === "NM-BLANK";
-    const nmSfpCount = /8X|8Y/.test(s.uplink) ? 8 : 4;
-    const sfpGridHtml = isBlank
-      ? `<div style="font-size:6.5px;color:#94a3b8;text-align:center;">BLANK COVER</div>`
-      : `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px;width:100%;height:70%;">` +
-        Array.from({ length: nmSfpCount }, (_, si) => `<div class="cisco-sfp-bay">SFP${si + 1}</div>`).join("") +
-        `</div>`;
-    fHtml += `<div class="nm-slot-cavity ${nmEjected ? "open" : ""}" style="left:${nb.left}%;top:${nb.top}%;width:${nb.width}%;height:${nb.height}%;">NM YUVA<br>AÇIK</div>`;
+    fHtml += `<div class="nm-slot-cavity ${nmEjected ? "open" : ""}" style="left:${nb.left}%;top:${nb.top}%;width:${nb.width}%;height:${nb.height}%;">FRU YUVA<br>AÇIK</div>`;
     fHtml += `<div class="mod3d-nm ${nmEjected ? "ejected" : ""} ${isBlank ? "is-blank" : ""}" style="left:${nb.left}%;top:${nb.top}%;width:${nb.width}%;height:${nb.height}%;" onclick="safeClick(toggleNmEject)" title="FRU Modül (${s.uplink}): Tıklayarak çıkar/tak">
-      <div class="m-front cisco-uplink-bay-frame" style="position:relative;inset:auto;width:100%;height:100%;">
-        <div style="display:flex;justify-content:space-between;font-size:6px;color:#e2e8f0;"><span>NM</span><span>${nmEjected ? "OUT" : "OK"}</span></div>
-        ${sfpGridHtml}
-      </div>
+      <div class="m-front">${isBlank ? "NM-BLANK" : (nmEjected ? s.uplink + "<br>ÇIKARILDI" : s.uplink)}</div>
       <div class="m-top">${s.uplink}</div><div class="m-left"></div><div class="m-right"></div>
-    </div>`;
-  } else if (fgData.useProceduralCiscoBezel) {
-    const nb = fgData.nmBay;
-    const fixedLbl = activeSpec.isC9300L ? "4×10G SFP+" : (/-4X/.test(activeSpec.sku) ? "4×10G SFP+" : "4×1G SFP");
-    fHtml += `<div class="cisco-uplink-bay-frame" style="left:${nb.left}%;top:${nb.top}%;width:${nb.width}%;height:${nb.height}%;">
-      <div style="font-size:6px;color:#38bdf8;font-weight:800;text-align:center;">${fixedLbl}</div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px;height:74%;">
-        <div class="cisco-sfp-bay">1</div><div class="cisco-sfp-bay">2</div><div class="cisco-sfp-bay">3</div><div class="cisco-sfp-bay">4</div>
-      </div>
     </div>`;
   }
   front.innerHTML = fHtml;
@@ -1515,7 +1803,7 @@ function filterSkuDropdown(q) {
   } catch (e) {}
 
   populateCatalogSelectors();
-  const urlSku = new URLSearchParams(window.location.search).get("sku") || "C9300-24P-E";
+  const urlSku = new URLSearchParams(window.location.search).get("sku") || "C9300-48P-E";
   loadSkuProfile(urlSku);
 
   if (window.location.protocol !== "file:") {
