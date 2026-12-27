@@ -98,17 +98,43 @@
             theme: {
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-                    colors: { cyber: { 950: '#040812', 900: '#091020', 850: '#0D162B', 800: '#101B33', 700: '#1B2B4B' } }
+                    colors: { cyber: { 950: '#04070E', 900: '#080E1C', 850: '#0C1528', 800: '#111D35', 700: '#1B2C4E' } }
                 }
             }
         };
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; background: #040812; color: #F8FAFC; overflow-x: hidden; }
-        .glass-panel { background: rgba(9, 16, 32, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(34, 211, 238, 0.22); }
+        body { font-family: 'Inter', sans-serif; background: #04070E; color: #F8FAFC; overflow-x: hidden; }
+        .glass-panel { background: rgba(8, 14, 28, 0.84); backdrop-filter: blur(18px); border: 1px solid rgba(56, 189, 248, 0.18); }
+        .studio-stage-bg {
+            background:
+                radial-gradient(ellipse 68% 50% at 50% 44%, rgba(56, 189, 248, 0.13) 0%, rgba(15, 23, 42, 0.38) 52%, rgba(4, 7, 14, 0.98) 100%),
+                linear-gradient(180deg, #050913 0%, #070E1D 58%, #04070E 100%);
+        }
+        .studio-grid-floor {
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(ellipse 70% 65% at 50% 55%, black 20%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 55%, black 20%, transparent 80%);
+        }
         #webgl-container canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
         .slot-btn { transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
-        .slot-btn:active { transform: scale(0.95); }
+        .slot-btn:active { transform: scale(0.96); }
+        .photo-tilt-card {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .hotspot-pin {
+            transition: all 0.2s ease;
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16), 0 8px 20px rgba(0, 0, 0, 0.65);
+        }
+        .hotspot-pin:hover, .hotspot-pin.active-pin {
+            transform: translate(-50%, -50%) scale(1.12);
+            box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.32), 0 10px 26px rgba(6, 182, 212, 0.45);
+        }
         @keyframes spinFan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .spin-fan-fast { animation: spinFan 0.55s linear infinite; }
     </style>
@@ -125,21 +151,31 @@
                         <span class="font-black text-base tracking-tight text-white">e-corp<span class="text-cyan-400">tech</span></span>
                         <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] font-black uppercase">CISCO 3D SİMÜLATÖR</span>
                     </div>
-                    <span class="text-[10px] font-mono text-slate-400 block leading-none mt-0.5">Gerçekçi Sök-Tak Modül · Power (PSU) · SFP/GBIC · Fan &amp; 1:1 Cisco Şasi Simülatörü</span>
+                    <span class="text-[10px] font-mono text-slate-400 block leading-none mt-0.5">1:1 Gerçek Stüdyo Görseli · Sök-Tak Modül, Power (PSU), GBIC &amp; Fan Simülatörü</span>
                 </div>
             </a>
         </div>
 
-        <!-- Kamera Bakış Açısı Seçici -->
+        <!-- Görünüm Modu: 1:1 Gerçek Cihaz Görseli (Varsayılan) vs 360° PBR 3D Sahne -->
         <div class="hidden md:flex items-center gap-1 bg-cyber-950 p-1 rounded-xl border border-cyber-800 text-xs font-mono">
-            <button type="button" onclick="setCameraPreset('iso')" id="cam-iso" class="cam-btn px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold transition-all">360° İzometrik</button>
-            <button type="button" onclick="setCameraPreset('front')" id="cam-front" class="cam-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition-all">Ön Panel (Port &amp; GBIC)</button>
-            <button type="button" onclick="setCameraPreset('rear')" id="cam-rear" class="cam-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition-all">Arka Panel (PSU &amp; Fan)</button>
-            <button type="button" onclick="setCameraPreset('top')" id="cam-top" class="cam-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition-all">İç ASIC (X-Ray)</button>
+            <button type="button" onclick="setStageMode('photo')" id="mode-photo" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 shadow-sm transition-all">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>1:1 Gerçek Cihaz Görseli</span>
+            </button>
+            <button type="button" onclick="setStageMode('webgl', 'iso')" id="mode-3d-iso" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-all">
+                <i data-lucide="box" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>360° PBR 3D</span>
+            </button>
+            <button type="button" onclick="setStageMode('webgl', 'rear')" id="mode-3d-rear" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                Arka PSU/Fan 3D
+            </button>
+            <button type="button" onclick="setStageMode('webgl', 'top')" id="mode-3d-xray" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                İç Mimari (X-Ray)
+            </button>
         </div>
 
         <div class="flex items-center gap-2">
-            <button type="button" id="sim-sound-btn" onclick="toggleSimAudio()" class="px-2.5 py-1.5 rounded-xl bg-cyber-800 hover:bg-cyber-700 border border-cyber-700 text-[11px] font-mono font-bold text-cyan-300 inline-flex items-center gap-1.5" title="Mekanik Sök-Tak Klik & Fan Sesi">
+            <button type="button" id="sim-sound-btn" onclick="toggleSimAudio()" class="px-2.5 py-1.5 rounded-xl bg-cyber-800 hover:bg-cyber-700 border border-cyber-700 text-[11px] font-mono font-bold text-cyan-300 inline-flex items-center gap-1.5" title="Mekanik Sök-Tak Klik Sesi">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Ses Aktif</span>
             </button>
@@ -157,77 +193,76 @@
     <!-- ANA 3 SÜTUNLU SİMÜLATÖR ÇALIŞMA ALANI -->
     <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-3.5rem)]">
 
-        <!-- SOL PANEL: CİHAZ SEÇİMİ + SÖK-TAK DONANIM TEZGAHI (MODÜL, PSU, GBIC, FAN) -->
-        <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-cyber-800 bg-cyber-900/80 p-4 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[calc(100vh-3.5rem)]">
+        <!-- SOL PANEL: CİHAZ SEÇİMİ + SÖK-TAK DONANIM TEZGAHI -->
+        <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-cyber-800 bg-cyber-900/85 p-4 flex flex-col justify-between space-y-4 overflow-y-auto lg:max-h-[calc(100vh-3.5rem)]">
             <div class="space-y-4">
-                <!-- 1. Katalogdan Herhangi Bir Cisco / Kurumsal Cihaz Yükleme -->
+                <!-- 1. Katalogdan Cihaz Seçimi -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">1. Cihaz / Şasi Seçimi</span>
-                        <span class="text-[10px] font-mono text-slate-400">95+ SKU Uyumlu</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">01 / Cihaz &amp; Platform Seçimi</span>
+                        <span class="text-[10px] font-mono text-slate-400">Cisco + AI Server</span>
                     </div>
                     <div class="flex gap-1.5">
-                        <input type="text" id="sim-sku-lookup" list="sim-catalog-datalist" onkeydown="if(event.key==='Enter')loadCustomSkuInto3dStudio(this.value)" placeholder="SKU yazın veya seçin (Örn: C9300-48P-A)"
+                        <input type="text" id="sim-sku-lookup" list="sim-catalog-datalist" onkeydown="if(event.key==='Enter')loadCustomSkuInto3dStudio(this.value)" placeholder="SKU ara veya seç (Örn: C9300-48P-A)"
                             class="flex-1 px-2.5 py-1.5 rounded-xl bg-cyber-950 border border-cyber-700 font-mono text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
                         <datalist id="sim-catalog-datalist"></datalist>
                         <button type="button" onclick="loadCustomSkuInto3dStudio(document.getElementById('sim-sku-lookup').value)" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] shrink-0">Yükle</button>
                     </div>
-                    <div id="sim-device-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    <div id="sim-device-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
                 </div>
 
-                <!-- 2. SÖK-TAK DONANIM TEZGAHI (HOT-SWAP WORKBENCH) -->
-                <div class="p-3.5 rounded-2xl bg-cyber-950 border border-cyan-500/30 space-y-3.5">
+                <!-- 2. SÖK-TAK DONANIM TEZGAHI -->
+                <div class="p-3.5 rounded-2xl bg-cyber-950 border border-cyan-500/25 space-y-3">
                     <div class="flex items-center justify-between border-b border-cyber-800 pb-2">
                         <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-extrabold flex items-center gap-1.5">
                             <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
-                            2. Sök-Tak Donanım Tezgahı
+                            02 / Sök-Tak Donanım Tezgahı
                         </span>
-                        <span class="text-[9px] font-mono text-slate-400">3D Üzerinde Tıklanabilir</span>
+                        <span class="text-[9px] font-mono text-slate-400">Canlı Hot-Swap</span>
                     </div>
 
-                    <!-- A. Ağ / Uplink Modülü Yuvası (NM-8X) -->
+                    <!-- A. Ağ / Uplink Modülü (NM Slot) -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-200">Uplink Ağ Modülü (NM Slot)</span>
+                            <span class="font-bold text-slate-200">Modüler Ağ / Uplink Kartı</span>
                             <span id="lbl-nm-status" class="font-mono text-[10px] text-emerald-400 font-bold">TAKILI</span>
                         </div>
                         <button type="button" id="btn-toggle-nm" onclick="toggleUplinkModule()" class="slot-btn w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-between">
                             <span>C9300-NM-8X (8x10G Modül)</span>
-                            <span id="btn-nm-action" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-black text-[10px]">SÖK  eject</span>
+                            <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-black text-[10px]">SÖK</span>
                         </button>
                     </div>
 
-                    <!-- B. 8 Adet Bireysel SFP+ / GBIC / QSFP28 Optik Modül Yuvası -->
+                    <!-- B. 8x SFP+ / GBIC / OSFP Optik Modül Yuvası -->
                     <div class="space-y-1.5 pt-1 border-t border-cyber-800">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-200">SFP+ / GBIC Optik Yuvalar (1–8)</span>
+                            <span class="font-bold text-slate-200">SFP+ / GBIC Optik Yuvalar</span>
                             <div class="flex items-center gap-1 font-mono text-[10px]">
                                 <button type="button" onclick="fillAllGbicSlots(true)" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 font-bold">Tümü Tak</button>
                                 <button type="button" onclick="fillAllGbicSlots(false)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-rose-500 hover:text-white font-bold">Boşalt</button>
                             </div>
                         </div>
                         <div id="wb-gbic-grid" class="grid grid-cols-4 gap-1.5"></div>
-                        <input type="range" id="sim-sfp-slider" min="0" max="8" step="1" value="4" oninput="syncSliderToGbicSlots(this.value)" class="hidden">
                     </div>
 
-                    <!-- C. Hot-Plug Power Supply (PSU-1 & PSU-2) Sök-Tak -->
+                    <!-- C. Hot-Plug Power Supply (PSU-1 & PSU-2) -->
                     <div class="space-y-1.5 pt-1 border-t border-cyber-800">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-slate-200">Power Üniteleri (Hot-Plug PSU)</span>
-                            <span id="lbl-psu-summary" class="font-mono text-[10px] text-amber-400 font-bold">2/2 YEDEKLİ</span>
+                            <span id="lbl-psu-summary" class="font-mono text-[10px] text-emerald-400 font-bold">2/2 TAM YEDEKLİ</span>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5" id="wb-psu-grid"></div>
                     </div>
 
-                    <!-- D. Hot-Swap Soğutma Fan Modülleri (FAN-1, FAN-2, FAN-3) Sök-Tak + Devir -->
+                    <!-- D. Hot-Swap Soğutma Fan Modülleri -->
                     <div class="space-y-1.5 pt-1 border-t border-cyber-800">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-200">Hot-Swap Fan Modülleri</span>
+                            <span class="font-bold text-slate-200">Hot-Swap Soğutma Fanları</span>
                             <span id="lbl-fan-rpm" class="font-mono text-[10px] text-cyan-300 font-bold">6.400 RPM · 34°C</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5" id="wb-fan-grid"></div>
                         <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
-                            <span class="text-slate-400">Fan Modu:</span>
+                            <span class="text-slate-400">Soğutma Profili:</span>
                             <div class="inline-flex rounded-lg bg-cyber-900 p-0.5 border border-cyber-800">
                                 <button type="button" id="fanmode-eco" onclick="setFanSpeedMode('eco')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Sessiz</button>
                                 <button type="button" id="fanmode-norm" onclick="setFanSpeedMode('normal')" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">Normal</button>
@@ -236,40 +271,31 @@
                         </div>
                     </div>
 
-                    <!-- E. StackWise Kablo & Görünüm Kontrolleri -->
-                    <div class="pt-1.5 border-t border-cyber-800 space-y-1.5 text-xs">
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="font-semibold text-slate-300 text-[11px]">StackWise-480 / HA Kablosu</span>
-                            <input type="checkbox" id="sim-stack-kit" checked onchange="toggleStackCable(this.checked)" class="w-4 h-4 accent-cyan-400">
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="font-semibold text-slate-300 text-[11px]">1:1 Cisco Foto-Doku Kaplama</span>
-                            <input type="checkbox" id="sim-photo-tex" checked onchange="togglePhotoTextureMode(this.checked)" class="w-4 h-4 accent-emerald-400">
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="font-semibold text-slate-300 text-[11px]">Şeffaf Üst Kapak (İç ASIC X-Ray)</span>
-                            <input type="checkbox" id="sim-xray" onchange="toggleXrayMode(this.checked)" class="w-4 h-4 accent-cyan-400">
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer">
-                            <span class="font-semibold text-slate-300 text-[11px]">Termal Hava Akışı &amp; Oto-Dönüş</span>
-                            <input type="checkbox" id="sim-autorotate" onchange="toggleAutoRotate(this.checked)" class="w-4 h-4 accent-cyan-400">
-                        </label>
+                    <!-- E. StackWise / Kablo -->
+                    <div class="pt-1.5 border-t border-cyber-800 flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-300 text-[11px]">StackWise-480 / Interconnect Kablo</span>
+                        <input type="checkbox" id="sim-stack-kit" checked onchange="toggleStackCable(this.checked)" class="w-4 h-4 accent-cyan-400 cursor-pointer">
                     </div>
                 </div>
             </div>
         </aside>
 
-        <!-- ORTA PANEL: INTERAKTİF 3D SÖK-TAK WEBGL SAHNESİ + ALT 2D TEKNİK CİHAZ ÇİZİMİ (BLUEPRINT) -->
-        <main class="lg:col-span-6 relative bg-gradient-to-b from-[#050B18] via-[#071226] to-[#030711] flex flex-col justify-between min-h-[560px]">
-            <!-- Üst HUD Bilgisi -->
-            <div class="absolute top-3.5 left-4 right-4 flex flex-wrap items-start justify-between gap-2 pointer-events-none z-10">
-                <div class="glass-panel px-3.5 py-2 rounded-2xl pointer-events-auto">
-                    <div class="flex items-center gap-2">
-                        <span id="hud-sku" class="font-mono text-xs font-black text-cyan-400">C9300-48P-A</span>
-                        <span id="hud-tex-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[9px] font-bold">1:1 ŞASİ MODELİ</span>
+        <!-- ORTA PANEL: HNO TARZI 1:1 GERÇEK CİHAZ GÖRSEL STÜDYOSU + YAKIN PLAN METALİK SÖK-TAK YUVA ÇEKMECESİ -->
+        <main class="lg:col-span-6 studio-stage-bg relative flex flex-col justify-between min-h-[600px] overflow-hidden">
+            <!-- Arka Plan Hassas Stüdyo Izgarası -->
+            <div class="studio-grid-floor absolute inset-0 pointer-events-none"></div>
+
+            <!-- Üst Sahne HUD Başlığı & Kaynak Doğrulama Rozeti -->
+            <div class="relative z-20 px-5 pt-4 flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 font-mono text-[10px] font-black text-cyan-300 tracking-wider" id="hud-sku">C9300-48P-A</span>
+                        <span id="hud-tex-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[10px] font-bold">1:1 GERÇEK ÜRETİCİ GÖRSELİ</span>
+                        <span id="hud-dims-pill" class="hidden sm:inline-block px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">1RU · 445 × 409 × 44 mm</span>
                     </div>
-                    <h1 id="hud-title" class="text-sm sm:text-base font-black text-white mt-0.5">Cisco Catalyst 9300 48-Port PoE+ Switch</h1>
+                    <h1 id="hud-title" class="text-base sm:text-xl font-black tracking-tight text-white">Cisco Catalyst 9300 48-Port PoE+ Switch</h1>
                 </div>
+
                 <div class="flex flex-col items-end gap-1.5">
                     <div id="hud-sys-health" class="glass-panel px-3 py-1.5 rounded-xl font-mono text-[11px] text-emerald-400 flex items-center gap-2">
                         <span id="hud-health-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
@@ -279,100 +305,162 @@
                 </div>
             </div>
 
-            <!-- 3D WebGL Sahnesi (Üzerindeki SFP, Modül, PSU ve Fanlara doğrudan tıklanarak sökülüp takılabilir!) -->
-            <div id="webgl-container" class="flex-1 w-full min-h-[380px] cursor-grab active:cursor-grabbing relative" title="Parçaları sökmek veya takmak için 3D şasi üzerindeki GBIC, Modül, PSU veya Fan yuvalarına doğrudan tıklayabilirsiniz"></div>
-
-            <!-- Hızlı Kamera & 2D Teknik Çizim (Blueprint) Şeması -->
-            <div class="border-t border-cyber-800 bg-cyber-950/95 px-4 py-3 space-y-2 z-10">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-mono font-extrabold uppercase text-cyan-400 flex items-center gap-1">
-                            <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
-                            Canlı 1:1 Teknik Şasi Çizimi (Ön &amp; Arka Sök-Tak Yuva Haritası)
-                        </span>
-                        <span class="hidden sm:inline text-[10px] font-mono text-slate-400">— Çizimdeki veya 3D modeldeki yuvalara tıklayarak söküp takın</span>
+            <!-- KATMAN A: 1:1 GERÇEK ÜRETİCİ GÖRSEL STÜDYOSU (VARSAYILAN VİTRİN — HNO B300 STANDARDI) -->
+            <div id="real-photo-stage" class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-3 select-none">
+                <!-- Stüdyo Üst Kontrol Araçları (Zoom, Fon Kesimi, Görsel Yenile) -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 text-[10px] font-mono">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        <span id="photo-angle-caption">01 · Gerçek Donanım Stüdyo Görünümü</span>
                     </div>
-                    <div class="flex items-center gap-1 text-[10px] font-mono">
-                        <button type="button" onclick="setCameraPreset('front')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 font-bold">Ön Panel</button>
-                        <button type="button" onclick="setCameraPreset('rear')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 font-bold">Arka PSU/Fan</button>
-                        <button type="button" onclick="setCameraPreset('iso')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 font-bold">360°</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="toggleStudioBackdropCutout()" id="btn-cutout-mode" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold hover:bg-cyan-500/25 transition-all" title="Beyaz arka planı şeffaf stüdyo ışığına dönüştürür veya orijinal beyaz stüdyo fonunu gösterir">
+                            ✦ Stüdyo Kesim: Açık
+                        </button>
+                        <button type="button" onclick="cyclePhotoZoom()" id="btn-photo-zoom" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-bold transition-all">
+                            🔍 Büyüteç: 1.0×
+                        </button>
+                        <button type="button" onclick="setStageMode('webgl', 'iso')" class="md:hidden px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-bold">
+                            360° 3D'ye Geç
+                        </button>
                     </div>
                 </div>
-                <!-- Canlı İnteraktif SVG Teknik Cihaz Çizimi (Ön Portlar, Modül, GBIC + Arka PSU & Dönen Fanlar) -->
-                <div id="sim-2d-blueprint" class="w-full overflow-x-auto rounded-xl bg-[#060d1f] border border-cyber-800 p-2"></div>
+
+                <!-- Gerçek Ürün Fotoğrafı + İnteraktif Sök-Tak Hotspot Noktaları + Stüdyo Yansıması -->
+                <div id="photo-interactive-viewport"
+                    onmousemove="handlePhotoStageParallax(event)"
+                    onmouseleave="resetPhotoStageParallax()"
+                    class="relative w-full max-w-[820px] min-h-[250px] sm:min-h-[300px] flex flex-col items-center justify-center rounded-3xl transition-all overflow-hidden">
+
+                    <!-- Arka Yumuşak Stüdyo Spot Işığı -->
+                    <div id="photo-power-glow" class="absolute w-[78%] h-[58%] rounded-full bg-cyan-400/12 blur-3xl pointer-events-none transition-opacity duration-500"></div>
+
+                    <!-- Ana Yüksek Çözünürlüklü Gerçek Cihaz Görseli (Şeffaf Kesilmiş veya Beyaz Pedestal) -->
+                    <div id="photo-tilt-wrapper" class="photo-tilt-card relative flex flex-col items-center justify-center w-full px-3 py-4">
+                        <canvas id="real-photo-canvas" class="max-w-full max-h-[265px] sm:max-h-[310px] w-auto h-auto object-contain drop-shadow-[0_26px_38px_rgba(0,0,0,0.88)] transition-transform duration-200"></canvas>
+                        <!-- Zemin Ayna Yansıması -->
+                        <canvas id="real-photo-reflection" class="max-w-[88%] max-h-[54px] w-auto h-auto object-contain opacity-20 scale-y-[-0.45] blur-[1.5px] pointer-events-none -mt-2"></canvas>
+
+                        <!-- Cihaz Üzerindeki Etkileşimli Sök-Tak Hotspot Pinleri -->
+                        <div id="photo-hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
+                    </div>
+
+                    <!-- Yükleniyor Rozeti -->
+                    <div id="photo-loading-pill" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 glass-panel px-3 py-1 rounded-full font-mono text-[10px] text-cyan-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span>Üretici yüksek çözünürlüklü stüdyo görseli yükleniyor...</span>
+                    </div>
+                </div>
+
+                <!-- Çok Açılı Gerçek Üretici Görsel Galerisi + 360° 3D Geçiş Şeridi -->
+                <div class="w-full max-w-[820px] mt-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-1" id="photo-angles-strip"></div>
+            </div>
+
+            <!-- KATMAN B: 360° PBR METALİK WEBGL 3D SAHNESİ (Üst bardan "360° PBR 3D" seçildiğinde aktifleşir) -->
+            <div id="webgl-stage-wrap" class="hidden relative z-10 flex-1 flex flex-col">
+                <div id="webgl-container" class="flex-1 w-full min-h-[340px] cursor-grab active:cursor-grabbing relative" title="3D şasi üzerindeki GBIC, Modül, PSU veya Fan yuvalarına doğrudan tıklayarak söküp takabilirsiniz"></div>
+                <div class="px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono bg-cyber-950/70 border-t border-cyber-800/70">
+                    <span class="text-slate-400">Fare Sol Tık: 360° Döndür · Tekerlek: Yakınlaştır · Parça Üzerine Tıkla: Sök / Tak</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setStageMode('photo')" class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">← 1:1 Gerçek Görsele Dön</button>
+                        <button type="button" onclick="setCameraPreset('front')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 font-bold">Ön</button>
+                        <button type="button" onclick="setCameraPreset('rear')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 font-bold">Arka PSU/Fan</button>
+                        <button type="button" onclick="setCameraPreset('top')" class="px-2 py-1 rounded bg-cyber-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 font-bold">X-Ray</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALT BÖLÜM: FOTOGERÇEKÇİ METALİK YAKIN PLAN SÖK-TAK YUVA TEZGAHI (60 FPS CANLI ANİMASYONLU!) -->
+            <div class="relative z-20 border-t border-cyber-800 bg-[#050A15]/95 px-4 py-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono font-extrabold uppercase text-cyan-400 flex items-center gap-1.5">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            Canlı Yakın Plan Sök-Tak Donanım Yuvaları (Modül · SFP+/GBIC · Power PSU · Dönen Fan)
+                        </span>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-400">Parçayı kızaktan sökmek veya takmak için doğrudan yuvanın üzerine tıklayın</span>
+                </div>
+                <div class="w-full overflow-x-auto rounded-2xl border border-cyber-800 bg-[#03060D] shadow-inner">
+                    <canvas id="photoreal-bay-canvas" width="1520" height="228" class="w-full min-w-[700px] h-[114px] block cursor-pointer"></canvas>
+                </div>
             </div>
         </main>
 
-        <!-- SAĞ PANEL: ORİJİNAL CISCO REFERANS GÖRSELİ, TELEMETRİ & CANLI BOM TEKLİFİ -->
-        <aside class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-cyber-800 bg-cyber-900/80 p-4 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[calc(100vh-3.5rem)]">
+        <!-- SAĞ PANEL: MİMARİ ÖZELLİKLER, İÇ DONANIM DİZİLİMİ & CANLI BOM TEKLİFİ -->
+        <aside class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-cyber-800 bg-cyber-900/85 p-4 flex flex-col justify-between space-y-4 overflow-y-auto lg:max-h-[calc(100vh-3.5rem)]">
             <div class="space-y-3.5">
-                <!-- 1. Orijinal Cisco Cihaz Referans Görseli -->
-                <div class="p-3 rounded-2xl bg-cyber-950 border border-cyber-800 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-mono font-bold uppercase text-cyan-400">Orijinal Cisco Cihaz Görseli</span>
-                        <span id="sim-ref-source" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[9px] font-bold">Cisco Katalog</span>
-                    </div>
-                    <div class="h-28 rounded-xl bg-white border border-slate-200/20 flex items-center justify-center p-2 overflow-hidden relative">
-                        <img id="sim-official-photo" src="" alt="Cisco Orijinal Cihaz Görseli" class="hidden max-h-full max-w-full object-contain">
-                        <div id="sim-official-photo-empty" class="text-center text-slate-500 text-[10px] font-mono px-2">
-                            Cihaz görseli Cisco kataloğundan yükleniyor...
-                        </div>
-                    </div>
+                <div class="flex items-center justify-between border-b border-cyber-800 pb-2.5">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400">03 / Mimari &amp; Canlı Telemetri</span>
+                    <span id="sim-ref-source" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[9px] font-bold">Resmi Katalog</span>
                 </div>
 
-                <!-- 2. Canlı Şasi Telemetrisi (Sök-Tak Durumuna Göre Anlık Değişir) -->
+                <!-- 4 Anahtar Donanım Metriği -->
                 <div class="grid grid-cols-2 gap-2 font-mono text-xs">
                     <div class="p-2.5 rounded-xl bg-cyber-950 border border-cyber-800">
-                        <div class="text-[9px] text-slate-400">ANAHTARLAMA</div>
+                        <div class="text-[9px] text-slate-400">KAPASİTE / PERFORMANS</div>
                         <div id="spec-throughput" class="font-black text-white text-xs mt-0.5">480 Gbps</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-cyber-950 border border-cyber-800">
                         <div class="text-[9px] text-slate-400">AKTİF GÜÇ / PSU</div>
-                        <div id="spec-power" class="font-black text-amber-400 text-xs mt-0.5">Dual 715W</div>
+                        <div id="spec-power" class="font-black text-amber-400 text-xs mt-0.5">2× 715W HA</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-cyber-950 border border-cyber-800">
-                        <div class="text-[9px] text-slate-400">TAKILI OPTİK / PORT</div>
-                        <div id="spec-ports" class="font-bold text-cyan-300 text-[11px] mt-0.5">48x1G + 4xSFP+</div>
+                        <div class="text-[9px] text-slate-400">PORT &amp; TAKILI OPTİK</div>
+                        <div id="spec-ports" class="font-bold text-cyan-300 text-[11px] mt-0.5">48x1G + 4xGBIC</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-cyber-950 border border-cyber-800">
-                        <div class="text-[9px] text-slate-400">SOĞUTMA / TERMAL</div>
+                        <div class="text-[9px] text-slate-400">SOĞUTMA &amp; TERMAL</div>
                         <div id="spec-form" class="font-bold text-emerald-300 text-[11px] mt-0.5">3/3 Fan · 34°C</div>
                     </div>
+                </div>
+
+                <!-- Seçili Yuva / Parça Teknik Detay Kartı -->
+                <div id="sim-selected-component-card" class="p-3 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-cyber-950 to-indigo-500/10 border border-cyan-500/25 space-y-1.5 text-[11px]">
+                    <div class="flex items-center justify-between font-mono text-[10px]">
+                        <span id="comp-card-tag" class="text-cyan-300 font-extrabold uppercase">● AKTİF DONANIM MİMARİSİ</span>
+                        <span id="comp-card-state" class="text-emerald-400 font-bold">ÇALIŞIYOR</span>
+                    </div>
+                    <div id="comp-card-title" class="font-bold text-white text-xs">Cisco UADP 2.0 Kurumsal Anahtarlama Şasisi</div>
+                    <p id="comp-card-desc" class="text-slate-300 text-[11px] leading-relaxed">Gerçek cihaz görseli üzerindeki numaralı noktalara veya alttaki metalik yuvalara tıklayarak modül, SFP+/GBIC, PSU ve fanları canlı söküp takabilirsiniz.</p>
                 </div>
 
                 <!-- Web Araştırması Özeti (Varsa) -->
                 <div id="sim-web-research-card" class="hidden p-3 rounded-2xl bg-indigo-500/10 border border-indigo-400/30 space-y-1 text-[11px]">
                     <div class="flex items-center justify-between gap-2 font-mono text-[9px] text-indigo-300 font-bold uppercase">
-                        <span>🔍 Teknik Şasi Analizi</span>
-                        <span id="sim-research-src" class="text-cyan-300 truncate max-w-[130px]">Cisco</span>
+                        <span>🔍 Datasheet Fiziksel Analizi</span>
+                        <span id="sim-research-src" class="text-cyan-300 truncate max-w-[130px]">Resmi</span>
                     </div>
                     <p id="sim-research-summary" class="text-slate-200 leading-snug text-[11px]"></p>
                     <div id="sim-research-dims" class="font-mono text-[10px] text-cyan-300"></div>
                 </div>
 
-                <!-- 3. Sahnedeki Takılı Parçalar (Canlı BOM) -->
+                <!-- Sahnedeki Takılı Parçalar (Canlı BOM) -->
                 <div class="space-y-1.5">
-                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">Takılı Donanım Listesi (Canlı BOM)</div>
-                    <div id="sim-bom-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-0.5"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">Takılı Konfigürasyon (Canlı BOM)</span>
+                        <span id="sim-bom-count" class="font-mono text-[10px] text-cyan-400 font-bold">4 Kalem</span>
+                    </div>
+                    <div id="sim-bom-list" class="space-y-1.5 text-xs max-h-52 overflow-y-auto pr-0.5"></div>
                 </div>
             </div>
 
-            <!-- Alt Toplam & Sepete / Teklife Aktarım -->
+            <!-- Alt Toplam & Sepete / WhatsApp'a Aktarım -->
             <div class="p-3.5 rounded-2xl bg-cyber-950 border border-cyan-500/30 space-y-2.5">
                 <div class="flex items-baseline justify-between">
-                    <span class="text-[11px] font-mono text-slate-400">Simülatör BOM Toplamı:</span>
+                    <span class="text-[11px] font-mono text-slate-400">Yapılandırma Toplamı:</span>
                     <div class="text-right">
                         <div id="sim-total-usd" class="text-xl font-black font-mono text-cyan-400">$0,00</div>
                         <div id="sim-total-try" class="text-[10px] font-mono text-slate-400">≈ 0 ₺ + KDV</div>
                     </div>
                 </div>
-                <button type="button" onclick="transferStudioBomToPortal()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20">
+                <button type="button" onclick="transferStudioBomToPortal()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all">
                     <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                     Takılı Konfigürasyonu Sepete Aktar →
                 </button>
                 <a id="sim-whatsapp-btn" href="https://wa.me/905531767427" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                    Konfigürasyonu WhatsApp'tan Gönder
+                    Mühendise WhatsApp'tan Gönder
                 </a>
             </div>
         </aside>
@@ -395,7 +483,7 @@
             }
         } catch (e) {}
 
-        // --- WEB AUDIO MEKANİK SÖK-TAK KLİK & KİLİTLEME SES EFEKTİ ---
+        // --- MEKANİK SÖK-TAK SES EFEKTİ ---
         let simAudioEnabled = true;
         let audioCtx = null;
         function playHotSwapSound(isInsert = true) {
@@ -407,14 +495,14 @@
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = isInsert ? 'triangle' : 'sine';
-                osc.frequency.setValueAtTime(isInsert ? 520 : 680, now);
-                osc.frequency.exponentialRampToValueAtTime(isInsert ? 980 : 280, now + 0.065);
+                osc.frequency.setValueAtTime(isInsert ? 480 : 690, now);
+                osc.frequency.exponentialRampToValueAtTime(isInsert ? 1040 : 250, now + 0.07);
                 gain.gain.setValueAtTime(0.11, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
                 osc.start(now);
-                osc.stop(now + 0.08);
+                osc.stop(now + 0.085);
             } catch (e) {}
         }
 
@@ -427,7 +515,7 @@
             }
         }
 
-        // --- CISCO REFERANS MODELLERİ ---
+        // --- CISCO & KURUMSAL AI SUNUCU REFERANS MODELLERİ ---
         const CISCO_MODELS = [
             {
                 id: 'c9300',
@@ -435,24 +523,25 @@
                 brand: 'Cisco',
                 name: 'Catalyst 9300 48-Port PoE+ Switch',
                 badge: '1U Modüler L3',
+                dims: '1RU · 445 × 409 × 44 mm',
                 priceUSD: 15376.80,
                 nmSku: 'C9300-NM-8X=',
+                nmLabel: '8×10G SFP+ Uplink Kartı',
                 nmUnitUSD: 1150,
                 hasModularNm: true,
                 sfpSku: 'SFP-10G-SR-S',
-                sfpLabel: '10G SFP+ SR GBIC',
+                sfpLabel: '10GBASE-SR SFP+ GBIC',
                 sfpUnitUSD: 145,
                 psuSku: 'PWR-C1-715WAC-P=',
-                psuLabel: '715W Platinum PSU',
+                psuLabel: '715W 80+ Platinum PSU',
                 psuUnitUSD: 465,
-                fanSku: 'FAN-T2-C9300',
                 stackSku: 'C9300-STACK-KIT',
                 stackUnitUSD: 620,
                 throughput: '480 Gbps StackWise',
-                ports: '48x 1G PoE+ + 8x 10G SFP+',
+                ports: '48× 1G PoE+ + 8× 10G SFP+',
                 formFactor: 'rack_switch',
-                chassisColor: 0xcbd5e1,
-                bezelColor: 0x0f172a,
+                chassisColor: 0xd1d8e0,
+                bezelColor: 0x111827,
                 accentColor: 0x06b6d4,
                 portCount: 48
             },
@@ -462,26 +551,27 @@
                 brand: 'Cisco',
                 name: 'Catalyst 9600 6-Slot Modüler Core Şasi',
                 badge: '8U 6-Slot Core',
+                dims: '8RU · 442 × 409 × 354 mm',
                 priceUSD: 54281,
                 nmSku: 'C9600-LC-48YL',
+                nmLabel: '48×25G SFP28 Hat Kartı',
                 nmUnitUSD: 6800,
                 hasModularNm: true,
                 sfpSku: 'QSFP-100G-SR4-S',
-                sfpLabel: '100G QSFP28 Optik',
+                sfpLabel: '100G QSFP28 SR4 Optik',
                 sfpUnitUSD: 590,
                 psuSku: 'C9600-PWR-2KWAC',
                 psuLabel: '2000W Platinum PSU',
                 psuUnitUSD: 1850,
-                fanSku: 'C9606-FAN-TRAY',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
                 throughput: '25.6 Tbps UADP 3.0',
-                ports: '48x 25G SFP28 + 24x 100G QSFP28',
+                ports: '48× 25G SFP28 + 24× 100G QSFP28',
                 formFactor: 'modular_chassis',
                 slotCount: 6,
                 supervisorCount: 1,
                 lineCardCount: 2,
-                chassisColor: 0xcbd5e1,
+                chassisColor: 0xd1d8e0,
                 bezelColor: 0x1e293b,
                 accentColor: 0x22d3ee,
                 portCount: 72
@@ -490,23 +580,24 @@
                 id: 'n9k',
                 sku: 'N9K-C9336C-FX2',
                 brand: 'Cisco',
-                name: 'Nexus 9336C-FX2 36x100G Spine Switch',
+                name: 'Nexus 9336C-FX2 36×100G Spine Switch',
                 badge: '1U 100G Spine',
+                dims: '1RU · 439 × 571 × 44 mm',
                 priceUSD: 14900,
                 nmSku: '',
+                nmLabel: 'Sabit 36×100G QSFP28',
                 nmUnitUSD: 0,
                 hasModularNm: false,
                 sfpSku: 'QSFP-100G-SR4-S',
-                sfpLabel: '100G QSFP28 SR4',
+                sfpLabel: '100G QSFP28 SR4 Optik',
                 sfpUnitUSD: 590,
                 psuSku: 'C9K-PWR-650WAC-R=',
-                psuLabel: '1100W Hot-Plug PSU',
+                psuLabel: '1100W Platinum Hot-Plug',
                 psuUnitUSD: 690,
-                fanSku: 'NXA-FAN-35CFM',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
-                throughput: '7.2 Tbps VXLAN',
-                ports: '36x 40/100G QSFP28',
+                throughput: '7.2 Tbps VXLAN EVPN',
+                ports: '36× 40/100G QSFP28',
                 formFactor: 'spine_switch',
                 chassisColor: 0x1e293b,
                 bezelColor: 0x09101d,
@@ -519,21 +610,22 @@
                 brand: 'Cisco',
                 name: 'Secure Firewall 2130 NGFW Güvenlik Duvarı',
                 badge: '1U Zero-Trust NGFW',
+                dims: '1RU · 429 × 502 × 44 mm',
                 priceUSD: 5950,
                 nmSku: 'FPR2K-NM-8X10G',
+                nmLabel: '8×10G SFP+ NetMod Kartı',
                 nmUnitUSD: 1450,
                 hasModularNm: true,
                 sfpSku: 'SFP-10G-SR-S',
                 sfpLabel: '10G SFP+ SR GBIC',
                 sfpUnitUSD: 145,
                 psuSku: 'PWR-C1-715WAC-P=',
-                psuLabel: '400W Redundant PSU',
+                psuLabel: '400W Dual AC PSU',
                 psuUnitUSD: 465,
-                fanSku: 'FPR2K-FAN',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
-                throughput: '5.4 Gbps NGFW IPS',
-                ports: '12x 1GbE + 4x 10G SFP+',
+                throughput: '5.4 Gbps Threat IPS',
+                ports: '12× 1GbE + 4× 10G SFP+ + NetMod',
                 formFactor: 'firewall_ngfw',
                 chassisColor: 0x1e293b,
                 bezelColor: 0x0b0f19,
@@ -545,24 +637,25 @@
                 sku: 'C8300-1N1S-4T2X',
                 brand: 'Cisco',
                 name: 'Catalyst 8300 SD-WAN Edge Router',
-                badge: '1U SD-WAN Router',
+                badge: '1U SD-WAN Edge',
+                dims: '1RU · 445 × 438 × 44 mm',
                 priceUSD: 3890,
                 nmSku: 'C-NIM-2T',
+                nmLabel: 'NIM 10G WAN Modülü',
                 nmUnitUSD: 780,
                 hasModularNm: true,
                 sfpSku: 'SFP-10G-SR-S',
                 sfpLabel: '10G SFP+ WAN GBIC',
                 sfpUnitUSD: 145,
                 psuSku: 'PWR-CC1-230WAC=',
-                psuLabel: '250W AC Yedek PSU',
+                psuLabel: '250W AC Redundant PSU',
                 psuUnitUSD: 390,
-                fanSku: 'C8300-FAN-3R',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
                 throughput: '5 Gbps+ IPsec SD-WAN',
-                ports: '2x 10G SFP+ + 4x 1G WAN + NIM',
+                ports: '2× 10G SFP+ + 4× 1G WAN + NIM',
                 formFactor: 'sdwan_router',
-                chassisColor: 0x222b38,
+                chassisColor: 0x242e3d,
                 bezelColor: 0x111827,
                 accentColor: 0x10b981,
                 portCount: 12
@@ -571,28 +664,85 @@
                 id: 'c9800',
                 sku: 'C9800-L-F-K9',
                 brand: 'Cisco',
-                name: 'Catalyst 9800-L Wireless Controller (250 AP)',
-                badge: '1U Wi-Fi Controller',
+                name: 'Catalyst 9800-L Wireless Controller',
+                badge: '1U WLC Controller',
+                dims: '1RU · 216 × 409 × 44 mm',
                 priceUSD: 15607,
                 nmSku: '',
+                nmLabel: 'Entegre 2×10G SFP+ Uplink',
                 nmUnitUSD: 0,
                 hasModularNm: false,
                 sfpSku: 'SFP-10G-SR-S',
-                sfpLabel: '10G SFP+ Uplink',
+                sfpLabel: '10G SFP+ Fiber GBIC',
                 sfpUnitUSD: 145,
                 psuSku: 'PWR-CC1-230WAC=',
-                psuLabel: '110W AC Redundant',
+                psuLabel: '110W AC Yedek Güç',
                 psuUnitUSD: 320,
-                fanSku: 'C9800-FAN',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
                 throughput: '5 Gbps · 250 AP / 5000 İstemci',
-                ports: '4x 2.5G RJ45 + 2x 10G SFP+',
+                ports: '4× 2.5G mGig + 2× 10G SFP+',
                 formFactor: 'sdwan_router',
-                chassisColor: 0xcbd5e1,
+                chassisColor: 0xd1d8e0,
                 bezelColor: 0x0f172a,
                 accentColor: 0x06b6d4,
                 portCount: 8
+            },
+            {
+                id: 'b300_g894',
+                sku: 'G894-SD3-AAX7',
+                brand: 'GIGABYTE',
+                name: 'NVIDIA HGX B300 (8×270GB) 8U AI Server',
+                badge: '8U 8×B300 2160GB',
+                dims: '8RU · 448 × 923 × 352 mm',
+                priceUSD: 465000,
+                nmSku: 'CONNECTX-8-OSFP',
+                nmLabel: '8×800G ConnectX-8 SuperNIC Tepsisi',
+                nmUnitUSD: 14800,
+                hasModularNm: true,
+                sfpSku: 'QSFP-100G-SR4-S',
+                sfpLabel: '800G/400G OSFP NDR Optik',
+                sfpUnitUSD: 1290,
+                psuSku: 'PWR-3000W-TITANIUM',
+                psuLabel: '3000W 80+ Titanium PSU (12 Yuva)',
+                psuUnitUSD: 1650,
+                stackSku: 'SFP-H10GB-CU3M',
+                stackUnitUSD: 54,
+                throughput: '2.16 TB HBM3e · 8×800G OSFP',
+                ports: '8× B300 SXM + 8× 800G OSFP + 8× NVMe',
+                formFactor: 'ai_gpu_server',
+                chassisColor: 0x1e293b,
+                bezelColor: 0x090d16,
+                accentColor: 0x22c55e,
+                portCount: 24
+            },
+            {
+                id: 'dgx_b200',
+                sku: 'DGX-B200-8X-1440G',
+                brand: 'NVIDIA',
+                name: 'DGX B200 Blackwell 8×GPU (1440GB) AI Server',
+                badge: '10U 8×B200 AI',
+                dims: '10RU · 482 × 897 × 440 mm',
+                priceUSD: 385000,
+                nmSku: 'CX7-400G-TRAY',
+                nmLabel: '8×400G OSFP InfiniBand Tepsisi',
+                nmUnitUSD: 11500,
+                hasModularNm: true,
+                sfpSku: 'QSFP-100G-SR4-S',
+                sfpLabel: '400G OSFP Optik Transceiver',
+                sfpUnitUSD: 980,
+                psuSku: 'DGX-3000W-PSU',
+                psuLabel: '3300W Titanium Hot-Plug PSU',
+                psuUnitUSD: 1550,
+                stackSku: 'SFP-H10GB-CU3M',
+                stackUnitUSD: 54,
+                throughput: '72 PFLOPS FP8 · 1.44 TB HBM3e',
+                ports: '8× 400G OSFP + 8× U.2 NVMe',
+                formFactor: 'ai_gpu_server',
+                chassisColor: 0x1e293b,
+                bezelColor: 0x0b0f17,
+                accentColor: 0x4ade80,
+                portCount: 16
             },
             {
                 id: 'cw9176',
@@ -600,21 +750,22 @@
                 brand: 'Cisco',
                 name: 'Catalyst CW9176I Wi-Fi 7 Tri-Band AP',
                 badge: 'Wi-Fi 7 6GHz AP',
+                dims: '230 × 230 × 46 mm',
                 priceUSD: 1390,
                 nmSku: '',
+                nmLabel: '10G mGig PoE++ Port',
                 nmUnitUSD: 0,
                 hasModularNm: false,
                 sfpSku: 'SFP-10G-SR-S',
                 sfpLabel: '10G mGig Uplink',
                 sfpUnitUSD: 145,
                 psuSku: 'AIR-PWRINJ6=',
-                psuLabel: '802.3bt PoE++ Enjektör',
+                psuLabel: '802.3bt PoE++ Güç Enjektörü',
                 psuUnitUSD: 197.58,
-                fanSku: 'PASSIVE-HEATSINK',
                 stackSku: 'SFP-H10GB-CU3M',
                 stackUnitUSD: 54,
                 throughput: '18.7 Gbps Tri-Band MLO',
-                ports: '1x 10G Multigigabit RJ45 PoE++',
+                ports: '1× 10G Multigigabit RJ45 PoE++',
                 formFactor: 'wireless_ap',
                 isWirelessAp: true,
                 chassisColor: 0xf8fafc,
@@ -624,36 +775,38 @@
             }
         ];
 
-        // --- HOT-SWAP SÖK-TAK CANLI DURUM STATE'İ ---
+        // --- SİMÜLATÖR CANLI DURUMU ---
         let activeModel = CISCO_MODELS[0];
+        let stageMode = 'photo'; // 'photo' (1:1 Gerçek Cihaz Görseli — Varsayılan) | 'webgl' (360° PBR 3D)
+        let studioBackdropCutout = true;
+        let photoZoomLevel = 1.0;
+        let activePhotoAngleIdx = 0;
+        let activeHotspotId = 'gbic';
+
         let hotSwapState = {
             nmInstalled: true,
-            gbicSlots: [true, true, true, true, false, false, false, false], // 8 bireysel optik modül yuvası
-            psuSlots: [true, true],      // PSU-1 ve PSU-2
-            fanSlots: [true, true, true],// FAN-1, FAN-2, FAN-3
-            fanMode: 'normal',           // 'eco' | 'normal' | 'turbo'
+            gbicSlots: [true, true, true, true, false, false, false, false],
+            psuSlots: [true, true],
+            fanSlots: [true, true, true],
+            fanMode: 'normal',
             stackCable: true,
-            photoTextureEnabled: true,
-            xray: false,
-            autoRotate: false
+            xray: false
         };
 
-        // --- THREE.JS SAHNE & SÖK-TAK ANİMASYON DEĞİŞKENLERİ ---
-        let scene, camera, renderer, controls, rootGroup, raycaster, mouseVec;
-        let blinkingLeds = [];
-        let spinningFanRotors = [];
-        let airflowParticles = null;
-        let topLidMeshes = [];
-        let animatedHotSwapObjects = []; // { mesh, targetPos: THREE.Vector3, targetOpacity }
-        let interactiveClickTargets = []; // Raycaster ile tıklanabilir 3D modüller
-        const loadedPhotoTextures = {};  // sku -> THREE.Texture
-        const officialPhotoUrls = {};    // sku -> { imageUrl, sourceLabel }
+        // Yumuşak Sök-Tak Kızak İnterpolasyon Değerleri (0.0 = Tam Takılı, 1.0 = Dışarı Çekilmiş)
+        let bayAnimSlide = {
+            nm: 0,
+            gbic: [0, 0, 0, 0, 1, 1, 1, 1],
+            psu: [0, 0],
+            fan: [0, 0, 0],
+            fanAngle: 0,
+            airPhase: 0
+        };
+        let bayHitRects = []; // [{ type, index, x, y, w, h, title, desc }]
 
-        function hexToIntColor(hexStr, fallback = 0x1e293b) {
-            if (typeof hexStr === 'number') return hexStr;
-            const m = String(hexStr || '').trim().match(/^#?([0-9a-f]{6})$/i);
-            return m ? parseInt(m[1], 16) : fallback;
-        }
+        // Görsel Önbellekleri
+        const multiAngleGalleries = {}; // sku -> [{ label, url, sourceLabel, imgObj }]
+        const loadedPhotoTextures = {}; // sku -> THREE.Texture
 
         function showHudActionToast(msg) {
             const el = document.getElementById('hud-action-toast');
@@ -661,124 +814,926 @@
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(window._hudToastT);
-            window._hudToastT = setTimeout(() => el.classList.add('hidden'), 2600);
+            window._hudToastT = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
-        // --- RESMİ CISCO GÖRSELİ ÇEKME & 1:1 3D DOKU KAPLAMA ---
-        async function fetchAndApplyOfficialCiscoVisual(sku) {
+        function setInspectComponentInfo(tag, stateTxt, stateOk, title, desc) {
+            const tEl = document.getElementById('comp-card-tag');
+            const sEl = document.getElementById('comp-card-state');
+            const tiEl = document.getElementById('comp-card-title');
+            const dEl = document.getElementById('comp-card-desc');
+            if (tEl) tEl.textContent = '● ' + tag;
+            if (sEl) {
+                sEl.textContent = stateTxt;
+                sEl.className = stateOk ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold';
+            }
+            if (tiEl) tiEl.textContent = title;
+            if (dEl) dEl.textContent = desc;
+        }
+
+        // =====================================================================
+        // 1. GERÇEK ÜRETİCİ GÖRSELİ STÜDYO ARKA PLAN KESİM (BORDER FLOOD-FILL) & RENDER MOTORU
+        // =====================================================================
+        function drawMattedProductPhotoToCanvas(imgObj) {
+            const mainCvs = document.getElementById('real-photo-canvas');
+            const reflCvs = document.getElementById('real-photo-reflection');
+            if (!mainCvs || !imgObj) return;
+
+            const natW = imgObj.naturalWidth || imgObj.width || 900;
+            const natH = imgObj.naturalHeight || imgObj.height || 420;
+            const maxW = 1280;
+            const scale = natW > maxW ? (maxW / natW) : 1;
+            const w = Math.max(1, Math.round(natW * scale));
+            const h = Math.max(1, Math.round(natH * scale));
+
+            mainCvs.width = w;
+            mainCvs.height = h;
+            const ctx = mainCvs.getContext('2d', { willReadFrequently: true });
+            ctx.clearRect(0, 0, w, h);
+
+            if (!studioBackdropCutout) {
+                // Yumuşak stüdyo kartı üzerinde orijinal fotoğraf
+                ctx.fillStyle = '#FFFFFF';
+                const r = 22;
+                ctx.beginPath();
+                ctx.moveTo(r, 0); ctx.lineTo(w - r, 0); ctx.quadraticCurveTo(w, 0, w, r);
+                ctx.lineTo(w, h - r); ctx.quadraticCurveTo(w, h, w - r, h);
+                ctx.lineTo(r, h); ctx.quadraticCurveTo(0, h, 0, h - r);
+                ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.drawImage(imgObj, 0, 0, w, h);
+            } else {
+                ctx.drawImage(imgObj, 0, 0, w, h);
+                try {
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+
+                    // Dört köşenin gerçekten açık/beyaz stüdyo fonu olup olmadığını kontrol et
+                    const isCornerWhite = (pxIdx) => {
+                        const r = d[pxIdx], g = d[pxIdx + 1], b = d[pxIdx + 2], a = d[pxIdx + 3];
+                        if (a < 20) return true;
+                        const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+                        return mn >= 232 && (mx - mn) <= 18;
+                    };
+                    const cornersWhite = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h * w) - 1) * 4].filter(isCornerWhite).length;
+
+                    if (cornersWhite >= 2) {
+                        const totalPx = w * h;
+                        const visited = new Uint8Array(totalPx);
+                        const queue = new Int32Array(totalPx);
+                        let qHead = 0, qTail = 0;
+
+                        const canFlood = (idx) => {
+                            const o = idx * 4;
+                            if (d[o + 3] < 20) return true;
+                            const r = d[o], g = d[o + 1], b = d[o + 2];
+                            const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+                            return mn >= 235 && (mx - mn) <= 16;
+                        };
+
+                        for (let x = 0; x < w; x++) {
+                            if (canFlood(x)) { visited[x] = 1; queue[qTail++] = x; }
+                            const bot = (h - 1) * w + x;
+                            if (canFlood(bot)) { visited[bot] = 1; queue[qTail++] = bot; }
+                        }
+                        for (let y = 1; y < h - 1; y++) {
+                            const lf = y * w;
+                            if (canFlood(lf)) { visited[lf] = 1; queue[qTail++] = lf; }
+                            const rt = y * w + (w - 1);
+                            if (canFlood(rt)) { visited[rt] = 1; queue[qTail++] = rt; }
+                        }
+
+                        while (qHead < qTail) {
+                            const cur = queue[qHead++];
+                            const cx = cur % w;
+                            const cy = (cur - cx) / w;
+                            if (cy > 0) {
+                                const up = cur - w;
+                                if (!visited[up] && canFlood(up)) { visited[up] = 1; queue[qTail++] = up; }
+                            }
+                            if (cy < h - 1) {
+                                const dn = cur + w;
+                                if (!visited[dn] && canFlood(dn)) { visited[dn] = 1; queue[qTail++] = dn; }
+                            }
+                            if (cx > 0) {
+                                const lf = cur - 1;
+                                if (!visited[lf] && canFlood(lf)) { visited[lf] = 1; queue[qTail++] = lf; }
+                            }
+                            if (cx < w - 1) {
+                                const rt = cur + 1;
+                                if (!visited[rt] && canFlood(rt)) { visited[rt] = 1; queue[qTail++] = rt; }
+                            }
+                        }
+
+                        // Arka planı şeffaf yap + cihaz kenarındaki 1px beyaz haleyi yumuşat (anti-alias feather)
+                        for (let idx = 0; idx < totalPx; idx++) {
+                            if (visited[idx]) {
+                                d[idx * 4 + 3] = 0;
+                            } else {
+                                const cx = idx % w, cy = (idx - cx) / w;
+                                const touchesBg =
+                                    (cx > 0 && visited[idx - 1]) ||
+                                    (cx < w - 1 && visited[idx + 1]) ||
+                                    (cy > 0 && visited[idx - w]) ||
+                                    (cy < h - 1 && visited[idx + w]);
+                                if (touchesBg) {
+                                    const o = idx * 4;
+                                    const lum = (d[o] + d[o + 1] + d[o + 2]) / 3;
+                                    if (lum > 215) {
+                                        d[o + 3] = Math.max(45, Math.round((255 - lum) * 5.2));
+                                    }
+                                }
+                            }
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                    }
+                } catch (e) {}
+            }
+
+            // Zemin ayna yansımasını kopyala
+            if (reflCvs) {
+                reflCvs.width = mainCvs.width;
+                reflCvs.height = mainCvs.height;
+                const rCtx = reflCvs.getContext('2d');
+                rCtx.clearRect(0, 0, reflCvs.width, reflCvs.height);
+                rCtx.drawImage(mainCvs, 0, 0);
+            }
+        }
+
+        // Yüksek Çözünürlüklü Fotogerçekçi Metalik Stüdyo Render (Ağdan fotoğraf gelene kadar veya çevrimdışıyken sıfır gecikmeyle gerçek metal cihaz gösterir)
+        function buildHighDpiMetallicFallbackImage(cfg) {
+            const c = document.createElement('canvas');
+            const isTall = cfg.formFactor === 'modular_chassis' || cfg.formFactor === 'ai_gpu_server';
+            c.width = 1400;
+            c.height = isTall ? 680 : 380;
+            const g = c.getContext('2d');
+            const W = c.width, H = c.height;
+
+            const sx = 80, sy = isTall ? 40 : 95, sw = W - 160, sh = isTall ? (H - 90) : 185;
+
+            // Rack kulakları (Fırçalanmış çelik gradyan)
+            const earG = g.createLinearGradient(0, sy, 0, sy + sh);
+            earG.addColorStop(0, '#94a3b8'); earG.addColorStop(0.5, '#cbd5e1'); earG.addColorStop(1, '#475569');
+            g.fillStyle = earG;
+            g.fillRect(sx - 34, sy + 6, 34, sh - 12);
+            g.fillRect(sx + sw, sy + 6, 34, sh - 12);
+            g.fillStyle = '#090d16';
+            [sy + 26, sy + sh - 34].forEach(vy => {
+                g.beginPath(); g.arc(sx - 17, vy, 7, 0, Math.PI * 2); g.fill();
+                g.beginPath(); g.arc(sx + sw + 17, vy, 7, 0, Math.PI * 2); g.fill();
+            });
+
+            // Ana anodize metal şasi gövdesi
+            const bodyG = g.createLinearGradient(sx, sy, sx, sy + sh);
+            if (cfg.formFactor === 'ai_gpu_server' || cfg.formFactor === 'spine_switch' || cfg.formFactor === 'firewall_ngfw') {
+                bodyG.addColorStop(0, '#334155'); bodyG.addColorStop(0.14, '#1e293b'); bodyG.addColorStop(0.88, '#0f172a'); bodyG.addColorStop(1, '#020617');
+            } else {
+                bodyG.addColorStop(0, '#f1f5f9'); bodyG.addColorStop(0.12, '#cbd5e1'); bodyG.addColorStop(0.88, '#94a3b8'); bodyG.addColorStop(1, '#475569');
+            }
+            g.fillStyle = bodyG;
+            g.fillRect(sx, sy, sw, sh);
+
+            // İç siyah CNC ön panel çerçevesi
+            g.fillStyle = '#0b1120';
+            g.fillRect(sx + 14, sy + 14, sw - 28, sh - 28);
+
+            if (cfg.formFactor === 'ai_gpu_server') {
+                // 8U B300 / B200 GPU Sunucu Ön Petek Izgara + 8x NVMe + 8x OSFP
+                for (let b = 0; b < 8; b++) {
+                    const bx = sx + 34 + b * 148;
+                    const bg = g.createLinearGradient(bx, sy + 30, bx, sy + 360);
+                    bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090d16');
+                    g.fillStyle = bg;
+                    g.fillRect(bx, sy + 32, 134, 340);
+                    g.strokeStyle = '#334155'; g.lineWidth = 2; g.strokeRect(bx, sy + 32, 134, 340);
+                    for (let r = 0; r < 11; r++) {
+                        g.fillStyle = '#020617';
+                        g.fillRect(bx + 12, sy + 48 + r * 26, 110, 14);
+                    }
+                    g.fillStyle = '#22c55e';
+                    g.fillRect(bx + 16, sy + 354, 102, 6);
+                }
+                for (let nv = 0; nv < 8; nv++) {
+                    const nx = sx + 34 + nv * 148;
+                    g.fillStyle = '#111827';
+                    g.fillRect(nx, sy + 394, 134, 155);
+                    g.strokeStyle = '#38bdf8'; g.lineWidth = 1.5; g.strokeRect(nx, sy + 394, 134, 155);
+                    g.fillStyle = '#f97316'; g.fillRect(nx + 108, sy + 412, 12, 115);
+                }
+            } else if (cfg.formFactor === 'modular_chassis') {
+                // 8U 6-Slot Modüler Catalyst 9600 Şasi
+                const slots = 6;
+                const slotH = Math.floor((sh - 125) / slots) - 6;
+                for (let s = 0; s < slots; s++) {
+                    const y = sy + 24 + s * (slotH + 6);
+                    const isSup = (s === 2 || s === 3);
+                    g.fillStyle = isSup ? '#0f172a' : '#172033';
+                    g.fillRect(sx + 28, y, sw - 210, slotH);
+                    g.strokeStyle = '#334155'; g.strokeRect(sx + 28, y, sw - 210, slotH);
+                    g.fillStyle = isSup ? '#22d3ee' : '#10b981';
+                    g.fillRect(sx + 36, y + 8, 12, slotH - 16);
+                    for (let p = 0; p < 24; p++) {
+                        g.fillStyle = '#020617';
+                        g.fillRect(sx + 72 + p * 38, y + 14, 28, slotH - 28);
+                        g.fillStyle = p % 2 === 0 ? '#22c55e' : '#38bdf8';
+                        g.fillRect(sx + 78 + p * 38, y + 8, 10, 3);
+                    }
+                }
+                // Sağ dikey fan tepsisi + Alt 4x 2000W PSU
+                g.fillStyle = '#1e293b'; g.fillRect(sx + sw - 170, sy + 24, 142, sh - 125);
+                for (let b = 0; b < 4; b++) {
+                    g.fillStyle = '#334155'; g.fillRect(sx + 28 + b * 296, sy + sh - 86, 284, 62);
+                    g.fillStyle = '#f97316'; g.fillRect(sx + 276 + b * 296, sy + sh - 76, 24, 42);
+                }
+            } else {
+                // 1U Kurumsal Cisco Switch / Firewall / Router (Altın Pinli RJ45 + Modüler SFP+ Kafesleri)
+                g.fillStyle = '#06b6d4';
+                g.fillRect(sx + 24, sy + 26, 16, sh - 52);
+                g.fillStyle = '#e2e8f0';
+                g.font = '800 18px Inter, sans-serif';
+                g.fillText(cfg.brand.toUpperCase(), sx + 54, sy + 56);
+                g.fillStyle = '#38bdf8';
+                g.font = '700 14px "JetBrains Mono", monospace';
+                g.fillText(cfg.sku, sx + 54, sy + 80);
+
+                const cols = Math.min(24, Math.ceil((cfg.portCount || 48) / 2));
+                for (let col = 0; col < cols; col++) {
+                    const blockOffset = Math.floor(col / 6) * 14;
+                    const px = sx + 215 + col * 29 + blockOffset;
+                    [sy + 38, sy + 98].forEach((py, ri) => {
+                        g.fillStyle = '#020617';
+                        g.fillRect(px, py, 23, 38);
+                        g.strokeStyle = '#475569'; g.lineWidth = 1.2; g.strokeRect(px, py, 23, 38);
+                        // 8 altın RJ45 kontakt pini
+                        g.fillStyle = '#eab308';
+                        for (let pin = 0; pin < 6; pin++) g.fillRect(px + 3 + pin * 3, py + 5, 1.5, 8);
+                        // Port LED
+                        g.fillStyle = (col + ri) % 3 === 0 ? '#38bdf8' : '#22c55e';
+                        g.fillRect(px + 4, py - 6, 7, 3);
+                    });
+                }
+                // Sağ Modüler Uplink Kartı & 8x SFP+ Metal Kafes
+                const ux = sx + sw - 255;
+                g.fillStyle = '#1e293b';
+                g.fillRect(ux, sy + 24, 228, sh - 48);
+                g.strokeStyle = '#0ea5e9'; g.lineWidth = 1.6; g.strokeRect(ux, sy + 24, 228, sh - 48);
+                for (let s = 0; s < 8; s++) {
+                    const sc = s % 4, sr = Math.floor(s / 4);
+                    const spx = ux + 18 + sc * 50, spy = sy + 40 + sr * 56;
+                    g.fillStyle = hotSwapState.gbicSlots[s] ? '#cbd5e1' : '#020617';
+                    g.fillRect(spx, spy, 40, 36);
+                    g.strokeStyle = '#94a3b8'; g.strokeRect(spx, spy, 40, 36);
+                    if (hotSwapState.gbicSlots[s]) {
+                        g.fillStyle = '#06b6d4';
+                        g.fillRect(spx + 4, spy + 26, 32, 7);
+                    }
+                }
+            }
+
+            const img = new Image();
+            img.src = c.toDataURL('image/webp', 0.92);
+            return img;
+        }
+
+        async function loadRealManufacturerGallery(sku) {
             const cleanSku = String(sku || '').trim().toUpperCase();
             if (!cleanSku) return;
 
-            const imgEl = document.getElementById('sim-official-photo');
-            const emptyEl = document.getElementById('sim-official-photo-empty');
-            const srcBadge = document.getElementById('sim-ref-source');
-
-            const applyPhotoToUiAnd3D = (url, srcLbl) => {
-                officialPhotoUrls[cleanSku] = { imageUrl: url, sourceLabel: srcLbl };
-                if (activeModel.sku.toUpperCase() !== cleanSku) return;
-                if (imgEl && emptyEl) {
-                    imgEl.src = url;
-                    imgEl.classList.remove('hidden');
-                    emptyEl.classList.add('hidden');
-                }
-                if (srcBadge) srcBadge.textContent = srcLbl || 'Cisco Katalog';
-
-                if (!loadedPhotoTextures[cleanSku]) {
-                    const loader = new THREE.TextureLoader();
-                    loader.setCrossOrigin('anonymous');
-                    loader.load(url, (tex) => {
-                        tex.encoding = THREE.sRGBEncoding;
-                        loadedPhotoTextures[cleanSku] = tex;
-                        const bdg = document.getElementById('hud-tex-badge');
-                        if (bdg && hotSwapState.photoTextureEnabled) bdg.textContent = '✓ 1:1 CISCO GERÇEK GÖRSEL DOKUSU';
-                        if (activeModel.sku.toUpperCase() === cleanSku && hotSwapState.photoTextureEnabled) {
-                            rebuild3DHardware(true);
-                        }
-                    });
-                } else if (hotSwapState.photoTextureEnabled) {
-                    const bdg = document.getElementById('hud-tex-badge');
-                    if (bdg) bdg.textContent = '✓ 1:1 CISCO GERÇEK GÖRSEL DOKUSU';
-                }
-            };
-
-            if (officialPhotoUrls[cleanSku]) {
-                applyPhotoToUiAnd3D(officialPhotoUrls[cleanSku].imageUrl, officialPhotoUrls[cleanSku].sourceLabel);
+            // 1. Önce anında yüksek çözünürlüklü metalik stüdyo önizlemesini çiz (boş ekran sıfır!)
+            if (!multiAngleGalleries[cleanSku]) {
+                const synthImg = buildHighDpiMetallicFallbackImage(activeModel);
+                synthImg.onload = () => {
+                    if (!multiAngleGalleries[cleanSku] && activeModel.sku.toUpperCase() === cleanSku) {
+                        drawMattedProductPhotoToCanvas(synthImg);
+                    }
+                };
+            } else {
+                renderPhotoAngleStripAndActivePhoto();
                 return;
             }
 
-            // Check local catalog inventory first
+            const loadPill = document.getElementById('photo-loading-pill');
+            if (loadPill) loadPill.classList.remove('hidden');
+
+            const preloadEntry = (entry) => new Promise((resolve) => {
+                const im = new Image();
+                im.crossOrigin = 'anonymous';
+                im.onload = () => resolve({ ...entry, imgObj: im });
+                im.onerror = () => resolve(null);
+                im.src = entry.url;
+            });
+
+            // 2. Katalogda doğrulanmış gerçek fotoğraf varsa hemen ilk açı olarak ekle
+            const initialEntries = [];
             const invHit = liveCatalogInventory.find(x => String(x.sku || '').toUpperCase() === cleanSku);
             if (invHit && invHit.imageUrl && !String(invHit.imageUrl).includes('/auto-')) {
-                applyPhotoToUiAnd3D(invHit.imageUrl, 'Doğrulanmış Katalog');
-                return;
+                initialEntries.push({
+                    angle: 'catalog',
+                    label: '01 · Orijinal Katalog Görseli',
+                    url: invHit.imageUrl,
+                    sourceLabel: 'Doğrulanmış Katalog'
+                });
             }
 
-            if (imgEl && emptyEl) {
-                imgEl.classList.add('hidden');
-                emptyEl.textContent = `${cleanSku} orijinal Cisco görseli getiriliyor...`;
-                emptyEl.classList.remove('hidden');
-            }
-
+            // 3. Sunucudan çok açılı (Ön, Stüdyo, Perspektif, Arka) gerçek üretici fotoğraflarını getir
             if (window.location.protocol !== 'file:') {
                 try {
                     const r = await fetch(`/api/simulator/visual?sku=${encodeURIComponent(cleanSku)}`);
                     if (r.ok) {
                         const d = await r.json();
-                        if (d && d.ok && d.imageUrl) {
-                            applyPhotoToUiAnd3D(d.imageUrl, d.sourceLabel || 'cisco.com');
-                            return;
+                        if (d && d.ok) {
+                            const remoteList = Array.isArray(d.gallery) && d.gallery.length
+                                ? d.gallery
+                                : (d.imageUrl ? [{ angle: 'studio', label: '01 · Resmi Üretici Görseli', url: d.imageUrl, sourceLabel: d.sourceLabel || 'Resmi Katalog' }] : []);
+                            remoteList.forEach(rl => {
+                                if (rl.url && !initialEntries.some(e => e.url === rl.url)) {
+                                    initialEntries.push(rl);
+                                }
+                            });
                         }
                     }
                 } catch (e) {}
             }
 
-            if (emptyEl) emptyEl.textContent = `${cleanSku} için 1:1 prosedürel CAD şasi aktif`;
+            const loadedGallery = (await Promise.all(initialEntries.map(preloadEntry))).filter(Boolean);
+            if (loadPill) loadPill.classList.add('hidden');
+
+            if (loadedGallery.length > 0) {
+                multiAngleGalleries[cleanSku] = loadedGallery;
+                // İlk gerçek fotoğrafı 360° PBR 3D sahnesi için de doku olarak kaydet
+                const tex = new THREE.Texture(loadedGallery[0].imgObj);
+                tex.encoding = THREE.sRGBEncoding;
+                tex.needsUpdate = true;
+                loadedPhotoTextures[cleanSku] = tex;
+
+                if (activeModel.sku.toUpperCase() === cleanSku) {
+                    activePhotoAngleIdx = 0;
+                    renderPhotoAngleStripAndActivePhoto();
+                    if (stageMode === 'webgl') rebuild3DHardware();
+                }
+            } else {
+                const synthImg = buildHighDpiMetallicFallbackImage(activeModel);
+                synthImg.onload = () => {
+                    multiAngleGalleries[cleanSku] = [{
+                        angle: 'cad_hd',
+                        label: '01 · 1:1 Yüksek Çözünürlüklü Şasi Render',
+                        url: synthImg.src,
+                        sourceLabel: '1:1 CAD Stüdyo',
+                        imgObj: synthImg
+                    }];
+                    if (activeModel.sku.toUpperCase() === cleanSku) renderPhotoAngleStripAndActivePhoto();
+                };
+            }
         }
 
-        // --- WEBGL SAHNE KURULUMU & RAYCASTER TIKLAMA DESTEĞİ ---
-        function initWebGLStudio() {
+        function renderPhotoAngleStripAndActivePhoto() {
+            const sku = activeModel.sku.toUpperCase();
+            const gal = multiAngleGalleries[sku] || [];
+            const strip = document.getElementById('photo-angles-strip');
+            const srcBadge = document.getElementById('sim-ref-source');
+            const hudTex = document.getElementById('hud-tex-badge');
+            const capEl = document.getElementById('photo-angle-caption');
+
+            if (gal.length > 0) {
+                const safeIdx = Math.min(gal.length - 1, Math.max(0, activePhotoAngleIdx));
+                const cur = gal[safeIdx];
+                drawMattedProductPhotoToCanvas(cur.imgObj);
+                if (srcBadge) srcBadge.textContent = cur.sourceLabel || 'Resmi Üretici Görseli';
+                if (hudTex) hudTex.textContent = `✓ ${cur.sourceLabel.toUpperCase()}`;
+                if (capEl) capEl.textContent = `${cur.label} (${cur.sourceLabel})`;
+            }
+
+            if (strip) {
+                const angleBtns = gal.map((gItem, idx) => {
+                    const isAct = stageMode === 'photo' && idx === activePhotoAngleIdx;
+                    return `
+                        <button type="button" onclick="selectPhotoAngle(${idx})"
+                            class="px-2.5 py-1.5 rounded-xl border text-left flex items-center gap-2 shrink-0 transition-all ${isAct ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-md shadow-cyan-500/10' : 'bg-cyber-900/90 border-cyber-800 text-slate-300 hover:border-slate-600'}">
+                            <img src="${gItem.url}" alt="${gItem.label}" class="w-11 h-7 rounded bg-white object-contain p-0.5 shrink-0">
+                            <div class="font-mono text-[10px] leading-tight">
+                                <div class="font-bold ${isAct ? 'text-cyan-300' : 'text-slate-200'}">${gItem.label}</div>
+                                <div class="text-[9px] text-slate-400">${gItem.sourceLabel}</div>
+                            </div>
+                        </button>`;
+                }).join('');
+
+                strip.innerHTML = `<div class="flex items-center gap-2">${angleBtns}</div>
+                    <button type="button" onclick="setStageMode('webgl', 'iso')"
+                        class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-mono text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1.5 transition-all">
+                        <i data-lucide="rotate-3d" class="w-3.5 h-3.5 text-cyan-300"></i>
+                        <span>360° PBR 3D Sahne →</span>
+                    </button>`;
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            renderPhotoHotspotsOverlay();
+        }
+
+        function selectPhotoAngle(idx) {
+            activePhotoAngleIdx = idx;
+            if (stageMode !== 'photo') setStageMode('photo');
+            else renderPhotoAngleStripAndActivePhoto();
+        }
+
+        function toggleStudioBackdropCutout() {
+            studioBackdropCutout = !studioBackdropCutout;
+            const btn = document.getElementById('btn-cutout-mode');
+            if (btn) {
+                btn.textContent = studioBackdropCutout ? '✦ Stüdyo Kesim: Açık' : '◻ Orijinal Beyaz Fon';
+                btn.className = studioBackdropCutout
+                    ? 'px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold hover:bg-cyan-500/25 transition-all'
+                    : 'px-2.5 py-1 rounded-lg bg-white/15 border border-white/30 text-white font-bold transition-all';
+            }
+            renderPhotoAngleStripAndActivePhoto();
+        }
+
+        function cyclePhotoZoom() {
+            photoZoomLevel = photoZoomLevel === 1.0 ? 1.65 : (photoZoomLevel === 1.65 ? 2.35 : 1.0);
+            const btn = document.getElementById('btn-photo-zoom');
+            if (btn) btn.textContent = `🔍 Büyüteç: ${photoZoomLevel.toFixed(1)}×`;
+            const cvs = document.getElementById('real-photo-canvas');
+            if (cvs) cvs.style.transform = `scale(${photoZoomLevel})`;
+        }
+
+        function handlePhotoStageParallax(ev) {
+            if (photoZoomLevel > 1.05) return;
+            const wrap = document.getElementById('photo-interactive-viewport');
+            const card = document.getElementById('photo-tilt-wrapper');
+            if (!wrap || !card) return;
+            const rect = wrap.getBoundingClientRect();
+            const nx = ((ev.clientX - rect.left) / rect.width) - 0.5;
+            const ny = ((ev.clientY - rect.top) / rect.height) - 0.5;
+            card.style.transform = `perspective(1100px) rotateY(${(nx * 9).toFixed(2)}deg) rotateX(${(-ny * 7).toFixed(2)}deg)`;
+        }
+
+        function resetPhotoStageParallax() {
+            const card = document.getElementById('photo-tilt-wrapper');
+            if (card) card.style.transform = 'perspective(1100px) rotateY(0deg) rotateX(0deg)';
+        }
+
+        function renderPhotoHotspotsOverlay() {
+            const layer = document.getElementById('photo-hotspots-layer');
+            if (!layer) return;
+            const hasPower = hotSwapState.psuSlots.some(Boolean);
+            const nmOn = activeModel.hasModularNm === false ? true : hotSwapState.nmInstalled;
+            const gbicCnt = nmOn ? hotSwapState.gbicSlots.filter(Boolean).length : 0;
+            const psuCnt = hotSwapState.psuSlots.filter(Boolean).length;
+            const fanCnt = hotSwapState.fanSlots.filter(Boolean).length;
+
+            // Güç kesildiğinde gerçek cihaz görselinin parlaklığını kıs (gerçekçi kapanma efekti)
+            const cvs = document.getElementById('real-photo-canvas');
+            const glow = document.getElementById('photo-power-glow');
+            if (cvs) cvs.style.filter = hasPower ? 'brightness(1.02) contrast(1.04)' : 'brightness(0.48) grayscale(0.35)';
+            if (glow) glow.style.opacity = hasPower ? '1' : '0.08';
+
+            const pins = [
+                {
+                    id: 'ports', num: '01', x: '24%', y: '54%',
+                    label: `${activeModel.portCount || 48} Port / Mimari`,
+                    ok: hasPower,
+                    onClick: "inspectHotspot('ports')"
+                },
+                {
+                    id: 'nm', num: '02', x: '73%', y: '42%',
+                    label: activeModel.hasModularNm ? (nmOn ? 'Modül: Takılı' : 'Modül: Söküldü') : 'Entegre Uplink',
+                    ok: nmOn,
+                    onClick: "toggleUplinkModule()"
+                },
+                {
+                    id: 'gbic', num: '03', x: '84%', y: '62%',
+                    label: `${gbicCnt}/8 GBIC Takılı`,
+                    ok: gbicCnt > 0 && hasPower,
+                    onClick: "toggleGbicSlot(0)"
+                },
+                {
+                    id: 'psu', num: '04', x: '38%', y: '22%',
+                    label: `${psuCnt}/2 Power PSU`,
+                    ok: psuCnt === 2,
+                    warn: psuCnt === 1,
+                    onClick: "togglePsuSlot(1)"
+                },
+                {
+                    id: 'fan', num: '05', x: '60%', y: '22%',
+                    label: `${fanCnt}/3 Soğutma Fanı`,
+                    ok: fanCnt === 3 && hasPower,
+                    warn: fanCnt > 0 && fanCnt < 3,
+                    onClick: "toggleFanSlot(2)"
+                }
+            ];
+
+            layer.innerHTML = pins.map(p => {
+                const colCls = p.ok
+                    ? 'bg-slate-950/90 border-cyan-400 text-cyan-300'
+                    : (p.warn ? 'bg-slate-950/90 border-amber-400 text-amber-300' : 'bg-rose-950/90 border-rose-500 text-rose-300');
+                return `
+                    <button type="button" onclick="${p.onClick}" style="left:${p.x};top:${p.y};"
+                        class="hotspot-pin pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-full border ${colCls} font-mono text-[10px] font-bold flex items-center gap-1.5 backdrop-blur-md">
+                        <span class="w-4 h-4 rounded-full bg-cyan-400/20 flex items-center justify-center text-[9px] font-black">${p.num}</span>
+                        <span class="hidden sm:inline whitespace-nowrap">${p.label}</span>
+                    </button>`;
+            }).join('');
+        }
+
+        function inspectHotspot(id) {
+            activeHotspotId = id;
+            const hasPower = hotSwapState.psuSlots.some(Boolean);
+            setInspectComponentInfo(
+                'ANA PORT & ASIC MİMARİSİ',
+                hasPower ? 'HAT HIZINDA AKTİF' : 'GÜÇ BEKLİYOR',
+                hasPower,
+                `${activeModel.brand} ${activeModel.name}`,
+                `${activeModel.ports} · Kapasite: ${activeModel.throughput} · Boyut: ${activeModel.dims || 'Kurumsal Rack'}`
+            );
+        }
+
+        // =====================================================================
+        // 2. FOTOGERÇEKÇİ METALİK YAKIN PLAN SÖK-TAK YUVA ÇEKMECESİ (60 FPS RETINA CANVAS)
+        // =====================================================================
+        function renderPhotorealHotSwapBayCanvas() {
+            const cvs = document.getElementById('photoreal-bay-canvas');
+            if (!cvs) return;
+            const ctx = cvs.getContext('2d');
+            const W = cvs.width, H = cvs.height;
+            ctx.clearRect(0, 0, W, H);
+            bayHitRects = [];
+
+            const hasPower = hotSwapState.psuSlots.some(Boolean);
+            const nmActive = activeModel.hasModularNm === false ? true : hotSwapState.nmInstalled;
+
+            // Koyu fırçalanmış çelik arka şasi plakası
+            const bgG = ctx.createLinearGradient(0, 0, 0, H);
+            bgG.addColorStop(0, '#0b1324'); bgG.addColorStop(0.5, '#070c18'); bgG.addColorStop(1, '#04070f');
+            ctx.fillStyle = bgG;
+            ctx.fillRect(0, 0, W, H);
+
+            // İnce fırça metal dokusu çizgileri
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
+            ctx.lineWidth = 1;
+            for (let y = 8; y < H; y += 4) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+            }
+
+            // --- BÖLÜM 1: MODÜLER UPLINK KARTI + 8× SFP+ / GBIC METAL OPTİK KAFESLERİ (X: 20..650) ---
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText(`01 · ÖN MODÜL & 8× ${activeModel.sfpLabel || 'SFP+ / GBIC'} YUVASI`, 26, 28);
+
+            // Dış Uplink Modül Kızak Çerçevesi
+            const nmSlidePx = bayAnimSlide.nm * 34;
+            const nmX = 24, nmY = 42 + nmSlidePx * 0.35, nmW = 615, nmH = 166;
+            ctx.fillStyle = '#03060c';
+            ctx.fillRect(22, 40, 619, 170);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.strokeRect(22, 40, 619, 170);
+
+            // Modül Metal Ön Plakası (Söküldüğünde aşağı/dışarı kayar ve şeffaflaşır)
+            ctx.save();
+            ctx.globalAlpha = 1 - bayAnimSlide.nm * 0.58;
+            const plateG = ctx.createLinearGradient(nmX, nmY, nmX, nmY + nmH);
+            plateG.addColorStop(0, '#334155'); plateG.addColorStop(0.5, '#1e293b'); plateG.addColorStop(1, '#0f172a');
+            ctx.fillStyle = plateG;
+            ctx.fillRect(nmX, nmY, nmW, nmH);
+            ctx.strokeStyle = nmActive ? '#10b981' : '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(nmX, nmY, nmW, nmH);
+
+            // Sol & Sağ Metal Captive Thumbscrews (Kelebek Vidalar) + Modül Sök/Tak Tetikleyici
+            [nmX + 24, nmX + nmW - 24].forEach(sx => {
+                const scG = ctx.createRadialGradient(sx - 3, nmY + nmH / 2 - 3, 2, sx, nmY + nmH / 2, 15);
+                scG.addColorStop(0, '#f8fafc'); scG.addColorStop(0.6, '#94a3b8'); scG.addColorStop(1, '#334155');
+                ctx.fillStyle = scG;
+                ctx.beginPath(); ctx.arc(sx, nmY + nmH / 2, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(sx - 8, nmY + nmH / 2); ctx.lineTo(sx + 8, nmY + nmH / 2); ctx.stroke();
+            });
+            bayHitRects.push({ type: 'nm', index: 0, x: nmX, y: nmY, w: 56, h: nmH });
+            bayHitRects.push({ type: 'nm', index: 0, x: nmX + nmW - 56, y: nmY, w: 56, h: nmH });
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.fillText(activeModel.nmSku || 'UPLINK-MODULE', nmX + 56, nmY + 22);
+            ctx.fillStyle = nmActive ? '#34d399' : '#fb7185';
+            ctx.fillText(nmActive ? '[MODÜL KİLİTLİ · SÖKMEK İÇİN VİDAYA TIKLA]' : '[MODÜL SÖKÜLDÜ · TAKMAK İÇİN TIKLA]', nmX + 225, nmY + 22);
+
+            // 8× Bireysel SFP+ / GBIC Metal Kafes ve Transceiver Çizimi (2 Sıra × 4 Sütun)
+            for (let s = 0; s < 8; s++) {
+                const col = s % 4, row = Math.floor(s / 4);
+                const gx = nmX + 64 + col * 124;
+                const gy = nmY + 34 + row * 64;
+                const gw = 110, gh = 52;
+                bayHitRects.push({ type: 'gbic', index: s, x: gx, y: gy, w: gw, h: gh });
+
+                // Boş Paslanmaz Çelik EMI SFP+ Kafesi + Altın PCB Konnektör Pinleri
+                ctx.fillStyle = '#020617';
+                ctx.fillRect(gx, gy, gw, gh);
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+                ctx.strokeRect(gx, gy, gw, gh);
+                // İç EMI yay tırnakları ve altın pinler
+                ctx.fillStyle = '#ca8a04';
+                for (let p = 0; p < 10; p++) ctx.fillRect(gx + 14 + p * 8, gy + gh - 8, 5, 5);
+
+                // Sök-Tak GBIC / SFP+ Optik Modül Gövdesi (Kayma animasyonlu)
+                const slide = nmActive ? bayAnimSlide.gbic[s] : 1.0;
+                if (slide < 0.99) {
+                    ctx.save();
+                    ctx.globalAlpha = 1 - slide * 0.72;
+                    const offY = slide * 22;
+                    const mG = ctx.createLinearGradient(gx + 4, gy + 4 + offY, gx + 4, gy + gh - 4 + offY);
+                    mG.addColorStop(0, '#e2e8f0'); mG.addColorStop(0.45, '#94a3b8'); mG.addColorStop(1, '#475569');
+                    ctx.fillStyle = mG;
+                    ctx.fillRect(gx + 4, gy + 4 + offY, gw - 8, gh - 8);
+
+                    // Duplex LC Siyah Optik Yuvalar & Parlayan Lazer Mercekleri
+                    ctx.fillStyle = '#090d16';
+                    ctx.fillRect(gx + 16, gy + 11 + offY, 34, 22);
+                    ctx.fillRect(gx + 58, gy + 11 + offY, 34, 22);
+                    ctx.fillStyle = hasPower && slide < 0.2 ? '#22d3ee' : '#334155';
+                    ctx.beginPath(); ctx.arc(gx + 33, gy + 22 + offY, 5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = hasPower && slide < 0.2 ? '#f43f5e' : '#334155';
+                    ctx.beginPath(); ctx.arc(gx + 75, gy + 22 + offY, 5, 0, Math.PI * 2); ctx.fill();
+
+                    // Aqua / Turkuaz Metal Çekme Mandalı (Bail Latch)
+                    ctx.fillStyle = /100G|QSFP|OSFP/i.test(activeModel.sfpSku) ? '#14b8a6' : '#06b6d4';
+                    ctx.fillRect(gx + 10, gy + gh - 11 + offY, gw - 20, 6);
+                    ctx.restore();
+                }
+
+                // Port Link Durum Üst LED'i
+                ctx.fillStyle = (nmActive && hotSwapState.gbicSlots[s] && hasPower) ? '#22c55e' : '#1e293b';
+                ctx.beginPath(); ctx.arc(gx + gw - 10, gy - 5, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+
+            // --- BÖLÜM 2: 2× HOT-PLUG REDUNDANT POWER SUPPLY (PSU-1 & PSU-2) (X: 668..1125) ---
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText(`02 · HOT-PLUG POWER (${activeModel.psuLabel || 'PSU'})`, 672, 28);
+
+            for (let p = 0; p < 2; p++) {
+                const px = 670 + p * 228, py = 42, pw = 214, ph = 166;
+                bayHitRects.push({ type: 'psu', index: p, x: px, y: py, w: pw, h: ph });
+
+                // Boş Karanlık PSU Kızak Yuvası & Arka Bakır Güç Barası
+                ctx.fillStyle = '#020617';
+                ctx.fillRect(px, py, pw, ph);
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(px, py, pw, ph);
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(px + 75, py + 72, 64, 18);
+                ctx.fillStyle = '#475569';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText(`PSU-${p + 1} YUVASI BOŞ`, px + 36, py + 115);
+
+                const pSlide = bayAnimSlide.psu[p];
+                if (pSlide < 0.99) {
+                    ctx.save();
+                    ctx.globalAlpha = 1 - pSlide * 0.68;
+                    const offY = pSlide * 28;
+                    const pG = ctx.createLinearGradient(px + 4, py + 4 + offY, px + 4, py + ph - 4 + offY);
+                    pG.addColorStop(0, '#64748b'); pG.addColorStop(0.2, '#475569'); pG.addColorStop(0.85, '#1e293b'); pG.addColorStop(1, '#0f172a');
+                    ctx.fillStyle = pG;
+                    ctx.fillRect(px + 4, py + 4 + offY, pw - 8, ph - 8);
+                    ctx.strokeStyle = hotSwapState.psuSlots[p] ? '#f59e0b' : '#475569';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(px + 4, py + 4 + offY, pw - 8, ph - 8);
+
+                    // PSU Dahili 40mm Soğutma Fan Izgarası
+                    const fcx = px + 52, fcy = py + 86 + offY;
+                    ctx.fillStyle = '#090d16';
+                    ctx.beginPath(); ctx.arc(fcx, fcy, 34, 0, Math.PI * 2); ctx.fill();
+                    ctx.save();
+                    ctx.translate(fcx, fcy);
+                    if (hotSwapState.psuSlots[p]) ctx.rotate(bayAnimSlide.fanAngle * 0.85);
+                    ctx.fillStyle = '#475569';
+                    for (let b = 0; b < 7; b++) {
+                        ctx.rotate((Math.PI * 2) / 7);
+                        ctx.fillRect(-4, 4, 8, 26);
+                    }
+                    ctx.restore();
+                    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+                    [12, 22, 32].forEach(rad => { ctx.beginPath(); ctx.arc(fcx, fcy, rad, 0, Math.PI * 2); ctx.stroke(); });
+
+                    // Gerçekçi IEC C14 3-Pin AC Güç Soketi
+                    const ix = px + 98, iy = py + 58 + offY;
+                    ctx.fillStyle = '#020617';
+                    ctx.fillRect(ix, iy, 58, 44);
+                    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8; ctx.strokeRect(ix, iy, 58, 44);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(ix + 12, iy + 18, 6, 15);
+                    ctx.fillRect(ix + 26, iy + 10, 6, 15);
+                    ctx.fillRect(ix + 40, iy + 18, 6, 15);
+
+                    // Turuncu Hot-Plug Kilit Mandalı & Metal Çekme Kolu
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(px + pw - 34, py + 36 + offY, 20, 94);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(px + pw - 29, py + 56 + offY, 10, 54);
+
+                    // Yeşil OK / Hata LED'i & Watt Etiketi
+                    ctx.fillStyle = hotSwapState.psuSlots[p] ? '#22c55e' : '#ef4444';
+                    ctx.beginPath(); ctx.arc(px + 24, py + 24 + offY, 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '800 13px "JetBrains Mono", monospace';
+                    ctx.fillText(`PSU-${p + 1} · ${(activeModel.psuLabel || '715W').split(' ')[0]}`, px + 38, py + 28 + offY);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('80+ PLATINUM AC · SÖK/TAK', px + 18, py + 148 + offY);
+                    ctx.restore();
+                }
+            }
+
+            // --- BÖLÜM 3: 3× HOT-SWAP DÖNEN FAN MODÜLÜ & TERMAL HAVA AKIŞI (X: 1142..1500) ---
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText('03 · HOT-SWAP FAN & SOĞUTMA', 1146, 28);
+
+            for (let f = 0; f < 3; f++) {
+                const fx = 1144 + f * 118, fy = 42, fw = 108, fh = 166;
+                bayHitRects.push({ type: 'fan', index: f, x: fx, y: fy, w: fw, h: fh });
+
+                ctx.fillStyle = '#020617';
+                ctx.fillRect(fx, fy, fw, fh);
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(fx, fy, fw, fh);
+
+                const fSlide = bayAnimSlide.fan[f];
+                if (fSlide < 0.99) {
+                    ctx.save();
+                    ctx.globalAlpha = 1 - fSlide * 0.68;
+                    const offY = fSlide * 26;
+                    const fG = ctx.createLinearGradient(fx + 3, fy + 3 + offY, fx + 3, fy + fh - 3 + offY);
+                    fG.addColorStop(0, '#334155'); fG.addColorStop(1, '#0f172a');
+                    ctx.fillStyle = fG;
+                    ctx.fillRect(fx + 3, fy + 3 + offY, fw - 6, fh - 6);
+                    ctx.strokeStyle = hotSwapState.fanSlots[f] && hasPower ? '#0ea5e9' : '#475569';
+                    ctx.lineWidth = 1.8;
+                    ctx.strokeRect(fx + 3, fy + 3 + offY, fw - 6, fh - 6);
+
+                    // Dönen 7 Kanatlı Axial Fan Rotoru
+                    const cx = fx + fw / 2, cy = fy + 86 + offY;
+                    ctx.fillStyle = '#050811';
+                    ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    if (hotSwapState.fanSlots[f] && hasPower) ctx.rotate(bayAnimSlide.fanAngle);
+                    for (let b = 0; b < 7; b++) {
+                        ctx.rotate((Math.PI * 2) / 7);
+                        const blG = ctx.createLinearGradient(0, 6, 14, 36);
+                        blG.addColorStop(0, '#38bdf8'); blG.addColorStop(1, '#1e293b');
+                        ctx.fillStyle = hasPower ? blG : '#334155';
+                        ctx.beginPath();
+                        ctx.moveTo(-4, 7);
+                        ctx.quadraticCurveTo(14, 20, 8, 36);
+                        ctx.lineTo(-6, 33);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    // Metal Fırçasız Motor Göbeği
+                    const hubG = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12);
+                    hubG.addColorStop(0, '#f8fafc'); hubG.addColorStop(1, '#475569');
+                    ctx.fillStyle = hubG;
+                    ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+
+                    // Termal Hava Akışı Dalgaları
+                    if (hotSwapState.fanSlots[f] && hasPower) {
+                        ctx.strokeStyle = hotSwapState.fanMode === 'turbo' ? 'rgba(34,211,238,0.65)' : 'rgba(56,189,248,0.38)';
+                        ctx.lineWidth = 2;
+                        for (let wv = 0; wv < 3; wv++) {
+                            const wy = fy + 48 + ((bayAnimSlide.airPhase * 28 + wv * 26) % 78);
+                            ctx.beginPath();
+                            ctx.moveTo(cx - 26, wy);
+                            ctx.quadraticCurveTo(cx, wy - 7, cx + 26, wy);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Mavi Hot-Swap Tutma Mandalı & FAN Etiketi
+                    ctx.fillStyle = '#0284c7';
+                    ctx.fillRect(fx + 14, fy + fh - 22 + offY, fw - 28, 10);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '800 12px "JetBrains Mono", monospace';
+                    ctx.fillText(`FAN-${f + 1}`, fx + 12, fy + 23 + offY);
+                    ctx.fillStyle = hotSwapState.fanSlots[f] && hasPower ? '#22c55e' : '#ef4444';
+                    ctx.beginPath(); ctx.arc(fx + fw - 16, fy + 18 + offY, 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.fillText(`FAN-${f + 1} BOŞ`, fx + 18, fy + 90);
+                }
+            }
+        }
+
+        // Yakın Plan Metalik Yuva Tuvaline Tıklama Dinleyicisi
+        function initBayCanvasClickHandler() {
+            const cvs = document.getElementById('photoreal-bay-canvas');
+            if (!cvs) return;
+            cvs.addEventListener('click', (ev) => {
+                const rect = cvs.getBoundingClientRect();
+                const scaleX = cvs.width / rect.width;
+                const scaleY = cvs.height / rect.height;
+                const mx = (ev.clientX - rect.left) * scaleX;
+                const my = (ev.clientY - rect.top) * scaleY;
+                for (let i = bayHitRects.length - 1; i >= 0; i--) {
+                    const b = bayHitRects[i];
+                    if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+                        if (b.type === 'gbic') toggleGbicSlot(b.index);
+                        else if (b.type === 'nm') toggleUplinkModule();
+                        else if (b.type === 'psu') togglePsuSlot(b.index);
+                        else if (b.type === 'fan') toggleFanSlot(b.index);
+                        return;
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // 3. PBR STUDIO HDR ENVIRONMENT MAP & 360° WEBGL 3D MOTORU
+        // =====================================================================
+        let scene, camera, renderer, controls, rootGroup, raycaster, mouseVec;
+        let blinkingLeds = [], spinningFanRotors = [], animatedHotSwapObjects = [], interactiveClickTargets = [];
+        let airflowParticles = null;
+        let webglInitialized = false;
+
+        function buildProceduralStudioEnvironment(WebGLRend) {
+            try {
+                const pmrem = new THREE.PMREMGenerator(WebGLRend);
+                pmrem.compileEquirectangularShader();
+                const envScene = new THREE.Scene();
+                envScene.background = new THREE.Color(0x09101f);
+
+                // Üst Ana Stüdyo Softbox Işık Paneli (Metal yüzeylerde gerçekçi parlak yansıma şeridi oluşturur!)
+                const topBox = new THREE.Mesh(
+                    new THREE.PlaneGeometry(18, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+                );
+                topBox.position.set(0, 8, 2);
+                topBox.rotation.x = Math.PI / 2;
+                envScene.add(topBox);
+
+                const cyanSoftbox = new THREE.Mesh(
+                    new THREE.PlaneGeometry(12, 8),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+                );
+                cyanSoftbox.position.set(-9, 3, -3);
+                cyanSoftbox.rotation.y = Math.PI / 2;
+                envScene.add(cyanSoftbox);
+
+                const warmSoftbox = new THREE.Mesh(
+                    new THREE.PlaneGeometry(12, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+                );
+                warmSoftbox.position.set(9, 4, 4);
+                warmSoftbox.rotation.y = -Math.PI / 2;
+                envScene.add(warmSoftbox);
+
+                const rt = pmrem.fromScene(envScene, 0.04);
+                pmrem.dispose();
+                return rt.texture;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function ensureWebGLInitialized() {
+            if (webglInitialized) return;
             const container = document.getElementById('webgl-container');
-            const w = container.clientWidth || 800;
-            const h = container.clientHeight || 420;
+            if (!container) return;
+            const w = container.clientWidth || 760;
+            const h = container.clientHeight || 360;
 
             scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x040812, 0.03);
-
-            camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-            camera.position.set(5.2, 2.7, 6.0);
+            camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+            camera.position.set(4.9, 2.3, 5.6);
 
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setSize(w, h);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.18;
             container.innerHTML = '';
             container.appendChild(renderer.domElement);
+
+            const envTex = buildProceduralStudioEnvironment(renderer);
+            if (envTex) scene.environment = envTex;
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.07;
-            controls.autoRotate = hotSwapState.autoRotate;
-            controls.autoRotateSpeed = 0.9;
-            controls.minDistance = 2.4;
-            controls.maxDistance = 15;
+            controls.minDistance = 2.3;
+            controls.maxDistance = 14;
 
-            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x091020, 0.95);
-            scene.add(hemi);
+            scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x091020, 0.9));
+            const key = new THREE.DirectionalLight(0xffffff, 1.35);
+            key.position.set(5, 9, 7);
+            scene.add(key);
+            const backLight = new THREE.DirectionalLight(0xbae6fd, 1.0);
+            backLight.position.set(-4, 5, -8);
+            scene.add(backLight);
 
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
-            keyLight.position.set(6, 9, 8);
-            scene.add(keyLight);
-
-            const rearLight = new THREE.DirectionalLight(0xbae6fd, 0.9);
-            rearLight.position.set(-4, 5, -8);
-            scene.add(rearLight);
-
-            const cyanRim = new THREE.PointLight(0x22d3ee, 1.2, 18);
-            cyanRim.position.set(-5, 3, -5);
-            scene.add(cyanRim);
-
-            const grid = new THREE.GridHelper(18, 28, 0x0ea5e9, 0x101b33);
-            grid.position.y = -1.55;
+            const grid = new THREE.GridHelper(16, 26, 0x0ea5e9, 0x111d35);
+            grid.position.y = -1.45;
             scene.add(grid);
 
             rootGroup = new THREE.Group();
@@ -786,636 +1741,298 @@
 
             raycaster = new THREE.Raycaster();
             mouseVec = new THREE.Vector2();
-
-            // 3D Şasi üzerindeki modüllere doğrudan tıklayarak sök-tak yapabilme
-            let downPos = { x: 0, y: 0 };
-            renderer.domElement.addEventListener('pointerdown', (ev) => {
-                downPos = { x: ev.clientX, y: ev.clientY };
-            });
-            renderer.domElement.addEventListener('pointerup', (ev) => {
-                const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
-                if (dist > 5) return; // Kamera döndürme hareketiyse tıklama sayma
+            let downPt = { x: 0, y: 0 };
+            renderer.domElement.addEventListener('pointerdown', e => { downPt = { x: e.clientX, y: e.clientY }; });
+            renderer.domElement.addEventListener('pointerup', e => {
+                if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 5) return;
                 const rect = renderer.domElement.getBoundingClientRect();
-                mouseVec.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-                mouseVec.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+                mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
                 raycaster.setFromCamera(mouseVec, camera);
                 const hits = raycaster.intersectObjects(interactiveClickTargets, true);
                 if (hits.length > 0) {
                     let obj = hits[0].object;
                     while (obj && !obj.userData?.slotAction) obj = obj.parent;
-                    if (obj && obj.userData?.slotAction) {
-                        handle3dSlotClick(obj.userData.slotAction, obj.userData.slotIndex);
+                    if (obj?.userData?.slotAction) {
+                        const act = obj.userData.slotAction, idx = obj.userData.slotIndex;
+                        if (act === 'gbic') toggleGbicSlot(idx);
+                        else if (act === 'nm') toggleUplinkModule();
+                        else if (act === 'psu') togglePsuSlot(idx);
+                        else if (act === 'fan') toggleFanSlot(idx);
                     }
                 }
             });
 
-            buildAirflowParticles();
-            rebuild3DHardware(false);
-            fetchAndApplyOfficialCiscoVisual(activeModel.sku);
+            const pGeo = new THREE.BufferGeometry();
+            const pos = new Float32Array(90 * 3);
+            for (let i = 0; i < 90; i++) {
+                pos[i * 3] = (Math.random() - 0.5) * 3.8;
+                pos[i * 3 + 1] = (Math.random() - 0.5) * 0.7;
+                pos[i * 3 + 2] = (Math.random() - 0.5) * 4.4;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            airflowParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.045, transparent: true, opacity: 0.65 }));
+            scene.add(airflowParticles);
 
             window.addEventListener('resize', () => {
-                const nw = container.clientWidth || 800;
-                const nh = container.clientHeight || 420;
+                if (!renderer || stageMode !== 'webgl') return;
+                const nw = container.clientWidth || 760, nh = container.clientHeight || 360;
                 camera.aspect = nw / nh;
                 camera.updateProjectionMatrix();
                 renderer.setSize(nw, nh);
             });
 
-            animateStudio();
+            webglInitialized = true;
+            rebuild3DHardware();
         }
 
-        function handle3dSlotClick(action, idx) {
-            if (action === 'gbic') toggleGbicSlot(idx);
-            else if (action === 'nm') toggleUplinkModule();
-            else if (action === 'psu') togglePsuSlot(idx);
-            else if (action === 'fan') toggleFanSlot(idx);
-        }
+        function setStageMode(mode, camPreset) {
+            stageMode = mode === 'webgl' ? 'webgl' : 'photo';
+            document.getElementById('real-photo-stage').classList.toggle('hidden', stageMode !== 'photo');
+            document.getElementById('webgl-stage-wrap').classList.toggle('hidden', stageMode !== 'webgl');
 
-        function buildAirflowParticles() {
-            const count = 110;
-            const geo = new THREE.BufferGeometry();
-            const pos = new Float32Array(count * 3);
-            for (let i = 0; i < count; i++) {
-                pos[i * 3] = (Math.random() - 0.5) * 4.0;
-                pos[i * 3 + 1] = (Math.random() - 0.5) * 0.65;
-                pos[i * 3 + 2] = (Math.random() - 0.5) * 4.6;
-            }
-            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-            const mat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.05, transparent: true, opacity: 0.7 });
-            airflowParticles = new THREE.Points(geo, mat);
-            scene.add(airflowParticles);
-        }
+            const activeCls = 'px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 shadow-sm transition-all';
+            const idleCls = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-all';
+            document.getElementById('mode-photo').className = stageMode === 'photo' ? activeCls : idleCls;
+            document.getElementById('mode-3d-iso').className = (stageMode === 'webgl' && camPreset === 'iso') ? activeCls : idleCls;
+            document.getElementById('mode-3d-rear').className = (stageMode === 'webgl' && camPreset === 'rear') ? activeCls : idleCls;
+            document.getElementById('mode-3d-xray').className = (stageMode === 'webgl' && camPreset === 'top') ? activeCls : idleCls;
 
-        // Gerçekçi Dönen 3D Fan Pervanesi Modülü (Sökülüp Takılabilir Kızaklı Kasa + 7 Kanatlı Rotor)
-        function createHotSwapFanUnit3D(slotIdx, isInstalled, fx, fy, fz) {
-            const holder = new THREE.Group();
-            holder.userData = { slotAction: 'fan', slotIndex: slotIdx };
-
-            // Boş Fan Yuvası Çerçevesi (Söküldüğünde de şaside görünür)
-            const bayCage = new THREE.Mesh(
-                new THREE.BoxGeometry(0.56, 0.36, 0.14),
-                new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.7 })
-            );
-            bayCage.position.set(fx, fy, fz + 0.04);
-            holder.add(bayCage);
-
-            // Kızaklı Fan Modülü (Söküldüğünde geriye doğru dışarı kayar!)
-            const tray = new THREE.Group();
-            const insertedZ = fz - 0.06;
-            const ejectedZ = fz - 0.62;
-            tray.position.set(fx, fy, isInstalled ? insertedZ : ejectedZ);
-
-            const casingMat = new THREE.MeshStandardMaterial({
-                color: isInstalled ? 0x334155 : 0x1e293b,
-                metalness: 0.75,
-                roughness: 0.3,
-                transparent: true,
-                opacity: isInstalled ? 1.0 : 0.28
-            });
-            const casing = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.33, 0.22), casingMat);
-            tray.add(casing);
-
-            // Mavi Hot-Swap Tutma Mandalı & Durum LED'i
-            const latch = new THREE.Mesh(
-                new THREE.BoxGeometry(0.10, 0.22, 0.08),
-                new THREE.MeshStandardMaterial({ color: isInstalled ? 0x0ea5e9 : 0xef4444 })
-            );
-            latch.position.set(0.19, 0, -0.13);
-            tray.add(latch);
-
-            // Dönen Pervane Göbeği + 6 Kanat
-            const rotor = new THREE.Group();
-            rotor.position.set(-0.04, 0, -0.115);
-            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9 }));
-            hub.rotation.x = Math.PI / 2;
-            rotor.add(hub);
-            for (let b = 0; b < 6; b++) {
-                const blade = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.045, 0.13, 0.015),
-                    new THREE.MeshStandardMaterial({ color: isInstalled ? 0x38bdf8 : 0x475569 })
-                );
-                const ang = (b / 6) * Math.PI * 2;
-                blade.position.set(Math.cos(ang) * 0.08, Math.sin(ang) * 0.08, 0);
-                blade.rotation.z = ang + 0.35;
-                rotor.add(blade);
-            }
-            tray.add(rotor);
-            if (isInstalled) spinningFanRotors.push(rotor);
-
-            animatedHotSwapObjects.push({
-                mesh: tray,
-                targetPos: new THREE.Vector3(fx, fy, isInstalled ? insertedZ : ejectedZ)
-            });
-
-            holder.add(tray);
-            interactiveClickTargets.push(holder);
-            return holder;
-        }
-
-        // Gerçekçi 1U Cisco Şasi (Sök-Tak Uplink Modülü + 8x Sök-Tak SFP/GBIC + 2x Sök-Tak PSU + 3x Sök-Tak Dönen Fan + 1:1 Foto-Doku)
-        function buildRealistic1UCiscoChassis(cfg) {
-            const grp = new THREE.Group();
-            const W = 4.45, H = 0.48, D = 3.25;
-            const chCol = hexToIntColor(cfg.chassisColor, 0xcbd5e1);
-            const bzCol = hexToIntColor(cfg.bezelColor, 0x0f172a);
-            const accCol = hexToIntColor(cfg.accentColor, 0x06b6d4);
-            const photoTex = hotSwapState.photoTextureEnabled ? loadedPhotoTextures[cfg.sku.toUpperCase()] : null;
-
-            // 1. İç PCB Anakart, Bakır Isı Boruları & Cisco UADP ASIC (X-Ray açıldığında tüm detaylarıyla görünür)
-            const pcb = new THREE.Mesh(
-                new THREE.BoxGeometry(W - 0.16, 0.035, D - 0.16),
-                new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.45, metalness: 0.35 })
-            );
-            pcb.position.y = -H / 2 + 0.055;
-            grp.add(pcb);
-
-            const asicSink = new THREE.Mesh(
-                new THREE.BoxGeometry(1.05, 0.22, 0.95),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.18 })
-            );
-            asicSink.position.set(-0.25, -0.02, 0.15);
-            grp.add(asicSink);
-
-            const asicDie = new THREE.Mesh(
-                new THREE.BoxGeometry(0.46, 0.25, 0.46),
-                new THREE.MeshStandardMaterial({ color: accCol, emissive: accCol, emissiveIntensity: 0.45 })
-            );
-            asicDie.position.set(-0.25, -0.01, 0.15);
-            grp.add(asicDie);
-
-            // 2. Şasi Alt, Yan ve Şeffaflaşabilen Üst Kapak (Üst kapakta veya ön panelde 1:1 Cisco Foto-Doku desteği)
-            const wallMat = new THREE.MeshStandardMaterial({ color: chCol, metalness: 0.68, roughness: 0.28 });
-            const bottomPlate = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, D), wallMat);
-            bottomPlate.position.y = -H / 2;
-            grp.add(bottomPlate);
-
-            [-1, 1].forEach(side => {
-                const sw = new THREE.Mesh(new THREE.BoxGeometry(0.055, H, D), wallMat);
-                sw.position.x = side * (W / 2 - 0.028);
-                grp.add(sw);
-            });
-
-            const lidMat = new THREE.MeshStandardMaterial({
-                color: chCol,
-                metalness: 0.65,
-                roughness: 0.28,
-                transparent: true,
-                opacity: hotSwapState.xray ? 0.14 : 1.0
-            });
-            const topLid = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, D), lidMat);
-            topLid.position.y = H / 2;
-            grp.add(topLid);
-            topLidMeshes.push(topLid);
-
-            // 19" Rack Montaj Kulakları (Vida Delikli)
-            const earMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22 });
-            [-1, 1].forEach(side => {
-                const ear = new THREE.Mesh(new THREE.BoxGeometry(0.24, H - 0.02, 0.06), earMat);
-                ear.position.set(side * (W / 2 + 0.12), 0, D / 2 - 0.07);
-                grp.add(ear);
-            });
-
-            // 3. Ön Panel Bezel + Opsiyonel 1:1 Orijinal Cisco Görsel Doku Yüzeyi
-            const bezel = new THREE.Mesh(
-                new THREE.BoxGeometry(W, H, 0.08),
-                new THREE.MeshStandardMaterial({ color: bzCol, metalness: 0.52, roughness: 0.36 })
-            );
-            bezel.position.z = D / 2 + 0.03;
-            grp.add(bezel);
-
-            if (photoTex) {
-                const texPlane = new THREE.Mesh(
-                    new THREE.PlaneGeometry(W - 0.12, H - 0.06),
-                    new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, opacity: 0.34 })
-                );
-                texPlane.position.set(0, 0, D / 2 + 0.072);
-                grp.add(texPlane);
-            }
-
-            // Sol Cisco Durum Şeridi
-            const stripe = new THREE.Mesh(
-                new THREE.BoxGeometry(0.11, H - 0.08, 0.10),
-                new THREE.MeshStandardMaterial({ color: accCol, emissive: accCol, emissiveIntensity: 0.6 })
-            );
-            stripe.position.set(-W / 2 + 0.15, 0, D / 2 + 0.04);
-            grp.add(stripe);
-
-            // 4. Ön RJ45 / QSFP Ana Portlar (24 veya 48 Port Gerçekçi 12'li Blok Gruplaması)
-            const hasPower = hotSwapState.psuSlots.some(Boolean);
-            const isSpine = cfg.formFactor === 'spine_switch';
-            const totalPorts = cfg.portCount || 48;
-            const cols = Math.min(24, Math.ceil(totalPorts / 2));
-            const portGeo = new THREE.BoxGeometry(isSpine ? 0.11 : 0.088, 0.092, 0.06);
-            const portMat = new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.82 });
-            const ledGeo = new THREE.BoxGeometry(0.038, 0.024, 0.07);
-
-            for (let c = 0; c < cols; c++) {
-                const blockGap = Math.floor(c / 6) * 0.045;
-                const px = -1.86 + c * 0.108 + blockGap;
-                for (let r = 0; r < 2; r++) {
-                    const py = r === 0 ? 0.085 : -0.085;
-                    const pm = new THREE.Mesh(portGeo, portMat);
-                    pm.position.set(px, py, D / 2 + 0.06);
-                    grp.add(pm);
-
-                    const isLit = hasPower && ((c + r) % 3 !== 0);
-                    const led = new THREE.Mesh(
-                        ledGeo,
-                        new THREE.MeshBasicMaterial({ color: !hasPower ? 0x1e293b : (isLit ? 0x34d399 : 0x0ea5e9) })
-                    );
-                    led.position.set(px, py + 0.064, D / 2 + 0.065);
-                    grp.add(led);
-                    if (isLit) blinkingLeds.push({ mesh: led, phase: Math.random() * Math.PI * 2 });
+            if (stageMode === 'webgl') {
+                ensureWebGLInitialized();
+                const container = document.getElementById('webgl-container');
+                if (renderer && container) {
+                    const nw = container.clientWidth || 760, nh = container.clientHeight || 360;
+                    camera.aspect = nw / nh;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(nw, nh);
                 }
+                if (camPreset) setCameraPreset(camPreset);
+                else rebuild3DHardware();
+            } else {
+                renderPhotoAngleStripAndActivePhoto();
             }
-
-            // 5. SAĞ ÖN SÖK-TAK MODÜLER UPLINK KARTI (NM-8X) + 8 ADET SÖK-TAK SFP+ / GBIC OPTİK MODÜL
-            const nmGroup = new THREE.Group();
-            nmGroup.userData = { slotAction: 'nm', slotIndex: 0 };
-            const nmInsertedZ = D / 2 + 0.04;
-            const nmEjectedZ = D / 2 + 0.65;
-            const nmActive = cfg.hasModularNm === false ? true : hotSwapState.nmInstalled;
-            nmGroup.position.set(1.52, 0, nmActive ? nmInsertedZ : nmEjectedZ);
-
-            // Modül Metal Tepsisi & Sabitleme Vidaları
-            const nmFace = new THREE.Mesh(
-                new THREE.BoxGeometry(1.06, H - 0.08, 0.22),
-                new THREE.MeshStandardMaterial({
-                    color: nmActive ? 0x334155 : 0x1e293b,
-                    metalness: 0.8,
-                    roughness: 0.25,
-                    transparent: true,
-                    opacity: nmActive ? 1.0 : 0.30
-                })
-            );
-            nmFace.position.z = -0.06;
-            nmGroup.add(nmFace);
-
-            [-0.47, 0.47].forEach(vx => {
-                const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.95 }));
-                screw.rotation.x = Math.PI / 2;
-                screw.position.set(vx, 0, 0.05);
-                nmGroup.add(screw);
-            });
-
-            // 8 Bireysel SFP+ / GBIC Yuvası ve Sök-Tak Optik Transceiver Modülleri
-            const cageMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.2 });
-            const sfpBodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.14 });
-            const is100G = /100G|QSFP/i.test(cfg.sfpSku || '');
-            const bailColor = is100G ? 0x14b8a6 : 0x06b6d4; // Aqua / Turkuaz gerçek OM4/100G mandal rengi
-
-            for (let s = 0; s < 8; s++) {
-                const col = s % 4;
-                const row = Math.floor(s / 4);
-                const sx = -0.31 + col * 0.205;
-                const sy = row === 0 ? 0.085 : -0.085;
-
-                const cage = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.105, 0.08), cageMat);
-                cage.position.set(sx, sy, 0.04);
-                cage.userData = { slotAction: 'gbic', slotIndex: s };
-                nmGroup.add(cage);
-                interactiveClickTargets.push(cage);
-
-                // Sök-Tak GBIC / SFP+ Transceiver
-                const gbicInstalled = nmActive && Boolean(hotSwapState.gbicSlots[s]);
-                const gbicGrp = new THREE.Group();
-                gbicGrp.userData = { slotAction: 'gbic', slotIndex: s };
-                const gInZ = 0.13;
-                const gOutZ = 0.56;
-                gbicGrp.position.set(sx, sy, gbicInstalled ? gInZ : gOutZ);
-
-                const modMesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.138, 0.088, 0.26),
-                    gbicInstalled
-                        ? sfpBodyMat
-                        : new THREE.MeshStandardMaterial({ color: 0x64748b, transparent: true, opacity: 0.18 })
-                );
-                gbicGrp.add(modMesh);
-
-                // Çekme Mandalı (Bail Latch) + Duplex LC Lazer Portu
-                const latch = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.142, 0.032, 0.055),
-                    new THREE.MeshStandardMaterial({
-                        color: bailColor,
-                        emissive: gbicInstalled && hasPower ? bailColor : 0x000000,
-                        emissiveIntensity: 0.3,
-                        transparent: true,
-                        opacity: gbicInstalled ? 1.0 : 0.22
-                    })
-                );
-                latch.position.set(0, -0.028, 0.135);
-                gbicGrp.add(latch);
-
-                if (gbicInstalled && hasPower) {
-                    const laserLed = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.035, 0.022, 0.04),
-                        new THREE.MeshBasicMaterial({ color: 0x22c55e })
-                    );
-                    laserLed.position.set(0, 0.062, -0.06);
-                    gbicGrp.add(laserLed);
-                    blinkingLeds.push({ mesh: laserLed, phase: s * 0.7 });
-                }
-
-                animatedHotSwapObjects.push({
-                    mesh: gbicGrp,
-                    targetPos: new THREE.Vector3(sx, sy, gbicInstalled ? gInZ : gOutZ)
-                });
-                nmGroup.add(gbicGrp);
-                interactiveClickTargets.push(gbicGrp);
-            }
-
-            animatedHotSwapObjects.push({
-                mesh: nmGroup,
-                targetPos: new THREE.Vector3(1.52, 0, nmActive ? nmInsertedZ : nmEjectedZ)
-            });
-            grp.add(nmGroup);
-
-            // 6. ARKA PANEL: 2x SÖK-TAK HOT-PLUG POWER SUPPLY (PSU-1 & PSU-2) + 3x SÖK-TAK DÖNEN FAN + STACK KABLOSU
-            const rearPanel = new THREE.Mesh(
-                new THREE.BoxGeometry(W, H, 0.06),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65 })
-            );
-            rearPanel.position.z = -D / 2 - 0.02;
-            grp.add(rearPanel);
-
-            // 2x Hot-Plug PSU Yuvası (Sol ve Orta-Sol)
-            for (let pIdx = 0; pIdx < 2; pIdx++) {
-                const px = -1.52 + pIdx * 1.04;
-                const psuOn = Boolean(hotSwapState.psuSlots[pIdx]);
-
-                // Boş PSU Yuvası Çerçevesi
-                const bay = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.92, H - 0.08, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x020617 })
-                );
-                bay.position.set(px, 0, -D / 2 - 0.03);
-                bay.userData = { slotAction: 'psu', slotIndex: pIdx };
-                grp.add(bay);
-                interactiveClickTargets.push(bay);
-
-                // Kızaklı PSU Modülü
-                const psuGrp = new THREE.Group();
-                psuGrp.userData = { slotAction: 'psu', slotIndex: pIdx };
-                const pInZ = -D / 2 - 0.13;
-                const pOutZ = -D / 2 - 0.78;
-                psuGrp.position.set(px, 0, psuOn ? pInZ : pOutZ);
-
-                const psuBox = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.88, H - 0.10, 0.28),
-                    new THREE.MeshStandardMaterial({
-                        color: psuOn ? 0x475569 : 0x1e293b,
-                        metalness: 0.8,
-                        roughness: 0.24,
-                        transparent: true,
-                        opacity: psuOn ? 1.0 : 0.25
-                    })
-                );
-                psuGrp.add(psuBox);
-
-                // IEC C14 AC Soket + Turuncu Çekme Kolu + PSU İç Mikro Fan + Yeşil OK LED'i
-                const acInlet = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.05), new THREE.MeshStandardMaterial({ color: 0x020617 }));
-                acInlet.position.set(-0.22, 0, -0.14);
-                psuGrp.add(acInlet);
-
-                const handle = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.24, 0.18, 0.15),
-                    new THREE.MeshStandardMaterial({ color: 0xf97316, transparent: true, opacity: psuOn ? 1.0 : 0.3 })
-                );
-                handle.position.set(0.24, 0, -0.18);
-                psuGrp.add(handle);
-
-                const okLed = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.028, 10, 10),
-                    new THREE.MeshBasicMaterial({ color: psuOn ? 0x22c55e : 0xef4444 })
-                );
-                okLed.position.set(0.02, 0.11, -0.145);
-                psuGrp.add(okLed);
-
-                animatedHotSwapObjects.push({
-                    mesh: psuGrp,
-                    targetPos: new THREE.Vector3(px, 0, psuOn ? pInZ : pOutZ)
-                });
-                grp.add(psuGrp);
-                interactiveClickTargets.push(psuGrp);
-            }
-
-            // 3x Hot-Swap Dönen Soğutma Fan Modülü (Sağ Arka Bölüm)
-            for (let fIdx = 0; fIdx < 3; fIdx++) {
-                const fx = 0.42 + fIdx * 0.62;
-                const fanUnit = createHotSwapFanUnit3D(fIdx, Boolean(hotSwapState.fanSlots[fIdx]), fx, 0, -D / 2);
-                grp.add(fanUnit);
-            }
-
-            // Arka StackWise-480 Yüksek Hızlı Yığınlama Kablosu
-            if (hotSwapState.stackCable) {
-                const curve = new THREE.CatmullRomCurve3([
-                    new THREE.Vector3(0.05, 0.08, -D / 2 - 0.06),
-                    new THREE.Vector3(0.18, 0.16, -D / 2 - 0.52),
-                    new THREE.Vector3(0.75, -0.10, -D / 2 - 0.52),
-                    new THREE.Vector3(0.88, -0.05, -D / 2 - 0.06)
-                ]);
-                const tube = new THREE.Mesh(
-                    new THREE.TubeGeometry(curve, 24, 0.036, 10, false),
-                    new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.32, metalness: 0.35 })
-                );
-                grp.add(tube);
-            }
-
-            return grp;
         }
 
-        // Çoklu-Slot Modüler Core Şasi (Catalyst 9600 C9606R) — Sök-Tak Hat Kartı, Optik, 4x PSU & Dikey Fan Tepsisi
-        function buildModularMultiSlot3D(cfg) {
-            const grp = new THREE.Group();
-            const slots = Math.max(4, Math.min(8, Number(cfg.slotCount) || 6));
-            const W = 4.55, H = 2.85, D = 3.35;
-            const chCol = hexToIntColor(cfg.chassisColor, 0xcbd5e1);
-            const accCol = hexToIntColor(cfg.accentColor, 0x22d3ee);
-            const hasPower = hotSwapState.psuSlots.some(Boolean);
-
-            const frameMat = new THREE.MeshStandardMaterial({ color: chCol, metalness: 0.65, roughness: 0.3 });
-            const lidMat = new THREE.MeshStandardMaterial({ color: chCol, metalness: 0.65, roughness: 0.3, transparent: true, opacity: hotSwapState.xray ? 0.15 : 1.0 });
-
-            const bot = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), frameMat); bot.position.y = -H / 2; grp.add(bot);
-            const top = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, D), lidMat); top.position.y = H / 2; grp.add(top); topLidMeshes.push(top);
-            [-1, 1].forEach(s => {
-                const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, D), frameMat);
-                wMesh.position.x = s * (W / 2 - 0.04);
-                grp.add(wMesh);
-            });
-
-            // Sağ Dikey Hot-Swap Fan Tepsisi (3 Dönen Fan Rotorlu & Sök-Tak Destekli)
-            const fanTrayW = 0.78, fanTrayH = H - 0.62;
-            const fanTrayOn = hotSwapState.fanSlots.some(Boolean);
-            const fanTrayGrp = new THREE.Group();
-            fanTrayGrp.userData = { slotAction: 'fan', slotIndex: 0 };
-            const ftX = W / 2 - fanTrayW / 2 - 0.12;
-            fanTrayGrp.position.set(ftX, 0.22, fanTrayOn ? (D / 2 + 0.03) : (D / 2 + 0.65));
-
-            const ftBody = new THREE.Mesh(new THREE.BoxGeometry(fanTrayW, fanTrayH, 0.22), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 }));
-            fanTrayGrp.add(ftBody);
-            for (let f = 0; f < 3; f++) {
-                if (!hotSwapState.fanSlots[f]) continue;
-                const rotor = new THREE.Group();
-                rotor.position.set(0, 0.62 - f * 0.62, 0.12);
-                for (let b = 0; b < 6; b++) {
-                    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.18, 0.02), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-                    const ang = (b / 6) * Math.PI * 2;
-                    bl.position.set(Math.cos(ang) * 0.11, Math.sin(ang) * 0.11, 0);
-                    bl.rotation.z = ang + 0.3;
-                    rotor.add(bl);
-                }
-                fanTrayGrp.add(rotor);
-                if (hasPower) spinningFanRotors.push(rotor);
-            }
-            animatedHotSwapObjects.push({ mesh: fanTrayGrp, targetPos: new THREE.Vector3(ftX, 0.22, fanTrayOn ? (D / 2 + 0.03) : (D / 2 + 0.65)) });
-            grp.add(fanTrayGrp);
-            interactiveClickTargets.push(fanTrayGrp);
-
-            // Yatay Hat Kartları & Supervisor (Üst hat kartı NM Sök-Tak ile dışarı kayar!)
-            const slotAreaW = W - fanTrayW - 0.34;
-            const slotStartX = -W / 2 + 0.14 + slotAreaW / 2;
-            const slotAreaH = H - 0.68;
-            const singleH = (slotAreaH / slots) - 0.035;
-
-            for (let s = 0; s < slots; s++) {
-                const sy = 0.24 + (slotAreaH / 2 - singleH / 2) - s * (slotAreaH / slots);
-                const isSup = (s === 2 || s === 3);
-                const isRemovableLc = (s === 0);
-                const cardInstalled = isRemovableLc ? hotSwapState.nmInstalled : true;
-
-                const cardGrp = new THREE.Group();
-                if (isRemovableLc) cardGrp.userData = { slotAction: 'nm', slotIndex: 0 };
-                const cZ = cardInstalled ? (D / 2 + 0.03) : (D / 2 + 0.72);
-                cardGrp.position.set(slotStartX, sy, cZ);
-
-                const cardMesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(slotAreaW, singleH, 0.22),
-                    new THREE.MeshStandardMaterial({ color: isSup ? 0x0f172a : 0x1e293b, metalness: 0.55, transparent: true, opacity: cardInstalled ? 1.0 : 0.3 })
-                );
-                cardGrp.add(cardMesh);
-
-                // İlk 8 QSFP/SFP28 portunu sök-tak GBIC durumuyla eşleştir
-                for (let c = 0; c < 12; c++) {
-                    const px = -slotAreaW / 2 + 0.28 + c * ((slotAreaW - 0.48) / 12);
-                    const gOn = s === 0 && c < 8 ? hotSwapState.gbicSlots[c] : (c % 2 === 0);
-                    const mod = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.14, singleH * 0.48, gOn ? 0.18 : 0.06),
-                        new THREE.MeshStandardMaterial({ color: gOn ? 0xe2e8f0 : 0x020617, metalness: 0.85 })
-                    );
-                    mod.position.set(px, 0, gOn ? 0.14 : 0.08);
-                    if (s === 0 && c < 8) {
-                        mod.userData = { slotAction: 'gbic', slotIndex: c };
-                        interactiveClickTargets.push(mod);
-                    }
-                    cardGrp.add(mod);
-                }
-
-                if (isRemovableLc) {
-                    animatedHotSwapObjects.push({ mesh: cardGrp, targetPos: new THREE.Vector3(slotStartX, sy, cZ) });
-                    interactiveClickTargets.push(cardGrp);
-                }
-                grp.add(cardGrp);
-            }
-
-            // Alt 2x / 4x 2000W Hot-Plug PSU Yuvaları
-            for (let b = 0; b < 2; b++) {
-                const bx = -W / 2 + 1.15 + b * 2.15;
-                const pOn = Boolean(hotSwapState.psuSlots[b]);
-                const pGrp = new THREE.Group();
-                pGrp.userData = { slotAction: 'psu', slotIndex: b };
-                const pZ = pOn ? (D / 2 + 0.04) : (D / 2 + 0.68);
-                pGrp.position.set(bx, -H / 2 + 0.24, pZ);
-                const pBox = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.34, 0.24), new THREE.MeshStandardMaterial({ color: pOn ? 0x334155 : 0x1e293b, transparent: true, opacity: pOn ? 1 : 0.3 }));
-                pGrp.add(pBox);
-                const latch = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.14), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-                latch.position.set(0.82, 0, 0.14);
-                pGrp.add(latch);
-                animatedHotSwapObjects.push({ mesh: pGrp, targetPos: new THREE.Vector3(bx, -H / 2 + 0.24, pZ) });
-                grp.add(pGrp);
-                interactiveClickTargets.push(pGrp);
-            }
-            return grp;
-        }
-
-        function buildWirelessAp3D(cfg) {
-            const grp = new THREE.Group();
-            const hasPower = hotSwapState.psuSlots[0];
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: 0xf8fafc, roughness: 0.22, metalness: 0.1,
-                transparent: true, opacity: hotSwapState.xray ? 0.25 : 1.0
-            });
-            const apBody = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.32, 0.38, 48), bodyMat);
-            grp.add(apBody);
-            topLidMeshes.push(apBody);
-
-            const pcb = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0x065f46 }));
-            grp.add(pcb);
-            for (let a = 0; a < 6; a++) {
-                const ang = (a / 6) * Math.PI * 2;
-                const ant = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.32), new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.7 }));
-                ant.position.set(Math.cos(ang) * 0.85, 0.05, Math.sin(ang) * 0.85);
-                ant.rotation.y = -ang;
-                grp.add(ant);
-            }
-            const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(0.28, 0.035, 16, 48),
-                new THREE.MeshBasicMaterial({ color: hasPower ? 0x22d3ee : 0xef4444 })
-            );
-            ring.rotation.x = Math.PI / 2;
-            ring.position.y = 0.20;
-            grp.add(ring);
-            if (hasPower) blinkingLeds.push({ mesh: ring, phase: 0 });
-            return grp;
-        }
-
-        function rebuild3DHardware(preserveAnim = false) {
-            if (!rootGroup) return;
+        function rebuild3DHardware() {
+            if (!webglInitialized || !rootGroup) return;
             while (rootGroup.children.length > 0) rootGroup.remove(rootGroup.children[0]);
             blinkingLeds = [];
             spinningFanRotors = [];
-            topLidMeshes = [];
             animatedHotSwapObjects = [];
             interactiveClickTargets = [];
 
-            const ff = activeModel.formFactor || 'rack_switch';
-            if (ff === 'modular_chassis') {
-                rootGroup.add(buildModularMultiSlot3D(activeModel));
-            } else if (activeModel.isWirelessAp || ff === 'wireless_ap' || ff === 'wallplate_ap') {
-                rootGroup.add(buildWirelessAp3D(activeModel));
-            } else {
-                rootGroup.add(buildRealistic1UCiscoChassis(activeModel));
+            const cfg = activeModel;
+            const isTall = cfg.formFactor === 'modular_chassis' || cfg.formFactor === 'ai_gpu_server';
+            const W = 4.45, H = isTall ? 2.45 : 0.48, D = isTall ? 3.6 : 3.25;
+            const hasPower = hotSwapState.psuSlots.some(Boolean);
+            const nmActive = cfg.hasModularNm === false ? true : hotSwapState.nmInstalled;
+            const realTex = loadedPhotoTextures[cfg.sku.toUpperCase()] || null;
+
+            const grp = new THREE.Group();
+
+            // İç Altın İletkenli Anakart & Bakır Soğutucu Bloklar (X-Ray Modu İçin)
+            const pcb = new THREE.Mesh(
+                new THREE.BoxGeometry(W - 0.14, 0.04, D - 0.14),
+                new THREE.MeshStandardMaterial({ color: 0x064e3b, metalness: 0.45, roughness: 0.4 })
+            );
+            pcb.position.y = -H / 2 + 0.06;
+            grp.add(pcb);
+
+            const sinkCount = cfg.formFactor === 'ai_gpu_server' ? 8 : 2;
+            for (let k = 0; k < sinkCount; k++) {
+                const hs = new THREE.Mesh(
+                    new THREE.BoxGeometry(sinkCount === 8 ? 0.72 : 1.05, isTall ? 0.55 : 0.22, 0.85),
+                    new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0xd97706 : 0x94a3b8, metalness: 0.92, roughness: 0.16 })
+                );
+                hs.position.set(sinkCount === 8 ? (-1.45 + (k % 4) * 0.96) : (-0.55 + k * 1.1), -0.05, sinkCount === 8 && k >= 4 ? -0.65 : 0.2);
+                grp.add(hs);
             }
 
-            renderWorkbenchAndBlueprint();
+            // PBR Fırçalanmış Çelik / Anodize Alüminyum Gövde
+            const metalMat = new THREE.MeshStandardMaterial({ color: cfg.chassisColor || 0xd1d8e0, metalness: 0.82, roughness: 0.24 });
+            const lidMat = new THREE.MeshStandardMaterial({
+                color: cfg.chassisColor || 0xd1d8e0,
+                metalness: 0.82,
+                roughness: 0.22,
+                transparent: true,
+                opacity: hotSwapState.xray ? 0.15 : 1.0
+            });
+
+            const bot = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, D), metalMat); bot.position.y = -H / 2; grp.add(bot);
+            const top = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, D), lidMat); top.position.y = H / 2; grp.add(top);
+            [-1, 1].forEach(s => {
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(0.055, H, D), metalMat);
+                wall.position.x = s * (W / 2 - 0.028);
+                grp.add(wall);
+                const ear = new THREE.Mesh(new THREE.BoxGeometry(0.24, H - 0.03, 0.06), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }));
+                ear.position.set(s * (W / 2 + 0.12), 0, D / 2 - 0.06);
+                grp.add(ear);
+            });
+
+            // Ön Panel: Gerçek Üretici Görsel Dokusu Tam Opaklıkta (1.0) Kaplı!
+            const bezelMat = realTex
+                ? new THREE.MeshStandardMaterial({ map: realTex, metalness: 0.35, roughness: 0.42 })
+                : new THREE.MeshStandardMaterial({ color: cfg.bezelColor || 0x0f172a, metalness: 0.65, roughness: 0.32 });
+            const bezel = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.08), bezelMat);
+            bezel.position.z = D / 2 + 0.03;
+            grp.add(bezel);
+
+            // Ön Sağ Sök-Tak Modül & 8× 3D Metal SFP+/GBIC Modüller
+            const nmGrp = new THREE.Group();
+            nmGrp.userData = { slotAction: 'nm', slotIndex: 0 };
+            const nmInZ = D / 2 + 0.05, nmOutZ = D / 2 + 0.68;
+            nmGrp.position.set(1.48, isTall ? 0.45 : 0, nmActive ? nmInZ : nmOutZ);
+
+            const sfpMetal = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+            for (let s = 0; s < 8; s++) {
+                const col = s % 4, row = Math.floor(s / 4);
+                const sx = -0.32 + col * 0.21, sy = row === 0 ? 0.085 : -0.085;
+                const gOn = nmActive && hotSwapState.gbicSlots[s];
+                const gGrp = new THREE.Group();
+                gGrp.userData = { slotAction: 'gbic', slotIndex: s };
+                gGrp.position.set(sx, sy, gOn ? 0.12 : 0.52);
+
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.14, 0.09, 0.26),
+                    gOn ? sfpMetal : new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.18 })
+                );
+                gGrp.add(body);
+                const bail = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.03, 0.05), new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.6 }));
+                bail.position.set(0, -0.03, 0.13);
+                gGrp.add(bail);
+
+                animatedHotSwapObjects.push({ mesh: gGrp, targetPos: new THREE.Vector3(sx, sy, gOn ? 0.12 : 0.52) });
+                nmGrp.add(gGrp);
+                interactiveClickTargets.push(gGrp);
+            }
+            animatedHotSwapObjects.push({ mesh: nmGrp, targetPos: new THREE.Vector3(1.48, isTall ? 0.45 : 0, nmActive ? nmInZ : nmOutZ) });
+            grp.add(nmGrp);
+
+            // Arka Panel: 2× Sök-Tak Hot-Plug PSU + 3× Dönen 6 Kanatlı Hot-Swap Fan
+            const rear = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.06), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.3 }));
+            rear.position.z = -D / 2 - 0.02;
+            grp.add(rear);
+
+            for (let p = 0; p < 2; p++) {
+                const px = -1.50 + p * 1.05;
+                const pOn = hotSwapState.psuSlots[p];
+                const pGrp = new THREE.Group();
+                pGrp.userData = { slotAction: 'psu', slotIndex: p };
+                const pInZ = -D / 2 - 0.14, pOutZ = -D / 2 - 0.82;
+                pGrp.position.set(px, isTall ? (-H / 2 + 0.26) : 0, pOn ? pInZ : pOutZ);
+
+                const pBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.90, 0.38, 0.30),
+                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.86, roughness: 0.2, transparent: true, opacity: pOn ? 1 : 0.25 })
+                );
+                pGrp.add(pBox);
+                const latch = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 0.16), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                latch.position.set(0.25, 0, -0.18);
+                pGrp.add(latch);
+
+                animatedHotSwapObjects.push({ mesh: pGrp, targetPos: new THREE.Vector3(px, isTall ? (-H / 2 + 0.26) : 0, pOn ? pInZ : pOutZ) });
+                grp.add(pGrp);
+                interactiveClickTargets.push(pGrp);
+            }
+
+            for (let f = 0; f < 3; f++) {
+                const fx = 0.44 + f * 0.62;
+                const fOn = hotSwapState.fanSlots[f];
+                const fGrp = new THREE.Group();
+                fGrp.userData = { slotAction: 'fan', slotIndex: f };
+                const fInZ = -D / 2 - 0.08, fOutZ = -D / 2 - 0.68;
+                fGrp.position.set(fx, 0, fOn ? fInZ : fOutZ);
+
+                const fBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.54, 0.36, 0.22),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25, transparent: true, opacity: fOn ? 1 : 0.25 })
+                );
+                fGrp.add(fBox);
+
+                const rotor = new THREE.Group();
+                rotor.position.set(0, 0, -0.12);
+                for (let b = 0; b < 6; b++) {
+                    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.14, 0.015), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7 }));
+                    const ang = (b / 6) * Math.PI * 2;
+                    bl.position.set(Math.cos(ang) * 0.08, Math.sin(ang) * 0.08, 0);
+                    bl.rotation.z = ang + 0.35;
+                    rotor.add(bl);
+                }
+                fGrp.add(rotor);
+                if (fOn) spinningFanRotors.push(rotor);
+
+                animatedHotSwapObjects.push({ mesh: fGrp, targetPos: new THREE.Vector3(fx, 0, fOn ? fInZ : fOutZ) });
+                grp.add(fGrp);
+                interactiveClickTargets.push(fGrp);
+            }
+
+            rootGroup.add(grp);
         }
 
-        // --- SÖK-TAK (HOT-SWAP) AKSİYON FONKSİYONLARI ---
+        function setCameraPreset(view) {
+            if (!camera || !controls) return;
+            if (view === 'front') {
+                camera.position.set(0.1, 0.3, 5.5);
+                hotSwapState.xray = false;
+            } else if (view === 'rear') {
+                camera.position.set(-0.1, 0.4, -5.5);
+                hotSwapState.xray = false;
+            } else if (view === 'top') {
+                camera.position.set(0, 5.9, 1.5);
+                hotSwapState.xray = true;
+            } else {
+                camera.position.set(4.9, 2.3, 5.6);
+                hotSwapState.xray = false;
+            }
+            controls.target.set(0, 0, 0);
+            controls.update();
+            rebuild3DHardware();
+        }
+
+        // =====================================================================
+        // 4. SÖK-TAK (HOT-SWAP) AKSİYONLARI & TELEMETRİ GÜNCELLEMESİ
+        // =====================================================================
         function toggleUplinkModule() {
             if (activeModel.hasModularNm === false) {
-                showHudActionToast('Bu şaside uplink portları sabittir (entegre).');
+                showHudActionToast('Bu modelde uplink portları ana şasiye entegredir (sabit).');
+                setInspectComponentInfo('ENTEGRE UPLINK PORTLARI', 'DAHİLİ AKTİF', true, activeModel.nmLabel || 'Sabit Uplink Mimarisi', 'Bu şaside ek genişleme kartı gerekmeden dahili yüksek hızlı fiber uplink yuvaları bulunur.');
                 return;
             }
             hotSwapState.nmInstalled = !hotSwapState.nmInstalled;
             playHotSwapSound(hotSwapState.nmInstalled);
-            showHudActionToast(hotSwapState.nmInstalled
-                ? `✓ ${activeModel.nmSku || 'Uplink Modülü'} yuvaya takıldı ve kilitlendi`
-                : `⏏ ${activeModel.nmSku || 'Uplink Modülü'} yuvadan söküldü`);
-            setCameraPreset('front', true);
-            rebuild3DHardware(true);
+            setInspectComponentInfo(
+                'MODÜLER AĞ / UPLINK YUVASI',
+                hotSwapState.nmInstalled ? 'KİLİTLİ & AKTİF' : 'YUVADAN SÖKÜLDÜ',
+                hotSwapState.nmInstalled,
+                `${activeModel.nmSku} — ${activeModel.nmLabel || 'Modüler Uplink Kartı'}`,
+                hotSwapState.nmInstalled
+                    ? 'Modül şasi veri yoluna kilitlendi; üzerindeki tüm SFP+/QSFP optik yuvalar hat hızında aktif.'
+                    : 'Modül kelebek vidaları gevşetilerek kızaktan çekildi; genişleme yuvası şu anda boş.'
+            );
+            showHudActionToast(hotSwapState.nmInstalled ? `✓ ${activeModel.nmSku} yuvaya takıldı` : `⏏ ${activeModel.nmSku} kızaktan söküldü`);
+            syncAllSimulatorViews();
         }
 
         function toggleGbicSlot(idx) {
             if (activeModel.hasModularNm !== false && !hotSwapState.nmInstalled) {
-                showHudActionToast('Önce Uplink Ağ Modülünü (NM Slot) şasiye takın!');
+                showHudActionToast('Önce Modüler Uplink Ağ Kartını yuvaya takın!');
                 return;
             }
             hotSwapState.gbicSlots[idx] = !hotSwapState.gbicSlots[idx];
-            playHotSwapSound(hotSwapState.gbicSlots[idx]);
-            showHudActionToast(hotSwapState.gbicSlots[idx]
-                ? `✓ Port-${idx + 1}: ${activeModel.sfpSku} optik GBIC modülü takıldı (Lazer Link Aktif)`
-                : `⏏ Port-${idx + 1}: ${activeModel.sfpSku} optik GBIC modülü söküldü`);
-            rebuild3DHardware(true);
+            const on = hotSwapState.gbicSlots[idx];
+            playHotSwapSound(on);
+            setInspectComponentInfo(
+                `OPTİK TRANSCEIVER YUVASI #${idx + 1}`,
+                on ? 'LAZER LİNK AKTİF (DOM ✓)' : 'YUVA BOŞ',
+                on,
+                `${activeModel.sfpSku} — ${activeModel.sfpLabel || 'Optik GBIC Modül'}`,
+                on
+                    ? `Port-${idx + 1} üzerine sıcak takılabilir (Hot-Pluggable) optik modül yerleştirildi; Rx/Tx lazer senkronize.`
+                    : `Port-${idx + 1} mandalı çekilerek optik transceiver yuvasından çıkarıldı.`
+            );
+            showHudActionToast(on ? `✓ GBIC-${idx + 1} (${activeModel.sfpSku}) takıldı` : `⏏ GBIC-${idx + 1} yuvasından söküldü`);
+            syncAllSimulatorViews();
         }
 
         function fillAllGbicSlots(installAll) {
@@ -1424,37 +2041,44 @@
             }
             hotSwapState.gbicSlots = hotSwapState.gbicSlots.map(() => Boolean(installAll));
             playHotSwapSound(installAll);
-            showHudActionToast(installAll ? `✓ 8x ${activeModel.sfpSku} optik modül tamamı takıldı` : '⏏ Tüm SFP+/GBIC yuvaları boşaltıldı');
-            setCameraPreset('front', true);
-            rebuild3DHardware(true);
-        }
-
-        function syncSliderToGbicSlots(val) {
-            const cnt = Math.max(0, Math.min(8, parseInt(val, 10) || 0));
-            hotSwapState.gbicSlots = hotSwapState.gbicSlots.map((_, i) => i < cnt);
-            rebuild3DHardware(true);
+            showHudActionToast(installAll ? `✓ 8× ${activeModel.sfpSku} optik modül tamamı takıldı` : '⏏ Tüm optik GBIC yuvaları boşaltıldı');
+            syncAllSimulatorViews();
         }
 
         function togglePsuSlot(idx) {
             hotSwapState.psuSlots[idx] = !hotSwapState.psuSlots[idx];
-            playHotSwapSound(hotSwapState.psuSlots[idx]);
-            const activePsus = hotSwapState.psuSlots.filter(Boolean).length;
-            showHudActionToast(hotSwapState.psuSlots[idx]
-                ? `⚡ PSU-${idx + 1} (${activeModel.psuSku}) takıldı — ${activePsus === 2 ? 'Tam Yedekli (1+1 HA) Güç' : 'Tekil Güç Aktif'}`
-                : `⚠ PSU-${idx + 1} söküldü — ${activePsus === 0 ? 'ŞASİ GÜCÜ KESİLDİ!' : 'Tek PSU üzerinde çalışıyor!'}`);
-            setCameraPreset('rear', true);
-            rebuild3DHardware(true);
+            const on = hotSwapState.psuSlots[idx];
+            const activeCnt = hotSwapState.psuSlots.filter(Boolean).length;
+            playHotSwapSound(on);
+            setInspectComponentInfo(
+                `HOT-PLUG POWER SUPPLY (PSU-${idx + 1})`,
+                activeCnt === 2 ? '1+1 YEDEKLİ AKTİF' : (activeCnt === 1 ? 'TEKİL GÜÇ (YEDEKSİZ)' : 'ŞASİ GÜCÜ KESİLDİ!'),
+                activeCnt > 0,
+                `${activeModel.psuSku} — ${activeModel.psuLabel}`,
+                activeCnt === 2
+                    ? 'Her iki 80+ Platinum/Titanium güç kaynağı yük paylaşım (Load-Sharing) modunda kesintisiz çalışıyor.'
+                    : (activeCnt === 1 ? 'Yedek güç kaynağı söküldü; sistem kesintisiz tek PSU üzerinden beslenmeye devam ediyor.' : 'Tüm güç üniteleri söküldüğü için şasi enerjisi tamamen kesildi!')
+            );
+            showHudActionToast(on ? `⚡ PSU-${idx + 1} takıldı (${activeCnt}/2 Aktif)` : `⚠ PSU-${idx + 1} söküldü (${activeCnt}/2 Aktif)`);
+            syncAllSimulatorViews();
         }
 
         function toggleFanSlot(idx) {
             hotSwapState.fanSlots[idx] = !hotSwapState.fanSlots[idx];
-            playHotSwapSound(hotSwapState.fanSlots[idx]);
+            const on = hotSwapState.fanSlots[idx];
             const activeFans = hotSwapState.fanSlots.filter(Boolean).length;
-            showHudActionToast(hotSwapState.fanSlots[idx]
-                ? `🌀 FAN-${idx + 1} hot-swap yuvasına takıldı (${activeFans}/3 Fan Aktif)`
-                : `⚠ FAN-${idx + 1} yuvasından söküldü — Kalan fanlar devir yükseltiyor!`);
-            setCameraPreset('rear', true);
-            rebuild3DHardware(true);
+            playHotSwapSound(on);
+            setInspectComponentInfo(
+                `HOT-SWAP SOĞUTMA MODÜLÜ (FAN-${idx + 1})`,
+                activeFans === 3 ? 'N+1 OPTİMUM TERMAL' : (activeFans > 0 ? 'YÜKSEK DEVİR TELAFİ MODU' : 'KRİTİK TERMAL ALARM!'),
+                activeFans > 0,
+                `Hot-Swap Axial Soğutma Fanı #${idx + 1}`,
+                activeFans === 3
+                    ? '3 fan modülü dengeli hava akışıyla ASIC ve optik portları ideal sıcaklıkta (34°C) tutuyor.'
+                    : (activeFans > 0 ? `Bir fan yuvası boşaltıldı; kalan ${activeFans} fan hava debisini korumak için otomatik yüksek devre geçti.` : 'Tüm soğutma fanları söküldü! Termal koruma alarmı aktif.')
+            );
+            showHudActionToast(on ? `🌀 FAN-${idx + 1} takıldı (${activeFans}/3 Fan)` : `⚠ FAN-${idx + 1} söküldü — Kalan fanlar hızlandı!`);
+            syncAllSimulatorViews();
         }
 
         function setFanSpeedMode(mode) {
@@ -1468,47 +2092,29 @@
                         : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
                 }
             });
-            renderWorkbenchAndBlueprint();
+            syncAllSimulatorViews();
         }
 
         function toggleStackCable(checked) {
             hotSwapState.stackCable = Boolean(checked);
             playHotSwapSound(checked);
-            setCameraPreset('rear', true);
-            rebuild3DHardware(true);
+            syncAllSimulatorViews();
         }
 
-        function togglePhotoTextureMode(checked) {
-            hotSwapState.photoTextureEnabled = Boolean(checked);
-            const bdg = document.getElementById('hud-tex-badge');
-            if (bdg) {
-                bdg.textContent = (checked && loadedPhotoTextures[activeModel.sku.toUpperCase()])
-                    ? '✓ 1:1 CISCO GERÇEK GÖRSEL DOKUSU'
-                    : '1:1 CAD ŞASİ MODELİ';
-            }
-            rebuild3DHardware(true);
+        function syncAllSimulatorViews() {
+            renderWorkbenchAndBomUI();
+            renderPhotoHotspotsOverlay();
+            if (stageMode === 'webgl') rebuild3DHardware();
         }
 
-        function toggleXrayMode(checked) {
-            hotSwapState.xray = Boolean(checked);
-            rebuild3DHardware(true);
-        }
-
-        function toggleAutoRotate(enabled) {
-            hotSwapState.autoRotate = Boolean(enabled);
-            if (controls) controls.autoRotate = hotSwapState.autoRotate;
-        }
-
-        // --- TEZGAH BUTONLARI, TELEMETRİ, CANLI 2D TEKNİK ÇİZİM (SVG BLUEPRINT) & BOM RENDER ---
-        function renderWorkbenchAndBlueprint() {
-            // 1. Sol Cihaz Listesi
+        function renderWorkbenchAndBomUI() {
             document.getElementById('sim-device-list').innerHTML = CISCO_MODELS.map(m => {
                 const isAct = m.id === activeModel.id;
                 return `
                     <button type="button" onclick="selectCiscoModel('${m.id}')"
                         class="w-full p-2 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${isAct ? 'bg-cyan-500/15 border-cyan-400 text-white shadow-md' : 'bg-cyber-950/70 border-cyber-800 text-slate-300 hover:border-cyber-700'}">
                         <div class="min-w-0">
-                            <div class="font-mono text-[11px] font-black ${isAct ? 'text-cyan-300' : 'text-slate-400'}">${m.sku}</div>
+                            <div class="font-mono text-[10px] font-black ${isAct ? 'text-cyan-300' : 'text-slate-400'}">${m.brand} · ${m.sku}</div>
                             <div class="text-[11px] font-semibold truncate">${m.name}</div>
                         </div>
                         <span class="px-1.5 py-0.5 rounded bg-cyber-800 font-mono text-[9px] text-cyan-300 shrink-0">${m.badge}</span>
@@ -1521,35 +2127,42 @@
             const nmActive = activeModel.hasModularNm === false ? true : hotSwapState.nmInstalled;
             const gbicCount = nmActive ? hotSwapState.gbicSlots.filter(Boolean).length : 0;
 
-            // 2. Uplink Modül Butonu
+            document.getElementById('hud-sku').textContent = activeModel.sku;
+            const fullTitle = String(activeModel.name).toLowerCase().startsWith(String(activeModel.brand).toLowerCase())
+                ? activeModel.name
+                : `${activeModel.brand} ${activeModel.name}`;
+            document.getElementById('hud-title').textContent = fullTitle;
+            const dimsPill = document.getElementById('hud-dims-pill');
+            if (dimsPill) dimsPill.textContent = activeModel.dims || activeModel.badge;
+
+            // Uplink modül butonu
             const nmLbl = document.getElementById('lbl-nm-status');
             const nmBtn = document.getElementById('btn-toggle-nm');
-            const nmAct = document.getElementById('btn-nm-action');
             if (activeModel.hasModularNm === false) {
-                nmLbl.textContent = 'SABİT (ENTEGRE)';
+                nmLbl.textContent = 'ENTEGRE (SABİT)';
                 nmLbl.className = 'font-mono text-[10px] text-cyan-400 font-bold';
-                nmBtn.className = 'slot-btn w-full py-2 px-3 rounded-xl bg-cyber-900 border border-cyber-800 text-slate-400 font-mono text-[11px] flex items-center justify-between opacity-75';
-                nmBtn.innerHTML = `<span>Sabit Optik Yuvalar</span><span class="px-2 py-0.5 rounded bg-cyber-800 text-cyan-300 text-[9px]">DAHİLİ</span>`;
+                nmBtn.className = 'slot-btn w-full py-2 px-3 rounded-xl bg-cyber-900 border border-cyber-800 text-slate-400 font-mono text-[11px] flex items-center justify-between';
+                nmBtn.innerHTML = `<span>${activeModel.nmLabel || 'Sabit Optik Uplink'}</span><span class="px-2 py-0.5 rounded bg-cyber-800 text-cyan-300 text-[9px]">DAHİLİ</span>`;
             } else {
-                nmLbl.textContent = hotSwapState.nmInstalled ? '✓ YUVADA TAKILI' : '⏏ SÖKÜLDÜ (BOŞ)';
+                nmLbl.textContent = hotSwapState.nmInstalled ? '✓ TAKILI' : '⏏ SÖKÜLDÜ';
                 nmLbl.className = `font-mono text-[10px] font-bold ${hotSwapState.nmInstalled ? 'text-emerald-400' : 'text-rose-400'}`;
                 nmBtn.className = `slot-btn w-full py-2 px-3 rounded-xl border font-mono text-[11px] font-bold flex items-center justify-between ${hotSwapState.nmInstalled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`;
-                nmBtn.innerHTML = `<span class="truncate mr-2">${activeModel.nmSku || 'NM-8X Modül'}</span><span class="px-2 py-0.5 rounded ${hotSwapState.nmInstalled ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'} font-black text-[10px] shrink-0">${hotSwapState.nmInstalled ? 'SÖK' : 'TAK +'}</span>`;
+                nmBtn.innerHTML = `<span class="truncate mr-2">${activeModel.nmSku}</span><span class="px-2 py-0.5 rounded ${hotSwapState.nmInstalled ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'} font-black text-[10px] shrink-0">${hotSwapState.nmInstalled ? 'SÖK' : 'TAK +'}</span>`;
             }
 
-            // 3. 8x SFP+ / GBIC Sök-Tak Yuva Izgarası
+            // 8× GBIC Butonları
             document.getElementById('wb-gbic-grid').innerHTML = hotSwapState.gbicSlots.map((on, idx) => {
                 const effOn = nmActive && on;
                 return `
                     <button type="button" onclick="toggleGbicSlot(${idx})"
-                        class="slot-btn py-1.5 px-1 rounded-lg border font-mono text-[10px] font-bold flex flex-col items-center justify-center ${effOn ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-sm shadow-cyan-500/20' : 'bg-cyber-900 border-cyber-800 text-slate-500 hover:border-slate-600'}">
+                        class="slot-btn py-1.5 px-1 rounded-lg border font-mono text-[10px] font-bold flex flex-col items-center justify-center ${effOn ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-cyber-900 border-cyber-800 text-slate-500 hover:border-slate-600'}">
                         <span class="text-[9px]">GBIC-${idx + 1}</span>
-                        <span class="text-[9px] font-black ${effOn ? 'text-emerald-400' : 'text-slate-500'}">${effOn ? '● AKTİF' : '○ BOŞ'}</span>
+                        <span class="text-[9px] font-black ${effOn ? 'text-emerald-400' : 'text-slate-500'}">${effOn ? '● TAKILI' : '○ BOŞ'}</span>
                     </button>`;
             }).join('');
 
-            // 4. 2x Hot-Plug PSU Sök-Tak Butonları
-            document.getElementById('lbl-psu-summary').textContent = psuCount === 2 ? '2/2 TAM YEDEKLİ' : (psuCount === 1 ? '1/2 TEKİL GÜÇ' : '0/2 GÜÇ YOK!');
+            // 2× PSU Butonları
+            document.getElementById('lbl-psu-summary').textContent = psuCount === 2 ? '2/2 TAM YEDEKLİ' : (psuCount === 1 ? '1/2 TEKİL GÜÇ' : '0/2 GÜÇ KESİK!');
             document.getElementById('lbl-psu-summary').className = `font-mono text-[10px] font-bold ${psuCount === 2 ? 'text-emerald-400' : (psuCount === 1 ? 'text-amber-400' : 'text-rose-500 animate-pulse')}`;
             document.getElementById('wb-psu-grid').innerHTML = hotSwapState.psuSlots.map((on, idx) => `
                 <button type="button" onclick="togglePsuSlot(${idx})"
@@ -1558,10 +2171,10 @@
                     <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-emerald-500/20 text-emerald-300'}">${on ? 'SÖK' : 'TAK'}</span>
                 </button>`).join('');
 
-            // 5. 3x Hot-Swap Fan Sök-Tak Butonları & Termal Hesaplama
-            const baseRpm = hotSwapState.fanMode === 'turbo' ? 11800 : (hotSwapState.fanMode === 'eco' ? 4200 : 6400);
-            const effectiveRpm = !hasPower || fanCount === 0 ? 0 : (fanCount < 3 ? Math.min(13500, Math.round(baseRpm * (3 / fanCount) * 0.85)) : baseRpm);
-            const tempC = !hasPower ? 22 : (fanCount === 3 ? (hotSwapState.fanMode === 'turbo' ? 29 : 34) : (fanCount === 2 ? 43 : (fanCount === 1 ? 58 : 82)));
+            // 3× Fan Butonları
+            const baseRpm = hotSwapState.fanMode === 'turbo' ? 12400 : (hotSwapState.fanMode === 'eco' ? 4100 : 6400);
+            const effectiveRpm = !hasPower || fanCount === 0 ? 0 : (fanCount < 3 ? Math.min(14200, Math.round(baseRpm * (3 / fanCount) * 0.86)) : baseRpm);
+            const tempC = !hasPower ? 22 : (fanCount === 3 ? (hotSwapState.fanMode === 'turbo' ? 28 : 34) : (fanCount === 2 ? 44 : (fanCount === 1 ? 59 : 84)));
 
             const fanLbl = document.getElementById('lbl-fan-rpm');
             fanLbl.textContent = !hasPower ? '0 RPM · KAPALI' : `${effectiveRpm.toLocaleString('tr-TR')} RPM · ${tempC}°C`;
@@ -1577,10 +2190,7 @@
                     <span class="text-[9px] ${on ? 'text-emerald-400' : 'text-rose-400'}">${on ? 'SÖK' : 'TAK +'}</span>
                 </button>`).join('');
 
-            // 6. HUD Sistem Sağlığı & Sağ Telemetri Kutuları
-            document.getElementById('hud-sku').textContent = activeModel.sku;
-            document.getElementById('hud-title').textContent = `${activeModel.brand || 'Cisco'} ${activeModel.name}`;
-
+            // HUD Sistem Sağlığı
             const healthEl = document.getElementById('hud-led-status');
             const healthDot = document.getElementById('hud-health-dot');
             if (!hasPower) {
@@ -1592,48 +2202,41 @@
                 healthEl.parentElement.className = 'glass-panel px-3 py-1.5 rounded-xl font-mono text-[11px] text-amber-300 border-amber-500/50 flex items-center gap-2';
                 healthDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
             } else {
-                healthEl.textContent = `LİNK AKTİF · ${gbicCount} GBIC · ${psuCount} PSU · ${fanCount} FAN (${tempC}°C)`;
+                healthEl.textContent = `AKTİF · ${gbicCount} GBIC · ${psuCount} PSU · ${fanCount} FAN (${tempC}°C)`;
                 healthEl.parentElement.className = 'glass-panel px-3 py-1.5 rounded-xl font-mono text-[11px] text-emerald-400 flex items-center gap-2';
                 healthDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
             }
 
             document.getElementById('spec-throughput').textContent = hasPower ? activeModel.throughput : '0 Gbps (Kapalı)';
-            document.getElementById('spec-power').textContent = psuCount === 2 ? `2x ${activeModel.psuLabel.split(' ')[0]} HA` : (psuCount === 1 ? `1x ${activeModel.psuLabel.split(' ')[0]} Tekil` : 'Güç Yok (0W)');
-            document.getElementById('spec-ports').textContent = `${activeModel.portCount || 48} Port + ${gbicCount}x GBIC`;
+            document.getElementById('spec-power').textContent = psuCount === 2 ? `2× ${(activeModel.psuLabel || '715W').split(' ')[0]} HA` : (psuCount === 1 ? `1× ${(activeModel.psuLabel || '715W').split(' ')[0]} Tekil` : '0W (Kesik)');
+            document.getElementById('spec-ports').textContent = `${activeModel.portCount || 48} Port + ${gbicCount}×Optik`;
             document.getElementById('spec-form').textContent = `${fanCount}/3 Fan · ${tempC}°C`;
 
-            // Hava akışı parçacıklarını fan/güç durumuna göre güncelle
-            if (airflowParticles) {
-                airflowParticles.visible = hasPower && fanCount > 0;
-            }
-
-            // 7. CANLI İNTERAKTİF 2D TEKNİK CİHAZ ÇİZİMİ (ÖN PANEL + ARKA PANEL SVG HARİTASI)
-            renderInteractive2DBlueprint(hasPower, nmActive);
-
-            // 8. CANLI BOM MALİYET LİSTESİ
+            // Canlı BOM
             const bom = [
-                { sku: activeModel.sku, label: `${activeModel.brand || 'Cisco'} ${activeModel.name}`, qty: 1, unit: Number(activeModel.priceUSD) || 0 }
+                { sku: activeModel.sku, label: fullTitle, qty: 1, unit: Number(activeModel.priceUSD) || 0 }
             ];
             if (activeModel.hasModularNm && hotSwapState.nmInstalled && activeModel.nmSku) {
-                bom.push({ sku: activeModel.nmSku, label: 'Modüler Uplink Ağ Kartı (Takılı)', qty: 1, unit: Number(activeModel.nmUnitUSD) || 1150 });
+                bom.push({ sku: activeModel.nmSku, label: activeModel.nmLabel || 'Modüler Uplink Kartı', qty: 1, unit: Number(activeModel.nmUnitUSD) || 1150 });
             }
             if (gbicCount > 0 && !activeModel.isWirelessAp) {
-                bom.push({ sku: activeModel.sfpSku, label: `${activeModel.sfpLabel || 'SFP+/GBIC Optik Modül'} (Takılı)`, qty: gbicCount, unit: Number(activeModel.sfpUnitUSD) || 145 });
+                bom.push({ sku: activeModel.sfpSku, label: activeModel.sfpLabel || 'Optik Transceiver Modül', qty: gbicCount, unit: Number(activeModel.sfpUnitUSD) || 145 });
             }
             if (psuCount >= 2) {
-                bom.push({ sku: activeModel.psuSku, label: `2. Yedek ${activeModel.psuLabel || 'Hot-Plug PSU'} (Takılı)`, qty: 1, unit: Number(activeModel.psuUnitUSD) || 465 });
+                bom.push({ sku: activeModel.psuSku, label: `2. Yedek ${activeModel.psuLabel || 'Hot-Plug PSU'}`, qty: 1, unit: Number(activeModel.psuUnitUSD) || 465 });
             }
             if (hotSwapState.stackCable && !activeModel.isWirelessAp) {
-                bom.push({ sku: activeModel.stackSku, label: 'StackWise / Twinax Bağlantı Kiti', qty: 1, unit: Number(activeModel.stackUnitUSD) || 54 });
+                bom.push({ sku: activeModel.stackSku, label: 'StackWise / Twinax Interconnect', qty: 1, unit: Number(activeModel.stackUnitUSD) || 54 });
             }
 
             const totalUSD = bom.reduce((s, x) => s + x.qty * x.unit, 0);
             const totalTRY = totalUSD * portalRateUSD;
 
+            document.getElementById('sim-bom-count').textContent = `${bom.length} Kalem`;
             document.getElementById('sim-bom-list').innerHTML = bom.map(b => `
                 <div class="p-2 rounded-xl bg-cyber-950 border border-cyber-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="font-mono text-[11px] font-bold text-cyan-300">${b.qty}x ${b.sku}</div>
+                        <div class="font-mono text-[11px] font-bold text-cyan-300">${b.qty}× ${b.sku}</div>
                         <div class="text-[10px] text-slate-400 truncate">${b.label}</div>
                     </div>
                     <span class="font-mono font-bold text-white text-xs shrink-0">$${(b.qty * b.unit).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}</span>
@@ -1644,7 +2247,7 @@
 
             const waLines = [
                 '*e-corptech Cisco 3D Simülatör Konfigürasyonu*',
-                `Cihaz: ${activeModel.brand || 'Cisco'} ${activeModel.name} (${activeModel.sku})`,
+                `Platform: ${fullTitle} (${activeModel.sku})`,
                 ...bom.map(b => `• ${b.qty}x ${b.sku} — $${(b.qty * b.unit).toLocaleString('tr-TR')}`),
                 `Toplam: $${totalUSD.toLocaleString('tr-TR')} + KDV`
             ].join('\n');
@@ -1654,142 +2257,45 @@
             if (window.lucide) window.lucide.createIcons();
         }
 
-        function renderInteractive2DBlueprint(hasPower, nmActive) {
-            const box = document.getElementById('sim-2d-blueprint');
-            if (!box) return;
-
-            const portCols = Math.min(24, Math.ceil((activeModel.portCount || 48) / 2));
-            let rj45Svg = '';
-            for (let c = 0; c < portCols; c++) {
-                const gx = 38 + c * 11 + Math.floor(c / 6) * 5;
-                const ledCol = !hasPower ? '#1e293b' : (c % 3 === 0 ? '#38bdf8' : '#22c55e');
-                rj45Svg += `<rect x="${gx}" y="22" width="8" height="10" rx="1" fill="#020617" stroke="#334155" stroke-width="0.8"/>`;
-                rj45Svg += `<rect x="${gx + 2}" y="19" width="4" height="2" fill="${ledCol}"/>`;
-                rj45Svg += `<rect x="${gx}" y="36" width="8" height="10" rx="1" fill="#020617" stroke="#334155" stroke-width="0.8"/>`;
-            }
-
-            let gbicSvg = '';
-            for (let s = 0; s < 8; s++) {
-                const col = s % 4, row = Math.floor(s / 4);
-                const sx = 342 + col * 24;
-                const sy = row === 0 ? 20 : 35;
-                const gOn = nmActive && hotSwapState.gbicSlots[s];
-                gbicSvg += `
-                    <g onclick="toggleGbicSlot(${s})" style="cursor:pointer">
-                        <title>GBIC-${s + 1} (${activeModel.sfpSku}) — ${gOn ? 'Sökmek için tıklayın' : 'Takmak için tıklayın'}</title>
-                        <rect x="${sx}" y="${sy}" width="20" height="12" rx="2" fill="${gOn ? '#06b6d4' : '#090d16'}" stroke="${gOn ? '#67e8f9' : '#475569'}" stroke-width="1.2"/>
-                        <text x="${sx + 10}" y="${sy + 8.5}" text-anchor="middle" font-size="6.5" font-family="monospace" font-weight="bold" fill="${gOn ? '#020617' : '#64748b'}">${gOn ? 'SFP' : (s + 1)}</text>
-                    </g>`;
-            }
-
-            let psuSvg = '';
-            for (let p = 0; p < 2; p++) {
-                const px = 472 + p * 86;
-                const pOn = hotSwapState.psuSlots[p];
-                psuSvg += `
-                    <g onclick="togglePsuSlot(${p})" style="cursor:pointer">
-                        <title>PSU-${p + 1} (${activeModel.psuSku}) — ${pOn ? 'Sökmek için tıklayın' : 'Takmak için tıklayın'}</title>
-                        <rect x="${px}" y="18" width="80" height="30" rx="4" fill="${pOn ? '#334155' : '#090d16'}" stroke="${pOn ? '#f59e0b' : '#475569'}" stroke-width="1.3" stroke-dasharray="${pOn ? '' : '3,2'}"/>
-                        <circle cx="${px + 12}" cy="33" r="4" fill="${pOn ? '#22c55e' : '#ef4444'}"/>
-                        <rect x="${px + 62}" y="23" width="11" height="20" rx="2" fill="${pOn ? '#f97316' : '#334155'}"/>
-                        <text x="${px + 38}" y="36" text-anchor="middle" font-size="8" font-family="monospace" font-weight="bold" fill="${pOn ? '#f8fafc' : '#64748b'}">PSU-${p + 1}</text>
-                    </g>`;
-            }
-
-            let fanSvg = '';
-            for (let f = 0; f < 3; f++) {
-                const fx = 652 + f * 44;
-                const fOn = hotSwapState.fanSlots[f];
-                fanSvg += `
-                    <g onclick="toggleFanSlot(${f})" style="cursor:pointer">
-                        <title>FAN-${f + 1} — ${fOn ? 'Sökmek için tıklayın' : 'Takmak için tıklayın'}</title>
-                        <rect x="${fx}" y="18" width="38" height="30" rx="4" fill="${fOn ? '#1e293b' : '#090d16'}" stroke="${fOn ? '#38bdf8' : '#475569'}" stroke-width="1.2" stroke-dasharray="${fOn ? '' : '3,2'}"/>
-                        <circle cx="${fx + 19}" cy="33" r="10" fill="#090d16" stroke="${fOn && hasPower ? '#22d3ee' : '#334155'}" stroke-width="1.2"/>
-                        <text x="${fx + 19}" y="35.5" text-anchor="middle" font-size="6.5" font-family="monospace" font-weight="bold" fill="${fOn ? '#38bdf8' : '#64748b'}">${fOn ? 'FAN' : 'BOŞ'}</text>
-                    </g>`;
-            }
-
-            box.innerHTML = `
-                <svg viewBox="0 0 800 58" class="w-full min-w-[680px] h-auto select-none">
-                    <!-- ÖN PANEL ŞASİ ÇİZİMİ -->
-                    <text x="12" y="11" font-size="8" font-family="monospace" font-weight="bold" fill="#22d3ee">ÖN PANEL (${activeModel.sku})</text>
-                    <rect x="10" y="15" width="440" height="37" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-                    <rect x="16" y="20" width="12" height="27" rx="2" fill="${hasPower ? '#06b6d4' : '#334155'}"/>
-                    ${rj45Svg}
-                    <!-- Uplink Modül Çerçevesi -->
-                    <g onclick="toggleUplinkModule()" style="cursor:pointer">
-                        <rect x="336" y="17" width="108" height="33" rx="3" fill="${nmActive ? '#1e293b' : '#090d16'}" stroke="${nmActive ? '#10b981' : '#ef4444'}" stroke-width="1.3" stroke-dasharray="${nmActive ? '' : '3,2'}"/>
-                    </g>
-                    ${gbicSvg}
-
-                    <!-- ARKA PANEL (PSU & FAN SÖK-TAK) ÇİZİMİ -->
-                    <text x="468" y="11" font-size="8" font-family="monospace" font-weight="bold" fill="#fbbf24">ARKA PANEL (HOT-PLUG PSU &amp; FAN YUVALARI)</text>
-                    <rect x="464" y="15" width="326" height="37" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-                    ${psuSvg}
-                    ${fanSvg}
-                </svg>`;
-        }
-
         function selectCiscoModel(id) {
             const found = CISCO_MODELS.find(m => m.id === id);
             if (!found) return;
             activeModel = found;
+            activePhotoAngleIdx = 0;
+            photoZoomLevel = 1.0;
+            const cvs = document.getElementById('real-photo-canvas');
+            if (cvs) cvs.style.transform = 'scale(1)';
+            const zBtn = document.getElementById('btn-photo-zoom');
+            if (zBtn) zBtn.textContent = '🔍 Büyüteç: 1.0×';
             hotSwapState.nmInstalled = true;
-            fetchAndApplyOfficialCiscoVisual(activeModel.sku);
-            rebuild3DHardware(false);
+            inspectHotspot('ports');
+            renderWorkbenchAndBomUI();
+            loadRealManufacturerGallery(activeModel.sku);
+            if (stageMode === 'webgl') rebuild3DHardware();
         }
 
-        function setCameraPreset(view, keepRotateState = false) {
-            if (!camera || !controls) return;
-            if (!keepRotateState) {
-                hotSwapState.autoRotate = false;
-                controls.autoRotate = false;
-                const ar = document.getElementById('sim-autorotate');
-                if (ar) ar.checked = false;
-            }
-            ['iso', 'front', 'rear', 'top'].forEach(k => {
-                const b = document.getElementById('cam-' + k);
-                if (b) {
-                    b.className = k === view
-                        ? 'cam-btn px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold transition-all'
-                        : 'cam-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition-all';
-                }
-            });
-
-            if (view === 'front') {
-                camera.position.set(0.2, 0.35, 5.8);
-                hotSwapState.xray = false;
-                document.getElementById('sim-xray').checked = false;
-            } else if (view === 'rear') {
-                camera.position.set(-0.2, 0.45, -5.8);
-                hotSwapState.xray = false;
-                document.getElementById('sim-xray').checked = false;
-            } else if (view === 'top') {
-                camera.position.set(0, 6.2, 1.6);
-                hotSwapState.xray = true;
-                document.getElementById('sim-xray').checked = true;
-            } else {
-                camera.position.set(5.2, 2.7, 6.0);
-            }
-            controls.target.set(0, 0, 0);
-            controls.update();
-            rebuild3DHardware(true);
+        function hexToIntColor(hexStr, fallback = 0xd1d8e0) {
+            if (typeof hexStr === 'number') return hexStr;
+            const m = String(hexStr || '').trim().match(/^#?([0-9a-f]{6})$/i);
+            return m ? parseInt(m[1], 16) : fallback;
         }
 
         function buildStudioModelFromProfile(prof, liveProd) {
             const sku = String(prof.sku || liveProd?.sku || 'CUSTOM').toUpperCase();
             const brand = prof.brand || liveProd?.brand || 'Cisco';
             const ff = prof.formFactor || 'rack_switch';
-            const is100 = Number(prof.qsfpPorts) > 0 || /100G|QSFP|N9K|C960/i.test(sku);
+            const is100 = Number(prof.qsfpPorts) > 0 || /100G|QSFP|N9K|C960|DGX|G894|XE9680/i.test(sku);
             return {
                 id: 'dyn_' + sku.replace(/[^a-z0-9]/gi, '_').toLowerCase(),
                 sku,
                 brand,
                 name: prof.name || liveProd?.title || sku,
                 badge: prof.badge || `${prof.rackUnits || 1}U Şasi`,
+                dims: prof.dimensions || `${prof.rackUnits || 1}RU Kurumsal Şasi`,
                 priceUSD: Number(liveProd?.priceUSD) || Number(prof.priceUSD) || 4500,
-                hasModularNm: /^C9300-|^C9200-|^C960|^FPR21|^FPR41|^C8300|^ISR/i.test(sku),
+                hasModularNm: /^C9300-|^C9200-|^C960|^FPR21|^FPR41|^C8300|^ISR|G894|DGX|XE9680/i.test(sku),
                 nmSku: /^C9200-/i.test(sku) ? 'C9200-NM-4X=' : 'C9300-NM-8X=',
+                nmLabel: 'Modüler Genişleme / Uplink Kartı',
                 nmUnitUSD: 1150,
                 sfpSku: is100 ? 'QSFP-100G-SR4-S' : 'SFP-10G-SR-S',
                 sfpLabel: is100 ? '100G QSFP28 Optik' : '10G SFP+ GBIC',
@@ -1803,9 +2309,7 @@
                 ports: prof.portsSummary || liveProd?.ports || 'Kurumsal Port',
                 formFactor: ff,
                 slotCount: prof.slotCount || 6,
-                supervisorCount: prof.supervisorCount || 1,
-                lineCardCount: prof.lineCardCount || 2,
-                chassisColor: hexToIntColor(prof.chassisHex, 0xcbd5e1),
+                chassisColor: hexToIntColor(prof.chassisHex, 0xd1d8e0),
                 bezelColor: hexToIntColor(prof.bezelHex, 0x0f172a),
                 accentColor: hexToIntColor(prof.accentHex, 0x06b6d4),
                 portCount: Number(prof.rj45Ports) || Number(prof.sfpPorts) || Number(prof.qsfpPorts) || 48,
@@ -1822,6 +2326,13 @@
             if (!sku) return;
             const inp = document.getElementById('sim-sku-lookup');
             if (inp) inp.value = sku;
+
+            const preset = CISCO_MODELS.find(m => m.sku.toUpperCase() === sku);
+            if (preset) {
+                selectCiscoModel(preset.id);
+                if (window.history) window.history.replaceState({}, '', `/simulator/?sku=${encodeURIComponent(sku)}`);
+                return;
+            }
 
             let localDraft = null;
             try {
@@ -1843,30 +2354,26 @@
             }
 
             if (!profile) {
-                const preset = CISCO_MODELS.find(m => m.sku.toUpperCase() === sku);
-                if (preset) { selectCiscoModel(preset.id); return; }
                 profile = {
                     sku,
                     brand: localDraft?.brand || liveInvProd?.brand || 'Cisco',
                     name: localDraft?.title || liveInvProd?.title || sku,
-                    formFactor: /^C96|^C94/i.test(sku) ? 'modular_chassis' : 'rack_switch',
-                    rackUnits: /^C96/i.test(sku) ? 8 : 1,
-                    slotCount: /^C9606/i.test(sku) ? 6 : 0,
+                    formFactor: /^C96|^C94/i.test(sku) ? 'modular_chassis' : (/DGX|XE9680|G894/i.test(sku) ? 'ai_gpu_server' : 'rack_switch'),
+                    rackUnits: /^C96|G894/i.test(sku) ? 8 : 1,
                     portsSummary: localDraft?.spec || liveInvProd?.spec || 'Kurumsal Donanım'
                 };
             }
 
             const dynModel = buildStudioModelFromProfile(profile, liveInvProd || localDraft);
-            const exIdx = CISCO_MODELS.findIndex(x => x.sku.toUpperCase() === sku);
-            if (exIdx >= 0) CISCO_MODELS[exIdx] = dynModel;
-            else CISCO_MODELS.unshift(dynModel);
+            CISCO_MODELS.unshift(dynModel);
             activeModel = dynModel;
+            activePhotoAngleIdx = 0;
 
             const rCard = document.getElementById('sim-web-research-card');
             if (rCard) {
                 if (dynModel.researchSummary) {
                     rCard.classList.remove('hidden');
-                    document.getElementById('sim-research-src').textContent = dynModel.researchSource || 'Cisco';
+                    document.getElementById('sim-research-src').textContent = dynModel.researchSource || 'Datasheet';
                     document.getElementById('sim-research-summary').textContent = dynModel.researchSummary;
                     document.getElementById('sim-research-dims').textContent = [dynModel.dimensions, dynModel.airflow].filter(Boolean).join(' · ');
                 } else {
@@ -1875,8 +2382,10 @@
             }
 
             if (window.history) window.history.replaceState({}, '', `/simulator/?sku=${encodeURIComponent(sku)}`);
-            fetchAndApplyOfficialCiscoVisual(sku);
-            rebuild3DHardware(false);
+            inspectHotspot('ports');
+            renderWorkbenchAndBomUI();
+            loadRealManufacturerGallery(sku);
+            if (stageMode === 'webgl') rebuild3DHardware();
         }
 
         function transferStudioBomToPortal() {
@@ -1898,46 +2407,59 @@
             }
         }
 
-        // --- 60 FPS GERÇEK ZAMANLI ANİMASYON DÖNGÜSÜ (FAN PERVANESİ, SÖK-TAK KAYMA, HAVA AKIŞI & PORT LED) ---
+        // =====================================================================
+        // 5. 60 FPS BİRLEŞİK ANİMASYON DÖNGÜSÜ (YAKIN PLAN METALİK SÖK-TAK + 3D WEBGL)
+        // =====================================================================
         let clock = 0;
-        function animateStudio() {
-            requestAnimationFrame(animateStudio);
+        function animateSimulatorLoop() {
+            requestAnimationFrame(animateSimulatorLoop);
             clock += 0.05;
 
             const hasPower = hotSwapState.psuSlots.some(Boolean);
             const activeFans = hotSwapState.fanSlots.filter(Boolean).length;
-            const rotSpeed = !hasPower ? 0 : (hotSwapState.fanMode === 'turbo' ? 0.55 : (hotSwapState.fanMode === 'eco' ? 0.16 : 0.30)) * (activeFans > 0 && activeFans < 3 ? 1.45 : 1.0);
+            const rotSpeed = !hasPower ? 0 : (hotSwapState.fanMode === 'turbo' ? 0.52 : (hotSwapState.fanMode === 'eco' ? 0.14 : 0.28)) * (activeFans > 0 && activeFans < 3 ? 1.45 : 1.0);
 
-            // 1. Dönen 3D Fan Pervaneleri
-            for (let i = 0; i < spinningFanRotors.length; i++) {
-                spinningFanRotors[i].rotation.z -= rotSpeed;
+            // Yakın Plan Metalik Yuva İnterpolasyonları
+            const nmTarget = (activeModel.hasModularNm === false ? true : hotSwapState.nmInstalled) ? 0 : 1;
+            bayAnimSlide.nm += (nmTarget - bayAnimSlide.nm) * 0.22;
+            for (let i = 0; i < 8; i++) {
+                const gt = hotSwapState.gbicSlots[i] ? 0 : 1;
+                bayAnimSlide.gbic[i] += (gt - bayAnimSlide.gbic[i]) * 0.24;
             }
-
-            // 2. Sök-Tak (Hot-Swap) Kızak Kayma İnterpolasyonu
-            for (let i = 0; i < animatedHotSwapObjects.length; i++) {
-                const item = animatedHotSwapObjects[i];
-                item.mesh.position.lerp(item.targetPos, 0.18);
+            for (let p = 0; p < 2; p++) {
+                const pt = hotSwapState.psuSlots[p] ? 0 : 1;
+                bayAnimSlide.psu[p] += (pt - bayAnimSlide.psu[p]) * 0.20;
             }
-
-            // 3. Port Lazer & Link Durum LED'leri
-            for (let i = 0; i < blinkingLeds.length; i++) {
-                const item = blinkingLeds[i];
-                item.mesh.visible = hasPower && (Math.sin(clock * 2.6 + item.phase) > -0.25);
+            for (let f = 0; f < 3; f++) {
+                const ft = hotSwapState.fanSlots[f] ? 0 : 1;
+                bayAnimSlide.fan[f] += (ft - bayAnimSlide.fan[f]) * 0.20;
             }
+            bayAnimSlide.fanAngle -= rotSpeed;
+            bayAnimSlide.airPhase = (bayAnimSlide.airPhase + (rotSpeed * 0.12)) % 1;
 
-            // 4. Termal Hava Akışı Parçacıkları
-            if (airflowParticles && airflowParticles.visible) {
-                const step = hotSwapState.fanMode === 'turbo' ? 0.085 : (hotSwapState.fanMode === 'eco' ? 0.025 : 0.048);
-                const arr = airflowParticles.geometry.attributes.position.array;
-                for (let i = 0; i < arr.length; i += 3) {
-                    arr[i + 2] -= step;
-                    if (arr[i + 2] < -2.5) arr[i + 2] = 2.5;
+            renderPhotorealHotSwapBayCanvas();
+
+            // 360° WebGL 3D aktifse onu da render et
+            if (stageMode === 'webgl' && webglInitialized && renderer && scene && camera) {
+                for (let i = 0; i < spinningFanRotors.length; i++) spinningFanRotors[i].rotation.z -= rotSpeed;
+                for (let i = 0; i < animatedHotSwapObjects.length; i++) {
+                    animatedHotSwapObjects[i].mesh.position.lerp(animatedHotSwapObjects[i].targetPos, 0.18);
                 }
-                airflowParticles.geometry.attributes.position.needsUpdate = true;
+                if (airflowParticles) {
+                    airflowParticles.visible = hasPower && activeFans > 0;
+                    if (airflowParticles.visible) {
+                        const arr = airflowParticles.geometry.attributes.position.array;
+                        const st = hotSwapState.fanMode === 'turbo' ? 0.08 : 0.045;
+                        for (let i = 0; i < arr.length; i += 3) {
+                            arr[i + 2] -= st;
+                            if (arr[i + 2] < -2.4) arr[i + 2] = 2.4;
+                        }
+                        airflowParticles.geometry.attributes.position.needsUpdate = true;
+                    }
+                }
+                if (controls) controls.update();
+                renderer.render(scene, camera);
             }
-
-            if (controls) controls.update();
-            if (renderer && scene && camera) renderer.render(scene, camera);
         }
 
         function populateDatalistFromCatalog(invList) {
@@ -1952,12 +2474,17 @@
         window.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) window.lucide.createIcons();
             populateDatalistFromCatalog(liveCatalogInventory);
-            initWebGLStudio();
+            initBayCanvasClickHandler();
+            renderWorkbenchAndBomUI();
 
             const initUrlSku = new URLSearchParams(window.location.search).get('sku');
             if (initUrlSku) {
                 loadCustomSkuInto3dStudio(initUrlSku);
+            } else {
+                loadRealManufacturerGallery(activeModel.sku);
             }
+
+            animateSimulatorLoop();
 
             if (window.location.protocol !== 'file:') {
                 fetch('/api/state', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
@@ -1977,9 +2504,8 @@
                                     const livePsu = liveCatalogInventory.find(x => x.sku === cm.psuSku);
                                     if (livePsu && Number(livePsu.priceUSD) > 0) cm.psuUnitUSD = Number(livePsu.priceUSD);
                                 });
-                                fetchAndApplyOfficialCiscoVisual(activeModel.sku);
                             }
-                            renderWorkbenchAndBlueprint();
+                            renderWorkbenchAndBomUI();
                         }
                     })
                     .catch(() => {});

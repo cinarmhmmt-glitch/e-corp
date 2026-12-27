@@ -1825,10 +1825,14 @@ function analyzeHardwarePhotoIdentity(rawSku, rawBrand, rawTitle, rawCategory) {
   let searchQueries = [];
   let conflictRegexes = [];
 
-  if (/^DGX-B200/i.test(cleanSku)) {
+  if (/G894-SD3|HGX-B300|B300-SERVER/i.test(cleanSku)) {
+    baseModel = 'G894-SD3-AAX7';
+    coreTokens = ['G894SD3', 'G894'];
+    searchQueries = ['"G894-SD3-AAX7" GIGABYTE server', '"G894-SD3-AAX7" front rear', '"GIGABYTE G894" HGX B300'];
+  } else if (/^DGX-B200/i.test(cleanSku)) {
     baseModel = 'DGX B200';
     coreTokens = ['DGXB200'];
-    searchQueries = ['"DGX B200" NVIDIA server chassis', '"NVIDIA DGX B200" product'];
+    searchQueries = ['"DGX B200" NVIDIA server chassis', '"NVIDIA DGX B200" front'];
   } else if (/^PE-XE9680/i.test(cleanSku)) {
     baseModel = 'PowerEdge XE9680';
     coreTokens = ['XE9680'];
@@ -1917,7 +1921,51 @@ function candidateMatchesCoreSku(identity, textFields) {
 
 async function fetchOfficialCiscoComGallery(identity) {
   const verified = [];
-  if (String(identity.brand || 'Cisco').toLowerCase() !== 'cisco') return verified;
+  const brandLow = String(identity.brand || 'Cisco').toLowerCase();
+
+  // Official Gigabyte / NVIDIA / Dell Server high-res product gallery lookup
+  if (brandLow !== 'cisco' || /G894|DGX|XE9680/i.test(identity.cleanSku)) {
+    const vendorSite = /G894/i.test(identity.cleanSku) ? 'gigabyte.com'
+      : (/XE9680/i.test(identity.cleanSku) ? 'dell.com'
+      : (/AE87|CE68|S5735/i.test(identity.cleanSku) ? 'huawei.com' : 'nvidia.com'));
+    const vQ = `site:${vendorSite} "${identity.baseModel}"`;
+    const vBing = `https://www.bing.com/images/search?q=${encodeURIComponent(vQ)}&qft=+filterui:photo-photo&form=HDRSC2&first=1`;
+    const vCtrl = new AbortController();
+    const vTimer = setTimeout(() => vCtrl.abort(), 4500);
+    try {
+      const vr = await fetch(vBing, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0 Safari/537.36', 'Accept': 'text/html' },
+        signal: vCtrl.signal
+      });
+      clearTimeout(vTimer);
+      if (vr.ok) {
+        const vh = await vr.text();
+        const rx = /\bm="(\{[^"]+\})"/g;
+        let m, c = 0;
+        while ((m = rx.exec(vh)) !== null && c < 10) {
+          c++;
+          try {
+            const meta = JSON.parse(unescapeHtmlEntities(m[1]));
+            const murl = String(meta.murl || '').trim();
+            const turl = String(meta.turl || '').trim();
+            const purl = String(meta.purl || '').trim();
+            const title = String(meta.t || '').trim();
+            if ((!murl && !turl) || (murl && isBadNonHardwareImageUrl(murl))) continue;
+            if (!candidateMatchesCoreSku(identity, [murl.split('/').pop() || '', title, purl]).matched) continue;
+            const hiT = turl ? (turl.includes('?') ? `${turl}&w=1280` : turl) : '';
+            verified.push({
+              primaryUrl: murl || hiT,
+              fallbackUrl: hiT,
+              sourceLabel: `${vendorSite} (Resmi Üretici Görseli)`,
+              title: title.slice(0, 80) || `${identity.brand} ${identity.baseModel}`,
+              score: 365
+            });
+          } catch (e) {}
+        }
+      }
+    } catch (e) { clearTimeout(vTimer); }
+    if (brandLow !== 'cisco') return verified;
+  }
 
   // 1. Direct Cisco.com Hardware Series & Datasheet Pages mapped to exact SKUs
   const skuUp = identity.cleanSku.toUpperCase();
@@ -1978,7 +2026,7 @@ async function fetchOfficialCiscoComGallery(identity) {
           if (!/cisco\.com/i.test(`${murl} ${purl}`)) continue;
           const check = candidateMatchesCoreSku(identity, [murl.split('/').pop() || '', title, purl]);
           if (!check.matched) continue;
-          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=800&c=7` : turl) : '';
+          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=1280` : turl) : '';
           verified.push({
             primaryUrl: murl || hiResTurl,
             fallbackUrl: hiResTurl,
@@ -2169,7 +2217,7 @@ async function fetchStrictBingProductCandidates(identity) {
 
           let domainLbl = 'Web Katalog';
           try { domainLbl = new URL(purl || murl).hostname.replace(/^www\./, ''); } catch (e) {}
-          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=760&c=7` : turl) : '';
+          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=1280` : turl) : '';
 
           candidates.push({
             primaryUrl: murl || hiResTurl,
@@ -3219,54 +3267,86 @@ export async function onRequest(context) {
     if (subPath === 'simulator/visual' && method === 'GET') {
       const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
       if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const forceRefresh = url.searchParams.get('refresh') === '1';
 
-      // 1. Check if inventory already has a verified photo URL in D1
+      // 1. Check multi-angle v37 simulator visual cache in portal_kv
+      if (!forceRefresh) {
+        const cachedV3 = await getKvJson(d1, `simvis_v3:${rawSku}`, null);
+        if (cachedV3 && cachedV3.imageUrl && Array.isArray(cachedV3.gallery) && cachedV3.gallery.length > 0) {
+          return jsonResp({ ok: true, d1Bound: true, cached: true, ...cachedV3 });
+        }
+      }
+
+      // 2. Load product metadata from D1 inventory (or known presets like G894-SD3-AAX7)
       const invRow = await d1.prepare(`SELECT payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
-      let prod = { sku: rawSku, brand: 'Cisco', title: rawSku, category: 'Switch', spec: '' };
+      let prod = {
+        sku: rawSku,
+        brand: /G894/i.test(rawSku) ? 'GIGABYTE' : (/DGX/i.test(rawSku) ? 'NVIDIA' : (/XE9680/i.test(rawSku) ? 'Dell' : (/CE68|S5735|AE87/i.test(rawSku) ? 'Huawei' : 'Cisco'))),
+        title: /G894/i.test(rawSku) ? 'NVIDIA HGX B300 | GIGABYTE G894-SD3-AAX7 8U AI Server' : rawSku,
+        category: /G894|DGX|XE9680/i.test(rawSku) ? 'Server & Storage' : 'Switch',
+        spec: ''
+      };
       if (invRow && invRow.payload) {
         try { prod = JSON.parse(invRow.payload); } catch (e) {}
       }
+
+      const gallery = [];
       if (prod.imageUrl && !String(prod.imageUrl).includes('/auto-')) {
-        return jsonResp({
-          ok: true,
-          d1Bound: true,
-          cached: true,
-          sku: rawSku,
-          imageUrl: prod.imageUrl,
-          sourceLabel: 'Katalog Doğrulanmış Cihaz Görseli'
+        gallery.push({
+          angle: 'primary',
+          label: '01 · Doğrulanmış Cihaz Görseli',
+          url: prod.imageUrl,
+          sourceLabel: 'Katalog Orijinal Görseli'
         });
       }
 
-      // 2. Check cached simulator visual in portal_kv
-      const cachedVis = await getKvJson(d1, `simvis:${rawSku}`, null);
-      if (cachedVis && cachedVis.imageUrl) {
-        return jsonResp({ ok: true, d1Bound: true, cached: true, ...cachedVis });
-      }
-
-      // 3. Live discovery from cisco.com & official hardware catalogs, then store permanently in /api/media/!
+      // 3. Discover up to 4 high-resolution uncropped official manufacturer angles
       const disc = await discoverOriginalProductImages(env, d1, {
         sku: prod.sku || rawSku,
         brand: prod.brand || 'Cisco',
         title: prod.title || rawSku,
         category: prod.category || 'Switch',
-        maxCandidates: 2
+        maxCandidates: 4
       });
 
-      if (disc.ok && disc.candidates.length > 0) {
-        const best = disc.candidates[0];
-        const parsed = parseDataUrlImage(best.dataUrl);
-        if (parsed) {
-          const r2 = getR2(env);
-          const saved = await storePermanentMediaItem(d1, r2, `sim-${rawSku}.${parsed.ext}`, rawSku, parsed.mimeType, parsed.b64, parsed.byteSize);
-          const visPayload = {
-            sku: rawSku,
-            imageUrl: saved.url,
-            sourceLabel: best.sourceLabel || 'cisco.com Resmi Katalog',
-            title: best.title || prod.title || rawSku
-          };
-          await setKvValue(d1, `simvis:${rawSku}`, JSON.stringify(visPayload));
-          return jsonResp({ ok: true, d1Bound: true, cached: false, ...visPayload });
+      const r2 = getR2(env);
+      const angleLabels = [
+        '01 · Stüdyo Ana Görünüm',
+        '02 · Ön Panel & Port Mimarisi',
+        '03 · Perspektif / Detay Açısı',
+        '04 · Arka PSU & Soğutma Görünümü'
+      ];
+
+      if (disc.ok && Array.isArray(disc.candidates)) {
+        for (let i = 0; i < disc.candidates.length; i++) {
+          const cand = disc.candidates[i];
+          const parsed = parseDataUrlImage(cand.dataUrl);
+          if (!parsed) continue;
+          const saved = await storePermanentMediaItem(
+            d1, r2,
+            `simv3-${rawSku}-${i + 1}.${parsed.ext}`,
+            rawSku, parsed.mimeType, parsed.b64, parsed.byteSize
+          );
+          gallery.push({
+            angle: i === 0 ? 'studio' : (i === 1 ? 'front' : `angle_${i + 1}`),
+            label: angleLabels[gallery.length] || `0${gallery.length + 1} · Üretici Açısı`,
+            url: saved.url,
+            sourceLabel: cand.sourceLabel || 'Resmi Üretici Kataloğu'
+          });
+          if (gallery.length >= 4) break;
         }
+      }
+
+      if (gallery.length > 0) {
+        const visPayload = {
+          sku: rawSku,
+          imageUrl: gallery[0].url,
+          sourceLabel: gallery[0].sourceLabel,
+          title: prod.title || rawSku,
+          gallery
+        };
+        await setKvValue(d1, `simvis_v3:${rawSku}`, JSON.stringify(visPayload));
+        return jsonResp({ ok: true, d1Bound: true, cached: false, ...visPayload });
       }
 
       return jsonResp({ ok: false, d1Bound: true, sku: rawSku, error: 'Doğrulanmış üretici fotoğrafı bulunamadı.' }, 404);
