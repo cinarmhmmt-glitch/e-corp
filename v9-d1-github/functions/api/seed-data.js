@@ -40,7 +40,8 @@ export const INITIAL_SEED_DB = {
       "companyAddress": "Maslak Teknoloji Kampüsü, Sarıyer / İstanbul"
     },
     "stokHnoV18Merged": true,
-    "taxonomyV30Migrated": true
+    "taxonomyV30Migrated": true,
+    "taxonomyV32Migrated": true
   },
   "dealers": [
     {
@@ -2568,7 +2569,7 @@ export const INITIAL_SEED_DB = {
       "id": 2058,
       "sku": "C9800-L-F-K9",
       "brand": "Cisco",
-      "category": "Access Point",
+      "category": "Controller",
       "title": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink",
       "spec": "Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink · Orijinal Kapalı Kutu",
       "tags": [
@@ -2585,7 +2586,7 @@ export const INITIAL_SEED_DB = {
       "power": "Kurumsal PSU",
       "compatible": "Orijinal Cisco SFP / Güç & Kablo Aksesuarları",
       "configOptions": [],
-      "icon": "wifi"
+      "icon": "sliders-horizontal"
     },
     {
       "id": 2059,

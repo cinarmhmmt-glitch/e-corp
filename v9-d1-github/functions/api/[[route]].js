@@ -141,6 +141,7 @@ const V30_CAT_ICONS = {
   'Switch': 'network',
   'Server & Storage': 'server',
   'Access Point': 'wifi',
+  'Controller': 'sliders-horizontal',
   'SFP / Gbic': 'plug-zap',
   'Router': 'router',
   'IP Telefon': 'phone',
@@ -159,7 +160,8 @@ function classifyHardwareV30Server(p) {
   )) return 'Modüller & Kartlar';
   if (/^(STACK-T|CAB-SPWR|CAB-)/.test(sku) || /CU\d+M\b|\bDAC\b|TWINAX|DIRECT\s*ATTACH|STACKING\s*CABLE|STACK\s*POWER\s*CABLE/.test(hay)) return 'DAC Kablolar';
   if (/^(SFP-|QSFP-|GLC-|XFP-|OSFP-|GBIC)/.test(sku) || /TRANSCEIVER|OPTİK\s*MODÜL|10GBASE-S|100GBASE-S|1000BASE-L|25GBASE-S|\bGBIC\b/.test(hay)) return 'SFP / Gbic';
-  if (/^(CW91|C91\d{2}|AIR-AP|AE87|C9800)/.test(sku) || /ACCESS\s*POINT|WIRELESS\s*CONTROLLER|AIRONET|AIRENGINE|\bWI-FI\b/.test(hay)) return 'Access Point';
+  if (/^(C9800|AIR-CT|CT55\d{2}|CT35\d{2}|WLC|AC650|AC680)/.test(sku) || /WIRELESS\s*CONTROLLER|\bWLC\b|KABLOSUZ\s*KONTROLCÜ/.test(hay)) return 'Controller';
+  if (/^(CW91|C91\d{2}|AIR-AP|AE87)/.test(sku) || /ACCESS\s*POINT|AIRONET|AIRENGINE|\bWI-FI\b/.test(hay)) return 'Access Point';
   if (/^(DGX|HGX|PE-XE|UCS|R760|DL380)/.test(sku) || /\bSERVER\b|\bSUNUCU\b|\bSTORAGE\b|DEPOLAMA|BLACKWELL|\bH200\b/.test(hay)) return 'Server & Storage';
   if (/^(C8200|C8300|C8500|ISR|ASR|C927|FPR|FMC|ASA)/.test(sku) || /\bROUTER\b|SD-WAN|SECROUTER|FIREWALL|NGFW|FIREPOWER/.test(hay)) return 'Router';
   if (/^(C9200|C9300|C9400|C9500|C9600|C9606|N9K|N3K|WS-C|IE-|CBS|CE68|CE88|S57)/.test(sku) || /\bSWITCH\b/.test(hay)) return 'Switch';
@@ -170,7 +172,7 @@ function classifyHardwareV30Server(p) {
 let _v30TaxonomyChecked = false;
 async function ensureTaxonomyV30Migrated(d1) {
   if (_v30TaxonomyChecked) return;
-  const doneRow = await d1.prepare(`SELECT value FROM portal_kv WHERE key = 'taxonomy_v30_done'`).first();
+  const doneRow = await d1.prepare(`SELECT value FROM portal_kv WHERE key = 'taxonomy_v32_done'`).first();
   if (doneRow && doneRow.value === '1') {
     _v30TaxonomyChecked = true;
     return;
@@ -191,7 +193,7 @@ async function ensureTaxonomyV30Migrated(d1) {
     );
   }
   stmts.push(
-    d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('taxonomy_v30_done', '1', ?)`).bind(now),
+    d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('taxonomy_v32_done', '1', ?)`).bind(now),
     d1.prepare(`INSERT OR REPLACE INTO portal_kv (key, value, updated_at) VALUES ('state_version', ?, ?)`).bind(String(now), now)
   );
   await runChunkedBatch(d1, stmts, 50);
@@ -717,6 +719,7 @@ function runBuiltInTurkishD1Engine(prompt, state) {
   const catMap = [
     { keys: ['switch', 'anahtar'], val: 'Switch' },
     { keys: ['server', 'sunucu', 'storage', 'depolama'], val: 'Server & Storage' },
+    { keys: ['controller', 'wlc', 'kontrolcü', 'kontrolcu', 'c9800'], val: 'Controller' },
     { keys: ['ap', 'access point', 'kablosuz', 'wi-fi', 'wifi'], val: 'Access Point' },
     { keys: ['sfp', 'gbic', 'optik', 'transceiver', 'qsfp'], val: 'SFP / Gbic' },
     { keys: ['router', 'yönlendirici', 'firewall', 'ngfw', 'güvenlik'], val: 'Router' },
@@ -1757,6 +1760,323 @@ async function callGeminiHardware3dResearch(apiKey, modelName, input, webCtx) {
   return { ok: false };
 }
 
+// =====================================================================
+// AKILLI ORİJINAL ÜRÜN GÖRSELİ ANALİZ & WEB OTOMATİK KEŞİF MOTORU
+// (Router-Switch + Bing Image CDN + Üretici og:image + Magic-Byte Doğrulama)
+// =====================================================================
+function detectBinaryImageMime(bytes) {
+  if (!bytes || bytes.length < 16) return '';
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return 'image/jpeg';
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'image/png';
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'image/gif';
+  return '';
+}
+
+function unescapeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function isLikelyBadNonProductImageUrl(urlStr) {
+  const u = String(urlStr || '').toLowerCase();
+  if (!u || (!u.startsWith('https://') && !u.startsWith('http://'))) return true;
+  if (/\.(svg|ico|pdf|mp4|webm)(\?|$)/i.test(u)) return true;
+  if (/(logo|favicon|avatar|placeholder|default|sprite|badge|flag|payment|trustpilot|watermark|banner-bg|author|profile|icon-|1x1|pixel|spinner|loading)/i.test(u)) return true;
+  return false;
+}
+
+function analyzeHardwarePhotoIdentity(rawSku, rawBrand, rawTitle, rawCategory) {
+  const brand = String(rawBrand || 'Cisco').trim() || 'Cisco';
+  const origSku = String(rawSku || '').trim().toUpperCase();
+  let cleanSku = origSku
+    .replace(/=+$/, '')
+    .replace(/-RF$/i, '')
+    .replace(/\/K9/gi, '-K9')
+    .trim();
+
+  let searchQueryPrimary = `${brand} ${cleanSku}`;
+  let baseModel = cleanSku;
+
+  if (/^DGX-B200/i.test(cleanSku)) {
+    searchQueryPrimary = 'NVIDIA DGX B200 server chassis front';
+    baseModel = 'DGX B200';
+  } else if (/^PE-XE9680/i.test(cleanSku)) {
+    searchQueryPrimary = 'Dell PowerEdge XE9680 server front';
+    baseModel = 'PowerEdge XE9680';
+  } else if (/^AE8771/i.test(cleanSku)) {
+    searchQueryPrimary = 'Huawei AirEngine 8771-X1T access point';
+    baseModel = 'AirEngine 8771-X1T';
+  } else if (/^C9606R/i.test(cleanSku)) {
+    baseModel = 'C9606R';
+    searchQueryPrimary = 'Cisco Catalyst C9606R chassis';
+  } else if (/^C9300L?-48/i.test(cleanSku)) {
+    baseModel = cleanSku.replace(/-(A|E)$/i, '');
+  } else if (/^C9300L?-24/i.test(cleanSku)) {
+    baseModel = cleanSku.replace(/-(A|E)$/i, '');
+  } else if (/^C9200L?-(24|48)/i.test(cleanSku)) {
+    baseModel = cleanSku.replace(/-(A|E)$/i, '');
+  } else if (/^CP-\d{4}/i.test(cleanSku)) {
+    baseModel = cleanSku.replace(/-K9$/i, '');
+    searchQueryPrimary = `Cisco IP Phone ${baseModel} ${cleanSku}`;
+  } else if (/^STACK-T1/i.test(cleanSku)) {
+    baseModel = 'STACK-T1-50CM';
+    searchQueryPrimary = `Cisco ${cleanSku} stacking cable`;
+  } else if (/^STACK-T4/i.test(cleanSku)) {
+    baseModel = 'STACK-T4-50CM';
+    searchQueryPrimary = `Cisco ${cleanSku} stacking cable`;
+  }
+
+  const slugPrimary = cleanSku.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const slugBase = baseModel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+  return {
+    brand,
+    origSku,
+    cleanSku,
+    baseModel,
+    slugPrimary,
+    slugBase,
+    searchQueryPrimary,
+    title: String(rawTitle || '').trim(),
+    category: String(rawCategory || '').trim()
+  };
+}
+
+async function fetchRouterSwitchImages(identity) {
+  const found = [];
+  const slugs = [identity.slugPrimary];
+  if (identity.slugBase && identity.slugBase !== identity.slugPrimary) slugs.push(identity.slugBase);
+
+  for (const sl of slugs) {
+    if (!sl || sl.length < 3) continue;
+    const pageUrl = `https://www.router-switch.com/${encodeURIComponent(sl)}.html`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4200);
+    try {
+      const res = await fetch(pageUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml'
+        },
+        redirect: 'follow',
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const ogM = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+               || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+      if (ogM && ogM[1] && !isLikelyBadNonProductImageUrl(ogM[1])) {
+        found.push({ primaryUrl: unescapeHtmlEntities(ogM[1]), fallbackUrl: '', sourceLabel: 'router-switch.com', score: 240 });
+      }
+      const mediaRegex = /https:\/\/media\.router-switch\.com\/media\/(?:mf_webp\/(?:jpg|png)\/media\/)?catalog\/product\/[^"'\s<>)]+\.(?:webp|jpg|jpeg|png)/gi;
+      let mm;
+      while ((mm = mediaRegex.exec(html)) !== null && found.length < 5) {
+        const u = unescapeHtmlEntities(mm[0]);
+        if (!isLikelyBadNonProductImageUrl(u) && !u.includes('/cache/1/') && !found.some(x => x.primaryUrl === u)) {
+          found.push({ primaryUrl: u, fallbackUrl: '', sourceLabel: 'router-switch.com', score: 220 });
+        }
+      }
+      if (found.length > 0) break;
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+  return found;
+}
+
+async function fetchBingHardwareImageCandidates(identity) {
+  const candidates = [];
+  const queries = [
+    `${identity.searchQueryPrimary}`,
+    `${identity.brand} ${identity.baseModel} product`
+  ];
+  const normClean = identity.cleanSku.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+  const normBase = identity.baseModel.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+
+  for (const q of queries) {
+    const bingUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2&first=1`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(bingUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml',
+          'Accept-Language': 'en-US,en;q=0.9,tr;q=0.8'
+        },
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const mAttrRegex = /\bm="(\{[^"]+\})"/g;
+      let match;
+      let parsedCount = 0;
+      while ((match = mAttrRegex.exec(html)) !== null && parsedCount < 18) {
+        parsedCount++;
+        try {
+          const rawJson = unescapeHtmlEntities(match[1]);
+          const meta = JSON.parse(rawJson);
+          const murl = String(meta.murl || '').trim();
+          const turl = String(meta.turl || '').trim();
+          const purl = String(meta.purl || '').trim();
+          const title = String(meta.t || meta.desc || '').trim();
+          if (!murl && !turl) continue;
+          if (murl && isLikelyBadNonProductImageUrl(murl) && !turl) continue;
+
+          const hay = `${murl} ${purl} ${title}`.toUpperCase();
+          const hayNorm = hay.replace(/[^A-Z0-9]/g, '');
+
+          if (/(DIAGRAM|TOPOLOGY|SCHEMATIC|PINOUT|SCREENSHOT|CLI\b|GRAPH|CHART|VISIO|ICON|LOGO)/.test(hay)) {
+            continue;
+          }
+
+          let score = 50;
+          if (normClean.length >= 4 && hayNorm.includes(normClean)) score += 110;
+          else if (normBase.length >= 4 && hayNorm.includes(normBase)) score += 70;
+
+          if (hay.includes(identity.brand.toUpperCase())) score += 25;
+          if (/(CISCO\.COM|ROUTER-SWITCH\.COM|CDW\.COM|INSIGHT\.COM|DELL\.COM|NVIDIA\.COM|HUAWEI\.COM|BHPHOTOVIDEO|SENETIC|ITPRICE|SERVERSUPPLY|CURVATURE|NEWEGG|AMAZON)/.test(hay)) {
+            score += 45;
+          }
+
+          let domainLbl = 'Web Katalog';
+          try {
+            domainLbl = new URL(purl || murl).hostname.replace(/^www\./, '');
+          } catch (e) {}
+
+          const hiResTurl = turl ? (turl.includes('?') ? `${turl}&w=760&c=7` : turl) : '';
+
+          candidates.push({
+            primaryUrl: (!isLikelyBadNonProductImageUrl(murl) ? murl : hiResTurl),
+            fallbackUrl: hiResTurl,
+            sourceLabel: domainLbl,
+            title: title.slice(0, 80),
+            score
+          });
+        } catch (e) {}
+      }
+      if (candidates.filter(c => c.score >= 120).length >= 3) break;
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+
+  return candidates.sort((a, b) => b.score - a.score);
+}
+
+async function fetchSingleBinaryImageAsDataUrl(targetUrl, timeoutMs = 4200) {
+  if (!targetUrl || !isSafeExternalImageUrl(targetUrl)) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const originObj = new URL(targetUrl);
+    const res = await fetch(targetUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'image/webp,image/apng,image/jpeg,image/png,image/*,*/*;q=0.8',
+        'Referer': `${originObj.protocol}//${originObj.hostname}/`
+      },
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const arr = await res.arrayBuffer();
+    if (arr.byteLength < 2200 || arr.byteLength > 2450000) return null;
+    const bytes = new Uint8Array(arr);
+    const realMime = detectBinaryImageMime(bytes);
+    if (!realMime) return null;
+    const b64 = bytesToBase64(bytes);
+    return {
+      mimeType: realMime,
+      byteSize: bytes.length,
+      dataUrl: `data:${realMime};base64,${b64}`
+    };
+  } catch (e) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function discoverOriginalProductImages(env, d1, body) {
+  const identity = analyzeHardwarePhotoIdentity(body.sku, body.brand, body.title, body.category);
+  const maxWanted = Math.min(4, Math.max(1, Number(body.maxCandidates) || 3));
+
+  const [rsHits, bingHits] = await Promise.all([
+    fetchRouterSwitchImages(identity),
+    fetchBingHardwareImageCandidates(identity)
+  ]);
+
+  const combined = [...rsHits, ...bingHits];
+  const seenUrls = new Set();
+  const uniquePool = [];
+  for (const c of combined) {
+    const key = (c.primaryUrl || c.fallbackUrl || '').toLowerCase();
+    if (!key || seenUrls.has(key)) continue;
+    seenUrls.add(key);
+    uniquePool.push(c);
+    if (uniquePool.length >= 10) break;
+  }
+
+  if (!uniquePool.length) {
+    const webSnip = await fetchPublicHardwareWebSnippets(identity.cleanSku, identity.brand, identity.title);
+    for (const src of (webSnip.sources || []).slice(0, 2)) {
+      if (!isSafeExternalImageUrl(src.url)) continue;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3800);
+      try {
+        const pr = await fetch(src.url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html' }, signal: ctrl.signal });
+        clearTimeout(timer);
+        if (pr.ok) {
+          const h = await pr.text();
+          const og = h.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+          if (og && og[1] && !isLikelyBadNonProductImageUrl(og[1])) {
+            uniquePool.push({ primaryUrl: unescapeHtmlEntities(og[1]), fallbackUrl: '', sourceLabel: new URL(src.url).hostname.replace(/^www\./, ''), score: 90 });
+          }
+        }
+      } catch (e) { clearTimeout(timer); }
+    }
+  }
+
+  const verifiedCandidates = [];
+  const seenSizes = new Set();
+
+  for (const cand of uniquePool) {
+    if (verifiedCandidates.length >= maxWanted) break;
+    let downloaded = await fetchSingleBinaryImageAsDataUrl(cand.primaryUrl, 3900);
+    if (!downloaded && cand.fallbackUrl && cand.fallbackUrl !== cand.primaryUrl) {
+      downloaded = await fetchSingleBinaryImageAsDataUrl(cand.fallbackUrl, 3600);
+    }
+    if (downloaded) {
+      const sizeSig = `${downloaded.mimeType}:${downloaded.byteSize}`;
+      if (seenSizes.has(sizeSig)) continue;
+      seenSizes.add(sizeSig);
+      verifiedCandidates.push({
+        dataUrl: downloaded.dataUrl,
+        mimeType: downloaded.mimeType,
+        byteSize: downloaded.byteSize,
+        sourceLabel: cand.sourceLabel || 'Üretici / Katalog',
+        title: cand.title || `${identity.brand} ${identity.cleanSku}`
+      });
+    }
+  }
+
+  return {
+    ok: verifiedCandidates.length > 0,
+    analyzedSku: identity.cleanSku,
+    analyzedQuery: identity.searchQueryPrimary,
+    candidates: verifiedCandidates
+  };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = request.method.toUpperCase();
@@ -2610,6 +2930,32 @@ export async function onRequest(context) {
         clearTimeout(timer);
         return jsonResp({ ok: false, d1Bound: true, error: 'Dış bağlantıdan görsel indirilemedi. Resmi sağ tıklayıp Kopyala diyerek Ctrl+V ile doğrudan yapıştırabilirsiniz.' }, 502);
       }
+    }
+
+    if (subPath === 'admin/media/auto-discover' && method === 'POST') {
+      if (!(await verifyAdminSession(d1, request))) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
+      }
+      const body = await request.json();
+      if (!body || !String(body.sku || '').trim()) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Görsel analizi için SKU gereklidir.' }, 400);
+      }
+      const result = await discoverOriginalProductImages(env, d1, body);
+      if (!result.ok || !result.candidates.length) {
+        return jsonResp({
+          ok: false,
+          d1Bound: true,
+          analyzedSku: result.analyzedSku,
+          error: `${result.analyzedSku} için doğrulanmış orijinal fotoğraf bulunamadı. Ctrl+V ile yapıştırabilir veya Teknik Çizim kullanabilirsiniz.`
+        }, 404);
+      }
+      return jsonResp({
+        ok: true,
+        d1Bound: true,
+        analyzedSku: result.analyzedSku,
+        analyzedQuery: result.analyzedQuery,
+        candidates: result.candidates
+      });
     }
 
     if (subPath === 'simulator/profile' && method === 'GET') {
