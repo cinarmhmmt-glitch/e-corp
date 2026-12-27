@@ -703,52 +703,78 @@
 
         function renderStoreCategories() {
             const isSpareSelected = storeCategory === SPARE_PARENT_CATEGORY || SPARE_SUBCATEGORIES.includes(storeCategory);
-
-            document.getElementById('nav-categories').innerHTML = CATEGORIES.map(cat => {
-                if (cat === 'Tümü') {
-                    return `<a href="/magaza/" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Aç"><span>Tümü (Mağaza)</span><i data-lucide="store" class="w-3 h-3"></i></a>`;
-                }
-                const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
-                const label = cat === SPARE_PARENT_CATEGORY ? `${cat} ▾` : cat;
-                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${isAct ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${escapeAttr(label)}</button>`;
-            }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>3D Simülatör</span></a>`;
-
             const spareSubItems = [
-                { key: SPARE_PARENT_CATEGORY, label: 'Tümü (Yedek Parça / DAC)' },
-                { key: 'Güç Üniteleri', label: 'Güç Üniteleri' },
-                { key: 'DAC Kablolar', label: 'DAC Kablolar' },
-                { key: 'Modüller & Kartlar', label: 'Modüller & Kartlar' }
+                { key: SPARE_PARENT_CATEGORY, label: 'Tüm Yedek Parça / DAC', icon: 'layers' },
+                { key: 'Güç Üniteleri', label: 'Güç Üniteleri', icon: 'zap' },
+                { key: 'DAC Kablolar', label: 'DAC Kablolar', icon: 'cable' },
+                { key: 'Modüller & Kartlar', label: 'Modüller & Kartlar', icon: 'cpu' }
             ];
-            const subButtonsHtml = `<span class="font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-400 uppercase mr-1">Alt Kategori:</span>` + spareSubItems.map(sb => {
+
+            const navEl = document.getElementById('nav-categories');
+            if (navEl) {
+                navEl.innerHTML = CATEGORIES.map(cat => {
+                    if (cat === 'Tümü') {
+                        return `<a href="/magaza/" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Aç"><span>Tümü (Mağaza)</span><i data-lucide="store" class="w-3 h-3"></i></a>`;
+                    }
+                    const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
+                    if (cat === SPARE_PARENT_CATEGORY) {
+                        const activeLabel = SPARE_SUBCATEGORIES.includes(storeCategory) ? `${SPARE_PARENT_CATEGORY}: ${storeCategory}` : SPARE_PARENT_CATEGORY;
+                        const dropdownRows = spareSubItems.map(sb => {
+                            const cnt = db.inventory.filter(p => p.active && productMatchesCategorySelection(p, sb.key)).length;
+                            const sAct = storeCategory === sb.key;
+                            const prefix = sb.key === SPARE_PARENT_CATEGORY ? '' : '↳ ';
+                            return `<button type="button" onclick="setStoreCategory('${escapeAttr(sb.key)}', true)" class="w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-center justify-between gap-2 ${sAct ? 'bg-cyan-500 text-slate-950 font-extrabold' : 'font-semibold text-slate-700 dark:text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300'}"><span>${prefix}${escapeAttr(sb.label)}</span><span class="font-mono text-[10px] opacity-80">${cnt}</span></button>`;
+                        }).join('');
+                        return `
+                            <div class="relative group">
+                                <button type="button" onclick="setStoreCategory('${escapeAttr(cat)}', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors inline-flex items-center gap-1 ${isAct ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">
+                                    <span>${escapeAttr(activeLabel)}</span>
+                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <div class="hidden lg:group-hover:block absolute left-0 top-full pt-1.5 z-50 min-w-[235px]">
+                                    <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-2xl shadow-2xl p-1.5 space-y-0.5">
+                                        ${dropdownRows}
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
+                    return `<button type="button" onclick="setStoreCategory('${escapeAttr(cat)}', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${isAct ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${escapeAttr(cat)}</button>`;
+                }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>3D Simülatör</span></a>`;
+            }
+
+            const subButtonsHtml = (scrollOnSelect) => `<span class="font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-400 uppercase mr-1">Alt Kategori:</span>` + spareSubItems.map(sb => {
                 const cnt = db.inventory.filter(p => p.active && productMatchesCategorySelection(p, sb.key)).length;
                 const sAct = storeCategory === sb.key;
-                return `<button type="button" onclick="setStoreCategory('${sb.key}')" class="px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all ${sAct ? 'bg-cyan-600 text-white shadow-sm' : 'bg-white dark:bg-cyber-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-cyber-700 hover:border-cyan-500'}">${escapeAttr(sb.label)} <span class="font-mono text-[10px] opacity-80">(${cnt})</span></button>`;
+                return `<button type="button" onclick="setStoreCategory('${escapeAttr(sb.key)}', ${scrollOnSelect ? 'true' : 'false'})" class="px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all ${sAct ? 'bg-cyan-600 text-white shadow-sm' : 'bg-white dark:bg-cyber-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-cyber-700 hover:border-cyan-500'}">${escapeAttr(sb.label)} <span class="font-mono text-[10px] opacity-80">(${cnt})</span></button>`;
             }).join('');
 
             const navSub = document.getElementById('nav-spare-subbar');
             if (navSub) {
                 navSub.classList.toggle('hidden', !isSpareSelected);
-                navSub.innerHTML = isSpareSelected ? subButtonsHtml : '';
+                navSub.innerHTML = isSpareSelected ? subButtonsHtml(true) : '';
             }
 
-            document.getElementById('catalog-pills').innerHTML = CATEGORIES.map(cat => {
-                if (cat === 'Tümü') {
-                    return `<a href="/magaza/" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Mağazada Gör"><span>Tümü · Kategori Mağazası</span><i data-lucide="store" class="w-3.5 h-3.5"></i></a>`;
-                }
-                const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
-                const label = cat === SPARE_PARENT_CATEGORY ? `${cat} ▾` : cat;
-                return `<button type="button" onclick="setStoreCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${isAct ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${escapeAttr(label)}</button>`;
-            }).join('');
+            const pillsEl = document.getElementById('catalog-pills');
+            if (pillsEl) {
+                pillsEl.innerHTML = CATEGORIES.map(cat => {
+                    if (cat === 'Tümü') {
+                        return `<a href="/magaza/" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5" title="Tüm Kategorileri Mağazada Gör"><span>Tümü · Kategori Mağazası</span><i data-lucide="store" class="w-3.5 h-3.5"></i></a>`;
+                    }
+                    const isAct = cat === storeCategory || (cat === SPARE_PARENT_CATEGORY && isSpareSelected);
+                    const label = cat === SPARE_PARENT_CATEGORY ? `${cat} ▾` : cat;
+                    return `<button type="button" onclick="setStoreCategory('${escapeAttr(cat)}', false)" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${isAct ? 'bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm' : 'bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800 hover:border-cyan-500/50'}">${escapeAttr(label)}</button>`;
+                }).join('');
+            }
 
             const catSub = document.getElementById('catalog-spare-subpills');
             if (catSub) {
                 catSub.classList.toggle('hidden', !isSpareSelected);
-                catSub.innerHTML = isSpareSelected ? subButtonsHtml : '';
+                catSub.innerHTML = isSpareSelected ? subButtonsHtml(false) : '';
             }
             safeCreateIcons();
         }
 
-        function setStoreCategory(cat) {
+        function setStoreCategory(cat, scrollToCatalog = false) {
             if (cat === 'Tümü') {
                 openCategoryStoreWindow();
                 return;
@@ -756,6 +782,9 @@
             storeCategory = cat;
             renderStoreCategories();
             renderStoreCatalog();
+            if (scrollToCatalog) {
+                document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
         function setCatalogViewMode(mode) {
             catalogViewMode = mode;

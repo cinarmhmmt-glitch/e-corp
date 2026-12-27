@@ -1488,7 +1488,30 @@
 
             <nav aria-label="Donanım Kategorileri" class="border-t border-slate-200/80 dark:border-cyber-800/80 bg-slate-50/70 dark:bg-cyber-900/70">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5" id="nav-categories"></div>
+                    <div class="flex items-center gap-1 overflow-x-auto lg:overflow-visible no-scrollbar py-1.5 relative" id="nav-categories">
+                        <a href="/magaza/" class="px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30 hover:bg-orange-500 hover:text-white inline-flex items-center gap-1" title="Kategori Mağazasını Aç"><span>Tümü (Mağaza)</span><i data-lucide="store" class="w-3 h-3"></i></a>
+                        <button type="button" onclick="setStoreCategory('Switch', true)" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors bg-cyan-500 text-slate-950">Switch</button>
+                        <button type="button" onclick="setStoreCategory('Server &amp; Storage', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500">Server &amp; Storage</button>
+                        <button type="button" onclick="setStoreCategory('Access Point', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500">Access Point</button>
+                        <button type="button" onclick="setStoreCategory('SFP / Gbic', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500">SFP / Gbic</button>
+                        <button type="button" onclick="setStoreCategory('Router', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500">Router</button>
+                        <button type="button" onclick="setStoreCategory('IP Telefon', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500">IP Telefon</button>
+                        <div class="relative group">
+                            <button type="button" onclick="setStoreCategory('Yedek Parça / DAC Kablo', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:text-cyan-500 inline-flex items-center gap-1">
+                                <span>Yedek Parça / DAC Kablo</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div class="hidden lg:group-hover:block absolute left-0 top-full pt-1.5 z-50 min-w-[230px]">
+                                <div class="bg-white dark:bg-cyber-900 border border-slate-200 dark:border-cyber-700 rounded-2xl shadow-xl p-1.5 space-y-0.5">
+                                    <button type="button" onclick="setStoreCategory('Yedek Parça / DAC Kablo', true)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300 flex items-center justify-between"><span>Tüm Yedek Parça / DAC</span><i data-lucide="layers" class="w-3.5 h-3.5"></i></button>
+                                    <button type="button" onclick="setStoreCategory('Güç Üniteleri', true)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300 flex items-center justify-between"><span>↳ Güç Üniteleri</span><i data-lucide="zap" class="w-3.5 h-3.5"></i></button>
+                                    <button type="button" onclick="setStoreCategory('DAC Kablolar', true)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300 flex items-center justify-between"><span>↳ DAC Kablolar</span><i data-lucide="cable" class="w-3.5 h-3.5"></i></button>
+                                    <button type="button" onclick="setStoreCategory('Modüller &amp; Kartlar', true)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300 flex items-center justify-between"><span>↳ Modüller &amp; Kartlar</span><i data-lucide="cpu" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>3D Simülatör</span></a>
+                    </div>
                     <div id="nav-spare-subbar" class="hidden border-t border-slate-200/70 dark:border-cyber-800 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs"></div>
                 </div>
             </nav>
@@ -1912,7 +1935,16 @@
                 </div>
 
                 <!-- Donanım Türleri + Yedek Parça Alt Kırılım Şeridi -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="catalog-pills"></div>
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="catalog-pills">
+                    <a href="/magaza/" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all bg-orange-500 hover:bg-orange-600 text-white border-orange-500 shadow-sm inline-flex items-center gap-1.5"><span>Tümü · Kategori Mağazası</span><i data-lucide="store" class="w-3.5 h-3.5"></i></a>
+                    <button type="button" onclick="setStoreCategory('Switch')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 border-slate-900 dark:border-cyan-500 shadow-sm">Switch</button>
+                    <button type="button" onclick="setStoreCategory('Server &amp; Storage')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">Server &amp; Storage</button>
+                    <button type="button" onclick="setStoreCategory('Access Point')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">Access Point</button>
+                    <button type="button" onclick="setStoreCategory('SFP / Gbic')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">SFP / Gbic</button>
+                    <button type="button" onclick="setStoreCategory('Router')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">Router</button>
+                    <button type="button" onclick="setStoreCategory('IP Telefon')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">IP Telefon</button>
+                    <button type="button" onclick="setStoreCategory('Yedek Parça / DAC Kablo')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all bg-white dark:bg-cyber-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyber-800">Yedek Parça / DAC Kablo ▾</button>
+                </div>
                 <div id="catalog-spare-subpills" class="hidden mb-2.5 p-2 rounded-xl bg-cyan-50/70 dark:bg-cyber-900 border border-cyan-200/70 dark:border-cyber-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs"></div>
 
                 <!-- Türlerin Altında, Sağ Üstte Kompakt Filtreleme Çubuğu -->
@@ -2422,7 +2454,7 @@
                         <img src="/assets/favicon.svg?v=2026v23" alt="Enterprise Corporation Technology Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-cover border border-cyan-500/30 shrink-0">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-lg font-black text-white">Electronic Corpation <span class="text-cyan-400">Teknology</span></span>
+                                <span class="text-lg font-black text-white">Enterprise Corporation <span class="text-cyan-400">Technology</span></span>
                                 <span class="text-xs font-mono text-cyan-400">(e-corptech.com)</span>
                             </div>
                             <p class="text-xs text-slate-400 leading-relaxed mt-0.5">Cisco Catalyst &amp; Nexus Switch, NVIDIA/Dell AI GPU Sunucu, SD-WAN Router, Wi-Fi 7, NGFW Güvenlik Duvarı ve SFP+ Optik Modüllerde canlı B2B stok, AI Topoloji Mimarı, 3D Donanım Stüdyosu ve anında resmi proforma platformu.</p>
@@ -2455,7 +2487,7 @@
                         <span class="text-slate-700">|</span>
                         <a href="/magaza/" class="hover:text-cyan-400 transition-colors">Kategori Mağazası</a>
                         <span class="text-slate-700">|</span>
-                        <a href="/simulator/" class="hover:text-cyan-400 transition-colors">Cisco 3D Simülatör</a>
+                        <a href="/simulator/" class="hover:text-cyan-400 transition-colors">3D Simülatör</a>
                         <span class="text-slate-700">|</span>
                         <button type="button" onclick="openAuthModal()" class="hover:text-cyan-400 transition-colors">B2B Bayi Girişi</button>
                         <span class="text-slate-700">|</span>
@@ -4749,6 +4781,6 @@
         <span id="toast-msg">İşlem tamamlandı</span>
     </div>
 
-    <script src="/js/portal-app.js"></script>
+    <script src="/js/portal-app.js?v=2026v31"></script>
 </body>
 </html>
