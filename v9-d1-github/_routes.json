@@ -1,7 +1,22 @@
 {
   "version": 1,
   "include": [
-    "/api/*"
+    "/api/*",
+    "/db/*",
+    "/js/*",
+    "/assets/*",
+    "/*.sql",
+    "/*.csv",
+    "/*.xlsx",
+    "/*.xls",
+    "/*.zip",
+    "/*.json",
+    "/*.map"
   ],
-  "exclude": []
+  "exclude": [
+    "/robots.txt",
+    "/sitemap.xml",
+    "/manifest.webmanifest",
+    "/favicon.ico"
+  ]
 }

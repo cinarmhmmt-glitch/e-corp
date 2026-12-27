@@ -110,6 +110,38 @@
         .facet-scroll::-webkit-scrollbar { width: 5px; }
         .facet-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
     </style>
+    <style id="ecorp-content-shield-css">
+        html.ecorp-shield-active body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        html.ecorp-shield-active input, html.ecorp-shield-active textarea, html.ecorp-shield-active select, html.ecorp-shield-active [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+        html.ecorp-shield-active img { pointer-events: none !important; -webkit-user-drag: none !important; -webkit-touch-callout: none !important; }
+    </style>
+    <script>
+        (function () {
+            function isAdm() { return document.documentElement.classList.contains('panel-authenticated'); }
+            document.documentElement.classList.add('ecorp-shield-active');
+            document.addEventListener('contextmenu', function (e) { if (!isAdm()) e.preventDefault(); }, true);
+            document.addEventListener('dragstart', function (e) { if (!isAdm()) e.preventDefault(); }, true);
+            document.addEventListener('click', function (e) {
+                if (isAdm()) return;
+                var a = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (a && (a.hasAttribute('download') || /^blob:|^data:/i.test(a.getAttribute('href') || '') || /\.(csv|xlsx|xls|zip|sql|json)(\?|$)/i.test(a.getAttribute('href') || ''))) {
+                    e.preventDefault(); e.stopPropagation(); return false;
+                }
+            }, true);
+            document.addEventListener('copy', function (e) {
+                if (isAdm()) return;
+                var t = (e.target && e.target.tagName || '').toUpperCase();
+                if (t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault();
+            }, true);
+            window.addEventListener('keydown', function (e) {
+                if (isAdm()) return;
+                var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+                if (e.key === 'F12' || (mod && (k === 'u' || k === 's')) || (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'u' || k === 'c'))) {
+                    e.preventDefault(); e.stopPropagation(); return false;
+                }
+            }, true);
+        })();
+    </script>
 </head>
 <body class="bg-[#F6F7F9] dark:bg-cyber-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
@@ -1173,6 +1205,7 @@
                                                 <td class="py-3.5 px-4 whitespace-nowrap">${renderStockStatusHtml(p)}</td>
                                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                                     <div class="inline-flex items-center gap-1.5">
+                                                        <a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${esc(p.sku)} 360° 3D Simülatör" class="w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-[11px] flex items-center justify-center transition-colors">3D</a>
                                                         <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${esc(p.sku)} karşılaştır"
                                                             class="w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-600 dark:text-cyan-300' : 'bg-white dark:bg-cyber-950 border-slate-200 dark:border-cyber-700 text-slate-500 hover:border-slate-400'}">
                                                             <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
@@ -1224,6 +1257,7 @@
                                     <div class="font-mono text-[11px] text-slate-400">${pr.alt}</div>
                                 </div>
                                 <div class="flex items-center gap-2">
+                                    <a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${esc(p.sku)} 360° 3D Simülatör" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs">3D</a>
                                     <button type="button" onclick="toggleCompare(${p.id})" class="p-2.5 rounded-xl border ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500'}" title="Karşılaştır"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>
                                     <button type="button" onclick="addStoreProductToCart(${p.id})" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-500 hover:bg-cyan-600 text-white dark:text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
                                         <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Sepete Ekle
@@ -1269,7 +1303,7 @@
                                     <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" class="p-2.5 rounded-xl border ${isCmp ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500'}">
                                         <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
                                     </button>
-                                    ${isCisco ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="Cisco 3D Simülatör" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-bold text-xs">3D</a>` : ''}
+                                    <a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${esc(p.sku)} 360° 3D Simülatörde İncele" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs">3D</a>
                                 </div>
                             </div>
                         </article>`;

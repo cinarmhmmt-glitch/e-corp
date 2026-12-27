@@ -39,6 +39,38 @@
         a.primary { background: linear-gradient(90deg, #06B6D4, #2563EB); color: #040812; font-weight: 800; text-decoration: none; padding: 12px 22px; border-radius: 12px; font-size: 14px; }
         a.secondary { background: #101B33; border: 1px solid #1B2B4B; color: #E2E8F0; font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 12px; font-size: 13px; }
     </style>
+    <style id="ecorp-content-shield-css">
+        html.ecorp-shield-active body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        html.ecorp-shield-active input, html.ecorp-shield-active textarea, html.ecorp-shield-active select, html.ecorp-shield-active [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+        html.ecorp-shield-active img { pointer-events: none !important; -webkit-user-drag: none !important; -webkit-touch-callout: none !important; }
+    </style>
+    <script>
+        (function () {
+            function isAdm() { return document.documentElement.classList.contains('panel-authenticated'); }
+            document.documentElement.classList.add('ecorp-shield-active');
+            document.addEventListener('contextmenu', function (e) { if (!isAdm()) e.preventDefault(); }, true);
+            document.addEventListener('dragstart', function (e) { if (!isAdm()) e.preventDefault(); }, true);
+            document.addEventListener('click', function (e) {
+                if (isAdm()) return;
+                var a = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (a && (a.hasAttribute('download') || /^blob:|^data:/i.test(a.getAttribute('href') || '') || /\.(csv|xlsx|xls|zip|sql|json)(\?|$)/i.test(a.getAttribute('href') || ''))) {
+                    e.preventDefault(); e.stopPropagation(); return false;
+                }
+            }, true);
+            document.addEventListener('copy', function (e) {
+                if (isAdm()) return;
+                var t = (e.target && e.target.tagName || '').toUpperCase();
+                if (t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault();
+            }, true);
+            window.addEventListener('keydown', function (e) {
+                if (isAdm()) return;
+                var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+                if (e.key === 'F12' || (mod && (k === 'u' || k === 's')) || (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'u' || k === 'c'))) {
+                    e.preventDefault(); e.stopPropagation(); return false;
+                }
+            }, true);
+        })();
+    </script>
 </head>
 <body>
     <main class="card">

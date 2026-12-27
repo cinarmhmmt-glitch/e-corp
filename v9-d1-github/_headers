@@ -1,8 +1,9 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
-  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 
 /panel
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
@@ -12,11 +13,24 @@
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
   Cache-Control: no-store, no-cache, must-revalidate
 
+/db/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+
 /js/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Disposition: inline
   Cache-Control: public, max-age=0, must-revalidate
+
+/api/media/*
+  X-Robots-Tag: noimageindex, noarchive, nosnippet
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Disposition: inline
+
+/assets/*
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Disposition: inline
+  Cache-Control: public, max-age=604800
 
 /favicon.ico
   Cache-Control: public, max-age=86400
-
-/assets/*
-  Cache-Control: public, max-age=604800

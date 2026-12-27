@@ -267,12 +267,27 @@ async function verifyDealerSession(d1, request) {
 function sanitizePublicSettings(s) {
   const copy = JSON.parse(JSON.stringify(s || INITIAL_SEED_DB.settings));
   delete copy.alertWebhookUrl;
+  delete copy.categoryPrompt;
+  delete copy.rateBufferPct;
+  delete copy.tcmbBaseUSD;
+  delete copy.tcmbBaseEUR;
+  delete copy.autoDispatchModal;
   if (copy.adminAccount) {
     copy.adminAccount = {
       companyLegal: copy.adminAccount.companyLegal || 'E-CORPTECH TEKNOLOJİ VE BİLİŞİM A.Ş.',
       companyTax: copy.adminAccount.companyTax || 'Maslak V.D. 3240918273',
       companyAddress: copy.adminAccount.companyAddress || 'Maslak Teknoloji Kampüsü, Sarıyer / İstanbul'
     };
+  }
+  return copy;
+}
+
+function sanitizePublicInventoryItem(p) {
+  if (!p) return null;
+  const copy = { ...p };
+  if (copy.sim3dProfile) {
+    copy.sim3dProfile = { ...copy.sim3dProfile, researchSource: 'e-corptech Doğrulanmış Donanım Stüdyosu' };
+    delete copy.sim3dProfile.sources;
   }
   return copy;
 }
@@ -296,7 +311,7 @@ function parseDealerRow(row, demoStubOnly = false) {
   delete obj.pass;
   delete obj.passHash;
   if (demoStubOnly) {
-    return { id: obj.id, username: obj.username, company: obj.company || '', vkn: obj.vkn || '', contact: obj.contact || '', tier: obj.tier, active: obj.active };
+    return { id: obj.id, username: obj.username, company: obj.company || '', vkn: 'Kurumsal B2B Demo Cari', contact: 'Kurumsal Satınalma', tier: obj.tier, active: obj.active };
   }
   return obj;
 }
@@ -416,7 +431,7 @@ async function buildScopedState(d1, role, dealerRow = null) {
     ]);
     return {
       settings: sanitizePublicSettings(settings),
-      inventory,
+      inventory: inventory.map(sanitizePublicInventoryItem),
       dealers: [ownDealer],
       orders: (ordRes.results || []).map(r => { try { return JSON.parse(r.payload); } catch (e) { return null; } }).filter(Boolean),
       aiRequests: (aiRes.results || []).map(r => { try { return JSON.parse(r.payload); } catch (e) { return null; } }).filter(Boolean),
@@ -429,7 +444,7 @@ async function buildScopedState(d1, role, dealerRow = null) {
     const dlRes = await d1.prepare(`SELECT id, username, tier, active, payload FROM dealers WHERE id IN ('d1', 'd2', 'd3') AND active = 1 ORDER BY sort_idx ASC`).all();
     demoDealers = (dlRes.results || []).map(r => parseDealerRow(r, true));
   }
-  return { settings: sanitizePublicSettings(settings), inventory, dealers: demoDealers, orders: [], aiRequests: [], notifications: [] };
+  return { settings: sanitizePublicSettings(settings), inventory: inventory.map(sanitizePublicInventoryItem), dealers: demoDealers, orders: [], aiRequests: [], notifications: [] };
 }
 
 async function persistFullAdminState(d1, incoming) {
@@ -2715,6 +2730,23 @@ async function discoverOriginalProductImages(env, d1, body) {
   };
 }
 
+function sanitizeSimulatorPayloadForVisitor(payload, isAdmin) {
+  if (isAdmin || !payload) return payload;
+  const clean = JSON.parse(JSON.stringify(payload));
+  delete clean.productHubUrl;
+  delete clean.catalogIndexUrl;
+  delete clean.architectureUrl;
+  delete clean.datasheetUrl;
+  delete clean.liveExcerpt;
+  delete clean.sources;
+  if (clean.sourceLabel) clean.sourceLabel = 'e-corptech Doğrulanmış Stüdyo';
+  if (clean.researchSource) clean.researchSource = 'e-corptech Doğrulanmış Donanım Mimarisi';
+  if (Array.isArray(clean.gallery)) {
+    clean.gallery = clean.gallery.map(g => ({ ...g, sourceLabel: 'e-corptech Stüdyo' }));
+  }
+  return clean;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = request.method.toUpperCase();
@@ -2736,6 +2768,38 @@ export async function onRequest(context) {
 
   try {
     if (subPath.startsWith('media/') && (method === 'GET' || method === 'HEAD')) {
+      const secMode = (request.headers.get('Sec-Fetch-Mode') || '').toLowerCase();
+      const secDest = (request.headers.get('Sec-Fetch-Dest') || '').toLowerCase();
+      const secSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+      const ua = request.headers.get('User-Agent') || '';
+      const ref = request.headers.get('Referer') || '';
+
+      if (
+        url.searchParams.has('download') ||
+        secMode === 'navigate' ||
+        secDest === 'document' ||
+        secDest === 'iframe' ||
+        secDest === 'object' ||
+        secDest === 'embed' ||
+        secSite === 'cross-site' ||
+        /(curl|wget|python-requests|python-urllib|aiohttp|httpx|scrapy|httrack|webcopier|teleport|postman|insomnia|go-http-client|libwww-perl|aria2|idm)/i.test(ua)
+      ) {
+        return new Response('403 Forbidden — Bu gorsel dosyasi korumalidir ve indirilemez.', {
+          status: 403,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, noimageindex' }
+        });
+      }
+
+      if (ref) {
+        try {
+          const rh = new URL(ref).hostname.toLowerCase();
+          const okHost = rh === url.hostname.toLowerCase() || rh === 'e-corptech.com' || rh.endsWith('.e-corptech.com') || rh.endsWith('.pages.dev') || rh.endsWith('.workers.dev') || rh === 'localhost' || rh === '127.0.0.1';
+          if (!okHost) {
+            return new Response('403 Forbidden — Hotlink Blocked', { status: 403, headers: { 'Cache-Control': 'no-store' } });
+          }
+        } catch (e) {}
+      }
+
       const rawKey = decodeURIComponent(subPath.slice('media/'.length));
       const mediaKey = sanitizeMediaKey(rawKey);
       const cacheStorage = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
@@ -2773,9 +2837,12 @@ export async function onRequest(context) {
 
       const respHeaders = {
         'Content-Type': mimeType,
+        'Content-Disposition': 'inline',
         'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
         'X-Content-Type-Options': 'nosniff',
-        'Access-Control-Allow-Origin': '*'
+        'Cross-Origin-Resource-Policy': 'same-origin',
+        'X-Robots-Tag': 'noimageindex, noarchive, nosnippet',
+        'Access-Control-Allow-Origin': url.origin
       };
       if (mimeType === 'image/svg+xml') {
         respHeaders['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
@@ -2790,13 +2857,8 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'health' && method === 'GET') {
-      const [ver, invCnt, dlCnt, ordCnt] = await Promise.all([
-        getStateVersion(d1),
-        d1.prepare(`SELECT COUNT(*) AS c FROM inventory`).first(),
-        d1.prepare(`SELECT COUNT(*) AS c FROM dealers`).first(),
-        d1.prepare(`SELECT COUNT(*) AS c FROM orders`).first()
-      ]);
-      return jsonResp({ ok: true, d1Bound: true, version: ver, counts: { inventory: Number(invCnt?.c) || 0, dealers: Number(dlCnt?.c) || 0, orders: Number(ordCnt?.c) || 0 } });
+      const ver = await getStateVersion(d1);
+      return jsonResp({ ok: true, d1Bound: true, version: ver });
     }
 
     if (subPath === 'state' && method === 'GET') {
@@ -3599,14 +3661,15 @@ export async function onRequest(context) {
     if (subPath === 'simulator/cisco-sync' && method === 'GET') {
       const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
       if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
-      const customCollateralUrl = String(url.searchParams.get('collateralUrl') || '').trim();
-      const forceRefresh = url.searchParams.get('refresh') === '1' || Boolean(customCollateralUrl);
+      const isAdminSim = await verifyAdminSession(d1, request);
+      const customCollateralUrl = isAdminSim ? String(url.searchParams.get('collateralUrl') || '').trim() : '';
+      const forceRefresh = isAdminSim && (url.searchParams.get('refresh') === '1' || Boolean(customCollateralUrl));
 
       const cacheKey = `ciscosync_v38:${rawSku}`;
       if (!forceRefresh) {
         const cached = await getKvJson(d1, cacheKey, null);
         if (cached && cached.sku) {
-          return jsonResp({ ok: true, d1Bound: true, cached: true, ...cached });
+          return jsonResp({ ok: true, d1Bound: true, cached: true, isAdmin: isAdminSim, ...sanitizeSimulatorPayloadForVisitor(cached, isAdminSim) });
         }
       }
 
@@ -3719,7 +3782,7 @@ export async function onRequest(context) {
         }));
       }
 
-      return jsonResp({ ok: true, d1Bound: true, cached: false, ...syncPayload });
+      return jsonResp({ ok: true, d1Bound: true, cached: false, isAdmin: isAdminSim, ...sanitizeSimulatorPayloadForVisitor(syncPayload, isAdminSim) });
     }
 
     if (subPath === 'admin/simulator-register-sku' && method === 'POST') {
@@ -3783,13 +3846,13 @@ export async function onRequest(context) {
     if (subPath === 'simulator/visual' && method === 'GET') {
       const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
       if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
-      const forceRefresh = url.searchParams.get('refresh') === '1';
+      const isAdminVis = await verifyAdminSession(d1, request);
+      const forceRefresh = isAdminVis && url.searchParams.get('refresh') === '1';
 
-      // 1. Check multi-angle v37 simulator visual cache in portal_kv
       if (!forceRefresh) {
         const cachedV3 = await getKvJson(d1, `simvis_v3:${rawSku}`, null);
         if (cachedV3 && cachedV3.imageUrl && Array.isArray(cachedV3.gallery) && cachedV3.gallery.length > 0) {
-          return jsonResp({ ok: true, d1Bound: true, cached: true, ...cachedV3 });
+          return jsonResp({ ok: true, d1Bound: true, cached: true, ...sanitizeSimulatorPayloadForVisitor(cachedV3, isAdminVis) });
         }
       }
 
@@ -3862,7 +3925,7 @@ export async function onRequest(context) {
           gallery
         };
         await setKvValue(d1, `simvis_v3:${rawSku}`, JSON.stringify(visPayload));
-        return jsonResp({ ok: true, d1Bound: true, cached: false, ...visPayload });
+        return jsonResp({ ok: true, d1Bound: true, cached: false, ...sanitizeSimulatorPayloadForVisitor(visPayload, isAdminVis) });
       }
 
       return jsonResp({ ok: false, d1Bound: true, sku: rawSku, error: 'Doğrulanmış üretici fotoğrafı bulunamadı.' }, 404);
@@ -3871,13 +3934,14 @@ export async function onRequest(context) {
     if (subPath === 'simulator/profile' && method === 'GET') {
       const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
       if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const isAdminProf = await verifyAdminSession(d1, request);
       const cached = await getKvJson(d1, `hw3d:${rawSku}`, null);
-      if (cached) return jsonResp({ ok: true, d1Bound: true, profile: cached, cached: true });
+      if (cached) return jsonResp({ ok: true, d1Bound: true, profile: sanitizeSimulatorPayloadForVisitor(cached, isAdminProf), cached: true });
       const invRow = await d1.prepare(`SELECT payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
       let prod = { sku: rawSku, brand: 'Cisco', title: rawSku, category: 'Switch', spec: '' };
       if (invRow && invRow.payload) { try { prod = JSON.parse(invRow.payload); } catch (e) {} }
-      if (prod.sim3dProfile) return jsonResp({ ok: true, d1Bound: true, profile: prod.sim3dProfile, cached: true });
-      return jsonResp({ ok: true, d1Bound: true, profile: buildDeterministicHardware3dProfile(prod, '', []), cached: false });
+      if (prod.sim3dProfile) return jsonResp({ ok: true, d1Bound: true, profile: sanitizeSimulatorPayloadForVisitor(prod.sim3dProfile, isAdminProf), cached: true });
+      return jsonResp({ ok: true, d1Bound: true, profile: sanitizeSimulatorPayloadForVisitor(buildDeterministicHardware3dProfile(prod, '', []), isAdminProf), cached: false });
     }
 
     if (subPath === 'admin/research-hardware-3d' && method === 'POST') {
