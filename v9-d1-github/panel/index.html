@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" class="scroll-smooth is-panel-route">
+<html lang="tr" translate="no" class="scroll-smooth notranslate is-panel-route">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,8 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <!-- Google SEO Temel Meta Etiketleri ("e corp teçhizat" & Enterprise Corporation Technology Optimize) -->
-    <title id="dynamic-page-title" translate="no">Enterprise Corporation Technology | Yönetim Komuta Merkezi</title>
+    <meta name="google" content="notranslate">
+    <title id="dynamic-page-title" translate="no" class="notranslate">Enterprise Corporation Technology | Yönetim Komuta Merkezi</title>
     <meta name="description" id="dynamic-meta-desc" content="Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7 ve SFP+ kurumsal ağ teçhizatında canlı B2B stok ve proforma.">
     <meta name="keywords" content="Enterprise Corporation Technology, Next-Gen Enterprise Solutions, e corp teçhizat, e-corp teçhizat, e-corptech, kurumsal ağ teçhizatı, BT donanım ve teçhizat tedariki, Cisco Catalyst 9300, Cisco Nexus Switch, NVIDIA DGX B200 AI sunucu, Wi-Fi 7 access point, SFP+ optik modül, B2B bayi portalı">
     <meta name="author" content="Enterprise Corporation Technology">
@@ -54,16 +55,16 @@
     <meta name="format-detection" content="telephone=no">
 
     <!-- İkonlar (Google Search 48x/96x/192x + ICO + SVG), Site Haritası & PWA Manifest -->
-    <meta name="google" content="notranslate">
     <meta name="application-name" content="Enterprise Corporation Technology">
     <meta name="apple-mobile-web-app-title" content="Enterprise Corporation Technology">
-    <link rel="icon" type="image/svg+xml" href="https://e-corptech.com/assets/favicon.svg?v=2026v23">
-    <link rel="icon" type="image/png" sizes="48x48" href="https://e-corptech.com/assets/favicon-48x48.png?v=2026v23">
-    <link rel="icon" type="image/png" sizes="96x96" href="https://e-corptech.com/assets/favicon-96x96.png?v=2026v23">
-    <link rel="icon" type="image/png" sizes="192x192" href="https://e-corptech.com/assets/favicon.svg?v=2026v23v23">
-    <link rel="icon" type="image/png" sizes="512x512" href="https://e-corptech.com/assets/logo-512.png?v=2026v23">
-    <link rel="shortcut icon" href="https://e-corptech.com/favicon.ico?v=2026v23">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://e-corptech.com/assets/apple-touch-icon.png?v=2026v23">
+    <link rel="icon" href="https://e-corptech.com/favicon.ico?v=2026v35" sizes="48x48" type="image/x-icon">
+    <link rel="shortcut icon" href="https://e-corptech.com/favicon.ico?v=2026v35" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="48x48" href="https://e-corptech.com/assets/favicon-48x48.png?v=2026v35">
+    <link rel="icon" type="image/png" sizes="96x96" href="https://e-corptech.com/assets/favicon-96x96.png?v=2026v35">
+    <link rel="icon" type="image/png" sizes="192x192" href="https://e-corptech.com/assets/logo-192.png?v=2026v35">
+    <link rel="icon" type="image/png" sizes="512x512" href="https://e-corptech.com/assets/logo-512.png?v=2026v35">
+    <link rel="icon" type="image/svg+xml" href="https://e-corptech.com/assets/favicon.svg?v=2026v35">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://e-corptech.com/assets/apple-touch-icon.png?v=2026v35">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
@@ -78,7 +79,7 @@
     <meta property="og:title" id="dynamic-og-title" content="Enterprise Corporation Technology — Next-Gen Enterprise Solutions">
     <meta property="og:description" id="dynamic-og-desc" content="Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7 ve SFP+ kurumsal ağ teçhizatında canlı B2B stok ve proforma.">
     <meta property="og:url" id="dynamic-og-url" content="https://e-corptech.com/">
-    <meta property="og:image" content="https://e-corptech.com/assets/og-banner.png?v=2026v23">
+    <meta property="og:image" content="https://e-corptech.com/assets/og-banner.png?v=2026v35">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Enterprise Corporation Technology - Kurumsal B2B Ağ ve AI Veri Merkezi Tedarik Portalı">
@@ -87,7 +88,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" id="dynamic-tw-title" content="Enterprise Corporation Technology — Next-Gen Enterprise Solutions">
     <meta name="twitter:description" id="dynamic-tw-desc" content="Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7 ve SFP+ kurumsal ağ teçhizatında canlı B2B stok ve proforma.">
-    <meta name="twitter:image" content="https://e-corptech.com/assets/og-banner.png?v=2026v23">
+    <meta name="twitter:image" content="https://e-corptech.com/assets/og-banner.png?v=2026v35">
     <meta name="twitter:image:alt" content="Enterprise Corporation Technology Kurumsal B2B Portalı">
 
     <!-- Google Yapılandırılmış Veri (Schema.org JSON-LD: Organization, WebSite SearchAction, BreadcrumbList, Product/Offer, FAQPage) -->
@@ -113,11 +114,14 @@
             "url": "https://e-corptech.com/",
             "logo": {
                 "@type": "ImageObject",
-                "url": "https://e-corptech.com/assets/logo-512.png?v=2026v23",
+                "@id": "https://e-corptech.com/#logo",
+                "url": "https://e-corptech.com/assets/logo-512.png?v=2026v35",
+                "contentUrl": "https://e-corptech.com/assets/logo-512.png?v=2026v35",
                 "width": 512,
-                "height": 512
+                "height": 512,
+                "caption": "Enterprise Corporation Technology"
             },
-            "image": "https://e-corptech.com/assets/og-banner.png?v=2026v23",
+            "image": "https://e-corptech.com/assets/og-banner.png?v=2026v35",
             "description": "Enterprise Corporation Technology — Next-Gen Enterprise Solutions (e-corptech.com), kurumsal ağ, veri merkezi, siber güvenlik ve BT teçhizatı tedarik portalıdır. Cisco Catalyst & Nexus Switch, NVIDIA/Dell AI GPU Sunucu, SD-WAN Router, Wi-Fi 7 Access Point, NGFW Firewall ve orijinal SFP+ optik modüllerde canlı B2B stok, kademeli bayi iskontosu, AI Topoloji Mimarı, 3D Donanım Simülatörü ve anında resmi proforma sunar.",
             "priceRange": "$$$",
             "currenciesAccepted": "USD, TRY, EUR",
@@ -198,8 +202,8 @@
             },
             "alternateName": [
                 "Enterprise Corporation Technology — Next-Gen Enterprise Solutions",
-                "e-corptech",
-                "e corp teçhizat"
+                "e-corptech.com",
+                "e-corptech"
             ],
             "description": "Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7 ve SFP+ kurumsal ağ teçhizatında canlı B2B stok ve proforma."
         },
@@ -1433,13 +1437,13 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
                 <div class="flex items-center justify-between gap-3 lg:gap-5">
                     <a href="/" onclick="resetStoreFilters(); return false;" aria-label="Enterprise Corporation Technology Ana Sayfa" class="flex items-center gap-3 shrink-0 group">
-                        <img src="/assets/favicon.svg?v=2026v23" alt="Enterprise Corporation Technology Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-cover shadow-lg shadow-cyan-500/20 border border-cyan-500/30">
+                        <img src="/assets/favicon.svg?v=2026v35" alt="Enterprise Corporation Technology Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-cover shadow-lg shadow-cyan-500/20 border border-cyan-500/30">
                         <div class="flex flex-col">
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none">e-corp<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-blue-500">tech</span></span>
                                 <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 rounded">B2B PORTAL</span>
                             </div>
-                            <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-400 tracking-wide mt-0.5">Enterprise Corporation Technology</span>
+                            <span translate="no" class="notranslate text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-400 tracking-wide mt-0.5">Enterprise Corporation Technology</span>
                         </div>
                     </a>
 
@@ -1596,10 +1600,10 @@
                                     </a>
                                 </div>
 
-                                <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+                                <h1 translate="no" class="notranslate text-2xl sm:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
                                     Enterprise Corporation Technology
                                     <span class="block text-lg sm:text-xl lg:text-[22px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-sky-300 mt-1">
-                                        Kurumsal Ağ, Veri Merkezi &amp; AI Teçhizat Portalı
+                                        Next-Gen Enterprise Solutions
                                     </span>
                                 </h1>
 
@@ -2471,7 +2475,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-800/80">
                     <div class="flex items-start sm:items-center gap-3.5 max-w-2xl">
-                        <img src="/assets/favicon.svg?v=2026v23" alt="Enterprise Corporation Technology Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-cover border border-cyan-500/30 shrink-0">
+                        <img src="/assets/favicon.svg?v=2026v35" alt="Enterprise Corporation Technology Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-cover border border-cyan-500/30 shrink-0">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-lg font-black text-white">Enterprise Corporation <span class="text-cyan-400">Technology</span></span>

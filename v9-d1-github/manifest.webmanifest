@@ -18,37 +18,37 @@
   ],
   "icons": [
     {
-      "src": "/assets/favicon-48x48.png?v=2026v23",
+      "src": "/assets/favicon-48x48.png?v=2026v35",
       "sizes": "48x48",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/favicon-96x96.png?v=2026v23",
+      "src": "/assets/favicon-96x96.png?v=2026v35",
       "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/apple-touch-icon.png?v=2026v23",
+      "src": "/assets/apple-touch-icon.png?v=2026v35",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/logo-192.png?v=2026v23",
+      "src": "/assets/logo-192.png?v=2026v35",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/assets/logo-512.png?v=2026v23",
+      "src": "/assets/logo-512.png?v=2026v35",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/assets/favicon.svg?v=2026v23",
+      "src": "/assets/favicon.svg?v=2026v35",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
