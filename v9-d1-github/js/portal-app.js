@@ -759,7 +759,7 @@
                     if (cat === SPARE_PARENT_CATEGORY) return buildDropdownMenuHtml(SPARE_PARENT_CATEGORY, SPARE_PARENT_CATEGORY, isSpareSelected, spareSubItems);
                     const isAct = cat === storeCategory;
                     return `<button type="button" onclick="setStoreCategory('${escapeAttr(cat)}', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${isAct ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-cyan-500'}">${escapeAttr(cat)}</button>`;
-                }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>Cisco 3D Simülatör</span></a>`;
+                }).join('') + `<a href="/simulator/" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950 inline-flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5"></i><span>Ağ Topoloji Simülatörü</span></a>`;
             }
 
             const activeSubList = isApSelected ? apSubItems : (isSpareSelected ? spareSubItems : null);
