@@ -198,15 +198,15 @@
 
       /* CANVAS */
       .canvas-card { padding: 10px; }
-      .topo-layout { display: flex; gap: 10px; align-items: stretch; }
-      .topo-layout > .canvas-wrap { flex: 1 1 auto; min-width: 0; }
-      .cab-panel { width: 236px; flex: 0 0 236px; max-height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 3px; }
+      .cab-panel { display: block; }
+      .cab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-items: start; }
+      .cab-outside { border: 1px solid var(--border); border-radius: 11px; background: rgba(15,23,42,0.45); padding: 8px; }
       .cab-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
       .cab-card { border: 1px solid var(--border); border-radius: 11px; background: var(--panel-2); padding: 8px; }
       .cab-card.over { border-color: rgba(239,68,68,0.65); }
       .cab-name-inp { font-size: 11px; font-weight: 800; color: #7dd3fc; padding: 4px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       .cab-meta { font-size: 10px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-      .cab-rack { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 4px; border: 1px dashed #2b4066; border-radius: 7px; background: #0b1427; min-height: 26px; }
+      .cab-rack { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 4px; border: 1px dashed #2b4066; border-radius: 7px; background: #0b1427; min-height: 26px; max-height: 300px; overflow-y: auto; }
       .cab-rack.drag-over { border-color: var(--accent-2); box-shadow: inset 0 0 0 2px rgba(56,189,248,0.35); }
       .cab-slot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; padding: 3px 6px; border-radius: 5px; background: #1a2b4a; border-left: 3px solid var(--accent-2); cursor: grab; }
       .cab-slot:active { cursor: grabbing; }
@@ -222,7 +222,7 @@
       .live-bar { display: inline-block; width: 58px; height: 7px; border-radius: 4px; background: #1c2c4b; overflow: hidden; margin-left: 4px; }
       .live-bar i { display: block; height: 100%; background: #22c55e; border-radius: 4px; }
       .canvas-wrap {
-        position: relative; height: 560px; border-radius: 12px; border: 1.5px solid #293d63;
+        position: relative; height: 600px; border-radius: 12px; border: 1.5px solid #293d63;
         background: radial-gradient(circle at 50% 40%, #12213d 0%, #070d1a 80%);
         overflow: hidden;
       }
@@ -329,8 +329,7 @@
         aside.col { position: static; }
         .pal-scroll { max-height: 260px; }
         .canvas-wrap { height: 460px; }
-        .topo-layout { flex-direction: column; }
-        .cab-panel { width: 100%; flex: none; max-height: 260px; }
+        .cab-grid { grid-template-columns: 1fr; }
       }
     </style>
     <style id="ecorp-content-shield-css">
@@ -423,7 +422,6 @@
   <!-- ORTA: KANVAS -->
   <section class="col">
     <div class="card canvas-card">
-      <div class="topo-layout">
       <div class="canvas-wrap">
         <svg id="topo" xmlns="http://www.w3.org/2000/svg" aria-label="Ağ topoloji çalışma alanı">
           <defs>
@@ -446,9 +444,12 @@
           <span id="hintText" style="margin-left:auto;"></span>
         </div>
       </div>
-      <aside class="cab-panel" id="cabPanel" aria-label="Kabinet görünümü"></aside>
-      </div>
     </div>
+
+    <!-- KABİNETLER: SİMÜLASYON ALANININ ALTINDA, TAM GENİŞLİK -->
+    <section class="card" aria-label="Kabinet görünümü">
+      <aside class="cab-panel" id="cabPanel"></aside>
+    </section>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1190,7 +1191,7 @@ function renderCabinets() {
   const el = document.getElementById("cabPanel");
   if (!el) return;
   const unassigned = state.nodes.filter(n => !getCabinet(n.cabinet));
-  let html = `<div class="cab-head"><span class="card-title" style="margin:0;">Kabinetler (${state.cabinets.length})</span><button type="button" class="btn sm" onclick="addCabinet()">+ Kabinet</button></div>`;
+  let html = `<div class="cab-head" style="margin-bottom:8px;"><span class="card-title" style="margin:0;">Kabinetler (${state.cabinets.length})</span><button type="button" class="btn sm" onclick="addCabinet()">+ Kabinet</button></div><div class="cab-grid">`;
   if (!state.cabinets.length) html += `<div class="cab-empty">Kabinet yok. "+ Kabinet" ile ekleyin. Cihazı kabinet kutusuna sürükleyin veya cihaz kartından kabinet seçin.</div>`;
   for (const c of state.cabinets) {
     const devs = state.nodes.filter(n => n.cabinet === c.cid);
@@ -1215,11 +1216,14 @@ function renderCabinets() {
       </div>
     </div>`;
   }
-  html += `<div class="cab-head" style="margin-top:2px;"><span class="card-title" style="margin:0;">Kabinet Dışı (${unassigned.length})</span></div>
-    <div class="cab-rack" data-cab-drop="" style="margin-top:0;">
-      ${unassigned.length ? unassigned.map(cabinetSlotHtml).join("") : `<div class="cab-empty">Tüm cihazlar bir kabinette.</div>`}
+  html += `<div class="cab-outside">
+      <div class="cab-head"><span class="card-title" style="margin:0;">Kabinet Dışı (${unassigned.length})</span></div>
+      <div class="cab-rack" data-cab-drop="">
+        ${unassigned.length ? unassigned.map(cabinetSlotHtml).join("") : `<div class="cab-empty">Tüm cihazlar bir kabinette.</div>`}
+      </div>
+      <div class="cab-empty" style="margin-top:6px;">Cihazı kutuya sürükleyip bırakarak kabinetini değiştirin.</div>
     </div>
-    <div class="cab-empty">Cihazı kutuya sürükleyip bırakarak kabinetini değiştirin.</div>`;
+  </div>`;
   el.innerHTML = html;
 }
 
