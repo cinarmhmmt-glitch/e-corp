@@ -5358,16 +5358,35 @@
         submitDealerRegister = async function (e) {
             if (!cloudD1.d1Bound) return _localSubmitDealerRegisterOrig(e);
             e.preventDefault();
+            const taxOff = (document.getElementById('dr-tax-office')?.value || '').trim();
+            const taxNum = (document.getElementById('dr-tax-number')?.value || '').replace(/\D+/g, '');
             const res = await cloudApiFetch('/api/dealer/register', 'POST', {
                 username: document.getElementById('dr-user').value.trim().toLowerCase(),
                 password: document.getElementById('dr-pass').value,
                 company: document.getElementById('dr-company').value.trim(),
-                vkn: document.getElementById('dr-vkn').value.trim(),
+                taxOffice: taxOff,
+                taxNumber: taxNum,
+                vkn: (document.getElementById('dr-vkn')?.value || '').trim(),
                 contact: document.getElementById('dr-contact').value.trim(),
                 email: (document.getElementById('dr-email')?.value || '').trim(),
-                phone: (document.getElementById('dr-phone')?.value || '').trim()
+                phone: (document.getElementById('dr-phone')?.value || '').trim(),
+                address: (document.getElementById('dr-address')?.value || '').trim(),
+                consents: {
+                    terms: Boolean(document.getElementById('dr-consent-terms')?.checked),
+                    kvkk: Boolean(document.getElementById('dr-consent-kvkk')?.checked),
+                    email: Boolean(document.getElementById('dr-consent-email')?.checked),
+                    phone: Boolean(document.getElementById('dr-consent-phone')?.checked),
+                    whatsapp: Boolean(document.getElementById('dr-consent-whatsapp')?.checked)
+                }
             });
             if (!res || !res.ok) { showToast((res && res.error) || 'Bayi kaydı oluşturulamadı.'); return; }
+            if (res.pendingApproval) {
+                const passEl = document.getElementById('dr-pass');
+                if (passEl) passEl.value = '';
+                closeAuthModal(); refreshAllUI();
+                showToast(res.message || 'Bayi başvurunuz yönetici onayına gönderildi.');
+                return;
+            }
             setCloudDealerToken(res.dealerToken);
             activeDealerId = res.dealer.id;
             sessionStorage.setItem('ecorp_dealer_id', res.dealer.id);

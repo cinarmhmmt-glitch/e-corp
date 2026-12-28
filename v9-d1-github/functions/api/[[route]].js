@@ -52,6 +52,25 @@ function generateTokenHex() {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+const DEMO_DEALER_IDS = ['d1', 'd2', 'd3'];
+
+function isDemoQuickLoginAllowed(env) {
+  const raw = String((env && (env.ALLOW_DEMO_QUICK_LOGIN || env.DEMO_QUICK_LOGIN)) || '').trim().toLowerCase();
+  return raw === '1' || raw === 'true';
+}
+
+function safeSkuInput(raw) {
+  const s = String(raw || '').trim().toUpperCase();
+  return /^[A-Z0-9][A-Z0-9 ._\/=+-]{1,47}$/.test(s) ? s : '';
+}
+
+async function registerDealerLoginFailure(d1, lockKey, prevLock, now) {
+  const fails = (Number(prevLock.until) && Number(prevLock.until) <= now ? 0 : Number(prevLock.fails || 0)) + 1;
+  const until = fails >= ADMIN_MAX_ATTEMPTS ? now + ADMIN_LOCKOUT_MS : 0;
+  await setKvValue(d1, lockKey, JSON.stringify({ fails, until }));
+  return { fails, until };
+}
+
 async function runChunkedBatch(d1, statements, chunkSize = 55) {
   for (let i = 0; i < statements.length; i += chunkSize) {
     const slice = statements.slice(i, i + chunkSize);
@@ -323,7 +342,7 @@ async function verifyDealerSession(d1, request) {
   return dRow;
 }
 
-function sanitizePublicSettings(s) {
+function sanitizePublicSettings(s, allowDemoLogin = false) {
   const copy = JSON.parse(JSON.stringify(s || INITIAL_SEED_DB.settings));
   delete copy.alertWebhookUrl;
   delete copy.categoryPrompt;
@@ -331,6 +350,7 @@ function sanitizePublicSettings(s) {
   delete copy.tcmbBaseUSD;
   delete copy.tcmbBaseEUR;
   delete copy.autoDispatchModal;
+  copy.showDemoQuickLogin = Boolean(allowDemoLogin) && copy.showDemoQuickLogin !== false;
   if (copy.adminAccount) {
     copy.adminAccount = {
       companyLegal: copy.adminAccount.companyLegal || 'E-CORPTECH TEKNOLOJİ VE BİLİŞİM A.Ş.',
@@ -458,7 +478,7 @@ async function maybeSyncEdgeRates(d1, settings, force = false) {
   return { updated: true, settings, version };
 }
 
-async function buildScopedState(d1, role, dealerRow = null) {
+async function buildScopedState(d1, role, dealerRow = null, allowDemoLogin = false) {
   const settings = await getKvJson(d1, 'settings', INITIAL_SEED_DB.settings);
   const invRes = await d1.prepare(`SELECT payload FROM inventory ORDER BY sort_idx ASC, id ASC`).all();
   const inventory = (invRes.results || []).map(r => { try { return JSON.parse(r.payload); } catch (e) { return null; } }).filter(Boolean);
@@ -489,7 +509,7 @@ async function buildScopedState(d1, role, dealerRow = null) {
       d1.prepare(`SELECT payload FROM ai_requests WHERE dealer_id = ? ORDER BY sort_idx ASC, created_at DESC`).bind(String(ownDealer.id)).all()
     ]);
     return {
-      settings: sanitizePublicSettings(settings),
+      settings: sanitizePublicSettings(settings, allowDemoLogin),
       inventory: inventory.map(sanitizePublicInventoryItem),
       dealers: [ownDealer],
       orders: (ordRes.results || []).map(r => { try { return JSON.parse(r.payload); } catch (e) { return null; } }).filter(Boolean),
@@ -499,11 +519,11 @@ async function buildScopedState(d1, role, dealerRow = null) {
   }
 
   let demoDealers = [];
-  if (settings.showDemoQuickLogin !== false) {
+  if (allowDemoLogin && settings.showDemoQuickLogin !== false) {
     const dlRes = await d1.prepare(`SELECT id, username, tier, active, payload FROM dealers WHERE id IN ('d1', 'd2', 'd3') AND active = 1 ORDER BY sort_idx ASC`).all();
     demoDealers = (dlRes.results || []).map(r => parseDealerRow(r, true));
   }
-  return { settings: sanitizePublicSettings(settings), inventory: inventory.map(sanitizePublicInventoryItem), dealers: demoDealers, orders: [], aiRequests: [], notifications: [] };
+  return { settings: sanitizePublicSettings(settings, allowDemoLogin), inventory: inventory.map(sanitizePublicInventoryItem), dealers: demoDealers, orders: [], aiRequests: [], notifications: [] };
 }
 
 async function persistFullAdminState(d1, incoming) {
@@ -2935,7 +2955,7 @@ export async function onRequest(context) {
       if (sinceParam > 0 && sinceParam === currentVersion && (!expectedRole || expectedRole === role)) {
         return jsonResp({ ok: true, d1Bound: true, unchanged: true, role, version: currentVersion });
       }
-      const state = await buildScopedState(d1, role, dealerRow);
+      const state = await buildScopedState(d1, role, dealerRow, isDemoQuickLoginAllowed(env));
       return jsonResp({ ok: true, d1Bound: true, unchanged: false, role, version: currentVersion, state });
     }
 
@@ -3001,14 +3021,21 @@ export async function onRequest(context) {
 
     if (subPath === 'dealer/login' && method === 'POST') {
       const body = await request.json();
-      const u = String(body.username || '').trim().toLowerCase();
-      const p = String(body.password || '');
+      const u = String(body.username || '').trim().toLowerCase().slice(0, 64);
+      const p = String(body.password || '').slice(0, 256);
+      const loginNow = Date.now();
+      const lockKey = `dealer_lock:${u}`;
+      const loginLock = await getKvJson(d1, lockKey, { fails: 0, until: 0 });
+      if (Number(loginLock.until) > loginNow) {
+        return jsonResp({ ok: false, d1Bound: true, error: `Çok fazla hatalı deneme. Giriş ${Math.ceil((Number(loginLock.until) - loginNow) / 60000)} dakika sonra açılacak.` }, 429);
+      }
       const allDealers = await d1.prepare(`SELECT id, username, tier, active, pass_hash, payload FROM dealers`).all();
       const row = (allDealers.results || []).find(r => {
         if (String(r.username).toLowerCase() === u) return true;
         try { return String(JSON.parse(r.payload || '{}').email || '').toLowerCase() === u; } catch (e) { return false; }
       });
       if (!row) {
+        await registerDealerLoginFailure(d1, lockKey, loginLock, loginNow);
         return jsonResp({ ok: false, d1Bound: true, error: 'Bayi kullanıcı adı veya parola hatalı.' }, 401);
       }
       if (Number(row.active) === 0) {
@@ -3023,8 +3050,10 @@ export async function onRequest(context) {
         return jsonResp({ ok: false, d1Bound: true, error: 'Bu bayi hesabı pasif durumdadır.' }, 403);
       }
       if (!timingSafeEqualStr(await hashDealerPassword(p), String(row.pass_hash || ''))) {
+        await registerDealerLoginFailure(d1, lockKey, loginLock, loginNow);
         return jsonResp({ ok: false, d1Bound: true, error: 'Bayi kullanıcı adı veya parola hatalı.' }, 401);
       }
+      await setKvValue(d1, lockKey, JSON.stringify({ fails: 0, until: 0 }));
       const now = Date.now(), dealerToken = generateTokenHex();
       await d1.batch([
         d1.prepare(`DELETE FROM dealer_sessions WHERE expires_at <= ?`).bind(now),
@@ -3035,35 +3064,40 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'dealer/quick-login' && method === 'POST') {
+      if (!isDemoQuickLoginAllowed(env)) return jsonResp({ ok: false, d1Bound: true, error: 'Demo hızlı giriş özelliği kapalıdır.' }, 403);
       const settings = await getKvJson(d1, 'settings', INITIAL_SEED_DB.settings);
       if (settings.showDemoQuickLogin === false) return jsonResp({ ok: false, d1Bound: true, error: 'Demo hızlı giriş özelliği kapalıdır.' }, 403);
       const body = await request.json();
-      const key = String(body.keyOrId || '').trim().toLowerCase();
+      const key = String(body.keyOrId || '').trim().toLowerCase().slice(0, 64);
+      if (!DEMO_DEALER_IDS.includes(key)) return jsonResp({ ok: false, d1Bound: true, error: 'Demo bayi hesabı bulunamadı veya pasif.' }, 404);
       const row = await d1.prepare(`SELECT id, username, tier, active, pass_hash, payload FROM dealers WHERE LOWER(id) = ? OR LOWER(username) = ?`).bind(key, key).first();
-      if (!row || Number(row.active) === 0) return jsonResp({ ok: false, d1Bound: true, error: 'Demo bayi hesabı bulunamadı veya pasif.' }, 404);
+      if (!row || Number(row.active) === 0 || !DEMO_DEALER_IDS.includes(String(row.id))) return jsonResp({ ok: false, d1Bound: true, error: 'Demo bayi hesabı bulunamadı veya pasif.' }, 404);
       const now = Date.now(), dealerToken = generateTokenHex();
       await d1.prepare(`INSERT INTO dealer_sessions (token, dealer_id, created_at, expires_at) VALUES (?, ?, ?, ?)`).bind(dealerToken, String(row.id), now, now + DEALER_MAX_SESSION_MS).run();
-      const scoped = await buildScopedState(d1, 'dealer', row);
+      const scoped = await buildScopedState(d1, 'dealer', row, isDemoQuickLoginAllowed(env));
       return jsonResp({ ok: true, d1Bound: true, dealerToken, dealer: scoped.dealers[0], state: scoped, version: await getStateVersion(d1) });
     }
 
     if (subPath === 'dealer/register' && method === 'POST') {
       const body = await request.json();
       const username = String(body.username || '').trim().toLowerCase();
-      const password = String(body.password || '');
-      const company = String(body.company || '').trim();
-      const taxOffice = String(body.taxOffice || '').trim();
-      const taxNumber = String(body.taxNumber || '').replace(/\s+/g, '');
+      const password = String(body.password || '').slice(0, 200);
+      const company = String(body.company || '').trim().slice(0, 160);
+      const taxOffice = String(body.taxOffice || '').trim().slice(0, 80);
+      const taxNumber = String(body.taxNumber || '').replace(/\s+/g, '').slice(0, 11);
       const vkn = (taxOffice && taxNumber)
         ? `${taxOffice}${/v\.?d\.?|vergi/i.test(taxOffice) ? '' : ' V.D.'} / ${taxNumber}`
-        : String(body.vkn || '').trim();
-      const contact = String(body.contact || '').trim();
-      const email = String(body.email || '').trim();
-      const phone = String(body.phone || '').trim();
-      const address = String(body.address || '').trim();
+        : String(body.vkn || '').trim().slice(0, 120);
+      const contact = String(body.contact || '').trim().slice(0, 120);
+      const email = String(body.email || '').trim().slice(0, 160);
+      const phone = String(body.phone || '').trim().slice(0, 40);
+      const address = String(body.address || '').trim().slice(0, 300);
       const rawConsents = body.consents || {};
 
-      if (username.length < 3 || password.length < 6 || !company || !taxOffice || !/^\d{10,11}$/.test(taxNumber) || !contact || !email || !phone || !address) {
+      if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+        return jsonResp({ ok: false, d1Bound: true, error: 'Kullanıcı adı 3-32 karakter olmalı ve yalnızca harf, rakam, nokta, tire veya alt çizgi içermelidir.' }, 400);
+      }
+      if (password.length < 6 || !company || !taxOffice || !/^\d{10,11}$/.test(taxNumber) || !contact || !email || !phone || !address) {
         return jsonResp({ ok: false, d1Bound: true, error: 'Lütfen resmi firma ünvanı, vergi dairesi, 10/11 haneli vergi numarası, yetkili, e-posta, telefon, adres ve en az 6 karakterli parola alanlarını eksiksiz doldurun.' }, 400);
       }
       if (!rawConsents.terms || !rawConsents.kvkk) {
@@ -3183,12 +3217,25 @@ export async function onRequest(context) {
       const body = await request.json();
       const ord = body?.order;
       if (!ord || !ord.id || !Array.isArray(ord.items) || ord.items.length === 0) return jsonResp({ ok: false, d1Bound: true, error: 'Geçersiz sipariş verisi.' }, 400);
+      const ordId = String(ord.id).trim();
+      if (!/^[A-Za-z0-9._-]{3,64}$/.test(ordId) || ord.items.length > 200) return jsonResp({ ok: false, d1Bound: true, error: 'Geçersiz sipariş verisi.' }, 400);
+      ord.id = ordId;
+      const isAdminOrd = await verifyAdminSession(d1, request);
       const dRow = await verifyDealerSession(d1, request);
-      if (dRow) ord.dealerId = String(dRow.id);
+      if (dRow) {
+        ord.dealerId = String(dRow.id);
+      } else if (!isAdminOrd) {
+        delete ord.dealerId;
+      }
+      const existingOrd = await d1.prepare(`SELECT id FROM orders WHERE id = ?`).bind(ordId).first();
+      if (existingOrd) return jsonResp({ ok: false, d1Bound: true, error: 'Bu sipariş numarası zaten kullanılıyor.' }, 409);
+      if (!isAdminOrd) {
+        ord.status = String(ord.status || '') === 'Havale/EFT Bekleniyor' ? 'Havale/EFT Bekleniyor' : 'Teklif İnceleniyor';
+      }
       const now = Date.now();
       const stmts = [
         d1.prepare(`INSERT OR REPLACE INTO orders (id, dealer_id, company, status, created_at, sort_idx, payload) VALUES (?, ?, ?, ?, ?, 0, ?)`)
-          .bind(String(ord.id), ord.dealerId ? String(ord.dealerId) : null, String(ord.company || 'Kurumsal'), String(ord.status || 'Teklif İnceleniyor'), now, JSON.stringify(ord))
+          .bind(ordId, ord.dealerId ? String(ord.dealerId) : null, String(ord.company || 'Kurumsal').slice(0, 200), String(ord.status || 'Teklif İnceleniyor'), now, JSON.stringify(ord))
       ];
       if (body.deductStock !== false) {
         for (const item of ord.items) {
@@ -3218,8 +3265,14 @@ export async function onRequest(context) {
       const body = await request.json();
       const reqItem = body?.aiRequest;
       if (!reqItem || !reqItem.id) return jsonResp({ ok: false, d1Bound: true, error: 'Geçersiz talep verisi.' }, 400);
+      const reqId = String(reqItem.id).trim();
+      if (!/^[A-Za-z0-9._-]{3,64}$/.test(reqId)) return jsonResp({ ok: false, d1Bound: true, error: 'Geçersiz talep verisi.' }, 400);
+      reqItem.id = reqId;
+      const existingReq = await d1.prepare(`SELECT id FROM ai_requests WHERE id = ?`).bind(reqId).first();
+      if (existingReq) return jsonResp({ ok: false, d1Bound: true, error: 'Bu talep numarası zaten kullanılıyor.' }, 409);
       const dRow = await verifyDealerSession(d1, request);
       if (dRow) reqItem.dealerId = String(dRow.id);
+      else delete reqItem.dealerId;
       const now = Date.now();
       const notif = { id: now, icon: 'cpu', color: 'text-cyan-400', title: `Yeni Pre-Sales Talebi: ${reqItem.id}`, desc: `${reqItem.company || 'Kurumsal Müşteri'} özel mimari proje talebi gönderdi.`, time: 'Az önce', tab: 'ailab' };
       await d1.batch([
@@ -3231,10 +3284,11 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'rates/sync' && method === 'POST') {
+      const isAdminRate = await verifyAdminSession(d1, request);
       const settings = await getKvJson(d1, 'settings', INITIAL_SEED_DB.settings);
-      const res = await maybeSyncEdgeRates(d1, settings, true);
+      const res = await maybeSyncEdgeRates(d1, settings, isAdminRate);
       const version = res.version || (await getStateVersion(d1));
-      return jsonResp({ ok: true, d1Bound: true, updated: res.updated, settings: sanitizePublicSettings(res.settings), version });
+      return jsonResp({ ok: true, d1Bound: true, updated: res.updated, settings: sanitizePublicSettings(res.settings, isDemoQuickLoginAllowed(env)), version });
     }
 
     if (subPath === 'admin/ai-status' && method === 'GET') {
@@ -3718,8 +3772,8 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'simulator/cisco-sync' && method === 'GET') {
-      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
-      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const rawSku = safeSkuInput(url.searchParams.get('sku'));
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'Geçerli bir SKU kodu gerekli.' }, 400);
       const isAdminSim = await verifyAdminSession(d1, request);
       const customCollateralUrl = isAdminSim ? String(url.searchParams.get('collateralUrl') || '').trim() : '';
       const forceRefresh = isAdminSim && (url.searchParams.get('refresh') === '1' || Boolean(customCollateralUrl));
@@ -3849,8 +3903,8 @@ export async function onRequest(context) {
         return jsonResp({ ok: false, d1Bound: true, error: 'Kataloğa kalıcı yeni ürün kaydı için yönetici oturumu gereklidir.' }, 401);
       }
       const body = await request.json();
-      const rawSku = String(body.sku || '').trim().toUpperCase();
-      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU kodu zorunludur.' }, 400);
+      const rawSku = safeSkuInput(body.sku);
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'Geçerli bir SKU kodu zorunludur.' }, 400);
 
       const existing = await d1.prepare(`SELECT id, payload FROM inventory WHERE UPPER(sku) = ?`).bind(rawSku).first();
       const now = Date.now();
@@ -3903,8 +3957,8 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'simulator/visual' && method === 'GET') {
-      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
-      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const rawSku = safeSkuInput(url.searchParams.get('sku'));
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'Geçerli bir SKU kodu gerekli.' }, 400);
       const isAdminVis = await verifyAdminSession(d1, request);
       const forceRefresh = isAdminVis && url.searchParams.get('refresh') === '1';
 
@@ -3991,8 +4045,8 @@ export async function onRequest(context) {
     }
 
     if (subPath === 'simulator/profile' && method === 'GET') {
-      const rawSku = String(url.searchParams.get('sku') || '').trim().toUpperCase();
-      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const rawSku = safeSkuInput(url.searchParams.get('sku'));
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'Geçerli bir SKU kodu gerekli.' }, 400);
       const isAdminProf = await verifyAdminSession(d1, request);
       const cached = await getKvJson(d1, `hw3d:${rawSku}`, null);
       if (cached) return jsonResp({ ok: true, d1Bound: true, profile: sanitizeSimulatorPayloadForVisitor(cached, isAdminProf), cached: true });
@@ -4006,8 +4060,8 @@ export async function onRequest(context) {
     if (subPath === 'admin/research-hardware-3d' && method === 'POST') {
       if (!(await verifyAdminSession(d1, request))) return jsonResp({ ok: false, d1Bound: true, error: 'UNAUTHORIZED' }, 401);
       const body = await request.json();
-      const rawSku = String(body.sku || '').trim().toUpperCase();
-      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'SKU gerekli.' }, 400);
+      const rawSku = safeSkuInput(body.sku);
+      if (!rawSku) return jsonResp({ ok: false, d1Bound: true, error: 'Geçerli bir SKU kodu gerekli.' }, 400);
       const input = {
         sku: rawSku,
         brand: String(body.brand || 'Cisco').trim(),
