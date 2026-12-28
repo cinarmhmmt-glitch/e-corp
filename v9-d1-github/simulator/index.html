@@ -99,7 +99,11 @@
         color: var(--text); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer;
         display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-family: inherit;
       }
+      .pal-item { cursor: grab; }
+      .pal-item:active { cursor: grabbing; }
       .pal-item:hover { border-color: var(--accent-2); background: #1b2b49; }
+      .pal-item.dragging { opacity: 0.45; border-color: var(--accent-2); }
+      .canvas-wrap.drag-over { border-color: var(--accent-2); box-shadow: inset 0 0 0 2px rgba(56,189,248,0.35); }
       .pal-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #7dd3fc; }
       .pal-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: #fde68a; text-align: right; }
       .pal-title { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
@@ -187,7 +191,6 @@
     </div>
   </a>
   <div class="nav-actions">
-    <a href="chassis/" class="btn">3D Şasi İncele</a>
     <a href="/magaza/" class="btn">Mağaza</a>
     <a href="/" class="btn">Ana Portal</a>
     <button type="button" class="btn cta" onclick="transferToCart()">Sepete &amp; Proformaya Aktar →</button>
@@ -222,6 +225,7 @@
     <section class="card">
       <h2 class="card-title">Cihaz Kütüphanesi</h2>
       <input type="search" id="palSearch" class="inp" placeholder="Model veya SKU ara (C9300, FPR, kamera...)" oninput="renderPalette()">
+      <div class="subtitle" style="margin-top:6px;">Cihazı tıklayın veya sürükleyip tuvale bırakın.</div>
       <div class="pal-scroll" id="palette"></div>
     </section>
   </aside>
@@ -784,7 +788,7 @@ function renderPalette() {
     if (!items.length) continue;
     html += `<div class="pal-sec-title">${escHtml(sec.title)} (${items.length})</div>`;
     for (const p of items) {
-      html += `<button type="button" class="pal-item" data-sku="${escHtml(p.sku)}">
+      html += `<button type="button" class="pal-item" draggable="true" data-sku="${escHtml(p.sku)}">
         <span class="pal-sku">${escHtml(shorten(p.sku, 22))}</span>
         <span class="pal-price">${p.external ? "Harici" : fmtUsd(p.priceUSD)}</span>
         <span class="pal-title">${escHtml(shorten(p.title, 70))}</span>
@@ -978,15 +982,22 @@ function startConnectFrom(nid) {
   state.mode = "connect"; state.pingA = null; state.linkSource = nid;
   renderAll();
 }
-function addByPalette(sku) {
+function addByPalette(sku, clientX, clientY) {
   const prod = findProduct(sku);
   if (!prod) return;
-  const svg = document.getElementById("topo");
-  const rect = svg.getBoundingClientRect();
-  const cx = (rect.width / 2 - view.tx) / view.k - PW / 2;
-  const cy = (rect.height / 2 - view.ty) / view.k - PH / 2;
-  const off = (state.nodes.length % 7) * 24;
-  const n = addDevice(prod, cx + off, cy + off);
+  let cx, cy;
+  if (typeof clientX === "number" && typeof clientY === "number") {
+    const w = screenToWorld(clientX, clientY);
+    cx = w.x - PW / 2;
+    cy = w.y - PH / 2;
+  } else {
+    const svg = document.getElementById("topo");
+    const rect = svg.getBoundingClientRect();
+    const off = (state.nodes.length % 7) * 24;
+    cx = (rect.width / 2 - view.tx) / view.k - PW / 2 + off;
+    cy = (rect.height / 2 - view.ty) / view.k - PH / 2 + off;
+  }
+  const n = addDevice(prod, cx, cy);
   if (!n) { showToast("Bu ürün topoloji cihazı olarak kullanılamaz.", true); return; }
   state.selected = { kind: "node", id: n.nid };
   renderAll();
@@ -1184,9 +1195,38 @@ function restoreAutosave() {
 function bindEvents() {
   const svg = document.getElementById("topo");
 
-  document.getElementById("palette").addEventListener("click", e => {
+  const palEl = document.getElementById("palette");
+  palEl.addEventListener("click", e => {
     const btn = e.target.closest("[data-sku]");
     if (btn) addByPalette(btn.dataset.sku);
+  });
+  palEl.addEventListener("dragstart", e => {
+    const btn = e.target.closest("[data-sku]");
+    if (!btn) return;
+    e.dataTransfer.setData("text/plain", btn.dataset.sku);
+    e.dataTransfer.effectAllowed = "copy";
+    btn.classList.add("dragging");
+  });
+  palEl.addEventListener("dragend", e => {
+    const btn = e.target.closest("[data-sku]");
+    if (btn) btn.classList.remove("dragging");
+    const wrap = document.getElementById("topo").closest(".canvas-wrap");
+    if (wrap) wrap.classList.remove("drag-over");
+  });
+  const canvasWrap = svg.closest(".canvas-wrap");
+  svg.addEventListener("dragover", e => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    if (canvasWrap) canvasWrap.classList.add("drag-over");
+  });
+  svg.addEventListener("dragleave", e => {
+    if (canvasWrap && !canvasWrap.contains(e.relatedTarget)) canvasWrap.classList.remove("drag-over");
+  });
+  svg.addEventListener("drop", e => {
+    e.preventDefault();
+    if (canvasWrap) canvasWrap.classList.remove("drag-over");
+    const sku = (e.dataTransfer && e.dataTransfer.getData("text/plain")) || "";
+    if (sku) addByPalette(sku, e.clientX, e.clientY);
   });
 
   svg.addEventListener("pointerdown", e => {
