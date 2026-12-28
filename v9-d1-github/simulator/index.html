@@ -23,7 +23,7 @@
     <meta name="description" content="Ücretsiz ağ topoloji simülatörü: router, switch, firewall, AP ve kamera ekleyin; Cisco IOS CLI ile yapılandırın, kabinet, PoE, trafik ve kabloyu hesaplayıp proformaya aktarın.">
     <meta name="keywords" content="ağ topoloji simülatörü, Cisco Packet Tracer alternatifi, Cisco IOS CLI simülatörü, topoloji oluşturma, PoE hesaplama, ağ kablolama planı, kabinet paneli, switch router firewall yerleşimi, 10G SFP+ modül, 40G 100G QSFP, ağ projesi proforma, e-corptech">
     <meta name="author" content="Enterprise Corporation Technology">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1, noai, noimageai">
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="theme-color" content="#060b16">
     <meta name="google" content="notranslate">
@@ -319,6 +319,35 @@
         .cab-panel { width: 100%; flex: none; max-height: 260px; }
       }
     </style>
+    <style id="ecorp-content-shield-css">
+        html.ecorp-shield-active body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        html.ecorp-shield-active input, html.ecorp-shield-active textarea, html.ecorp-shield-active select, html.ecorp-shield-active [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+        html.ecorp-shield-active img { pointer-events: none !important; -webkit-user-drag: none !important; -webkit-touch-callout: none !important; }
+    </style>
+    <script>
+        (function () {
+            function isAdm() { return document.documentElement.classList.contains('panel-authenticated'); }
+            document.documentElement.classList.add('ecorp-shield-active');
+            document.addEventListener('contextmenu', function (e) { if (!isAdm()) e.preventDefault(); }, true);
+            document.addEventListener('dragstart', function (e) {
+                if (isAdm()) return;
+                var t = (e.target && e.target.tagName || '').toUpperCase();
+                if (t === 'IMG' || t === 'A') e.preventDefault();
+            }, true);
+            document.addEventListener('copy', function (e) {
+                if (isAdm()) return;
+                var t = (e.target && e.target.tagName || '').toUpperCase();
+                if (t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault();
+            }, true);
+            window.addEventListener('keydown', function (e) {
+                if (isAdm()) return;
+                var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+                if (e.key === 'F12' || (mod && (k === 'u' || k === 's')) || (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'u' || k === 'c'))) {
+                    e.preventDefault(); e.stopPropagation(); return false;
+                }
+            }, true);
+        })();
+    </script>
 </head>
 <body>
 
