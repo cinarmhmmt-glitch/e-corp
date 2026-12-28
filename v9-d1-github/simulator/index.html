@@ -165,9 +165,20 @@
       .inp:focus, .sel:focus { border-color: var(--accent-2); }
 
       /* PALETTE */
-      .pal-scroll { max-height: calc(100vh - 200px); overflow-y: auto; padding-right: 4px; margin-top: 8px; }
-      .pal-sec-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px; }
-      .pal-sec-title:first-child { margin-top: 0; }
+      .pal-scroll { max-height: calc(100vh - 245px); overflow-y: auto; padding-right: 4px; margin-top: 8px; }
+      .pal-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
+      .pal-tool-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; cursor: pointer; }
+      .pal-tool-btn:hover { color: var(--text); border-color: var(--accent-2); }
+      .pal-group { border: 1px solid var(--border); border-radius: 10px; background: rgba(15,23,42,0.55); margin-bottom: 7px; overflow: hidden; }
+      .pal-group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 9px; }
+      .pal-group > summary::-webkit-details-marker { display: none; }
+      .pal-group > summary:hover { background: #16233c; }
+      .pal-caret { display: inline-block; font-size: 10px; color: var(--accent-2); transition: transform 0.15s ease; transform: rotate(-90deg); flex: none; }
+      .pal-group[open] > summary .pal-caret { transform: rotate(0deg); }
+      .pal-gname { font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.5px; flex: none; }
+      .pal-sub { font-size: 9px; color: var(--muted); font-weight: 700; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pal-cnt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; color: #7dd3fc; background: #0b1526; border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; flex: none; }
+      .pal-items { padding: 7px 7px 2px; border-top: 1px solid var(--border); }
       .pal-item {
         width: 100%; text-align: left; border: 1px solid var(--border); background: var(--panel-2);
         color: var(--text); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer;
@@ -177,6 +188,9 @@
       .pal-item:active { cursor: grabbing; }
       .pal-item:hover { border-color: var(--accent-2); background: #1b2b49; }
       .pal-item.dragging { opacity: 0.45; border-color: var(--accent-2); }
+      .pal-item.acc { cursor: pointer; }
+      .pal-item.acc .pal-sku { color: #fbbf24; }
+      .pal-item.acc .pal-title { color: #94a3b8; }
       .canvas-wrap.drag-over { border-color: var(--accent-2); box-shadow: inset 0 0 0 2px rgba(56,189,248,0.35); }
       .pal-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #7dd3fc; }
       .pal-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: #fde68a; text-align: right; }
@@ -396,8 +410,12 @@
   <aside class="col">
     <section class="card">
       <h2 class="card-title">Cihaz Kütüphanesi</h2>
-      <input type="search" id="palSearch" class="inp" placeholder="Model veya SKU ara (C9300, FPR, kamera...)" oninput="renderPalette()">
-      <div class="subtitle" style="margin-top:6px;">Cihazı tıklayın veya sürükleyip tuvale bırakın. Önce yuva/donanım seçenekleri sorulur; kablo otomatik bağlanır. Cihaza çift tıklayarak CLI konsolunu açın.</div>
+      <input type="search" id="palSearch" class="inp" placeholder="Tüm ürünlerde ara: C9300, FPR, kamera, SFP..." oninput="renderPalette()">
+      <div class="pal-tools">
+        <span class="subtitle" style="font-size:10px;">Kategori menüsünden ürün seçin.</span>
+        <span><button type="button" class="pal-tool-btn" onclick="palToggleAll(true)">Tümünü Aç</button> <button type="button" class="pal-tool-btn" onclick="palToggleAll(false)">Tümünü Kapat</button></span>
+      </div>
+      <div class="subtitle" style="margin-top:5px;font-size:10px;">Cihazı tıklayın veya sürükleyip tuvale bırakın. Önce yuva/donanım seçenekleri sorulur; kablo otomatik bağlanır. Cihaza çift tıklayarak CLI konsolunu açın. Aksesuarlar bağlantı modülü, SFP/DAC kablo ve PSU seçeneklerinde kullanılır.</div>
       <div class="pal-scroll" id="palette"></div>
     </section>
   </aside>
@@ -1445,38 +1463,88 @@ function renderLinks() {
   const live = computeLiveStats();
   document.getElementById("linksLayer").innerHTML = state.links.map(l => linkSvg(l, live)).join("");
 }
+/* ---------- CIHAZ KUTUPHANESI: TUM URUNLER, KATEGORI MENULERI ---------- */
+const PAL_OPEN_KEY = "ecorp_topo_pal_open_v1";
+const PAL_ROLE_GROUPS = [
+  { key: "switch", title: "Switch", sub: "Kurumsal Switch", role: "switch" },
+  { key: "router", title: "Router", sub: "Yönlendirici", role: "router" },
+  { key: "firewall", title: "Firewall", sub: "Güvenlik Duvarı", role: "firewall" },
+  { key: "ap", title: "AP", sub: "Access Point", role: "ap" },
+  { key: "wlc", title: "Controller", sub: "Kablosuz Kontrolcü", role: "wlc" },
+  { key: "server", title: "Server", sub: "Sunucu & Depolama", role: "server" },
+  { key: "phone", title: "IP Telefon", sub: "VoIP", role: "phone" }
+];
+const PAL_ACC_GROUP_DEFS = [
+  { key: "acc-sfp", title: "SFP / GBIC", sub: "Optik Modüller", cats: ["sfp / gbic"] },
+  { key: "acc-dac", title: "DAC & Stack Kabloları", sub: "Kablo ve Kablolama", cats: ["dac kablolar"] },
+  { key: "acc-mod", title: "Modüller & Kartlar", sub: "Ağ Modülü, Stack, Lisans", cats: ["modüller & kartlar"] },
+  { key: "acc-psu", title: "Güç Üniteleri", sub: "PSU / Power Injector", cats: ["güç üniteleri"] }
+];
+let palOpenState = null;
+function palLoadOpen() {
+  if (palOpenState) return palOpenState;
+  try {
+    const raw = JSON.parse(localStorage.getItem(PAL_OPEN_KEY) || "null");
+    if (raw && typeof raw === "object") { palOpenState = raw; return palOpenState; }
+  } catch (e) {}
+  palOpenState = { switch: true, ap: true };
+  return palOpenState;
+}
+function palSaveOpen(key, open) {
+  const st = palLoadOpen();
+  st[key] = !!open;
+  try { localStorage.setItem(PAL_OPEN_KEY, JSON.stringify(st)); } catch (e) {}
+}
+function palToggleAll(open) {
+  document.querySelectorAll("#palette details.pal-group").forEach(d => { d.open = open; });
+  const q = (document.getElementById("palSearch").value || "").trim();
+  if (!q) {
+    const st = {};
+    document.querySelectorAll("#palette details.pal-group").forEach(d => { st[d.dataset.grp] = open; });
+    palOpenState = st;
+    try { localStorage.setItem(PAL_OPEN_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+}
 function renderPalette() {
   const q = (document.getElementById("palSearch").value || "").trim().toLowerCase();
-  const sections = [
-    { key: "router", title: "Yönlendirici" },
-    { key: "firewall", title: "Güvenlik Duvarı" },
-    { key: "switch", title: "Switch" },
-    { key: "ap", title: "Access Point" },
-    { key: "phone", title: "IP Telefon" },
-    { key: "wlc", title: "Kablosuz Kontrolcü" },
-    { key: "server", title: "Sunucu" },
-    { key: "ext", title: "Uç Cihazlar (Harici / Fiyata Dahil Değil)" }
-  ];
-  const byRole = {};
+  const openState = palLoadOpen();
+  const buckets = {};
+  const addTo = (key, p) => { (buckets[key] = buckets[key] || []).push(p); };
   for (const p of CATALOG.values()) {
     const role = deriveRole(p);
-    if (role === "other") continue;
-    (byRole[role] = byRole[role] || []).push(p);
+    if (role === "other") {
+      const c = String(p.category || "").trim().toLowerCase();
+      const acc = PAL_ACC_GROUP_DEFS.find(g => g.cats.includes(c));
+      addTo(acc ? acc.key : "acc-other", p);
+    } else {
+      addTo("role:" + role, p);
+    }
   }
-  for (const k of Object.keys(byRole)) byRole[k].sort((a, b) => (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+  const groups = [
+    ...PAL_ROLE_GROUPS.map(g => ({ key: g.key, title: g.title, sub: g.sub, items: buckets["role:" + g.role] || [], acc: false })),
+    { key: "ext", title: "Uç Cihazlar", sub: "Kamera, PC, NVR (Harici)", items: EXTERNAL_DEVICES.slice(), acc: false },
+    ...PAL_ACC_GROUP_DEFS.map(g => ({ key: g.key, title: g.title, sub: g.sub, items: buckets[g.key] || [], acc: true })),
+    { key: "acc-other", title: "Diğer Ürünler / Lisans", sub: "Aksesuar", items: buckets["acc-other"] || [], acc: true }
+  ];
   let html = "";
-  for (const sec of sections) {
-    let items = sec.key === "ext" ? EXTERNAL_DEVICES.slice() : (byRole[sec.key] || []);
-    if (q) items = items.filter(p => (p.sku + " " + p.title).toLowerCase().includes(q));
+  for (const g of groups) {
+    let items = g.items.slice();
     if (!items.length) continue;
-    html += `<div class="pal-sec-title">${escHtml(sec.title)} (${items.length})</div>`;
+    items.sort((a, b) => (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+    if (q) items = items.filter(p => (String(p.sku || "") + " " + String(p.title || "") + " " + String(p.category || "")).toLowerCase().includes(q));
+    if (!items.length) continue;
+    const isOpen = q ? true : !!openState[g.key];
+    html += `<details class="pal-group" data-grp="${escHtml(g.key)}"${isOpen ? " open" : ""}>
+      <summary><span class="pal-caret">▾</span><span class="pal-gname">${escHtml(g.title)}</span><span class="pal-sub">${escHtml(g.sub || "")}</span><span class="pal-cnt">${items.length}</span></summary>
+      <div class="pal-items">`;
     for (const p of items) {
-      html += `<button type="button" class="pal-item" draggable="true" data-sku="${escHtml(p.sku)}">
-        <span class="pal-sku">${escHtml(shorten(p.sku, 22))}</span>
+      html += `<button type="button" class="pal-item${g.acc ? " acc" : ""}" draggable="true" data-sku="${escHtml(p.sku)}" title="${escHtml(p.title || p.sku)}${g.acc ? " (aksesuar / yedek parça)" : ""}">
+        <span class="pal-sku">${escHtml(shorten(p.sku, 24))}</span>
         <span class="pal-price">${p.external ? "Harici" : fmtUsd(p.priceUSD)}</span>
-        <span class="pal-title">${escHtml(shorten(p.title, 70))}</span>
+        <span class="pal-title">${g.acc ? "Aksesuar · " : ""}${escHtml(shorten(p.title, 70))}</span>
       </button>`;
     }
+    html += `</div></details>`;
   }
   document.getElementById("palette").innerHTML = html || `<div class="empty">Arama sonucu yok.</div>`;
 }
@@ -1808,7 +1876,7 @@ function openAddModal(sku, clientX, clientY) {
   const s = String(sku).toUpperCase();
   const p = prod.role ? prod : (CATALOG.get(s) || prod);
   const role = p.role || deriveRole(p);
-  if (role === "other") { showToast("Bu ürün topoloji cihazı olarak kullanılamaz.", true); return; }
+  if (role === "other") { showToast("Bu ürün aksesuar / yedek parçadır; topolojide cihaz olarak eklenmez. Switch ve router ekleme seçeneklerinde modül, SFP/DAC kablo ve PSU olarak kullanılır.", true); return; }
   let x, y;
   if (typeof clientX === "number" && typeof clientY === "number") {
     const w = screenToWorld(clientX, clientY);
@@ -3637,6 +3705,12 @@ function bindEvents() {
     const wrap = document.getElementById("topo").closest(".canvas-wrap");
     if (wrap) wrap.classList.remove("drag-over");
   });
+  palEl.addEventListener("toggle", e => {
+    const d = e.target && e.target.closest ? e.target.closest("details.pal-group") : null;
+    if (!d) return;
+    if ((document.getElementById("palSearch").value || "").trim()) return;
+    palSaveOpen(d.dataset.grp, d.open);
+  }, true);
   const canvasWrap = svg.closest(".canvas-wrap");
   svg.addEventListener("dragover", e => {
     e.preventDefault();
