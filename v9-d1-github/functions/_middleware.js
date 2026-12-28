@@ -60,6 +60,11 @@ export async function onRequest(context) {
   const secSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
   const ref = request.headers.get('Referer') || '';
 
+  // robots.txt ve sitemap.xml tum botlara acik kalir (siyasetin okunabilmesi ve arama motorlari icin)
+  if (pathLow === '/robots.txt' || pathLow === '/sitemap.xml') {
+    return context.next();
+  }
+
   // 0. Yapay zeka tarayicilari, botlari ve ajan arama uclari engellenir
   if (AI_BOT_UA_RE.test(ua)) {
     return forbiddenDownloadResponse('403 Forbidden — Bu site yapay zeka tarayicilari ve otomatik icerik cekme araclarina kapalidir.');
