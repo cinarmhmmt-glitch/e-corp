@@ -1107,7 +1107,7 @@
                                 <i data-lucide="${outOfStock ? 'file-clock' : (getResolvedProductConfigOptions(p).length ? 'sliders-horizontal' : 'plus')}" class="w-3.5 h-3.5"></i>
                                 ${outOfStock ? 'Proje Teklifi Ekle' : (getResolvedProductConfigOptions(p).length ? 'Konfigüre Et & Ekle' : 'Sepete Ekle')}
                             </button>
-                            ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${escapeAttr(p.sku)} Cisco Switch 3D Simülatörde İncele" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs transition-colors flex items-center justify-center">3D</a>` : ''}
+                            ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" title="${escapeAttr(p.sku)} Ağ Topoloji Simülatöründe İncele" class="px-2.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs transition-colors flex items-center justify-center">SIM</a>` : ''}
                             <button type="button" onclick="toggleCompare(${p.id})" title="Karşılaştır" aria-label="${escapeAttr(p.sku)} karşılaştırmaya ekle" class="p-2.5 rounded-xl border transition-colors ${isCompared ? 'bg-cyan-500/20 border-cyan-500 text-cyan-500' : 'border-slate-200 dark:border-cyber-700 text-slate-500 hover:text-cyan-500'}">
                                 <i data-lucide="git-compare" class="w-4 h-4"></i>
                             </button>
@@ -1288,12 +1288,18 @@
         function updatePageSeoMeta(product) {
             if (isAdminHost()) return;
             const defaultTitle = 'Enterprise Corporation Technology — Next-Gen Enterprise Solutions';
-            const defaultDesc = 'Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7 ve SFP+ kurumsal ağ teçhizatında canlı B2B stok ve proforma.';
+            const defaultDesc = 'Enterprise Corporation Technology — Next-Gen Enterprise Solutions: Cisco Switch, AI Sunucu, Wi-Fi 7, SFP+ B2B stok, proforma ve Cisco CLI destekli Ağ Topoloji Simülatörü.';
             const defaultUrl = 'https://e-corptech.com/';
+            const defaultImage = 'https://e-corptech.com/assets/og-banner.png?v=2026v35';
 
             const title = product ? `${product.title} (${product.sku}) | Enterprise Corporation Technology` : defaultTitle;
             const desc = product ? `${product.sku} - ${product.title}: ${product.spec}. Stok durumu: ${product.stock > 0 ? product.stock + ' Adet' : 'Proje Siparişi'}. Kurumsal B2B bayi iskontosu ve anında resmi proforma.` : defaultDesc;
             const url = product ? `https://e-corptech.com/?sku=${encodeURIComponent(product.sku)}` : defaultUrl;
+            let image = defaultImage;
+            if (product) {
+                const rawImg = sanitizeImageUrl(product.imageUrl);
+                if (rawImg && !rawImg.startsWith('data:')) image = rawImg.startsWith('/') ? 'https://e-corptech.com' + rawImg : rawImg;
+            }
 
             document.title = title;
             document.getElementById('dynamic-meta-desc')?.setAttribute('content', desc);
@@ -1301,8 +1307,10 @@
             document.getElementById('dynamic-og-title')?.setAttribute('content', title);
             document.getElementById('dynamic-og-desc')?.setAttribute('content', desc);
             document.getElementById('dynamic-og-url')?.setAttribute('content', url);
+            document.getElementById('dynamic-og-image')?.setAttribute('content', image);
             document.getElementById('dynamic-tw-title')?.setAttribute('content', title);
             document.getElementById('dynamic-tw-desc')?.setAttribute('content', desc);
+            document.getElementById('dynamic-tw-image')?.setAttribute('content', image);
         }
 
         function syncDynamicCatalogSchema() {
@@ -1326,7 +1334,7 @@
                             name: p.title,
                             description: p.spec,
                             category: p.category,
-                            image: (function(u){ return !u ? 'https://e-corptech.com/assets/og-banner.png?v=2026v23' : (u.startsWith('/') ? 'https://e-corptech.com' + u : u); })(sanitizeImageUrl(p.imageUrl)),
+                            image: (function(u){ return !u || u.startsWith('data:') ? 'https://e-corptech.com/assets/og-banner.png?v=2026v35' : (u.startsWith('/') ? 'https://e-corptech.com' + u : u); })(sanitizeImageUrl(p.imageUrl)),
                             brand: { '@type': 'Brand', name: p.brand },
                             offers: {
                                 '@type': 'Offer',
@@ -1384,7 +1392,7 @@
                         <div class="text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">${formatMoney(netUSD)} <span class="text-xs font-normal text-slate-400">+KDV</span></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" class="px-4 py-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors"><i data-lucide="box" class="w-4 h-4"></i> 360° 3D Simülatör</a>` : ''}
+                        ${isCiscoSwitchSimulatable(p) ? `<a href="/simulator/?sku=${encodeURIComponent(p.sku)}" class="px-4 py-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:text-slate-950 font-mono font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors"><i data-lucide="box" class="w-4 h-4"></i> Ağ Topoloji Simülatörü</a>` : ''}
                         <button onclick="addToCart(${p.id}, 1); closeStoreProductModal();" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-sm">Sepete & Teklife Ekle</button>
                     </div>
                 </div>
@@ -7375,7 +7383,7 @@
                 const pillars = [
                     '✓ 95+ Kurumsal Cisco, NVIDIA, Huawei & Dell Teçhizat Stoku',
                     '✓ AI Destekli Otomatik Ağ Topolojisi & BOM Mimarı v2',
-                    '✓ WebGL 360° 3D İnteraktif Cihaz & 42U Rack Simülatörü',
+                    '✓ Cisco CLI Destekli Ağ Topoloji & Kabinet Simülatörü',
                     '✓ 24 Saat Kur Sabitlemeli Anında Resmi B2B Proforma'
                 ];
                 let py = curY + (fmt === 'story' ? 70 : 38);
@@ -7425,7 +7433,7 @@
             if (capEl) {
                 capEl.value = prod
                     ? `🚀 Enterprise Corporation Technology — Next-Gen Enterprise Solutions\n\n📦 ${prod.title} (${prod.sku})\n✅ Stoktan Hemen Teslim (${prod.stock} Adet) · Kurumsal Bayi İskontosu & 24 Saat Kur Sabitlemeli Resmi Proforma\n\n👉 Teknik Detay & Anında Teklif: ${utmUrl}`
-                    : `🚀 Enterprise Corporation Technology — Next-Gen Enterprise Solutions\n\nKurumsal ağ, veri merkezi ve siber güvenlik teçhizatında yeni nesil B2B tedarik deneyimi:\n• 95+ Stoklu Cisco, NVIDIA, Huawei & Dell SKU\n• AI Topoloji Mimarı & 360° 3D Donanım Simülatörü\n• Kademeli Partner İskontosu & Anında Resmi Proforma\n\n👉 Kurumsal Çözümleri İnceleyin: ${utmUrl}`;
+                    : `🚀 Enterprise Corporation Technology — Next-Gen Enterprise Solutions\n\nKurumsal ağ, veri merkezi ve siber güvenlik teçhizatında yeni nesil B2B tedarik deneyimi:\n• 95+ Stoklu Cisco, NVIDIA, Huawei & Dell SKU\n• AI Topoloji Mimarı & Cisco CLI Destekli Ağ Topoloji Simülatörü\n• Kademeli Partner İskontosu & Anında Resmi Proforma\n\n👉 Kurumsal Çözümleri İnceleyin: ${utmUrl}`;
             }
         }
 
@@ -7632,7 +7640,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-mono font-bold text-indigo-600 dark:text-indigo-300 uppercase text-[10px]">✓ Web Araştırma &amp; 3D Şasi Modeli Hazır (${escapeAttr(prof.researchSource || 'Teknik Veritabanı')})</span>
                     <button type="button" onclick="openModalProductIn3dSimulator()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow-sm">
-                        3D Simülasyon Merkezinde Aç ↗
+                        Ağ Topoloji Simülatöründe Aç ↗
                     </button>
                 </div>
                 <div class="text-slate-700 dark:text-slate-200 leading-snug">${escapeAttr(prof.researchSummary || '')}</div>
@@ -7652,7 +7660,7 @@
             const catVal = document.getElementById('ap-category')?.value || 'AUTO';
             const effCat = catVal === 'AUTO' ? classifyProductByPrompt({ sku, brand: brandVal, title: document.getElementById('ap-title')?.value || '', spec: document.getElementById('ap-spec')?.value || '' }, db.settings.categoryPrompt) : catVal;
             if (brandVal.toLowerCase() !== 'cisco' || effCat !== 'Switch') {
-                showToast('3D Simülatör yalnızca Cisco Switch kategorisindeki ürünleri destekler.');
+                showToast('Ağ Topoloji Simülatörü yalnızca Cisco Switch kategorisindeki ürünleri destekler.');
                 return;
             }
             const draftProd = {

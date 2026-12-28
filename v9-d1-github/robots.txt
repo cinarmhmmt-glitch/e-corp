@@ -14,9 +14,15 @@ Allow: /assets/
 Allow: /magaza/
 Allow: /tanitim/
 Allow: /simulator/
+Allow: /api/media/
 Disallow: /panel
 Disallow: /panel/
 Disallow: /simulat%C3%B6r/
 Disallow: /cdn-cgi/
+Disallow: /db/
+Disallow: /functions/
+Disallow: /api/
+Disallow: /*?openCart=1
+Disallow: /*?*utm_
 
 Sitemap: https://e-corptech.com/sitemap.xml
