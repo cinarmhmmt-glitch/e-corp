@@ -182,6 +182,7 @@
       .msg.err { border-color: rgba(239,68,68,0.5); color: #fecaca; background: rgba(239,68,68,0.08); }
       .msg.warn { border-color: rgba(245,158,11,0.45); color: #fde68a; background: rgba(245,158,11,0.07); }
       .msg.ok { border-color: rgba(34,197,94,0.4); color: #86efac; background: rgba(34,197,94,0.07); }
+      .issue-fix { margin-top: 4px; font-size: 10.5px; font-weight: 600; color: #7dd3fc; }
 
       table { width: 100%; border-collapse: collapse; font-size: 11px; }
       th { text-align: left; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px; border-bottom: 1px solid var(--border); }
@@ -847,6 +848,17 @@ function addBomLine(map, line) {
   if (prev) { prev.qty += line.qty; }
   else map.set(line.sku, Object.assign({}, line));
 }
+function addIssue(list, msg, fix) { list.push({ msg, fix: fix || "" }); }
+function suggestLinkFix(err) {
+  const m = String(err || "");
+  if (/DAC/.test(m) && /(en fazla|katalogda yok)/.test(m)) return "Kablo türünü Fiber yapın veya mesafeyi kısaltın.";
+  if (/40G fiber 100 m/.test(m)) return "Hızı 100G yapıp LR4 (10 km) kullanın veya mesafeyi 100 m altına indirin.";
+  if (/fiber mesafesi/.test(m)) return "Mesafeyi kısaltın veya daha uzun menzilli optik model seçin.";
+  if (/Stack kablosu/.test(m)) return "Stack mesafesini 0,5 m, 1 m veya 3 m olarak girin.";
+  if (/stack/i.test(m)) return "Stack modülünü ve portlarını kontrol edin; aynı kablo ailesinden modeller seçin.";
+  if (/katalogda bulunamadı/.test(m)) return "Farklı kablo türü veya hız seçin.";
+  return "Bağlantının kablo türü, hız ve mesafe ayarlarını kontrol edin.";
+}
 function computeProject() {
   const cartMap = new Map(), extMap = new Map();
   const cables = [], errors = [], warnings = [];
@@ -860,15 +872,30 @@ function computeProject() {
   }
   for (const n of state.nodes) {
     const used = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
+    const nLinks = state.links.filter(l => l.a === n.nid || l.b === n.nid);
     if (used === 0) {
-      warnings.push(`${n.sku} hiçbir cihaza bağlı değil.`);
+      addIssue(warnings, `${n.sku} hiçbir cihaza bağlı değil.`, ["camera", "phone", "ap"].includes(n.role) ? "Bağla aracıyla cihazı switch'in PoE portuna bağlayın." : "Bağla aracıyla cihazı uygun porta bağlayın veya gereksizse silin.");
     } else if (NETWORK_ROLES.includes(n.role)) {
-      const onlyEndpoints = state.links.filter(l => l.a === n.nid || l.b === n.nid).every(l => {
-        const o = getNode(l.a === n.nid ? l.b : l.a);
-        return o && ENDPOINT_ROLES.includes(o.role);
-      });
-      if (onlyEndpoints && n.role !== "server") warnings.push(`${n.sku} yalnızca uç cihazlara bağlı; üst seviye (router/firewall/core) bağlantısı yok.`);
+      const dataLinks = nLinks.filter(l => l.kind !== "stack");
+      if (!dataLinks.length) {
+        addIssue(warnings, `${n.sku} yalnızca stack bağlantısına sahip; veri uplink'i yok.`, "Bir porttan üst switch, router veya firewall'a bağlantı kurun.");
+      } else {
+        const onlyEndpoints = dataLinks.every(l => {
+          const o = getNode(l.a === n.nid ? l.b : l.a);
+          return o && ENDPOINT_ROLES.includes(o.role);
+        });
+        if (onlyEndpoints && n.role !== "server") addIssue(warnings, `${n.sku} yalnızca uç cihazlara bağlı; üst seviye (router/firewall/core) bağlantısı yok.`, "Bu cihazı bir üst switch, router veya firewall'a bağlayın.");
+      }
     }
+    if (n.role === "switch" && n.ports.length > 0 && used >= n.ports.length) {
+      addIssue(warnings, `${n.sku}: tüm portlar dolu (${used}/${n.ports.length}).`, "Daha fazla portlu model seçin veya ikinci switch'i stack yapıp portları paylaştırın.");
+    }
+    if (NETWORK_ROLES.includes(n.role) && state.cabinets.length && !getCabinet(n.cabinet)) {
+      addIssue(warnings, `${n.sku} kabinete atanmadı.`, "Kabinet panelinde cihazı bir kabinete sürükleyin veya cihaz kartından Kabinet seçin.");
+    }
+  }
+  if (state.nodes.length && !state.nodes.some(n => n.role === "router" || n.role === "firewall")) {
+    addIssue(warnings, "Projede router veya firewall yok; dış ağ çıkışı tanımsız.", "Bir router veya firewall ekleyip core switch'e bağlayın.");
   }
   for (const l of state.links) {
     const a = getNode(l.a), b = getNode(l.b);
@@ -877,7 +904,7 @@ function computeProject() {
     if (l.kind === "stack") {
       const info = resolveStack(l);
       if (info.error) {
-        errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
+        addIssue(errors, `${a.sku} ↔ ${b.sku}: ${info.error}`, "Stack mesafesini 0,5 m, 1 m veya 3 m yapın; stack modülünün seçili olduğunu kontrol edin.");
         cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: "Kablo yok" });
       } else {
         addBomLine(cartMap, { sku: info.prod.sku, title: info.prod.title, qty: 1, unitUSD: info.prod.priceUSD, prodId: info.prod.id });
@@ -886,12 +913,12 @@ function computeProject() {
       continue;
     }
     if (l.cable === "copper") {
-      if (l.lengthM > 100) errors.push(`${a.sku} ↔ ${b.sku}: Cat6 mesafesi ${l.lengthM} m. Bakır sınırı 100 m'dir; fiber seçin.`);
+      if (l.lengthM > 100) addIssue(errors, `${a.sku} ↔ ${b.sku}: Cat6 mesafesi ${l.lengthM} m. Bakır sınırı 100 m'dir.`, "Mesafeyi 100 m altına indirin veya bakır yerine fiber bağlantı (SFP/GBIC) kurun.");
       cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: "Cat6 Bakır", speed: spd, lengthM: l.lengthM, detail: "Kablo planı (harici) · RJ45" });
     } else {
       const info = resolveOptic(l);
       if (info.error) {
-        errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
+        addIssue(errors, `${a.sku} ↔ ${b.sku}: ${info.error}`, suggestLinkFix(info.error));
         cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: "Modül yok" });
       } else {
         const qty = l.cable === "dac" ? 1 : 2;
@@ -909,9 +936,9 @@ function computeProject() {
       if (o && ["camera", "phone", "ap"].includes(o.role)) load += o.poeInW;
     }
     if (load > n.poeBudgetW) {
-      errors.push(`${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçe ${n.poeBudgetW} W. Daha büyük PoE bütçeli switch seçin veya cihaz azaltın.`);
+      addIssue(errors, `${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçe ${n.poeBudgetW} W.`, "Daha büyük PoE bütçeli switch seçin veya PoE cihaz sayısını azaltın.");
     } else if (load > n.poeBudgetW * 0.85) {
-      warnings.push(`${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçenin %${Math.round(load / n.poeBudgetW * 100)}'i. Rezerv düşük.`);
+      addIssue(warnings, `${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçenin %${Math.round(load / n.poeBudgetW * 100)}'i. Rezerv düşük.`, "Rezerv için daha yüksek bütçeli model veya ikinci bir switch düşünün.");
     }
   }
   const liveTraffic = computeLiveStats();
@@ -922,12 +949,12 @@ function computeProject() {
     c.loadMbps = load;
     c.utilPct = cap ? (load / cap * 100) : 0;
     if (link && cap) {
-      if (load > cap) errors.push(`${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik ${fmtMbps(load)}, kapasite ${fmtMbps(cap)}. Daha yüksek hızlı bağlantı seçin.`);
-      else if (c.utilPct >= 70) warnings.push(`${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik kapasitenin %${Math.round(c.utilPct)}'i (${fmtMbps(load)} / ${fmtMbps(cap)}).`);
+      if (load > cap) addIssue(errors, `${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik ${fmtMbps(load)}, kapasite ${fmtMbps(cap)}.`, /^100G/.test(linkLabel(link)) ? "Trafiği farklı hatlara dağıtın veya paralel bağlantı ekleyin." : "Daha yüksek hızlı port/kablo seçin (ör. SFP+ 10G veya QSFP 40/100G) ya da cihaz sayısını azaltın.");
+      else if (c.utilPct >= 70) addIssue(warnings, `${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik kapasitenin %${Math.round(c.utilPct)}'i (${fmtMbps(load)} / ${fmtMbps(cap)}).`, "Tahmini yük artarsa daha yüksek hızlı bağlantı planlayın.");
     }
   }
   for (const c of liveTraffic.cabs) {
-    if (c.over) warnings.push(`"${c.name}" kabineti kapasitesi aşıldı: ${c.usedU}/${c.u} U. Kabinet boyunu büyütün veya cihazları taşıyın.`);
+    if (c.over) addIssue(warnings, `"${c.name}" kabineti kapasitesi aşıldı: ${c.usedU}/${c.u} U.`, "Kabinet boyunu büyütün veya cihazları başka kabinete taşıyın.");
   }
   const cartLines = Array.from(cartMap.values());
   const extLines = Array.from(extMap.values());
@@ -1373,6 +1400,9 @@ function renderInspector() {
     const lv = computeLiveStats();
     const loadMbps = lv.linkLoads[l.lid] || 0;
     const capMbps = linkCapacityMbps(l);
+    let linkErrTxt = info.error || "";
+    if (!linkErrTxt && !isStack && l.cable === "copper" && l.lengthM > 100) linkErrTxt = `Cat6 mesafesi ${l.lengthM} m; bakır sınırı 100 m'dir.`;
+    const linkFixTxt = linkErrTxt ? (!isStack && l.cable === "copper" ? "Mesafeyi 100 m altına indirin veya fiber bağlantı (SFP/GBIC) kurun." : suggestLinkFix(linkErrTxt)) : "";
     box.innerHTML = `
       <h2 class="card-title">Seçili Bağlantı</h2>
       <div class="mono" style="font-size:12px;font-weight:800;">${escHtml(a.sku)} <span style="color:#7dd3fc;">[${escHtml(aPort ? aPort.label : "-")}]</span> ↔ ${escHtml(b.sku)} <span style="color:#7dd3fc;">[${escHtml(bPort ? bPort.label : "-")}]</span></div>
@@ -1392,8 +1422,8 @@ function renderInspector() {
           <input type="number" class="inp" min="0.5" step="${isStack ? "0.5" : "1"}" value="${escHtml(String(l.lengthM))}" style="margin-top:4px;" onchange="setLinkLength('${l.lid}', this.value)">
         </label>
       </div>
-      <div class="msg ${info.error ? "err" : "ok"}" style="margin-top:10px;font-size:11px;">
-        ${info.error ? escHtml(info.error) : (l.kind === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${useTxt} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
+      <div class="msg ${linkErrTxt ? "err" : "ok"}" style="margin-top:10px;font-size:11px;">
+        ${linkErrTxt ? `${escHtml(linkErrTxt)}<div class="issue-fix">Öneri: ${escHtml(linkFixTxt)}</div>` : (l.kind === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${useTxt} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
       </div>
       ${capMbps ? `<div class="msg" style="margin-top:6px;font-size:11px;">Tahmini trafik: <strong>${fmtMbps(loadMbps)}</strong> / ${fmtMbps(capMbps)} (%${Math.round(loadMbps / capMbps * 100)})</div>` : ""}
       ${isStack ? `<div class="subtitle" style="margin-top:6px;">Stack kablosu boy seçenekleri: 0,5 m / 1 m / 3 m. Uzunluğa göre otomatik seçilir.</div>` : ""}
@@ -1461,8 +1491,8 @@ function renderCablesAndIssues() {
   document.getElementById("cableTable").style.display = proj.cables.length ? "" : "none";
   document.getElementById("cableEmpty").style.display = proj.cables.length ? "none" : "";
   const msgs = [];
-  proj.errors.forEach(e => msgs.push(`<div class="msg err">Hata: ${escHtml(e)}</div>`));
-  proj.warnings.forEach(w => msgs.push(`<div class="msg warn">Uyarı: ${escHtml(w)}</div>`));
+  proj.errors.forEach(e => msgs.push(`<div class="msg err">Hata: ${escHtml(e.msg)}${e.fix ? `<div class="issue-fix">Öneri: ${escHtml(e.fix)}</div>` : ""}</div>`));
+  proj.warnings.forEach(w => msgs.push(`<div class="msg warn">Uyarı: ${escHtml(w.msg)}${w.fix ? `<div class="issue-fix">Öneri: ${escHtml(w.fix)}</div>` : ""}</div>`));
   if (!msgs.length) msgs.push(`<div class="msg ok">Tüm bağlantılar ve PoE bütçeleri uygun. Proje sepete aktarılabilir.</div>`);
   document.getElementById("issuesBox").innerHTML = msgs.join("");
   const sum = document.getElementById("issueSummary");
@@ -1792,7 +1822,7 @@ function applyTemplate(name) {
 /* ---------- SEPETE AKTARMA ---------- */
 function transferToCart() {
   const proj = computeProject();
-  if (proj.errors.length) { showToast(`Önce hatayı düzeltin: ${proj.errors[0]}`, true); return; }
+  if (proj.errors.length) { const e = proj.errors[0]; showToast(`Önce hatayı düzeltin: ${e.msg}${e.fix ? " · Öneri: " + e.fix : ""}`, true); return; }
   if (!proj.cartLines.length) { showToast("Sepete eklenecek ürün yok. Önce cihaz ekleyin.", true); return; }
   const cart = proj.cartLines.map(l => ({
     id: l.prodId != null ? l.prodId : ("sim-" + l.sku),
