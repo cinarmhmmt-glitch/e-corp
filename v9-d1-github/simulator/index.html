@@ -215,6 +215,17 @@
       .chk { display: flex; gap: 7px; align-items: flex-start; font-size: 11px; font-weight: 700; color: #cbd5e1; cursor: pointer; }
       .chk input { margin-top: 2px; }
       .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+      .cli-modal .modal-card { width: min(920px, 97vw); height: min(660px, 86vh); display: flex; flex-direction: column; background: #04080f; border-color: #2b5080; padding: 0; overflow: hidden; }
+      .cli-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #0b1628; border-bottom: 1px solid #223b60; }
+      .cli-body { flex: 1; overflow-y: auto; padding: 10px 12px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; color: #cbd5e1; background: #04080f; }
+      .cli-line { white-space: pre-wrap; word-break: break-word; }
+      .cli-cmd { color: #e2e8f0; }
+      .cli-err { color: #fca5a5; }
+      .cli-ok { color: #86efac; }
+      .cli-input-row { display: flex; align-items: center; padding: 6px 12px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #04080f; border-top: 1px solid #14233c; }
+      .cli-prompt { color: #38bdf8; white-space: pre; font-weight: 700; }
+      .cli-in { flex: 1; background: transparent; border: none; outline: none; color: #f1f5f9; font-family: inherit; font-size: 12px; padding: 0; width: 100%; }
+      .cli-help { padding: 7px 12px; font-size: 10.5px; color: var(--muted); border-top: 1px solid #14233c; background: #07101f; }
 
       table { width: 100%; border-collapse: collapse; font-size: 11px; }
       th { text-align: left; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px; border-bottom: 1px solid var(--border); }
@@ -283,7 +294,7 @@
     <section class="card">
       <h2 class="card-title">Cihaz Kütüphanesi</h2>
       <input type="search" id="palSearch" class="inp" placeholder="Model veya SKU ara (C9300, FPR, kamera...)" oninput="renderPalette()">
-      <div class="subtitle" style="margin-top:6px;">Cihazı tıklayın veya sürükleyip tuvale bırakın. Önce yuva/donanım seçenekleri sorulur; kablo otomatik bağlanır.</div>
+      <div class="subtitle" style="margin-top:6px;">Cihazı tıklayın veya sürükleyip tuvale bırakın. Önce yuva/donanım seçenekleri sorulur; kablo otomatik bağlanır. Cihaza çift tıklayarak CLI konsolunu açın.</div>
       <div class="pal-scroll" id="palette"></div>
     </section>
   </aside>
@@ -361,6 +372,17 @@
 </main>
 
 <div class="modal" id="addModal" onclick="if(event.target===this)closeAddModal()"></div>
+<div class="modal cli-modal" id="cliModal" onclick="if(event.target===this)focusCli()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Cihaz CLI konsolu">
+    <div class="cli-head">
+      <div><span class="card-title" style="margin:0;">CLI Konsolu</span> <span id="cliTitle" class="mono" style="font-size:11px;color:#7dd3fc;"></span></div>
+      <button type="button" class="btn sm danger" onclick="closeCli()">Kapat ×</button>
+    </div>
+    <div class="cli-body" id="cliBody"></div>
+    <div class="cli-input-row"><span class="cli-prompt" id="cliPrompt"></span><input class="cli-in" id="cliInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="cliKeydown(event)"></div>
+    <div class="cli-help">Enter: çalıştır · Tab: tamamla · ↑/↓: komut geçmişi · ?: yardım · Çıkmak için: exit / logout</div>
+  </div>
+</div>
 <div class="livebar" id="liveBar" aria-live="polite"></div>
 
 <footer>
@@ -933,6 +955,9 @@ function computeProject() {
   for (const l of state.links) {
     const a = getNode(l.a), b = getNode(l.b);
     if (!a || !b) continue;
+    if (portAdminDown(a, l.pa) || portAdminDown(b, l.pb)) {
+      addIssue(warnings, `${a.sku} ↔ ${b.sku}: bağlantı portu administratively down.`, "Cihaz CLI'sinde ilgili interface altında 'no shutdown' yazın.");
+    }
     const spd = linkSpeedLabel(l);
     if (l.kind === "stack") {
       const info = resolveStack(l);
@@ -1263,7 +1288,7 @@ function nodeSvg(n, live) {
     if (link) nodeTraffic += load;
     if (i < 10) {
       let cls = "led-off";
-      if (link) cls = load > 0 ? ("led-tx" + (load >= 250 ? " busy" : "")) : "led-up";
+      if (!portAdminDown(n, i) && link) cls = load > 0 ? ("led-tx" + (load >= 250 ? " busy" : "")) : "led-up";
       portLed.push(cls);
     }
   });
@@ -1474,6 +1499,7 @@ function renderInspector() {
       ${st && !st.builtIn && !n.stackModule ? `<div class="msg warn" style="font-size:10.5px;">Stack kullanmak için yukarıdan C9200L Stack Modülü'nü seçin.</div>` : ""}
       ${cfgHtml}
       <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm cta" onclick="openCli('${n.nid}')">CLI Aç (Konsol)</button>
         <button type="button" class="btn sm" onclick="startConnectFrom('${n.nid}')">Bu cihazdan bağla</button>
         <button type="button" class="btn sm danger" onclick="removeNode('${n.nid}')">Cihazı Sil</button>
       </div>`;
@@ -2113,6 +2139,1378 @@ function restoreAutosave() {
   } catch (e) { return false; }
 }
 
+/* ---------- CISCO IOS CLI (SİMÜLASYON) ---------- */
+let cliSess = null;
+
+function defaultHostname(n) {
+  const m = { switch: "Switch", router: "Router", firewall: "Firewall", ap: "AP", phone: "Phone", camera: "Camera", pc: "PC", nvr: "NVR", server: "Server", wlc: "WLC" };
+  return m[n.role] || "Device";
+}
+function ensureCli(n) {
+  if (!n.cli || typeof n.cli !== "object") n.cli = {};
+  const c = n.cli;
+  if (!c.hostname) c.hostname = defaultHostname(n);
+  if (!c.interfaces || typeof c.interfaces !== "object") c.interfaces = {};
+  if (!c.vlans || typeof c.vlans !== "object") c.vlans = {};
+  if (!Array.isArray(c.routes)) c.routes = [];
+  if (!Array.isArray(c.users)) c.users = [];
+  if (typeof c.routing !== "boolean") c.routing = n.role === "router" || n.role === "firewall";
+  if (!c.lineCon || typeof c.lineCon !== "object") c.lineCon = {};
+  return c;
+}
+function cliIfCfg(c, label) {
+  if (!c.interfaces[label]) c.interfaces[label] = {};
+  return c.interfaces[label];
+}
+function compactIfName(x) {
+  x = String(x || "").trim().toLowerCase().replace(/\s+/g, "");
+  x = x.replace(/^gigabitethernet/, "gi").replace(/^gige/, "gi").replace(/^g(?=\d)/, "gi")
+       .replace(/^tengigabitethernet/, "sfp+").replace(/^te(?=\d)/, "sfp+")
+       .replace(/^twentyfivegige/, "sfp28-").replace(/^twe(?=\d)/, "sfp28-")
+       .replace(/^hundredgige/, "qsfp-").replace(/^hu(?=\d)/, "qsfp-")
+       .replace(/^fortygigabitethernet/, "qsfp-").replace(/^fo(?=\d)/, "qsfp-")
+       .replace(/^fastethernet/, "fa").replace(/^eth(?=\d)/, "eth")
+       .replace(/^qsfp(?=\d)/, "qsfp-").replace(/^stackport/, "stack-").replace(/^stack(?=\d)/, "stack-")
+       .replace(/^port(?=\d)/, "port");
+  return x;
+}
+function resolveCliIf(n, input) {
+  const raw = String(input || "").trim();
+  const vm = raw.match(/^(?:vlan|vl)(\d+)$/i);
+  if (vm) {
+    if (!NETWORK_ROLES.includes(n.role)) return null;
+    return "Vlan" + vm[1];
+  }
+  const c = compactIfName(raw);
+  for (const p of n.ports) if (compactIfName(p.label) === c) return p.label;
+  return null;
+}
+function longIfName(label) {
+  if (/^Gi/.test(label)) return "GigabitEthernet" + label.slice(2);
+  if (/^SFP\+/.test(label)) return "TenGigabitEthernet" + label.slice(4);
+  if (/^SFP28-/.test(label)) return "TwentyFiveGigE" + label.slice(6);
+  if (/^SFP/.test(label)) return "GigabitEthernet" + label.slice(3);
+  if (/^QSFP-/.test(label)) return "HundredGigE" + label.slice(5);
+  if (/^Stack-/.test(label)) return "StackPort" + label.slice(6);
+  if (/^Port /.test(label)) return "GigabitEthernet0/" + label.slice(5);
+  return label;
+}
+function shortIfName(label) {
+  if (/^Gi/.test(label)) return "Gi" + label.slice(2);
+  if (/^SFP\+/.test(label)) return "Te" + label.slice(4);
+  if (/^SFP28-/.test(label)) return "Twe" + label.slice(6);
+  if (/^SFP/.test(label)) return "Gi" + label.slice(3);
+  if (/^QSFP-/.test(label)) return "Hu" + label.slice(5);
+  if (/^Stack-/.test(label)) return "St" + label.slice(6);
+  if (/^Port /.test(label)) return "Gi0/" + label.slice(5);
+  if (/^Vlan/.test(label)) return "Vl" + label.slice(4);
+  return label;
+}
+function portAdminDown(n, idx) {
+  const p = n && n.ports && n.ports[idx];
+  if (!p || !n.cli || !n.cli.interfaces) return false;
+  const ic = n.cli.interfaces[p.label];
+  return !!(ic && ic.shutdown);
+}
+function linkAdminDown(l) {
+  const a = getNode(l.a), b = getNode(l.b);
+  if (!a || !b) return true;
+  return portAdminDown(a, l.pa) || portAdminDown(b, l.pb);
+}
+function fakeHash(s) {
+  let h = 5381;
+  const t = String(s || "");
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return (h.toString(16) + "00000000000000").slice(0, 14);
+}
+function fakeMac(id) {
+  const h1 = fakeHash("a" + id).toUpperCase().padStart(12, "0");
+  const h2 = fakeHash("b" + id).toUpperCase().padStart(12, "0");
+  const hex = (h1 + h2).replace(/[^0-9A-F]/g, "0").padEnd(12, "0").slice(0, 12);
+  return hex.slice(0, 4) + "." + hex.slice(4, 8) + "." + hex.slice(8, 12);
+}
+function isValidIp(s) { return /^(\d{1,3}\.){3}\d{1,3}$/.test(String(s || "")) && String(s).split(".").every(x => +x >= 0 && +x <= 255); }
+function maskToPrefix(mask) {
+  const m = String(mask || "").split(".").map(Number);
+  if (m.length !== 4 || m.some(x => !Number.isInteger(x) || x < 0 || x > 255)) return null;
+  const bits = m.map(x => x.toString(2).padStart(8, "0")).join("");
+  if (!/^1*0*$/.test(bits)) return null;
+  return bits.indexOf("0") === -1 ? 32 : bits.indexOf("0");
+}
+function prefixToMask(p) {
+  const n = Number(p);
+  if (!Number.isInteger(n) || n < 0 || n > 32) return null;
+  const bits = "1".repeat(n) + "0".repeat(32 - n);
+  return [0, 8, 16, 24].map(i => parseInt(bits.slice(i, i + 8), 2)).join(".");
+}
+function ipToInt(ip) { return String(ip).split(".").reduce((s, x) => ((s << 8) + Number(x)) >>> 0, 0); }
+function intToIp(v) { v = v >>> 0; return [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join("."); }
+function netAddress(ip, mask) { return intToIp(ipToInt(ip) & ipToInt(mask)); }
+function parseVlanIds(s) {
+  const ids = [];
+  for (const part of String(s || "").split(",")) {
+    const p = part.trim();
+    if (!p) continue;
+    const m = p.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      const a = +m[1], b = +m[2];
+      if (a > b || a < 1 || b > 4094) return null;
+      for (let i = a; i <= b; i++) ids.push(i);
+    } else if (/^\d+$/.test(p)) {
+      const v = +p;
+      if (v < 1 || v > 4094) return null;
+      ids.push(v);
+    } else return null;
+  }
+  return ids.length ? ids : null;
+}
+function vlanExists(c, id) { return Number(id) === 1 || !!(c.vlans && c.vlans[String(id)]); }
+function cliIfList(n, c) {
+  const list = n.ports.map(p => p.label);
+  Object.keys(c.interfaces || {}).forEach(k => { if (k.startsWith("Vlan") && !list.includes(k)) list.push(k); });
+  return list;
+}
+function cliIfStatus(n, label) {
+  const c = ensureCli(n);
+  const cfg = (c.interfaces || {})[label] || {};
+  if (cfg.shutdown) return { up: false, adminDown: true };
+  if (label.startsWith("Vlan")) {
+    const vid = label.slice(4);
+    const anyUp = n.ports.some((p, i) => {
+      if (portAdminDown(n, i) || !isPortUsed(n.nid, i)) return false;
+      const ic = (c.interfaces || {})[p.label] || {};
+      if (n.role === "switch" && p.type === "copper") return String(ic.accessVlan || 1) === String(vid);
+      return true;
+    });
+    return { up: anyUp, adminDown: false };
+  }
+  const port = n.ports.find(p => p.label === label);
+  const idx = port ? n.ports.indexOf(port) : -1;
+  return { up: idx >= 0 && isPortUsed(n.nid, idx), adminDown: false };
+}
+function cliMatch(token, opts) {
+  const t = String(token || "").toLowerCase();
+  if (!t) return null;
+  const exact = opts.find(o => o.toLowerCase() === t);
+  if (exact) return exact;
+  const cands = opts.filter(o => o.toLowerCase().startsWith(t));
+  if (cands.length === 1) return cands[0];
+  if (cands.length > 1) return "__AMBIGUOUS__";
+  return null;
+}
+function cliModeCommands(mode) {
+  if (mode === "exec") return ["enable", "exit", "logout", "show", "ping", "traceroute", "terminal", "help"];
+  if (mode === "priv") return ["enable", "disable", "configure", "show", "ping", "traceroute", "write", "copy", "reload", "clear", "terminal", "exit", "logout", "help"];
+  if (mode === "config") return ["hostname", "interface", "vlan", "ip", "no", "enable", "username", "service", "banner", "spanning-tree", "line", "do", "exit", "end", "router", "access-list", "logging", "ntp", "aaa"];
+  if (mode === "config-if") return ["description", "ip", "shutdown", "switchport", "spanning-tree", "speed", "duplex", "channel-group", "no", "do", "exit", "end"];
+  if (mode === "config-vlan") return ["name", "no", "do", "exit", "end"];
+  if (mode === "config-line") return ["password", "login", "logging", "exec-timeout", "no", "do", "exit", "end"];
+  return [];
+}
+function cliDescribe(cmd) {
+  const d = {
+    enable: "Ayrıcalıklı (privileged) moda geç", disable: "Kullanıcı moduna dön", configure: "Yapılandırma moduna geç (configure terminal)",
+    show: "Yapılandırma ve durum göster", ping: "IP adresine ping at", traceroute: "Yol izleme", write: "Çalışan yapılandırmayı kaydet (write memory)",
+    copy: "Konfigürasyon kopyala", reload: "Cihazı yeniden başlat / kayıtlı config'i yükle", clear: "Ekranı temizle", terminal: "Terminal ayarları",
+    exit: "Bir üst moda geç / çık", logout: "Konsoldan çık", help: "Komut yardımı", hostname: "Cihaz adını değiştir", interface: "Arayüze gir (ör. interface gi1/0/1)",
+    vlan: "VLAN oluştur (ör. vlan 10)", ip: "IP ayarları (address, routing, route, domain-name)", no: "Bir ayarı kaldır", username: "Kullanıcı ekle",
+    service: "Servis ayarı (service password-encryption)", banner: "Giriş mesajı (banner motd #...)", "spanning-tree": "Spanning-tree ayarları", line: "Konsol/VTY hattı (line con 0)",
+    do: "Ayrıcalıklı mod komutunu çalıştır (do show run)", end: "Doğrudan ayrıcalıklı moda dön", description: "Arayüz açıklaması", shutdown: "Arayüzü kapat",
+    switchport: "Switch port ayarları (mode/access/trunk)", speed: "Hız", duplex: "Dupleks", "channel-group": "EtherChannel grubu", router: "Dinamik yönlendirme (bu simülatörde yok)",
+    "access-list": "Erişim listesi (bu simülatörde yok)", logging: "Log ayarı", ntp: "NTP", aaa: "AAA", name: "VLAN adı", password: "Hat şifresi", login: "Hat girişi"
+  };
+  return d[cmd] || "";
+}
+
+function cliPromptStr() {
+  if (!cliSess) return "";
+  const n = getNode(cliSess.nid);
+  if (!n) return "";
+  const c = ensureCli(n);
+  const h = c.hostname || defaultHostname(n);
+  if (cliSess.await === "password") return "Password: ";
+  if (cliSess.mode === "exec") return h + ">";
+  if (cliSess.mode === "priv") return h + "#";
+  if (cliSess.mode === "config") return h + "(config)#";
+  if (cliSess.mode === "config-if") return h + "(config-if)#";
+  if (cliSess.mode === "config-vlan") return h + "(config-vlan)#";
+  if (cliSess.mode === "config-line") return h + "(config-line)#";
+  return h + "#";
+}
+function refreshCliPrompt() {
+  const el = document.getElementById("cliPrompt");
+  if (el) el.textContent = cliPromptStr();
+}
+function cliLine(txt, cls) {
+  const body = document.getElementById("cliBody");
+  if (!body) return;
+  const div = document.createElement("div");
+  div.className = "cli-line" + (cls ? " " + cls : "");
+  div.textContent = txt;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+function openCli(nid) {
+  const n = getNode(nid);
+  if (!n) return;
+  ensureCli(n);
+  cliSess = { nid, mode: "exec", curIf: null, curVlan: null, curLine: null, hist: [], histIdx: 0, await: null, awaitTarget: null };
+  document.getElementById("cliTitle").textContent = `${n.sku} — ${n.title}`;
+  document.getElementById("cliBody").innerHTML = "";
+  cliLine(`--- ${n.sku} CLI Konsolu (Cisco IOS uyumlu simülasyon) ---`, "cli-ok");
+  cliLine(`Yardım: ? yazın. Port/bağlantı durumları topolojiden okunur; yapılandırma cihazda saklanır.`, "");
+  document.getElementById("cliInput").value = "";
+  document.getElementById("cliModal").classList.add("show");
+  refreshCliPrompt();
+  setTimeout(() => { const i = document.getElementById("cliInput"); if (i) i.focus(); }, 30);
+}
+function closeCli() {
+  cliSess = null;
+  const m = document.getElementById("cliModal");
+  if (m) m.classList.remove("show");
+}
+function focusCli() {
+  const i = document.getElementById("cliInput");
+  if (cliSess && i) i.focus();
+}
+function cliSubmit() {
+  if (!cliSess) return;
+  const inp = document.getElementById("cliInput");
+  const line = inp.value;
+  inp.value = "";
+  const n = getNode(cliSess.nid);
+  if (!n) { closeCli(); return; }
+  if (cliSess.await === "password") {
+    cliLine(cliPromptStr() + "********", "cli-cmd");
+    const c = ensureCli(n);
+    const expected = cliSess.awaitTarget === "enable" ? (c.enableSecret || c.enablePassword || "") : "";
+    if (line === expected) {
+      cliSess.mode = "priv"; cliSess.await = null; cliSess.awaitTarget = null;
+    } else {
+      cliSess.await = null; cliSess.awaitTarget = null;
+      cliLine("% Access denied", "cli-err");
+    }
+    refreshCliPrompt();
+    return;
+  }
+  if (cliSess.await === "confirm") {
+    cliLine(cliPromptStr() + line, "cli-cmd");
+    cliSess.await = null;
+    if (/^y(es)?$/i.test(line.trim())) runCliReload(n);
+    else cliLine("Reload cancelled.");
+    refreshCliPrompt();
+    return;
+  }
+  cliLine(cliPromptStr() + line, "cli-cmd");
+  if (!line.trim()) return;
+  cliSess.hist.push(line);
+  cliSess.histIdx = cliSess.hist.length;
+  const res = cliExec(n, line, cliSess.mode);
+  if (res.clear) { document.getElementById("cliBody").innerHTML = ""; refreshCliPrompt(); return; }
+  renderCliResult(res);
+  refreshCliPrompt();
+  if (res.close) { closeCli(); return; }
+  try { renderAll(); } catch (e) {}
+}
+function renderCliResult(res) {
+  (res.out || []).forEach(o => cliLine(o.t, o.c));
+}
+function runCliReload(n) {
+  const c = ensureCli(n);
+  const startup = c.startup ? JSON.parse(JSON.stringify(c.startup)) : null;
+  n.cli = startup || {};
+  const nc = ensureCli(n);
+  if (startup) nc.startup = JSON.parse(JSON.stringify(startup));
+  cliSess.mode = "exec"; cliSess.curIf = null; cliSess.curVlan = null; cliSess.curLine = null;
+  cliLine("Reloading...");
+  cliLine(startup ? "System restarted. Kayıtlı startup-config yüklendi." : "System restarted. Kayıtlı config yok; varsayılan ayarlar yüklendi.");
+}
+function cliKeydown(e) {
+  const inp = e.target;
+  if (e.key === "Enter") { e.preventDefault(); cliSubmit(); return; }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!cliSess || cliSess.await || !cliSess.hist.length) return;
+    cliSess.histIdx = Math.max(0, cliSess.histIdx - 1);
+    inp.value = cliSess.hist[cliSess.histIdx] || "";
+    setTimeout(() => inp.setSelectionRange(inp.value.length, inp.value.length), 0);
+    return;
+  }
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (!cliSess || cliSess.await || !cliSess.hist.length) return;
+    cliSess.histIdx = Math.min(cliSess.hist.length, cliSess.histIdx + 1);
+    inp.value = cliSess.hist[cliSess.histIdx] || "";
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (!cliSess) return;
+    cliComplete();
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); closeCli(); }
+}
+function cliCompletions(n, tokens, mode) {
+  const c = ensureCli(n);
+  if (tokens.length <= 1) return { list: cliModeCommands(mode), prefix: tokens[0] || "" };
+  const prev = tokens[tokens.length - 2].toLowerCase();
+  const prefix = tokens[tokens.length - 1] || "";
+  let list = [];
+  if (prev === "show") list = ["version", "running-config", "startup-config", "ip", "interfaces", "interfaces trunk", "vlan", "mac address-table", "spanning-tree", "cdp neighbors", "lldp neighbors", "arp", "clock", "users", "power inline", "inventory", "etherchannel summary", "license"];
+  else if (prev === "ip") list = ["address", "routing", "route", "domain-name", "default-gateway"];
+  else if (prev === "no") list = ["shutdown", "ip", "description", "switchport", "spanning-tree", "vlan", "enable", "banner", "username", "service password-encryption"];
+  else if (prev === "configure" || prev === "conf") list = ["terminal"];
+  else if (prev === "switchport") list = ["mode", "access", "trunk", "nonegotiate"];
+  else if (prev === "interface" || prev === "int") list = cliIfList(n, c).map(longIfName);
+  else if (prev === "name") list = [];
+  else if (prev === "terminal") list = ["length", "width"];
+  else if (prev === "line") list = ["con 0", "vty 0 4"];
+  else if (prev === "spanning-tree") list = ["portfast", "mode"];
+  return { list, prefix };
+}
+function cliComplete() {
+  const inp = document.getElementById("cliInput");
+  if (!inp || !cliSess) return;
+  const val = inp.value;
+  const n = getNode(cliSess.nid);
+  if (!n) return;
+  const endsSpace = /\s$/.test(val);
+  let parts = val.trimStart().split(/\s+/);
+  if (endsSpace) parts.push("");
+  if (!parts.length) parts = [""];
+  const prefix = parts[parts.length - 1].toLowerCase();
+  const { list } = cliCompletions(n, parts, cliSess.mode);
+  const cands = list.filter(x => x.toLowerCase().startsWith(prefix));
+  if (!cands.length) return;
+  if (cands.length === 1) {
+    parts[parts.length - 1] = cands[0];
+    const isFirstWord = parts.length === 1;
+    inp.value = parts.join(" ") + (isFirstWord || cands[0].includes(" ") ? " " : "");
+    return;
+  }
+  // Ortak önek
+  let common = cands[0];
+  for (const x of cands.slice(1)) {
+    while (!x.toLowerCase().startsWith(common.toLowerCase())) common = common.slice(0, -1);
+  }
+  if (common.length > prefix.length) {
+    parts[parts.length - 1] = common;
+    inp.value = parts.join(" ");
+  } else {
+    cliLine(cliPromptStr() + val, "cli-cmd");
+    cliLine(cands.join("   "));
+  }
+}
+function cliHelp(n, cmd, mode, say) {
+  const c = ensureCli(n);
+  const hadSpace = /\s$/.test(String(cmd || ""));
+  const t = cmd.trim();
+  const parts = t ? t.split(/\s+/) : [];
+  if (!parts.length) {
+    say("Geçerli komutlar:");
+    for (const k of cliModeCommands(mode)) {
+      const d = cliDescribe(k);
+      say("  " + k.padEnd(18) + (d ? " " + d : ""));
+    }
+    return;
+  }
+  const last = parts[parts.length - 1].toLowerCase();
+  if (parts.length === 1 && t && !hadSpace) {
+    const cands = cliModeCommands(mode).filter(k => k.startsWith(last));
+    if (cands.length) { for (const k of cands) say("  " + k + (cliDescribe(k) ? " — " + cliDescribe(k) : "")); return; }
+  }
+  const prev = parts.length >= 2 ? parts[parts.length - 2].toLowerCase() : "";
+  let list = [];
+  if (prev === "show" || t === "show") list = ["version", "running-config", "startup-config", "ip interface brief", "ip route", "interfaces", "interfaces trunk", "vlan brief", "mac address-table", "spanning-tree", "cdp neighbors", "lldp neighbors", "arp", "clock", "users", "power inline", "inventory", "etherchannel summary", "license"];
+  else if (prev === "ip") list = ["address <ip> <mask>", "routing", "route <network> <mask> <gw>", "domain-name <name>", "default-gateway <ip>"];
+  else if (prev === "no") list = ["shutdown", "ip address", "ip route ...", "ip routing", "description", "switchport access vlan", "switchport trunk allowed vlan", "spanning-tree portfast", "vlan <id>", "enable secret", "banner motd"];
+  else if (prev === "switchport") list = ["mode access|trunk", "access vlan <id>", "trunk allowed vlan <list>", "trunk native vlan <id>", "nonegotiate"];
+  else if (prev === "spanning-tree") list = ["portfast", "mode rapid-pvst|pvst"];
+  else if (prev === "interface") list = cliIfList(n, c).map(longIfName).join(", ");
+  else if (prev === "configure") list = ["terminal"];
+  else if (prev === "copy") list = ["running-config startup-config"];
+  else if (prev === "terminal") list = ["length 0", "width 200"];
+  else if (prev === "line") list = ["con 0", "vty 0 4"];
+  else if (prev === "vlan") list = ["<1-4094> (ör. 10 veya 10,20 veya 10-20)"];
+  else if (prev === "clock") list = ["(show clock için 'show clock' yazın)"];
+  else if (prev === "clear") list = ["(ekranı temizler)"];
+  if (list.length) { say("Olası seçenekler:"); list.forEach(x => say("  " + x)); return; }
+  say("% Unrecognized command: " + t + "?");
+}
+
+function cliExec(n, raw, mode) {
+  const r = { out: [], close: false, clear: false, mode: mode };
+  const say = (t, c) => r.out.push({ t: t == null ? "" : String(t), c: c || "" });
+  const cmd = String(raw || "").trim();
+  if (!cmd) { say(""); return r; }
+  if (cmd.endsWith("?")) { cliHelp(n, cmd.slice(0, -1), mode, say); return r; }
+  const c = ensureCli(n);
+  const tokens = cmd.split(/\s+/);
+  const p0raw = tokens[0];
+  const p0 = p0raw.toLowerCase();
+  const args = tokens.slice(1);
+  const restRaw = cmd.slice(p0raw.length).trim();
+  const a1 = (args[0] || "").toLowerCase();
+
+  /* ----- KULLANICI / AYRICALIKLI MOD ----- */
+  if (mode === "exec" || mode === "priv") {
+    const cmds = cliModeCommands(mode);
+    const full = cliMatch(p0, cmds);
+    if (full === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${p0raw}"`, "cli-err"); return r; }
+    if (!full) {
+      // exec modunda 'configure' gibi ayrıcalıklı komut uyarısı
+      const privCmd = cliMatch(p0, cliModeCommands("priv"));
+      if (mode === "exec" && privCmd && privCmd !== "__AMBIGUOUS__") { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err");
+      return r;
+    }
+    if (full === "help") { cliHelp(n, "", mode, say); say(""); say("İpucu: Komutları kısaltabilirsiniz (ör. 'sh run', 'conf t', 'int gi1/0/1'). Tab tamamlar, ? yardım gösterir."); return r; }
+    if (full === "clear") { r.clear = true; return r; }
+    if (full === "exit" || full === "logout") { r.close = true; return r; }
+    if (full === "enable") {
+      if (mode === "priv") { say("Already in privileged mode."); return r; }
+      if (c.enableSecret || c.enablePassword) {
+        cliSess.await = "password"; cliSess.awaitTarget = "enable";
+      } else {
+        cliSess.mode = "priv";
+      }
+      return r;
+    }
+    if (full === "disable") { cliSess.mode = "exec"; return r; }
+    if (full === "terminal") {
+      const sub = cliMatch(a1, ["length", "width"]);
+      if (sub === "__AMBIGUOUS__") { say("% Ambiguous command.", "cli-err"); return r; }
+      if (sub) { say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "show") { cliShowCmd(n, args, say, mode === "priv"); return r; }
+    if (full === "ping") { cliPingCmd(n, args, say); return r; }
+    if (full === "traceroute") { cliTracerouteCmd(n, args, say); return r; }
+    if (full === "configure" || full === "conf") {
+      if (mode !== "priv") { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      if (!args.length) { say("% Incomplete command.", "cli-err"); return r; }
+      const sub = cliMatch(a1, ["terminal"]);
+      if (sub === "terminal") { cliSess.mode = "config"; return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "write") {
+      if (mode !== "priv") { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      const sub = cliMatch(a1 || "memory", ["memory", "erase"]);
+      if (sub === "erase") { c.startup = null; say("Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]"); say("[OK]"); return r; }
+      if (sub === "memory" || !args.length || a1 === "mem") {
+        c.startup = cliSnapshot(c);
+        say("Building configuration...");
+        say("[OK]", "cli-ok");
+        return r;
+      }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "copy") {
+      if (mode !== "priv") { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      const joined = args.join(" ").toLowerCase();
+      if (/running-config/.test(joined) && /startup-config/.test(joined)) {
+        c.startup = cliSnapshot(c);
+        say("Destination filename [startup-config]?");
+        say("Building configuration...");
+        say("[OK]", "cli-ok");
+        return r;
+      }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "reload") {
+      if (mode !== "priv") { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      say("Proceed with reload? [confirm]");
+      cliSess.await = "confirm";
+      return r;
+    }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  /* ----- DO (CONFIG MODLARINDA AYRICALIKLI KOMUT) ----- */
+  if (p0 === "do") {
+    if (!restRaw) { say("% Incomplete command.", "cli-err"); return r; }
+    const subTokens = restRaw.split(/\s+/);
+    const subCmd = cliMatch(subTokens[0], cliModeCommands("priv"));
+    if (subCmd === "show") { cliShowCmd(n, subTokens.slice(1), say, true); return r; }
+    if (subCmd === "ping") { cliPingCmd(n, subTokens.slice(1), say); return r; }
+    if (subCmd === "write" || subCmd === "copy") {
+      c.startup = cliSnapshot(c);
+      say("Building configuration...");
+      say("[OK]", "cli-ok");
+      return r;
+    }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  /* ----- GLOBAL CONFIG ----- */
+  if (mode === "config") {
+    const cmds = cliModeCommands("config");
+    const full = cliMatch(p0, cmds);
+    if (full === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${p0raw}"`, "cli-err"); return r; }
+    if (!full) { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+    if (full === "exit" || full === "end") { cliSess.mode = "priv"; return r; }
+    if (full === "hostname") {
+      const name = args[0] || "";
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/.test(name)) { say("% Invalid hostname. Harf, rakam, - ve _ kullanın (en fazla 63 karakter).", "cli-err"); return r; }
+      c.hostname = name; say(""); return r;
+    }
+    if (full === "interface") {
+      if (!args.length) { say("% Incomplete command.", "cli-err"); return r; }
+      if (a1 === "range") { say("% interface range bu simülatörde desteklenmiyor; tek tek 'interface <ad>' girin.", "cli-err"); return r; }
+      const label = resolveCliIf(n, args.join(""));
+      if (!label) { say("% Invalid interface type and number. Örnek: interface gi1/0/1 veya interface vlan 10", "cli-err"); return r; }
+      cliIfCfg(c, label);
+      cliSess.curIf = label; cliSess.mode = "config-if"; return r;
+    }
+    if (full === "vlan") {
+      if (!args.length) { say("% Incomplete command.", "cli-err"); return r; }
+      const ids = parseVlanIds(restRaw);
+      if (!ids) { say("% Invalid VLAN id. 1-4094 arası (ör. vlan 10, vlan 10,20 veya vlan 10-20).", "cli-err"); return r; }
+      for (const id of ids) {
+        if (!c.vlans[String(id)]) c.vlans[String(id)] = { name: id === 1 ? "default" : ("VLAN" + String(id).padStart(4, "0")) };
+      }
+      if (ids.length === 1) { cliSess.curVlan = String(ids[0]); cliSess.mode = "config-vlan"; }
+      say(""); return r;
+    }
+    if (full === "no") {
+      const sub = cliMatch(a1, ["vlan", "ip", "enable", "username", "banner", "service", "spanning-tree"]);
+      if (sub === "vlan") {
+        const ids = parseVlanIds(args.slice(1).join(" "));
+        if (!ids) { say("% Invalid VLAN id.", "cli-err"); return r; }
+        for (const id of ids) { if (id === 1) { say("% Default VLAN 1 cannot be deleted.", "cli-err"); continue; } delete c.vlans[String(id)]; }
+        say(""); return r;
+      }
+      if (sub === "ip") {
+        const s2 = cliMatch((args[1] || "").toLowerCase(), ["routing", "route", "domain-lookup", "domain-name", "default-gateway"]);
+        if (s2 === "routing") { c.routing = false; return r; }
+        if (s2 === "domain-lookup") { c.domainLookup = true; return r; }
+        if (s2 === "domain-name") { c.domainName = ""; return r; }
+        if (s2 === "default-gateway") { c.defaultGateway = ""; return r; }
+        if (s2 === "route") {
+          const net = args[2], mask = args[3], gw = args[4];
+          if (!net || !mask || !gw) { say("% Incomplete command.", "cli-err"); return r; }
+          const m = maskToPrefix(mask) != null ? mask : prefixToMask(mask.replace(/^\//, ""));
+          c.routes = c.routes.filter(x => !(x.net === net && x.mask === m && x.gw === gw));
+          say(""); return r;
+        }
+        say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+      }
+      if (sub === "enable") {
+        const s2 = cliMatch((args[1] || "").toLowerCase(), ["secret", "password"]);
+        if (s2) { c.enableSecret = ""; c.enablePassword = ""; say(""); return r; }
+        say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+      }
+      if (sub === "username") { if (args[1]) c.users = c.users.filter(u => u.name !== args[1]); say(""); return r; }
+      if (sub === "banner") { c.banner = ""; say(""); return r; }
+      if (sub === "service") { if (/^passw/.test((args[1] || "").toLowerCase())) { c.passwordEncryption = false; say(""); return r; } say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      if (sub === "spanning-tree") { if (/^mode/.test((args[1] || "").toLowerCase())) { c.stMode = ""; say(""); return r; } say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "ip") {
+      const sub = cliMatch(a1, ["routing", "route", "domain-name", "domain-lookup", "default-gateway"]);
+      if (sub === "routing") { c.routing = true; say(""); return r; }
+      if (sub === "domain-lookup") { c.domainLookup = true; say(""); return r; }
+      if (sub === "domain-name") { if (!args[1]) { say("% Incomplete command.", "cli-err"); return r; } c.domainName = args[1]; say(""); return r; }
+      if (sub === "default-gateway") { if (!isValidIp(args[1])) { say("% Invalid IP address.", "cli-err"); return r; } c.defaultGateway = args[1]; say(""); return r; }
+      if (sub === "route") {
+        const net = args[1], maskArg = args[2], gw = args[3];
+        if (!net || !maskArg || !gw) { say("% Incomplete command.", "cli-err"); return r; }
+        const mask = isValidIp(maskArg) && maskToPrefix(maskArg) != null ? maskArg : prefixToMask(String(maskArg).replace(/^\//, ""));
+        if (!isValidIp(net) || !mask || !isValidIp(gw)) { say("% Invalid IP address or mask.", "cli-err"); return r; }
+        if (!c.routes.some(x => x.net === net && x.mask === mask && x.gw === gw)) c.routes.push({ net, mask, gw });
+        say(""); return r;
+      }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "enable") {
+      const sub = cliMatch(a1, ["secret", "password"]);
+      if (sub === "__AMBIGUOUS__" || !sub) { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      if (!args[1] || args[1].length < 4) { say("% Şifre en az 4 karakter olmalı. Örnek: enable secret cisco123", "cli-err"); return r; }
+      if (sub === "secret") c.enableSecret = args[1]; else c.enablePassword = args[1];
+      say(""); return r;
+    }
+    if (full === "username") {
+      const name = args[0], type = cliMatch(args[1], ["password", "secret"]), pw = args[2];
+      if (!name || type === "__AMBIGUOUS__" || !type || !pw) { say("% Incomplete command. Örnek: username admin secret cisco123", "cli-err"); return r; }
+      c.users = c.users.filter(u => u.name !== name);
+      c.users.push({ name, type, pw });
+      say(""); return r;
+    }
+    if (full === "service") {
+      if (/^passw/.test(a1)) { c.passwordEncryption = true; say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "banner") {
+      if (!/^motd$/i.test(a1)) { say("% Sadece 'banner motd #mesaj#' desteklenir.", "cli-err"); return r; }
+      const m = restRaw.replace(/^motd\s*/i, "");
+      const delim = m[0];
+      const end = m.indexOf(delim, 1);
+      if (!delim || end < 1) { say("% Banner için ayırıcı karakter kullanın. Örnek: banner motd #Yetkisiz giriş yasaktır#", "cli-err"); return r; }
+      c.banner = m.slice(1, end).slice(0, 200);
+      say(""); return r;
+    }
+    if (full === "spanning-tree") {
+      if (a1 === "mode") {
+        const m = cliMatch((args[1] || "").toLowerCase(), ["rapid-pvst", "pvst"]);
+        if (!m) { say("% Invalid input. Örnek: spanning-tree mode rapid-pvst", "cli-err"); return r; }
+        c.stMode = m; say(""); return r;
+      }
+      say("% Bu simülatörde desteklenen: spanning-tree mode rapid-pvst|pvst", "cli-err"); return r;
+    }
+    if (full === "line") {
+      const kind = (args[0] || "").toLowerCase();
+      if (kind === "con" || kind === "console") { cliSess.curLine = "con"; cliSess.mode = "config-line"; return r; }
+      if (kind === "vty") { cliSess.curLine = "vty"; cliSess.mode = "config-line"; return r; }
+      say("% Invalid input. Örnek: line con 0 veya line vty 0 4", "cli-err"); return r;
+    }
+    if (full === "router" || full === "access-list" || full === "aaa") {
+      say(`% ${full} bu simülatörde desteklenmiyor. Statik rota için 'ip route', erişim için port/VLAN ayarlarını kullanın.`, "cli-err");
+      return r;
+    }
+    if (full === "logging" || full === "ntp") { say(""); return r; }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  /* ----- INTERFACE CONFIG ----- */
+  if (mode === "config-if") {
+    const label = cliSess.curIf;
+    if (!label || !c.interfaces[label]) { cliSess.mode = "config"; say("% Arayüz seçili değil, config moduna dönüldü.", "cli-err"); return r; }
+    const cfg = c.interfaces[label];
+    const port = n.ports.find(p => p.label === label) || null;
+    const isSwitch = n.role === "switch";
+    const isSvi = label.startsWith("Vlan");
+    const full = cliMatch(p0, cliModeCommands("config-if"));
+    if (full === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${p0raw}"`, "cli-err"); return r; }
+    if (!full) { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+    if (full === "exit") { cliSess.mode = "config"; cliSess.curIf = null; return r; }
+    if (full === "end") { cliSess.mode = "priv"; cliSess.curIf = null; return r; }
+    if (full === "description") { cfg.description = restRaw.slice(0, 200); say(""); return r; }
+    if (full === "shutdown") { cfg.shutdown = true; cfg.noShutdown = false; say(""); return r; }
+    if (full === "ip") {
+      const sub = cliMatch(a1, ["address", "mtu", "helper-address"]);
+      if (sub === "address") {
+        const ip = args[1], maskArg = args[2];
+        if (!ip || !maskArg) { say("% Incomplete command. Örnek: ip address 192.168.1.1 255.255.255.0", "cli-err"); return r; }
+        const mask = isValidIp(maskArg) && maskToPrefix(maskArg) != null ? maskArg : prefixToMask(String(maskArg).replace(/^\//, ""));
+        if (!isValidIp(ip) || !mask) { say("% Invalid IP address or mask.", "cli-err"); return r; }
+        cfg.ip = ip; cfg.mask = mask; say(""); return r;
+      }
+      if (sub === "mtu") { say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "switchport") {
+      if (!isSwitch) { say("% Switchport komutu yalnızca switch cihazlarında kullanılır.", "cli-err"); return r; }
+      const sub = cliMatch(a1, ["mode", "access", "trunk", "nonegotiate"]);
+      if (sub === "mode") {
+        const m = cliMatch((args[1] || "").toLowerCase(), ["access", "trunk", "dynamic"]);
+        if (m === "dynamic") {
+          const d = cliMatch((args[2] || "").toLowerCase(), ["auto", "desirable"]);
+          if (!d) { say("% Invalid input. Örnek: switchport mode dynamic auto|desirable", "cli-err"); return r; }
+          cfg.swMode = "dynamic " + d; say(""); return r;
+        }
+        if (!m) { say("% Invalid input. Örnek: switchport mode access veya switchport mode trunk", "cli-err"); return r; }
+        cfg.swMode = m; if (m === "trunk" && !cfg.trunkAllowed) cfg.trunkAllowed = "all"; say(""); return r;
+      }
+      if (sub === "access") {
+        const s2 = cliMatch((args[1] || "").toLowerCase(), ["vlan"]);
+        if (s2 !== "vlan") { say("% Invalid input. Örnek: switchport access vlan 10", "cli-err"); return r; }
+        const id = Number(args[2]);
+        if (!Number.isInteger(id) || id < 1 || id > 4094) { say("% Invalid VLAN id.", "cli-err"); return r; }
+        if (!vlanExists(c, id)) { say(`% Access VLAN ${id} does not exist. Önce 'vlan ${id}' ile oluşturun.`, "cli-err"); return r; }
+        cfg.accessVlan = id; say(""); return r;
+      }
+      if (sub === "trunk") {
+        const s2 = cliMatch((args[1] || "").toLowerCase(), ["allowed", "native"]);
+        if (s2 === "allowed") {
+          const s3 = cliMatch((args[2] || "").toLowerCase(), ["vlan"]);
+          if (s3 !== "vlan") { say("% Invalid input. Örnek: switchport trunk allowed vlan 10,20 veya all", "cli-err"); return r; }
+          const val = args.slice(3).join(" ").toLowerCase().trim();
+          if (!val) { say("% Incomplete command.", "cli-err"); return r; }
+          if (val === "all") { cfg.trunkAllowed = "all"; say(""); return r; }
+          if (/^(add|remove|except)\b/.test(val)) {
+            const ids = parseVlanIds(val.replace(/^(add|remove|except)\s+/, ""));
+            if (!ids) { say("% Invalid VLAN list.", "cli-err"); return r; }
+            cfg.trunkAllowed = val; say(""); return r;
+          }
+          const ids = parseVlanIds(val);
+          if (!ids) { say("% Invalid VLAN list. Örnek: 10,20,30 veya 10-20", "cli-err"); return r; }
+          cfg.trunkAllowed = ids.join(","); say(""); return r;
+        }
+        if (s2 === "native") {
+          const s3 = cliMatch((args[2] || "").toLowerCase(), ["vlan"]);
+          if (s3 !== "vlan") { say("% Invalid input. Örnek: switchport trunk native vlan 99", "cli-err"); return r; }
+          const id = Number(args[3]);
+          if (!Number.isInteger(id) || id < 1 || id > 4094) { say("% Invalid VLAN id.", "cli-err"); return r; }
+          if (!vlanExists(c, id)) { say(`% VLAN ${id} does not exist. Önce 'vlan ${id}' ile oluşturun.`, "cli-err"); return r; }
+          cfg.trunkNative = id; say(""); return r;
+        }
+        say("% Invalid input. Örnek: switchport trunk allowed vlan 10,20 | switchport trunk native vlan 99", "cli-err"); return r;
+      }
+      if (sub === "nonegotiate") { cfg.nonegotiate = true; say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    if (full === "spanning-tree") {
+      if (a1 === "portfast") { cfg.portfast = true; say(""); return r; }
+      if (a1 === "bpduguard" || a1 === "guard" || a1 === "portfast") { say(""); return r; }
+      say("% Desteklenen: spanning-tree portfast", "cli-err"); return r;
+    }
+    if (full === "speed") {
+      const v = cliMatch(a1, ["auto", "10", "100", "1000", "2500", "5000", "10000"]);
+      if (!v) { say("% Invalid speed. Örnek: speed auto|100|1000|10000", "cli-err"); return r; }
+      cfg.speed = v; say(""); return r;
+    }
+    if (full === "duplex") {
+      const v = cliMatch(a1, ["auto", "full", "half"]);
+      if (!v) { say("% Invalid duplex. Örnek: duplex auto|full|half", "cli-err"); return r; }
+      cfg.duplex = v; say(""); return r;
+    }
+    if (full === "channel-group") {
+      const num = Number(args[0]);
+      const modeIdx = args.findIndex(x => /^mode$/i.test(x));
+      const modeVal = modeIdx >= 0 ? cliMatch(args[modeIdx + 1], ["active", "passive", "on", "desirable", "auto"]) : null;
+      if (!Number.isInteger(num) || num < 1 || num > 48 || !modeVal) { say("% Invalid input. Örnek: channel-group 1 mode active", "cli-err"); return r; }
+      cfg.channelGroup = num; cfg.channelMode = modeVal; say(""); return r;
+    }
+    if (full === "no") {
+      const sub = cliMatch(a1, ["shutdown", "description", "ip", "switchport", "spanning-tree", "speed", "duplex", "channel-group"]);
+      if (sub === "shutdown") { cfg.shutdown = false; cfg.noShutdown = true; say(""); return r; }
+      if (sub === "description") { delete cfg.description; say(""); return r; }
+      if (sub === "ip") { if (/^add/.test((args[1] || "").toLowerCase())) { delete cfg.ip; delete cfg.mask; say(""); return r; } say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+      if (sub === "switchport") {
+        const s2 = cliMatch((args[1] || "").toLowerCase(), ["access", "trunk", "mode", "nonegotiate"]);
+        if (s2 === "access") { delete cfg.accessVlan; say(""); return r; }
+        if (s2 === "mode") { delete cfg.swMode; say(""); return r; }
+        if (s2 === "nonegotiate") { delete cfg.nonegotiate; say(""); return r; }
+        if (s2 === "trunk") {
+          const s3 = cliMatch((args[2] || "").toLowerCase(), ["allowed", "native"]);
+          if (s3 === "allowed") { delete cfg.trunkAllowed; say(""); return r; }
+          if (s3 === "native") { delete cfg.trunkNative; say(""); return r; }
+        }
+        say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+      }
+      if (sub === "spanning-tree") { delete cfg.portfast; say(""); return r; }
+      if (sub === "speed") { delete cfg.speed; say(""); return r; }
+      if (sub === "duplex") { delete cfg.duplex; say(""); return r; }
+      if (sub === "channel-group") { delete cfg.channelGroup; delete cfg.channelMode; say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  /* ----- VLAN CONFIG ----- */
+  if (mode === "config-vlan") {
+    const vid = cliSess.curVlan;
+    const full = cliMatch(p0, cliModeCommands("config-vlan"));
+    if (full === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${p0raw}"`, "cli-err"); return r; }
+    if (!full) { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+    if (full === "exit") { cliSess.mode = "config"; cliSess.curVlan = null; return r; }
+    if (full === "end") { cliSess.mode = "priv"; cliSess.curVlan = null; return r; }
+    if (full === "name") {
+      if (!restRaw) { say("% Incomplete command.", "cli-err"); return r; }
+      if (!c.vlans[vid]) c.vlans[vid] = { name: "" };
+      c.vlans[vid].name = restRaw.slice(0, 32); say(""); return r;
+    }
+    if (full === "no") {
+      if (c.vlans[vid] && vid !== "1") c.vlans[vid].name = "VLAN" + String(vid).padStart(4, "0");
+      say(""); return r;
+    }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  /* ----- LINE CONFIG ----- */
+  if (mode === "config-line") {
+    const full = cliMatch(p0, cliModeCommands("config-line"));
+    if (full === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${p0raw}"`, "cli-err"); return r; }
+    if (!full) { say("% Invalid input detected at '^' marker.", "cli-err"); return r; }
+    if (full === "exit") { cliSess.mode = "config"; cliSess.curLine = null; return r; }
+    if (full === "end") { cliSess.mode = "priv"; cliSess.curLine = null; return r; }
+    if (full === "password") {
+      if (!args[0]) { say("% Incomplete command.", "cli-err"); return r; }
+      c.lineCon.password = args[0]; say(""); return r;
+    }
+    if (full === "login" || full === "logging") { if (full === "login") c.lineCon.login = true; if (full === "logging") c.lineCon.loggingSync = true; say(""); return r; }
+    if (full === "exec-timeout") { c.lineCon.execTimeout = args.join(" "); say(""); return r; }
+    if (full === "no") {
+      if (a1 === "login") { delete c.lineCon.login; say(""); return r; }
+      if (a1 === "password") { delete c.lineCon.password; say(""); return r; }
+      if (a1 === "logging") { delete c.lineCon.loggingSync; say(""); return r; }
+      say("% Invalid input detected at '^' marker.", "cli-err"); return r;
+    }
+    say("% Invalid input detected at '^' marker.", "cli-err");
+    return r;
+  }
+
+  say("% Invalid input detected at '^' marker.", "cli-err");
+  return r;
+}
+
+/* ----- SHOW KOMUTLARI ----- */
+function cliShowCmd(n, args, say, priv) {
+  const c = ensureCli(n);
+  if (!args.length) { say("% Incomplete command.", "cli-err"); return; }
+  const a0 = args[0].toLowerCase();
+  const kw = cliMatch(a0, ["version", "running-config", "startup-config", "ip", "interfaces", "vlan", "mac", "spanning-tree", "cdp", "lldp", "arp", "clock", "users", "power", "inventory", "etherchannel", "license", "history"]);
+  if (kw === "__AMBIGUOUS__") { say(`% Ambiguous command:  "${a0}"`, "cli-err"); return; }
+  if (!kw) { say("% Invalid input detected at '^' marker.", "cli-err"); return; }
+  if ((kw === "running-config" || kw === "startup-config") && !priv) { say("% Invalid input detected at '^' marker.", "cli-err"); return; }
+  if (kw === "version") { cliShowVersion(n, say); return; }
+  if (kw === "running-config") { say(cliBuildConfig(n, c)); return; }
+  if (kw === "startup-config") { if (!c.startup) { say("startup-config is not present"); return; } say(cliBuildConfig(n, c.startup)); return; }
+  if (kw === "history") { say("CLI komut geçmişi bu oturumda ↑ tuşu ile gezilir."); return; }
+  if (kw === "clock") { const d = new Date(); say("*" + d.toTimeString().split(" ")[0] + ".123 UTC " + d.toDateString()); return; }
+  if (kw === "users") {
+    say("    Line       User       Host(s)              Idle       Location");
+    say("   0 con 0                idle                 00:00:00");
+    return;
+  }
+  if (kw === "inventory") {
+    say(`NAME: "1", DESCR: "${n.title}"`);
+    say(`PID: ${n.sku.padEnd(18)}, VID: V01, SN: SIM${String(fakeHash(n.nid).toUpperCase()).slice(0, 8)}`);
+    if (n.module) say(`NAME: "Switch 1 - Network Module", DESCR: "${n.module.title}", PID: ${n.module.sku}, SN: SIM${String(fakeHash(n.nid + n.module.sku).toUpperCase()).slice(0, 8)}`);
+    if (n.psu) say(`NAME: "Switch 1 - Power Supply 2", DESCR: "${n.psu.title}", PID: ${n.psu.sku}, SN: SIM${String(fakeHash(n.nid + n.psu.sku).toUpperCase()).slice(0, 8)}`);
+    if (n.stackModule) say(`NAME: "Switch 1 - Stack Module", DESCR: "${n.stackModule.title}", PID: ${n.stackModule.sku}, SN: SIM${String(fakeHash(n.nid + n.stackModule.sku).toUpperCase()).slice(0, 8)}`);
+    return;
+  }
+  if (kw === "ip") {
+    const raw = args.slice(1).join(" ").toLowerCase();
+    if (!raw) { say("% Incomplete command. Örnek: show ip interface brief | show ip route | show ip arp", "cli-err"); return; }
+    if (/^(int|interface)/.test(raw)) { cliShowIpIntBrief(n, say); return; }
+    if (/^ro/.test(raw)) { cliShowIpRoute(n, say); return; }
+    if (/^ar/.test(raw)) { cliShowArp(n, say); return; }
+    say("% Invalid input detected at '^' marker.", "cli-err"); return;
+  }
+  if (kw === "interfaces") {
+    const sub = args[1] ? args.slice(1).join("") : "";
+    if (/^trunk/i.test(sub)) { cliShowTrunk(n, say); return; }
+    if (sub) {
+      const label = resolveCliIf(n, sub);
+      if (!label) { say("% Invalid interface type and number.", "cli-err"); return; }
+      cliShowInterface(n, label, say); return;
+    }
+    for (const label of cliIfList(n, c)) cliShowInterface(n, label, say);
+    return;
+  }
+  if (kw === "vlan") {
+    if (n.role !== "switch") { say("% VLAN komutu yalnızca switch cihazlarında desteklenir.", "cli-err"); return; }
+    cliShowVlanBrief(n, say); return;
+  }
+  if (kw === "mac") { cliShowMacTable(n, say); return; }
+  if (kw === "spanning-tree") { cliShowSpanningTree(n, say); return; }
+  if (kw === "cdp" || kw === "lldp") { cliShowNeighbors(n, say, kw); return; }
+  if (kw === "arp") { cliShowArp(n, say); return; }
+  if (kw === "power") { cliShowPowerInline(n, say); return; }
+  if (kw === "etherchannel") { cliShowEtherchannel(n, say); return; }
+  if (kw === "license") {
+    say("Smart Licensing Using Policy Status: Registered");
+    say("License Store: Primary License Storage");
+    say("License Type: Smart License (simülasyon)");
+    return;
+  }
+  say("% Invalid input detected at '^' marker.", "cli-err");
+}
+function cliPortCounts(n) {
+  const cnt = {};
+  n.ports.forEach(p => { cnt[p.type] = (cnt[p.type] || 0) + 1; });
+  return cnt;
+}
+function cliShowVersion(n, say) {
+  const c = ensureCli(n);
+  const cnt = cliPortCounts(n);
+  say("Cisco IOS Software [Amsterdam], Catalyst Software, Version 17.9.4a, RELEASE SOFTWARE (fc2)");
+  say("Technical Support: http://www.cisco.com/techsupport");
+  say("Copyright (c) 1986-2023 by Cisco Systems, Inc.");
+  say("ROM: IOS-XE ROMMON");
+  say("");
+  say((c.hostname || defaultHostname(n)) + " uptime is 1 day, 2 hours, 17 minutes");
+  say("System returned to ROM by reload");
+  say('System image file is "flash:packages.conf"');
+  say("");
+  say(`${n.sku} (${n.title}) processor with 4194304K bytes of memory.`);
+  say(`Processor board ID SIM${String(fakeHash(n.nid).toUpperCase()).slice(0, 8)}`);
+  if (cnt.copper) say(`${cnt.copper} Gigabit Ethernet interfaces`);
+  if (cnt.sfp1g) say(`${cnt.sfp1g} Gigabit SFP/GBIC interfaces`);
+  if (cnt.sfp10g) say(`${cnt.sfp10g} TenGigabit Ethernet interfaces`);
+  if (cnt.sfp25g) say(`${cnt.sfp25g} TwentyFiveGigE interfaces`);
+  if (cnt.qsfp) say(`${cnt.qsfp} Forty/HundredGigE interfaces`);
+  if (cnt.stack) say(`${cnt.stack} Stack interfaces`);
+  say("Configuration register is 0x2102");
+  say("");
+  say("(e-corptech Ağ Topoloji Simülatörü — Cisco IOS uyumlu eğitim simülasyonu)", "cli-ok");
+}
+function cliShowIpIntBrief(n, say) {
+  const c = ensureCli(n);
+  say("Interface                  IP-Address      OK? Method Status                Protocol");
+  for (const label of cliIfList(n, c)) {
+    const cfg = (c.interfaces || {})[label] || {};
+    const st = cliIfStatus(n, label);
+    const ip = cfg.ip || "unassigned";
+    const method = cfg.ip ? "manual" : "unset";
+    const status = st.adminDown ? "administratively down" : (st.up ? "up" : "down");
+    const proto = st.up ? "up" : "down";
+    say(shortIfName(label).padEnd(26) + ip.padEnd(16) + "YES  " + method.padEnd(7) + status.padEnd(22) + proto);
+  }
+}
+function cliShowInterface(n, label, say) {
+  const c = ensureCli(n);
+  const cfg = (c.interfaces || {})[label] || {};
+  const st = cliIfStatus(n, label);
+  const port = n.ports.find(p => p.label === label) || null;
+  const idx = port ? n.ports.indexOf(port) : -1;
+  const link = idx >= 0 ? state.links.find(l => (l.a === n.nid && l.pa === idx) || (l.b === n.nid && l.pb === idx)) : null;
+  const live = computeLiveStats();
+  const loadMbps = link ? (live.linkLoads[link.lid] || 0) : 0;
+  const bwKbps = !port ? 1000000 : (port.type === "copper" || port.type === "sfp1g" || port.type === "stack") ? 1000000 : port.type === "sfp10g" ? 10000000 : port.type === "sfp25g" ? 25000000 : (link && link.speed === "40G" ? 40000000 : 100000000);
+  const speedTxt = port && port.type === "copper" ? "1000Mb/s" : (Math.round(bwKbps / 1000) + "Mb/s");
+  const line1 = st.adminDown
+    ? `${longIfName(label)} is administratively down, line protocol is down`
+    : (st.up ? `${longIfName(label)} is up, line protocol is up (connected)` : `${longIfName(label)} is down, line protocol is down`);
+  say(line1);
+  say(`  Hardware is ${n.sku} ${port ? portTypeName(port) : "SVI"}, address is ${fakeMac(n.nid + label)} (bia ${fakeMac(n.nid + label)})`);
+  if (cfg.description) say("  Description: " + cfg.description);
+  if (cfg.ip) say(`  Internet address is ${cfg.ip}/${maskToPrefix(cfg.mask)}`);
+  say("  MTU 1500 bytes, BW " + bwKbps + " Kbit/sec, DLY 10 usec,");
+  say("     reliability 255/255, txload 1/255, rxload 1/255");
+  say("  Encapsulation ARPA, loopback not set");
+  say("  Full-duplex, " + speedTxt + (cfg.duplex ? ", configured duplex " + cfg.duplex : "") + (cfg.speed ? ", configured speed " + cfg.speed : ""));
+  say("  input flow-control is off, output flow-control is unsupported");
+  say("  ARP type: ARPA, ARP Timeout 04:00:00");
+  say("  Last input 00:00:00, output 00:00:00, output hang never");
+  say("  Last clearing of \"show interface\" counters never");
+  const bps = Math.round(loadMbps * 1e6);
+  const pps = Math.round(bps / 7000);
+  say(`  5 minute input rate ${bps} bits/sec, ${pps} packets/sec`);
+  say(`  5 minute output rate ${bps} bits/sec, ${pps} packets/sec`);
+  say(`     0 packets input, 0 bytes, 0 no buffer`);
+  say(`     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored`);
+  say(`     0 output errors, 0 collisions, 0 interface resets`);
+}
+function cliShowVlanBrief(n, say) {
+  const c = ensureCli(n);
+  say("VLAN Name                             Status    Ports");
+  say("---- -------------------------------- --------- -------------------------------");
+  const vlans = { "1": { name: "default" } };
+  Object.keys(c.vlans || {}).forEach(id => { if (id !== "1") vlans[id] = c.vlans[id]; });
+  for (const id of Object.keys(vlans).sort((a, b) => a - b)) {
+    const ports = n.ports.filter((p, i) => {
+      if (p.type !== "copper" || n.role !== "switch") return false;
+      const ic = (c.interfaces || {})[p.label] || {};
+      if (ic.swMode === "trunk") return false;
+      return String(ic.accessVlan || 1) === String(id);
+    }).map(p => p.label);
+    const portTxt = ports.length ? ports.join(", ") : "";
+    say(`${id.padEnd(4)} ${String(vlans[id].name || "").padEnd(32)} ${(id === "1" || c.vlans[id] ? "active" : "act/unsup").padEnd(9)} ${portTxt}`);
+  }
+}
+function cliShowMacTable(n, say) {
+  const c = ensureCli(n);
+  say("          Mac Address Table");
+  say("-------------------------------------------");
+  say("Vlan    Mac Address       Type        Ports");
+  say("----    -----------       --------    -----");
+  if (n.role !== "switch") { say("(Bu cihaz switch değil; MAC tablosu yalnızca switch'lerde tutulur.)"); return; }
+  let any = false;
+  n.ports.forEach((p, i) => {
+    if (p.type !== "copper") return;
+    const link = state.links.find(l => (l.a === n.nid && l.pa === i) || (l.b === n.nid && l.pb === i));
+    if (!link) return;
+    const other = getNode(link.a === n.nid ? link.b : link.a);
+    if (!other) return;
+    const ic = (c.interfaces || {})[p.label] || {};
+    const vlan = ic.accessVlan || 1;
+    say(`${String(vlan).padStart(4)}    ${fakeMac(other.nid)}    DYNAMIC     ${shortIfName(p.label)}`);
+    any = true;
+  });
+  if (!any) say("(Kayıtlı MAC adresi yok. Cihazları bağlayın.)");
+}
+function cliShowSpanningTree(n, say) {
+  const c = ensureCli(n);
+  if (n.role !== "switch") { say("% Spanning tree yalnızca switch cihazlarında çalışır.", "cli-err"); return; }
+  say(`VLAN0001`);
+  say(`  Spanning tree enabled protocol ${c.stMode === "pvst" ? "pvst" : "rstp"}`);
+  say(`  Root ID    Priority    32769`);
+  say(`             Address     ${fakeMac(n.nid)}`);
+  say(`             This bridge is the root`);
+  say(`             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec`);
+  say("");
+  say(`  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)`);
+  say(`             Address     ${fakeMac(n.nid)}`);
+  say(`             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec`);
+  say("Interface           Role Sts Cost      Prio.Nbr Type");
+  say("------------------- ---- --- --------- -------- --------------------------------");
+  n.ports.forEach((p, i) => {
+    if (p.type !== "copper" || n.role !== "switch") return;
+    if (!isPortUsed(n.nid, i) || portAdminDown(n, i)) return;
+    const ic = (c.interfaces || {})[p.label] || {};
+    const role = ic.swMode === "trunk" ? "Desg" : "Desg";
+    say(`${shortIfName(p.label).padEnd(19)} ${role} FWD 4         128.${i + 1}    P2p${ic.portfast ? " Edge" : ""}`);
+  });
+}
+function cliShowNeighbors(n, say, proto) {
+  if (proto === "lldp") {
+    say("Capability codes:");
+    say("    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device, (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other");
+    say("");
+    say("Device ID           Local Intf          Hold-time  Capability  Port ID");
+    say("------------------  ------------------  ----------  ----------  ------------------");
+  } else {
+    say("Capability Codes: R - Router, T - Trans Bridge, B - Source Bridge, C - Cisco IP Phone, S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone");
+    say("");
+    say("Device ID           Local Intrfce       Holdtme    Capability  Platform  Port ID");
+    say("------------------  ------------------  ---------  ----------  ------------------");
+  }
+  const capFor = r => ({ router: "R", firewall: "R", switch: "S I", ap: "B", phone: "C P", server: "H", wlc: "W", camera: "H", pc: "H", nvr: "H" }[r] || "H");
+  let any = false;
+  state.links.forEach(l => {
+    if (l.a !== n.nid && l.b !== n.nid) return;
+    const otherId = l.a === n.nid ? l.b : l.a;
+    const other = getNode(otherId);
+    if (!other) return;
+    const localPort = n.ports[l.a === n.nid ? l.pa : l.pb];
+    const remotePort = other.ports[l.a === n.nid ? l.pb : l.pa];
+    const ocli = ensureCli(other);
+    const devId = (ocli.hostname || defaultHostname(other)) + "." + (other.sku.split("-")[0] || "dev");
+    say(`${devId.padEnd(20)} ${shortIfName(localPort ? localPort.label : "-").padEnd(20)} 145            ${capFor(other.role).padEnd(11)} ${other.sku.padEnd(15)} ${shortIfName(remotePort ? remotePort.label : "-")}`);
+    any = true;
+  });
+  if (!any) say("(Komşu cihaz yok.)");
+}
+function cliFindNodeByIp(ip) {
+  for (const n of state.nodes) {
+    const c = n.cli;
+    if (!c || !c.interfaces) continue;
+    for (const k of Object.keys(c.interfaces)) {
+      const ic = c.interfaces[k];
+      if (ic && ic.ip === ip) return { node: n, iface: k, adminDown: !!ic.shutdown };
+    }
+  }
+  return null;
+}
+function cliShowArp(n, say) {
+  const c = ensureCli(n);
+  say("Protocol  Address          Age (min)  Hardware Addr   Type   Interface");
+  let any = false;
+  const locals = Object.keys(c.interfaces || {}).filter(k => c.interfaces[k] && c.interfaces[k].ip);
+  localIfLoop: for (const k of locals) {
+    const ic = c.interfaces[k];
+    if (ic.shutdown) continue;
+    const ip = ic.ip, ipInt = ipToInt(ip), maskInt = ipToInt(ic.mask || "255.255.255.0");
+    const port = n.ports.find(p => p.label === k);
+    const idx = port ? n.ports.indexOf(port) : -1;
+    if (idx >= 0) {
+      const link = state.links.find(l => (l.a === n.nid && l.pa === idx) || (l.b === n.nid && l.pb === idx));
+      if (!link) continue;
+      const other = getNode(link.a === n.nid ? link.b : link.a);
+      if (!other) continue;
+      const oc = other.cli;
+      if (oc && oc.interfaces) {
+        for (const ok of Object.keys(oc.interfaces)) {
+          const oic = oc.interfaces[ok];
+          if (oic && oic.ip && ((ipToInt(oic.ip) & maskInt) >>> 0) === ((ipInt & maskInt) >>> 0)) {
+            say(`Internet  ${oic.ip.padEnd(15)} 0          ${fakeMac(other.nid)}  ARPA   ${longIfName(k)}`);
+            any = true;
+            break;
+          }
+        }
+      }
+    }
+  }
+  if (!any) say("(ARP kaydı yok. Arayüz IP'leri ve bağlantılar tanımlanınca oluşur.)");
+}
+function cliShowIpRoute(n, say) {
+  const c = ensureCli(n);
+  say("Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP");
+  say("       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area");
+  say("       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area");
+  say("       * - candidate default, U - per-user static route, o - ODR");
+  say("       P - periodic downloaded static route");
+  say("");
+  const def = (c.routes || []).find(r => r.net === "0.0.0.0" && r.mask === "0.0.0.0");
+  const gw = def ? def.gw : (c.defaultGateway || "");
+  if (!c.routing && n.role === "switch") say("Gateway of last resort is " + (gw || "not set"));
+  else say(gw ? `Gateway of last resort is ${gw} to network 0.0.0.0` : "Gateway of last resort is not set");
+  say("");
+  const lines = [];
+  Object.keys(c.interfaces || {}).forEach(k => {
+    const ic = c.interfaces[k];
+    if (ic && ic.ip && !ic.shutdown) {
+      const net = netAddress(ic.ip, ic.mask || "255.255.255.0");
+      const pref = maskToPrefix(ic.mask || "255.255.255.0");
+      lines.push(`C    ${net}/${pref} is directly connected, ${longIfName(k)}`);
+    }
+  });
+  (c.routes || []).forEach(rt => {
+    const pref = maskToPrefix(rt.mask || "255.255.255.0");
+    lines.push(`S    ${rt.net}/${pref} [1/0] via ${rt.gw}`);
+  });
+  if (!lines.length) say("% Route bilgisi yok. Interface altında 'ip address <ip> <mask>' tanımlayın veya 'ip route' ekleyin.");
+  else lines.forEach(x => say(x));
+}
+function cliShowTrunk(n, say) {
+  const c = ensureCli(n);
+  say("Port        Mode         Encapsulation  Status        Native vlan");
+  let any = false;
+  n.ports.forEach(p => {
+    const ic = (c.interfaces || {})[p.label] || {};
+    if (ic.swMode === "trunk") {
+      say(`${shortIfName(p.label).padEnd(11)} on          802.1q         trunking      ${ic.trunkNative || 1}`);
+      any = true;
+    }
+  });
+  if (!any) { say(""); say("(Trunk port yok. 'switchport mode trunk' ile tanımlayın.)"); return; }
+  say("");
+  say("Port        Vlans allowed on trunk");
+  n.ports.forEach(p => {
+    const ic = (c.interfaces || {})[p.label] || {};
+    if (ic.swMode === "trunk") say(`${shortIfName(p.label).padEnd(11)} ${ic.trunkAllowed || "all"}`);
+  });
+}
+function cliShowPowerInline(n, say) {
+  const live = computeLiveStats();
+  const sw = live.poeSwitches.find(x => x.nid === n.nid);
+  const c = ensureCli(n);
+  if (!n.poeBudgetW) {
+    say("Available:0.0(w)  Used:0.0(w)  Remaining:0.0(w)");
+    say("");
+    say("Interface Admin  Oper       Power   Device              Class Max");
+    say("--------- ------ ---------- ------- ------------------- ----- ----");
+    say("(Bu cihaz PoE beslemiyor.)");
+    return;
+  }
+  const used = sw ? sw.load : 0;
+  say(`Available:${n.poeBudgetW.toFixed(1)}(w)  Used:${used.toFixed(1)}(w)  Remaining:${(n.poeBudgetW - used).toFixed(1)}(w)`);
+  say("");
+  say("Interface Admin  Oper       Power   Device              Class Max");
+  say("--------- ------ ---------- ------- ------------------- ----- ----");
+  const live2 = computeLiveStats();
+  n.ports.forEach((p, i) => {
+    if (p.type !== "copper" || !p.poe) return;
+    const link = state.links.find(l => (l.a === n.nid && l.pa === i) || (l.b === n.nid && l.pb === i));
+    if (!link) return;
+    const other = getNode(link.a === n.nid ? link.b : link.a);
+    if (!other || !other.poeInW) return;
+    const ic = (c.interfaces || {})[p.label] || {};
+    say(`${shortIfName(p.label).padEnd(9)} ${ic.shutdown ? "disable" : "auto"}   ${ic.shutdown ? "off " : "on "}       ${other.poeInW.toFixed(1).padStart(7)} ${(other.sku || "").padEnd(19)} 4     30.0`);
+  });
+  if (live2.poeDeviceCount && !n.ports.some((p, i) => state.links.some(l => (l.a === n.nid && l.pa === i) || (l.b === n.nid && l.pb === i)))) say("(Bağlı PoE cihaz yok.)");
+}
+function cliShowEtherchannel(n, say) {
+  const c = ensureCli(n);
+  const groups = {};
+  n.ports.forEach(p => {
+    const ic = (c.interfaces || {})[p.label] || {};
+    if (ic.channelGroup) {
+      groups[ic.channelGroup] = groups[ic.channelGroup] || [];
+      groups[ic.channelGroup].push({ p, ic, up: isPortUsed(n.nid, n.ports.indexOf(p)) });
+    }
+  });
+  const keys = Object.keys(groups);
+  if (!keys.length) { say("No port-channels configured. (interface altında 'channel-group 1 mode active' ile kurun.)"); return; }
+  say("Flags:  D - down        P - bundled in port-channel");
+  say("        I - stand-alone s - suspended");
+  say("");
+  for (const g of keys) {
+    say(`Group  Port-channel  Protocol    Ports`);
+    say(`------+-------------+-----------+-----------------------------------------------`);
+    const members = groups[g].map(x => `${x.up ? "P" : "D"} ${shortIfName(x.p.label)}`).join("  ");
+    say(`  ${g.padEnd(4)} Po${g.padEnd(11)} LACP        ${members}`);
+  }
+}
+function cliBuildConfig(n, src) {
+  const c = src || ensureCli(n);
+  const lines = [];
+  const size = JSON.stringify(c).length + 128;
+  lines.push("Current configuration : " + size + " bytes");
+  lines.push("!");
+  lines.push("version 17.9");
+  lines.push("service timestamps debug datetime msec");
+  lines.push("service timestamps log datetime msec");
+  if (c.passwordEncryption) lines.push("service password-encryption");
+  lines.push("!");
+  lines.push("hostname " + (c.hostname || defaultHostname(n)));
+  lines.push("!");
+  if (c.enableSecret) lines.push("enable secret 5 $1$" + fakeHash(c.enableSecret));
+  else if (c.enablePassword) lines.push("enable password 7 " + fakeHash(c.enablePassword));
+  if (Array.isArray(c.users) && c.users.length) {
+    for (const u of c.users) lines.push(`username ${u.name} ${u.type === "secret" ? "secret 5 " + fakeHash(u.pw) : "password 7 " + fakeHash(u.pw)}`);
+  }
+  if (c.banner) { lines.push("!"); lines.push("banner motd ^C" + c.banner + "^C"); }
+  lines.push("!");
+  const vlanIds = Object.keys(c.vlans || {}).sort((a, b) => a - b);
+  for (const id of vlanIds) {
+    lines.push("vlan " + id);
+    if (c.vlans[id] && c.vlans[id].name) lines.push(" name " + c.vlans[id].name);
+    lines.push("!");
+  }
+  if (c.stMode) { lines.push("spanning-tree mode " + c.stMode); lines.push("!"); }
+  if (c.domainName) lines.push("ip domain-name " + c.domainName);
+  if (c.domainLookup === false) lines.push("no ip domain-lookup");
+  if (c.routing) lines.push("ip routing");
+  if (c.defaultGateway) lines.push("ip default-gateway " + c.defaultGateway);
+  (c.routes || []).forEach(rt => lines.push(`ip route ${rt.net} ${rt.mask} ${rt.gw}`));
+  if ((c.routes || []).length || c.routing || c.defaultGateway) lines.push("!");
+  const ifNames = cliIfList(n, c);
+  for (const label of ifNames) {
+    const cfg = (c.interfaces || {})[label];
+    lines.push("interface " + longIfName(label));
+    if (cfg) {
+      if (cfg.description) lines.push(" description " + cfg.description);
+      const port = n.ports.find(p => p.label === label);
+      if (port && port.type === "copper" && n.role === "switch") {
+        if (cfg.swMode) lines.push(" switchport mode " + cfg.swMode);
+        if (cfg.accessVlan) lines.push(" switchport access vlan " + cfg.accessVlan);
+        if (cfg.trunkNative) lines.push(" switchport trunk native vlan " + cfg.trunkNative);
+        if (cfg.trunkAllowed) lines.push(" switchport trunk allowed vlan " + cfg.trunkAllowed);
+        if (cfg.nonegotiate) lines.push(" switchport nonegotiate");
+      }
+      if (cfg.portfast) lines.push(" spanning-tree portfast");
+      if (cfg.ip) lines.push(` ip address ${cfg.ip} ${cfg.mask}`);
+      if (cfg.speed) lines.push(" speed " + cfg.speed);
+      if (cfg.duplex) lines.push(" duplex " + cfg.duplex);
+      if (cfg.channelGroup) lines.push(` channel-group ${cfg.channelGroup} mode ${cfg.channelMode || "on"}`);
+    }
+    if (cfg && cfg.shutdown) lines.push(" shutdown");
+    else if (cfg && cfg.noShutdown) lines.push(" no shutdown");
+    lines.push("!");
+  }
+  const lc = c.lineCon || {};
+  if (Object.keys(lc).length) {
+    lines.push("line con 0");
+    if (lc.password) lines.push(" password 7 " + fakeHash(lc.password));
+    if (lc.login) lines.push(" login");
+    if (lc.loggingSync) lines.push(" logging synchronous");
+    if (lc.execTimeout) lines.push(" exec-timeout " + lc.execTimeout);
+    lines.push("!");
+  }
+  lines.push("end");
+  return lines.join("\n");
+}
+function cliSnapshot(c) {
+  return JSON.parse(JSON.stringify({
+    hostname: c.hostname || "",
+    interfaces: c.interfaces || {},
+    vlans: c.vlans || {},
+    routes: c.routes || [],
+    users: c.users || [],
+    enableSecret: c.enableSecret || "",
+    enablePassword: c.enablePassword || "",
+    banner: c.banner || "",
+    routing: !!c.routing,
+    stMode: c.stMode || "",
+    lineCon: c.lineCon || {},
+    passwordEncryption: !!c.passwordEncryption,
+    domainName: c.domainName || "",
+    domainLookup: c.domainLookup !== false,
+    defaultGateway: c.defaultGateway || ""
+  }));
+}
+function cliFindDevByIp(ip) { return cliFindNodeByIp(ip); }
+function cliFindActiveIp(n) {
+  const c = ensureCli(n);
+  for (const k of cliIfList(n, c)) {
+    const ic = (c.interfaces || {})[k];
+    if (ic && ic.ip && !ic.shutdown) return { iface: k, ip: ic.ip };
+  }
+  return null;
+}
+function cliPathUsable(startId, endId) {
+  if (startId === endId) return [startId];
+  const adj = {};
+  state.links.forEach(l => {
+    if (linkAdminDown(l)) return;
+    (adj[l.a] = adj[l.a] || []).push(l.b);
+    (adj[l.b] = adj[l.b] || []).push(l.a);
+  });
+  const q = [startId], prev = { [startId]: null };
+  while (q.length) {
+    const cur = q.shift();
+    for (const nx of (adj[cur] || [])) {
+      if (nx in prev) continue;
+      prev[nx] = cur;
+      if (nx === endId) {
+        const path = [];
+        let c = nx;
+        while (c) { path.unshift(c); c = prev[c]; }
+        return path;
+      }
+      q.push(nx);
+    }
+  }
+  return null;
+}
+function cliPingCmd(n, args, say) {
+  const target = String(args[0] || "").trim();
+  if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(target)) {
+    say("Protocol [ip]:");
+    say("% Unrecognized host or address, or protocol not running.", "cli-err");
+    return;
+  }
+  say("Type escape sequence to abort.");
+  if (args[1] && /^\d+$/.test(args[1])) say(`Sending ${args[1]}, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:`);
+  else say(`Sending 5, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:`);
+  const count = args[1] && /^\d+$/.test(args[1]) ? Math.min(20, Math.max(1, +args[1])) : 5;
+  const src = cliFindActiveIp(n);
+  if (!src) {
+    say(".".repeat(count));
+    say("Success rate is 0 percent (0/5)", "cli-err");
+    say("% Kaynak cihazda IP adresi yok. Önce: interface <ad> → ip address <ip> <mask>", "cli-err");
+    return;
+  }
+  const found = cliFindNodeByIp(target);
+  if (!found) {
+    say(".".repeat(count));
+    say("Success rate is 0 percent (0/5)", "cli-err");
+    return;
+  }
+  if (found.adminDown) {
+    say(".".repeat(count));
+    say("Success rate is 0 percent (0/5)", "cli-err");
+    say(`% Hedef ${found.node.sku} (${found.iface}) administratively down. CLI'de 'no shutdown' yapın.`, "cli-err");
+    return;
+  }
+  let path = cliPathUsable(n.nid, found.node.nid);
+  if (!path) {
+    say(".".repeat(count));
+    say("Success rate is 0 percent (0/5)", "cli-err");
+    say(`% ${n.sku} ile ${found.node.sku} arasında fiziksel yol yok veya arada kapatılmış port var.`, "cli-err");
+    return;
+  }
+  say("!".repeat(count), "cli-ok");
+  say("Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms", "cli-ok");
+}
+function cliTracerouteCmd(n, args, say) {
+  const target = String(args[0] || "").trim();
+  if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(target)) { say("% Unrecognized host or address.", "cli-err"); return; }
+  say("Type escape sequence to abort.");
+  say(`Tracing the route to ${target}`);
+  say("VRF info: (vrf in name/id, vrf out name/id)");
+  const src = cliFindActiveIp(n);
+  if (!src) { say("% Kaynak cihazda IP adresi yok.", "cli-err"); return; }
+  const found = cliFindNodeByIp(target);
+  if (!found) { say("  1  *  *  *"); say("  2  *  *  *"); say("% Hedef IP ağda bulunamadı.", "cli-err"); return; }
+  const path = cliPathUsable(n.nid, found.node.nid);
+  if (!path) { say("  1  *  *  *"); say("% Yol yok.", "cli-err"); return; }
+  if (path.length <= 2) {
+    say(`  1 ${target} 1 msec 1 msec 1 msec`);
+  } else {
+    for (let i = 1; i < path.length - 1; i++) {
+      const hop = getNode(path[i]);
+      const hc = ensureCli(hop);
+      let ip = "-";
+      const firstIf = Object.keys(hc.interfaces || {}).find(k => hc.interfaces[k] && hc.interfaces[k].ip);
+      if (firstIf) ip = hc.interfaces[firstIf].ip;
+      say(`  ${i} ${ip} (${hop.sku}) 1 msec 1 msec 1 msec`);
+    }
+    say(`  ${path.length - 1} ${target} 1 msec 1 msec 1 msec`);
+  }
+  say("Trace complete.");
+}
+
 /* ---------- OLAY BAĞLAMA ---------- */
 function bindEvents() {
   const svg = document.getElementById("topo");
@@ -2158,6 +3556,7 @@ function bindEvents() {
       const n = getNode(nodeEl.dataset.nid);
       if (!n) return;
       if (state.mode === "delete") { removeNode(n.nid); return; }
+      if (state.mode === "select" && e.detail === 2) { openCli(n.nid); return; }
       if (state.mode === "connect") { handleConnectClick(n); return; }
       if (state.mode === "ping") { handlePingClick(n); return; }
       e.preventDefault();
@@ -2217,7 +3616,10 @@ function bindEvents() {
     cabEl.addEventListener("click", e => {
       if (e.target.closest("input,select,button")) return;
       const slot = e.target.closest("[data-cab-nid]");
-      if (slot) { state.selected = { kind: "node", id: slot.dataset.cabNid }; renderAll(); }
+      if (slot) {
+        if (e.detail === 2) { openCli(slot.dataset.cabNid); return; }
+        state.selected = { kind: "node", id: slot.dataset.cabNid }; renderAll();
+      }
     });
     cabEl.addEventListener("dragstart", e => {
       const slot = e.target.closest("[data-cab-nid]");
