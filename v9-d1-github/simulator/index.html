@@ -187,7 +187,7 @@
         <span class="brand-badge">AĞ TOPOLOJİ SİMÜLATÖRÜ</span>
         <h1 id="hdrTitle">Cisco Ağ Topoloji ve Proje Planlama Simülatörü</h1>
       </div>
-      <div class="subtitle">Packet Tracer tarzı yerleşim: cihazları bağlayın, fiber/GBIC ve PoE ihtiyacını görün, projeyi sepete aktarın.</div>
+      <div class="subtitle">Packet Tracer tarzı yerleşim: cihazları bağlayın; PSU, ağ modülü ve stack seçin; port bazlı bağlantı ve fiber/GBIC/DAC/PoE ihtiyacını görün.</div>
     </div>
   </a>
   <div class="nav-actions">
@@ -251,6 +251,7 @@
           <span><span class="legend-dot" style="background:#f59e0b"></span>Bakır (Cat6)</span>
           <span><span class="legend-dot" style="background:#38bdf8"></span>Fiber (SFP/GBIC)</span>
           <span><span class="legend-dot" style="background:#c084fc"></span>DAC</span>
+          <span><span class="legend-dot" style="background:#f472b6"></span>Stack</span>
           <span id="hintText" style="margin-left:auto;"></span>
         </div>
       </div>
@@ -268,7 +269,7 @@
           <tbody id="cableBody"></tbody>
         </table>
       </div>
-      <div id="cableEmpty" class="empty">Henüz bağlantı yok. "Bağla" aracını seçip iki cihaza sırayla tıklayın.</div>
+      <div id="cableEmpty" class="empty">Henüz bağlantı yok. "Bağla" aracında önce kaynak portu, sonra hedef cihaz ve portu seçin.</div>
     </div>
   </section>
 
@@ -308,14 +309,14 @@
 "use strict";
 const STORAGE_KEY = "ecorptech_unified_b2b_v2";
 const SHARED_CART_KEY = "ecorp_shared_cart_v1";
-const AUTOSAVE_KEY = "ecorp_topo_autosave_v2";
+const AUTOSAVE_KEY = "ecorp_topo_autosave_v3";
 
 /* Katalog yedek verisi (canlı D1 verisi gelene kadar ve çevrimdışı kullanım için) */
 const FALLBACK_INVENTORY = [{"id":103,"sku":"C9300-48P-A","title":"Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":45},{"id":104,"sku":"C9200L-24P-4X-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":6148.22,"stock":100},{"id":105,"sku":"N9K-C9336C-FX2","title":"Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch","brand":"Cisco","category":"Switch","priceUSD":14900,"stock":4},{"id":106,"sku":"CE6881-48S6CQ","title":"Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch","brand":"Huawei","category":"Switch","priceUSD":5450,"stock":9},{"id":101,"sku":"DGX-B200-8X-1440G","title":"NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi","brand":"NVIDIA","category":"Server & Storage","priceUSD":385000,"stock":2},{"id":102,"sku":"PE-XE9680-H200","title":"Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server","brand":"Dell","category":"Server & Storage","priceUSD":264000,"stock":3},{"id":107,"sku":"CW9176I-E","title":"Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point","brand":"Cisco","category":"Access Point","priceUSD":1390,"stock":19},{"id":108,"sku":"AE8771-WIFI7","title":"Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point","brand":"Huawei","category":"Access Point","priceUSD":1120,"stock":3},{"id":111,"sku":"SFP-10G-SR-S","title":"Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver","brand":"Cisco","category":"SFP / Gbic","priceUSD":145,"stock":104},{"id":112,"sku":"QSFP-100G-SR4-S","title":"Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":590,"stock":38},{"id":114,"sku":"SFP-H10GB-CU3M","title":"Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo","brand":"Cisco","category":"DAC Kablolar","priceUSD":54,"stock":249},{"id":113,"sku":"C9300-STACK-KIT","title":"Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":620,"stock":15},{"id":109,"sku":"C8300-1N1S-4T2X","title":"Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)","brand":"Cisco","category":"Router","priceUSD":3890,"stock":7},{"id":110,"sku":"FPR2130-NGFW-K9","title":"Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":5950,"stock":2},{"id":115,"sku":"PWR-C1-715WAC-P","title":"Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)","brand":"Cisco","category":"Güç Üniteleri","priceUSD":465,"stock":14},{"id":116,"sku":"C9200L-24P-4G-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4004.03,"stock":100},{"id":117,"sku":"C9200L-48P-4X-E","title":"Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2980,"stock":100},{"id":118,"sku":"C9200L-48T-4G-E","title":"Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4950.57,"stock":9},{"id":119,"sku":"C9300L-24P-4X-E","title":"Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":120,"sku":"C9300L-48P-4X-E","title":"Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":121,"sku":"C9300-24P-E","title":"Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2650,"stock":4},{"id":122,"sku":"C9500-48Y4C-A","title":"Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch","brand":"Cisco","category":"Switch","priceUSD":11400,"stock":2},{"id":123,"sku":"CBS250-48T-4X-EU","title":"Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch","brand":"Cisco","category":"Switch","priceUSD":485,"stock":2},{"id":124,"sku":"IE-3300-8P2S-E","title":"Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch","brand":"Cisco","category":"Switch","priceUSD":1690,"stock":6},{"id":125,"sku":"S5735-L48P4XE-A-V2","title":"Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch","brand":"Huawei","category":"Switch","priceUSD":1240,"stock":15},{"id":126,"sku":"C8200-1N-4T","title":"Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router","brand":"Cisco","category":"Router","priceUSD":1890,"stock":11},{"id":127,"sku":"FPR1120-NGFW-K9","title":"Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":2250,"stock":8},{"id":128,"sku":"CW9166I-ROW","title":"Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point","brand":"Cisco","category":"Access Point","priceUSD":890,"stock":26},{"id":129,"sku":"GLC-LH-SMD","title":"Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":95,"stock":218},{"id":130,"sku":"SFP-25G-SR-S","title":"Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":275,"stock":40},{"id":131,"sku":"C9300-NM-8X","title":"Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1150,"stock":12},{"id":2001,"sku":"C9300-48U-A","title":"Cisco Catalyst 9300 48-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":17028.26,"stock":15},{"id":2002,"sku":"C9300-24U-A","title":"Cisco Catalyst 9300 24-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":9759.56,"stock":10},{"id":2004,"sku":"C9200L-24P-4G-A","title":"Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":4136.16,"stock":13},{"id":2005,"sku":"C9200L-48PXG-4X-E","title":"Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15642.11,"stock":1},{"id":2008,"sku":"C9200L-48P-4G-E","title":"Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6567.72,"stock":106},{"id":2009,"sku":"C8200L-1N-4T","title":"Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports","brand":"Cisco","category":"Router","priceUSD":3086.94,"stock":3},{"id":2010,"sku":"IE-4010-4S24P-RF","title":"Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":8504.36,"stock":1},{"id":2011,"sku":"C9200-48P-A","title":"Cisco Catalyst 9200 48-port PoE+, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":10558.7,"stock":1},{"id":2012,"sku":"C9300-NM-8X=","title":"Cisco Catalyst 9300 8 x 10GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":70},{"id":2013,"sku":"C9300-NM-4G=","title":"Cisco Catalyst 9300 4 x 1GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":680.51,"stock":1},{"id":2014,"sku":"C9300X-NM-8Y=","title":"Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":3},{"id":2015,"sku":"C3850-NM-4-10G-RF","title":"Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4704.26,"stock":20},{"id":2016,"sku":"C3850-NM-4-1G-RF","title":"Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":514.23,"stock":20},{"id":2017,"sku":"C9200-NM-4G=","title":"Cisco Catalyst 9200 4 x 1G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":657.4,"stock":2},{"id":2018,"sku":"C9200-NM-4X=","title":"Cisco Catalyst 9200 4 x 10G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":2578.21,"stock":9},{"id":2020,"sku":"C9300-48P-E","title":"Cisco Catalyst 9300 48-port PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":1},{"id":2022,"sku":"C9300L-48P-4X-A","title":"Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":2024,"sku":"C9300L-24P-4X-A","title":"Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":2025,"sku":"C9300-24T-E","title":"Cisco Catalyst 9300 24-port data only, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":7607.35,"stock":2},{"id":2026,"sku":"C9K-PWR-650WAC-R=","title":"Cisco 650W AC Config 4 Power Supply front to back cooling","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2837.31,"stock":8},{"id":2027,"sku":"PWR-C1-715WAC-P=","title":"Cisco 715W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1575.24,"stock":12},{"id":2028,"sku":"PWR-C1-350WAC-P=","title":"Cisco 350W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":819.12,"stock":7},{"id":2029,"sku":"PWR-CC1-230WAC=","title":"Cisco 230W AC Power Supply with PoE","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1787.93,"stock":4},{"id":2030,"sku":"PWR-C5-125WAC=","title":"Cisco 125W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2004.86,"stock":19},{"id":2031,"sku":"PWR-C5-1KWAC=","title":"Cisco 1KW AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":4296.13,"stock":30},{"id":2032,"sku":"PWR-C5-600WAC=","title":"Cisco 600W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2864.09,"stock":2},{"id":2033,"sku":"PWR-C6-125WAC=","title":"Cisco 125W AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1074.04,"stock":25},{"id":2034,"sku":"PWR-C6-1KWAC=","title":"Cisco 1KW AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2577.68,"stock":10},{"id":2035,"sku":"PWR-C1-1100WAC-P=","title":"Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2394.37,"stock":20},{"id":2036,"sku":"AIR-PWRINJ6=","title":"Cisco Power Injector (802.3at)  for Aironet Access Points","brand":"Cisco","category":"Güç Üniteleri","priceUSD":197.58,"stock":4},{"id":2037,"sku":"AIR-AP2802E-EK9-RF","title":"Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1448.47,"stock":48},{"id":2038,"sku":"AIR-AP2802I-EK9-RF","title":"Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1368.28,"stock":2},{"id":2039,"sku":"IE-1000-4P2S-LM","title":"Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks","brand":"Cisco","category":"Switch","priceUSD":2351.41,"stock":6},{"id":2040,"sku":"WS-C3850-48XS-S-RF","title":"Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":30978.17,"stock":1},{"id":2041,"sku":"N3K-C31108PC-V-RF","title":"Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":16846.33,"stock":1},{"id":2042,"sku":"STACK-T1-1M=","title":"Cisco 1M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":291.11,"stock":15},{"id":2043,"sku":"STACK-T1-3M=","title":"Cisco 3M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":436.68,"stock":5},{"id":2044,"sku":"STACK-T1-50CM=","title":"Cisco 50CM Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":132.33,"stock":7},{"id":2045,"sku":"CAB-SPWR-150CM=","title":"Cisco Catalyst Stack Power Cable 150 CM Spare","brand":"Cisco","category":"DAC Kablolar","priceUSD":271.25,"stock":3},{"id":2046,"sku":"C9200L-STACK-KIT=","title":"Cisco Catalyst 9200L Stack Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1628.51,"stock":110},{"id":2047,"sku":"STACK-T4-3M=","title":"Cisco 3M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":429.61,"stock":13},{"id":2048,"sku":"STACK-T4-1M=","title":"Cisco 1M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":286.42,"stock":42},{"id":2049,"sku":"STACK-T4-50CM=","title":"Cisco 50CM Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":143.2,"stock":66},{"id":2050,"sku":"PWR-IE170W-PC-AC=","title":"Cisco 170W AC to DC or High DC to DC Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1946.71,"stock":4},{"id":2051,"sku":"IE-3200-8P2S-E","title":"Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE","brand":"Cisco","category":"Switch","priceUSD":9704.45,"stock":1},{"id":2052,"sku":"C9130AXI-E","title":"Cisco Catalyst 9130AX Series","brand":"Cisco","category":"Access Point","priceUSD":3527.18,"stock":4},{"id":2053,"sku":"C9120AXI-E-RF","title":"Cisco Catalyst 9120AX Series REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":2284.47,"stock":36},{"id":2054,"sku":"C9115AXI-E","title":"Cisco Catalyst 9115AX Series","brand":"Cisco","category":"Access Point","priceUSD":1783.56,"stock":2},{"id":2055,"sku":"C9105AXI-E","title":"Cisco Catalyst 9105AX Series","brand":"Cisco","category":"Access Point","priceUSD":1057.24,"stock":12},{"id":2056,"sku":"C9105AXW-E","title":"Cisco Catalyst 9105AX Series-Wallplate","brand":"Cisco","category":"Access Point","priceUSD":928.62,"stock":2},{"id":2057,"sku":"C927-4PM-RF","title":"Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":1205.93,"stock":4},{"id":2058,"sku":"C9800-L-F-K9","title":"Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink","brand":"Cisco","category":"Controller","priceUSD":15607,"stock":3},{"id":2059,"sku":"FMC1600-K9-RF","title":"Cisco Firepower Management Center 1600Chassis REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":24834.46,"stock":2},{"id":2060,"sku":"FPR4115-NGFW-K9-RF","title":"CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":148337.16,"stock":2},{"id":2061,"sku":"ISR4431-AXV/K9-RF","title":"Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":18664.96,"stock":2},{"id":2062,"sku":"N9K-C93216TC-FX2","title":"Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58697.14,"stock":3},{"id":2063,"sku":"N9K-C93360YC-FX2","title":"Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58894.46,"stock":1},{"id":2064,"sku":"N9K-C93180YC-FX3","title":"Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE","brand":"Cisco","category":"Switch","priceUSD":41569.28,"stock":1},{"id":2065,"sku":"C9606R-48Y24C-BN-A","title":"Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC","brand":"Cisco","category":"Switch","priceUSD":155088.67,"stock":2},{"id":2066,"sku":"CP-7841-K9=","title":"Cisco IP Phone 7841","brand":"Cisco","category":"IP Telefon","priceUSD":599.82,"stock":110},{"id":2067,"sku":"CP-8841-K9=","title":"Cisco IP Phone 8841","brand":"Cisco","category":"IP Telefon","priceUSD":840.89,"stock":7},{"id":2068,"sku":"CP-8851-K9=","title":"Cisco IP Phone 8851","brand":"Cisco","category":"IP Telefon","priceUSD":1003.13,"stock":1},{"id":2069,"sku":"CP-7861-K9=","title":"Cisco IP Phone 7861","brand":"Cisco","category":"IP Telefon","priceUSD":643.24,"stock":20},{"id":2070,"sku":"CP-7821-K9=","title":"Cisco IP Phone 7821","brand":"Cisco","category":"IP Telefon","priceUSD":423.87,"stock":5},{"id":3001,"sku":"C9200L-48T-4X-E","title":"Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6936.62,"stock":50},{"id":3002,"sku":"C9300X-12Y-A","title":"Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":27283.73,"stock":0},{"id":3003,"sku":"WS-C3850-24P-E","title":"Catalyst 3850 24-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":11300,"stock":12},{"id":3004,"sku":"WS-C3850-48P-E","title":"Catalyst 3850 48-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":21000,"stock":12},{"id":3005,"sku":"WS-C3850-48P-S","title":"Catalyst 3850 48-port PoE+, IP Base","brand":"Cisco","category":"Switch","priceUSD":13000,"stock":1},{"id":3006,"sku":"WS-C2960X-24PS-L","title":"Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base","brand":"Cisco","category":"Switch","priceUSD":5021.35,"stock":3},{"id":3007,"sku":"IE-4010-4S24P","title":"IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports","brand":"Cisco","category":"Switch","priceUSD":8591.06,"stock":1},{"id":3008,"sku":"IEM-3400-8T","title":"Catalyst IE3400 Expansion Module, 8 x GE Copper Ports","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4697.19,"stock":1},{"id":3009,"sku":"C9200L-DNA-E-24-3Y","title":"C9200L Cisco DNA Essentials, 24-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":719.72,"stock":200},{"id":3010,"sku":"C9200L-DNA-E-48-3Y","title":"C9200L Cisco DNA Essentials, 48-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1321.16,"stock":256},{"id":3011,"sku":"PWR-RGD-AC-DC-H","title":"IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC","brand":"Cisco","category":"Güç Üniteleri","priceUSD":825.88,"stock":1},{"id":3012,"sku":"C3850-NM-4-10G","title":"Catalyst 3850 4 x 10GE Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":7060.39,"stock":20},{"id":3013,"sku":"GLC-SX-MMD=","title":"1000BASE-SX SFP transceiver module, MMF, 850nm, DOM","brand":"Cisco","category":"SFP / Gbic","priceUSD":633.46,"stock":648},{"id":3014,"sku":"GLC-SX-MM-RGD=","title":"1000BASE-SX SFP transceiver module, MMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":696.8,"stock":103},{"id":3015,"sku":"GLC-LX-SM-RGD=","title":"1000BASE-LX SFP transceiver module, SMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":183},{"id":3016,"sku":"GLC-EX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":2527.49,"stock":50},{"id":3017,"sku":"GLC-ZX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":18},{"id":3018,"sku":"GLC-TE=","title":"1GBASE-T SFP transceiver module for Category 5E cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":570.1,"stock":236},{"id":3019,"sku":"SFP-10G-LR-S=","title":"10GBASE-LR SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2533.82,"stock":104},{"id":3020,"sku":"SFP-10G-LR=","title":"10GBASE-LR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":0},{"id":3021,"sku":"SFP-10G-SR=","title":"10GBASE-SR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":1260.58,"stock":436},{"id":3022,"sku":"SFP-10G-T-X=","title":"10GBASE-T SFP+ transceiver module for Category 6A cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":886.83,"stock":28},{"id":3023,"sku":"SFP-10G-ER-S=","title":"10GBASE-ER SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":10008.56,"stock":3},{"id":3024,"sku":"X2-10GB-LR","title":"10GBASE-LR X2 Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":4968.12,"stock":2},{"id":3025,"sku":"DS-SFP-FC16G-SW","title":"16 Gbps Fibre Channel SW SFP+, LC","brand":"Cisco","category":"SFP / Gbic","priceUSD":404.05,"stock":1},{"id":3026,"sku":"QSFP-40G-SR4-S=","title":"40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2141.08,"stock":20},{"id":3027,"sku":"QSFP-40G-SR-BD=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":2},{"id":3028,"sku":"QSFP-40G-SR-RX=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":7},{"id":3029,"sku":"QSFP-100G-LR4-S=","title":"100GBASE LR4 QSFP Transceiver, LC, 10km over SMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":38000.86,"stock":9},{"id":3030,"sku":"QSFP-100G-SR1.2","title":"100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":2147.39,"stock":8},{"id":3031,"sku":"SFP-H10GB-CU1M=","title":"10GBASE-CU SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":151},{"id":3032,"sku":"SFP-H10GB-CU2M=","title":"10GBASE-CU SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":459},{"id":3033,"sku":"SFP-H10GB-CU5M=","title":"10GBASE-CU SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":190.03,"stock":298},{"id":3034,"sku":"SFP-H10GB-ACU7M=","title":"Active Twinax cable assembly, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":456.09,"stock":19},{"id":3035,"sku":"SFP-H10GB-ACU10M=","title":"Active Twinax cable assembly, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":519.43,"stock":1},{"id":3036,"sku":"SFP-10G-AOC1M=","title":"10GBASE Active Optical SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":15},{"id":3037,"sku":"SFP-10G-AOC2M=","title":"10GBASE Active Optical SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":16},{"id":3038,"sku":"SFP-10G-AOC3M=","title":"10GBASE Active Optical SFP+ Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":111},{"id":3039,"sku":"SFP-10G-AOC5M=","title":"10GBASE Active Optical SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":73},{"id":3040,"sku":"SFP-10G-AOC10M=","title":"10GBASE Active Optical SFP+ Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":4},{"id":3041,"sku":"SFP-H25G-CU5M=","title":"25GBASE-CU SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":231.78,"stock":2},{"id":3042,"sku":"SFP-25G-AOC3M=","title":"25GBASE Active Optical SFP28 Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":532.1,"stock":68},{"id":3043,"sku":"SFP-25G-AOC4M=","title":"25GBASE Active Optical SFP28 Cable, 4m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":8},{"id":3044,"sku":"SFP-25G-AOC5M=","title":"25GBASE Active Optical SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":30},{"id":3045,"sku":"SFP-25G-AOC10M=","title":"25GBASE Active Optical SFP28 Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":5},{"id":3046,"sku":"QSFP-4SFP10G-CU1M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":8},{"id":3047,"sku":"QSFP-4SFP10G-CU2M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":6},{"id":3048,"sku":"QSFP-4SFP10G-CU3M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":2},{"id":3049,"sku":"QSFP-4SFP10G-CU5M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":855.17,"stock":16},{"id":3050,"sku":"QSFP-4X10G-AC7M=","title":"QSFP to 4xSFP10G Active Copper Splitter Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":8},{"id":3051,"sku":"QSFP-4X10G-AOC7M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":7},{"id":3052,"sku":"QSFP-4X10G-AOC10M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":5},{"id":3053,"sku":"QSFP-4SFP25G-CU5M=","title":"100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":886.83,"stock":2},{"id":3054,"sku":"QSFP-H40G-CU0-5M=","title":"40GBASE-CR4 Passive Copper Cable, 0.5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":8},{"id":3055,"sku":"QSFP-H40G-CU1M=","title":"40GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":6},{"id":3056,"sku":"QSFP-H40G-CU2M=","title":"40GBASE-CR4 Passive Copper Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":1},{"id":3057,"sku":"QSFP-H40G-CU3M=","title":"40GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":44},{"id":3058,"sku":"QSFP-H40G-CU5M=","title":"40GBASE-CR4 Passive Copper Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":475.1,"stock":65},{"id":3059,"sku":"QSFP-H40G-ACU7M=","title":"40GBASE-CR4 Active Copper Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1393.6,"stock":1},{"id":3060,"sku":"QSFP-H40G-ACU10M=","title":"40GBASE-CR4 Active Copper Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":2},{"id":3061,"sku":"QSFP-H40G-AOC1M=","title":"40GBASE Active Optical Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":15},{"id":3062,"sku":"QSFP-H40G-AOC2M=","title":"40GBASE Active Optical Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":8},{"id":3063,"sku":"QSFP-H40G-AOC3M=","title":"40GBASE Active Optical Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":79},{"id":3064,"sku":"QSFP-H40G-AOC5M=","title":"40GBASE Active Optical Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":19},{"id":3065,"sku":"QSFP-H40G-AOC7M=","title":"40GBASE Active Optical Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":10},{"id":3066,"sku":"QSFP-H40G-AOC10M=","title":"40GBASE Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":2},{"id":3067,"sku":"QSFP-H40G-AOC20M=","title":"40GBASE Active Optical Cable, 20m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3068,"sku":"QSFP-H40G-AOC25M=","title":"40GBASE Active Optical Cable, 25m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3069,"sku":"QSFP-100G-CU1M=","title":"100GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":7},{"id":3070,"sku":"QSFP-100G-CU3M=","title":"100GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":4},{"id":3071,"sku":"QSFP-100G-AOC10M=","title":"100GBASE QSFP Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":2780.87,"stock":12},{"id":3072,"sku":"QSFP-100G-AOC15M=","title":"100GBASE QSFP Active Optical Cable, 15m","brand":"Cisco","category":"DAC Kablolar","priceUSD":3034.24,"stock":17}];
 
 /* ---------- SABİTLER ---------- */
 const PW = 170, PH = 80;
-const SPEED_LABEL = { copper: "1G", sfp1g: "1G", sfp10g: "10G", sfp25g: "25G", qsfp: "100G" };
+const SPEED_LABEL = { copper: "1G", sfp1g: "1G", sfp10g: "10G", sfp25g: "25G", qsfp: "100G", stack: "Stack" };
 const ENDPOINT_ROLES = ["camera", "phone", "ap", "pc", "nvr"];
 const NETWORK_ROLES = ["router", "firewall", "switch", "wlc", "server"];
 const ROLE_META = {
@@ -336,12 +337,55 @@ const EXTERNAL_DEVICES = [
   { sku: "PC-CLIENT", title: "Masaüstü PC / İstemci — Harici", role: "pc", priceUSD: 0, external: true }
 ];
 
+/* Ağ / uplink modülü seçenekleri */
+const MODULE_OPTIONS = [
+  { match: /^C9300X-/, defaultSku: "C9300X-NM-8Y=", list: [
+    { sku: "", label: "Modül yok" },
+    { sku: "C9300X-NM-8Y=", label: "8x 10G/25G SFP+/SFP28 (C9300X-NM-8Y=)", ports: 8, portType: "sfp25g" }
+  ]},
+  { match: /^C9300-/, defaultSku: "C9300-NM-8X", list: [
+    { sku: "", label: "Modül yok" },
+    { sku: "C9300-NM-8X", label: "8x 10G SFP+ uplink (C9300-NM-8X)", ports: 8, portType: "sfp10g" },
+    { sku: "C9300-NM-4G=", label: "4x 1G SFP uplink (C9300-NM-4G=)", ports: 4, portType: "sfp1g" }
+  ]},
+  { match: /^C9200-/, defaultSku: "C9200-NM-4G=", list: [
+    { sku: "", label: "Modül yok" },
+    { sku: "C9200-NM-4G=", label: "4x 1G SFP uplink (C9200-NM-4G=)", ports: 4, portType: "sfp1g" },
+    { sku: "C9200-NM-4X=", label: "4x 10G SFP+ uplink (C9200-NM-4X=)", ports: 4, portType: "sfp10g" }
+  ]},
+  { match: /^WS-C3850-/, defaultSku: "", list: [
+    { sku: "", label: "Modül yok" },
+    { sku: "C3850-NM-4-1G-RF", label: "4x 1G SFP module (C3850-NM-4-1G-RF)", ports: 4, portType: "sfp1g" },
+    { sku: "C3850-NM-4-10G", label: "4x 10G SFP+ module (C3850-NM-4-10G)", ports: 4, portType: "sfp10g" },
+    { sku: "C3850-NM-4-10G-RF", label: "4x 10G SFP+ module REMAN (C3850-NM-4-10G-RF)", ports: 4, portType: "sfp10g" }
+  ]}
+];
+
+function psuOptionsFor(sku) {
+  const s = String(sku || "").toUpperCase();
+  if (/^(C9300|C9500)/.test(s)) return ["PWR-C1-715WAC-P", "PWR-C1-715WAC-P=", "PWR-C1-350WAC-P=", "PWR-C1-1100WAC-P=", "C9K-PWR-650WAC-R="];
+  if (/^C9200/.test(s)) return ["PWR-C5-125WAC=", "PWR-C5-600WAC=", "PWR-C5-1KWAC=", "PWR-C6-125WAC=", "PWR-C6-1KWAC="];
+  if (/^WS-C3850/.test(s)) return ["PWR-C1-715WAC-P", "PWR-C1-715WAC-P=", "PWR-C1-350WAC-P=", "PWR-C1-1100WAC-P="];
+  if (/^IE-/.test(s)) return ["PWR-IE170W-PC-AC=", "PWR-RGD-AC-DC-H"];
+  return [];
+}
+function moduleOptionsFor(sku) {
+  const s = String(sku || "").toUpperCase();
+  return MODULE_OPTIONS.find(r => r.match.test(s)) || null;
+}
+function stackInfo(sku) {
+  const s = String(sku || "").toUpperCase();
+  if (/^C9200L-/.test(s)) return { builtIn: false, moduleSku: "C9200L-STACK-KIT=", cablePrefix: "STACK-T4-" };
+  if (/^C9300/.test(s)) return { builtIn: true, cablePrefix: "STACK-T1-" };
+  return null;
+}
+
 /* ---------- DURUM ---------- */
 let CATALOG = new Map();
 let SETTINGS = { effectiveUSD: 51.32, effectiveEUR: 55.03 };
 let state = {
   nodes: [], links: [], seq: 1,
-  selected: null, mode: "select", linkSource: null, pingA: null
+  selected: null, mode: "select", linkSource: null, linkSourcePort: null, connectTarget: null, pingA: null
 };
 let view = { tx: 30, ty: 30, k: 1 };
 let drag = null, pan = null;
@@ -374,7 +418,16 @@ function showToast(msg, isErr) {
   el.textContent = msg;
   el.className = "toast show" + (isErr ? " err" : "");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.className = "toast"; }, 4200);
+  showToast._t = setTimeout(() => { el.className = "toast"; }, 4600);
+}
+function portTypeName(p) {
+  if (p.type === "copper") return p.poe ? "PoE RJ45" : "RJ45";
+  if (p.type === "sfp1g") return "1G SFP/GBIC";
+  if (p.type === "sfp10g") return "10G SFP+";
+  if (p.type === "sfp25g") return "25G SFP28";
+  if (p.type === "qsfp") return "40/100G QSFP";
+  if (p.type === "stack") return "Stack";
+  return p.type;
 }
 
 /* ---------- KATALOG ---------- */
@@ -418,7 +471,7 @@ async function loadCatalog() {
   } catch (e) {}
 }
 
-/* ---------- CİHAZ MODELİ (PORT / PoE TÜRETME) ---------- */
+/* ---------- CİHAZ MODELİ (PORT / PoE / MODÜL / PSU TÜRETME) ---------- */
 function deriveRole(p) {
   const sku = String(p.sku || "").toUpperCase();
   const t = String(p.title || "").toUpperCase();
@@ -435,9 +488,9 @@ function deriveSwitch(sku, title) {
   let mt;
   if ((mt = sku.match(/^C9300L-(\d+)[A-Z]*-4X/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(sku.split("-")[1] || ""), budget: n >= 48 ? 740 : 370, sfp: [{ type: "sfp10g", count: 4 }] }; }
   if ((mt = sku.match(/^C9200L-(\d+)([A-Z]*)-4(X|G)/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(mt[2]), budget: n >= 48 ? 740 : 370, sfp: [{ type: mt[3] === "X" ? "sfp10g" : "sfp1g", count: 4 }] }; }
-  if ((mt = sku.match(/^C9200-(\d+)([A-Z]*)/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(mt[2]), budget: n >= 48 ? 740 : 370, sfp: [{ type: "sfp1g", count: 4, module: { sku: "C9200-NM-4G=", title: "Catalyst 9200 4x1G Ağ Modülü", count: 4, portType: "sfp1g" } }] }; }
+  if (/^C9200-/.test(sku)) { const nm = sku.match(/^C9200-(\d+)([A-Z]*)/); const n = nm ? +nm[1] : 24; return { copper: n, poe: nm ? /P/.test(nm[2]) : false, budget: n >= 48 ? 740 : 370, sfp: [] }; }
   if ((mt = sku.match(/^C9300X-(\d+)Y/))) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: +mt[1] }] };
-  if ((mt = sku.match(/^C9300-(\d+)([PUT])/))) { const n = +mt[1], w = mt[2]; return { copper: n, poe: w !== "T", budget: w === "U" ? (n >= 48 ? 1670 : 830) : (n >= 48 ? 830 : 445), sfp: [{ type: "sfp10g", count: 8, module: { sku: "C9300-NM-8X", title: "Catalyst 9300 8x10G SFP+ Ağ Modülü", count: 8, portType: "sfp10g" } }] }; }
+  if ((mt = sku.match(/^C9300-(\d+)([PUT])/))) { const n = +mt[1], w = mt[2]; return { copper: n, poe: w !== "T", budget: w === "U" ? (n >= 48 ? 1670 : 830) : (n >= 48 ? 830 : 445), sfp: [] }; }
   if (/^C9500-48Y4C/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 48 }, { type: "qsfp", count: 4 }] };
   if (/^C9606R/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 48 }, { type: "qsfp", count: 24 }] };
   if (/^N9K-C9336C/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "qsfp", count: 36 }] };
@@ -445,7 +498,7 @@ function deriveSwitch(sku, title) {
   if (/^N9K-C93216TC/.test(sku)) return { copper: 96, poe: false, sfp: [{ type: "qsfp", count: 12 }] };
   if (/^N9K-C93360YC/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 96 }, { type: "qsfp", count: 12 }] };
   if (/^WS-C3850-48XS/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp10g", count: 48 }] };
-  if ((mt = sku.match(/^WS-C3850-(\d+)P/))) return { copper: +mt[1], poe: true, budget: +mt[1] >= 48 ? 740 : 370, sfp: [{ type: "sfp1g", count: 4 }] };
+  if ((mt = sku.match(/^WS-C3850-(\d+)P/))) return { copper: +mt[1], poe: true, budget: +mt[1] >= 48 ? 740 : 370, sfp: [] };
   if (/^WS-C2960X-24PS/.test(sku)) return { copper: 24, poe: true, budget: 370, sfp: [{ type: "sfp1g", count: 4 }] };
   if (/^CBS250-48T-4X/.test(sku)) return { copper: 48, poe: false, sfp: [{ type: "sfp10g", count: 4 }] };
   if (/^IE-4010-4S24P/.test(sku)) return { copper: 24, poe: true, budget: 240, sfp: [{ type: "sfp1g", count: 4 }] };
@@ -455,54 +508,88 @@ function deriveSwitch(sku, title) {
   const poe = /POE|UPOE/i.test(t);
   return { copper: n, poe, budget: poe ? (n >= 48 ? 740 : 370) : 0, sfp: /SFP/i.test(t) ? [{ type: /25G/.test(t) ? "sfp25g" : (/10G/.test(t) ? "sfp10g" : "sfp1g"), count: 4 }] : [] };
 }
-function buildModel(prod) {
+function buildModel(prod, cfg) {
+  cfg = cfg || {};
   const sku = String(prod.sku || "").toUpperCase();
   const title = String(prod.title || "");
   const role = prod.role || deriveRole(prod);
-  const m = { role, ports: [], poeBudgetW: 0, poeInW: 0, module: null };
-  const add = (type, count, opts) => {
+  const m = { role, ports: [], poeBudgetW: 0, poeInW: 0, module: null, psu: null, stackModule: null };
+  const counters = {};
+  const ep = ["camera", "pc", "nvr", "phone", "ap"].includes(role);
+  function addPorts(type, count, opts) {
     opts = opts || {};
+    if (!count || count <= 0) return;
+    const gk = type + (opts.module ? "m" : "f");
     for (let i = 0; i < count; i++) {
-      m.ports.push({ type, poe: !!opts.poe, poeIn: !!opts.poeIn, power: Number(opts.power) || 0, module: !!opts.module });
+      counters[gk] = (counters[gk] || 0) + 1;
+      const k = counters[gk];
+      const slot = opts.module ? 2 : 1;
+      let label;
+      if (type === "copper") label = ep ? ("Port " + k) : ((role === "router" || role === "firewall") ? ("Gi0/" + k) : ("Gi1/0/" + k));
+      else if (type === "sfp1g") label = "SFP" + slot + "/" + k;
+      else if (type === "sfp10g") label = "SFP+" + slot + "/" + k;
+      else if (type === "sfp25g") label = "SFP28-" + slot + "/" + k;
+      else if (type === "qsfp") label = "QSFP-" + slot + "/" + k;
+      else if (type === "stack") label = "Stack-" + k;
+      else label = type + "-" + k;
+      m.ports.push({ type, poe: !!opts.poe, poeIn: !!opts.poeIn, power: Number(opts.power) || 0, module: !!opts.module, label });
     }
-  };
+  }
   if (role === "switch") {
     const sw = deriveSwitch(sku, title);
-    add("copper", sw.copper, { poe: sw.poe });
+    addPorts("copper", sw.copper, { poe: sw.poe });
     m.poeBudgetW = sw.poe ? (sw.budget || 0) : 0;
-    for (const u of (sw.sfp || [])) {
-      add(u.type, u.count, { module: !!u.module });
-      if (u.module && !m.module) {
-        const mp = findProduct(u.module.sku);
-        m.module = { sku: u.module.sku, title: u.module.title, priceUSD: mp ? mp.priceUSD : 0, prodId: mp ? mp.id : null, count: u.module.count };
+    (sw.sfp || []).forEach(u => addPorts(u.type, u.count, {}));
+    const modRule = moduleOptionsFor(sku);
+    if (modRule) {
+      const wanted = cfg.moduleSku !== undefined ? cfg.moduleSku : modRule.defaultSku;
+      const opt = modRule.list.find(x => x.sku === wanted) || modRule.list.find(x => x.sku === modRule.defaultSku) || modRule.list[0];
+      if (opt && opt.sku && opt.ports > 0) {
+        addPorts(opt.portType, opt.ports, { module: true });
+        const mp = findProduct(opt.sku);
+        m.module = { sku: opt.sku, title: mp ? mp.title : opt.label, priceUSD: mp ? mp.priceUSD : 0, prodId: mp ? mp.id : null, ports: opt.ports };
+      }
+    }
+    const st = stackInfo(sku);
+    if (st) {
+      if (st.builtIn) addPorts("stack", 2, {});
+      else if (cfg.stackSku) {
+        const sp = findProduct(cfg.stackSku);
+        addPorts("stack", 2, {});
+        m.stackModule = { sku: cfg.stackSku, title: sp ? sp.title : "Stack Modülü", priceUSD: sp ? sp.priceUSD : 0, prodId: sp ? sp.id : null };
       }
     }
   } else if (role === "router") {
-    if (/^C8300/.test(sku)) { add("copper", 4); add("sfp10g", 2); }
-    else if (/^C8200/.test(sku)) { add("copper", 4); add("sfp1g", 2); }
-    else if (/^C927/.test(sku)) { add("copper", 4); add("sfp1g", 1); }
-    else if (/^ISR4431/.test(sku)) { add("copper", 4); add("sfp10g", 4); }
-    else { add("copper", 4); add("sfp1g", 2); }
+    if (/^C8300/.test(sku)) { addPorts("copper", 4); addPorts("sfp10g", 2); }
+    else if (/^C8200/.test(sku)) { addPorts("copper", 4); addPorts("sfp1g", 2); }
+    else if (/^C927/.test(sku)) { addPorts("copper", 4); addPorts("sfp1g", 1); }
+    else if (/^ISR4431/.test(sku)) { addPorts("copper", 4); addPorts("sfp10g", 4); }
+    else { addPorts("copper", 4); addPorts("sfp1g", 2); }
   } else if (role === "firewall") {
-    if (/^FPR1120/.test(sku)) { add("copper", 8); add("sfp1g", 4); }
-    else if (/^FPR2130/.test(sku)) { add("copper", 8); add("sfp1g", 2); add("sfp10g", 2); }
-    else if (/^FPR4115/.test(sku)) { add("copper", 8); add("sfp10g", 8); }
-    else if (/^FMC/.test(sku)) { add("copper", 2); add("sfp1g", 2); }
-    else { add("copper", 4); add("sfp1g", 2); }
+    if (/^FPR1120/.test(sku)) { addPorts("copper", 8); addPorts("sfp1g", 4); }
+    else if (/^FPR2130/.test(sku)) { addPorts("copper", 8); addPorts("sfp1g", 2); addPorts("sfp10g", 2); }
+    else if (/^FPR4115/.test(sku)) { addPorts("copper", 8); addPorts("sfp10g", 8); }
+    else if (/^FMC/.test(sku)) { addPorts("copper", 2); addPorts("sfp1g", 2); }
+    else { addPorts("copper", 4); addPorts("sfp1g", 2); }
   } else if (role === "ap") {
-    add("copper", 1, { poeIn: true, power: /9176|8771/i.test(sku) ? 25 : 18 });
+    addPorts("copper", 1, { poeIn: true, power: /9176|8771/i.test(sku) ? 25 : 18 });
   } else if (role === "phone") {
-    add("copper", 1, { poeIn: true, power: 9 });
+    addPorts("copper", 1, { poeIn: true, power: 9 });
   } else if (role === "server") {
-    add("copper", 2); add("sfp10g", 2);
+    addPorts("copper", 2); addPorts("sfp10g", 2);
   } else if (role === "wlc") {
-    add("copper", 2); add("sfp10g", 2);
+    addPorts("copper", 2); addPorts("sfp10g", 2);
   } else if (role === "camera") {
-    add("copper", 1, { poeIn: true, power: 12.95 });
+    addPorts("copper", 1, { poeIn: true, power: 12.95 });
   } else if (role === "nvr") {
-    add("copper", 2);
+    addPorts("copper", 2);
   } else if (role === "pc") {
-    add("copper", 1);
+    addPorts("copper", 1);
+  }
+  const psuSku = cfg.psuSku !== undefined ? String(cfg.psuSku || "") : "";
+  if (psuSku && psuOptionsFor(sku).includes(psuSku)) {
+    const pp = findProduct(psuSku);
+    m.psu = { sku: psuSku, title: pp ? pp.title : psuSku, priceUSD: pp ? pp.priceUSD : 0, prodId: pp ? pp.id : null };
   }
   m.poeInW = m.ports.reduce((s, p) => s + (p.poeIn ? p.power : 0), 0);
   return m;
@@ -514,26 +601,41 @@ function getLink(lid) { return state.links.find(l => l.lid === lid) || null; }
 function isPortUsed(nid, idx) {
   return state.links.some(l => (l.a === nid && l.pa === idx) || (l.b === nid && l.pb === idx));
 }
-function addDevice(prod, x, y) {
+function addDevice(prod, x, y, cfg) {
   if (!prod) return null;
   const sku = String(prod.sku || "").toUpperCase();
   const p = prod.role ? prod : (CATALOG.get(sku) || prod);
   const role = p.role || deriveRole(p);
   if (role === "other") return null;
-  const m = buildModel(p);
+  const m = buildModel(p, cfg || {});
   const node = {
     nid: "n" + (state.seq++), sku, title: p.title || sku, role, x: Math.round(x), y: Math.round(y),
     priceUSD: Number(p.priceUSD) || 0, prodId: p.id != null ? p.id : null, external: !!p.external,
-    ports: m.ports, module: m.module, poeBudgetW: m.poeBudgetW, poeInW: m.poeInW
+    ports: m.ports, module: m.module, psu: m.psu, stackModule: m.stackModule,
+    moduleSku: m.module ? m.module.sku : "", psuSku: m.psu ? m.psu.sku : "", stackSku: m.stackModule ? m.stackModule.sku : "",
+    poeBudgetW: m.poeBudgetW, poeInW: m.poeInW
   };
   state.nodes.push(node);
   return node;
+}
+function applyNodeConfig(n, patch) {
+  Object.assign(n, patch);
+  const m = buildModel({ sku: n.sku, title: n.title, role: n.role }, { moduleSku: n.moduleSku || "", psuSku: n.psuSku || "", stackSku: n.stackSku || "" });
+  n.ports = m.ports;
+  n.module = m.module;
+  n.psu = m.psu;
+  n.stackModule = m.stackModule;
+  n.moduleSku = m.module ? m.module.sku : "";
+  n.psuSku = m.psu ? m.psu.sku : "";
+  n.stackSku = m.stackModule ? m.stackModule.sku : "";
+  n.poeBudgetW = m.poeBudgetW;
+  n.poeInW = m.poeInW;
 }
 function removeNode(nid) {
   state.links = state.links.filter(l => l.a !== nid && l.b !== nid);
   state.nodes = state.nodes.filter(n => n.nid !== nid);
   if (state.selected && state.selected.id === nid) state.selected = null;
-  if (state.linkSource === nid) state.linkSource = null;
+  if (state.linkSource === nid) { state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; }
   renderAll();
 }
 function removeLink(lid) {
@@ -543,6 +645,7 @@ function removeLink(lid) {
 }
 function portCompatible(ta, tb) {
   if (ta === "copper" && tb === "copper") return "copper";
+  if (ta === "stack" && tb === "stack") return "stack";
   if (ta === "qsfp" && tb === "qsfp") return "qsfp";
   const sfp = ["sfp1g", "sfp10g", "sfp25g"];
   if (sfp.includes(ta) && sfp.includes(tb)) {
@@ -550,6 +653,26 @@ function portCompatible(ta, tb) {
     if ((ta === "sfp10g" && tb === "sfp25g") || (ta === "sfp25g" && tb === "sfp10g")) return "sfp10g";
   }
   return null;
+}
+function checkPortPair(nodeA, i, nodeB, j) {
+  const pa = nodeA.ports[i], pb = nodeB.ports[j];
+  if (!pa || !pb) return { ok: false, error: "Geçersiz port." };
+  if (nodeA.nid === nodeB.nid) return { ok: false, error: "Bir cihaz kendi portuna bağlanamaz." };
+  if (isPortUsed(nodeA.nid, i) || isPortUsed(nodeB.nid, j)) return { ok: false, error: "Seçilen port zaten kullanımda." };
+  if (ENDPOINT_ROLES.includes(nodeA.role) && ENDPOINT_ROLES.includes(nodeB.role)) {
+    return { ok: false, error: "İki uç cihaz doğrudan bağlanamaz. Bir switch veya router'a bağlayın." };
+  }
+  const poeErr = "Kamera, IP telefon ve AP yalnızca PoE destekli bakır porta bağlanır.";
+  if (["camera", "phone", "ap"].includes(nodeA.role) && !(pb.type === "copper" && pb.poe)) return { ok: false, error: poeErr };
+  if (["camera", "phone", "ap"].includes(nodeB.role) && !(pa.type === "copper" && pa.poe)) return { ok: false, error: poeErr };
+  const kind = portCompatible(pa.type, pb.type);
+  if (!kind) return { ok: false, error: `Port tipleri uyumsuz: ${pa.label || pa.type} (${portTypeName(pa)}) ↔ ${pb.label || pb.type} (${portTypeName(pb)})` };
+  if (kind === "stack") {
+    const sa = stackInfo(nodeA.sku), sb = stackInfo(nodeB.sku);
+    if (!sa || !sb) return { ok: false, error: "Stack bağlantısı yalnızca iki stack destekli switch arasında yapılır." };
+    if (sa.cablePrefix !== sb.cablePrefix) return { ok: false, error: "Bu iki model aynı stack kablosu ailesini kullanmıyor." };
+  }
+  return { ok: true, kind };
 }
 function findPortPair(nodeA, nodeB, opts) {
   opts = opts || {};
@@ -564,7 +687,7 @@ function findPortPair(nodeA, nodeB, opts) {
       if (isPortUsed(nodeB.nid, j)) continue;
       const pb = nodeB.ports[j];
       const kind = portCompatible(pa.type, pb.type);
-      if (!kind) continue;
+      if (!kind || kind === "stack") continue;
       if (needPoeA && !(pb.type === "copper" && pb.poe)) continue;
       if (needPoeB && !(pa.type === "copper" && pa.poe)) continue;
       const isCopper = kind === "copper";
@@ -578,8 +701,22 @@ function findPortPair(nodeA, nodeB, opts) {
   const copper = cands.find(c => c.isCopper);
   return copper || cands[0];
 }
-function createLink(nodeA, nodeB, opts) {
+function createLinkBetween(nodeA, i, nodeB, j, opts) {
   opts = opts || {};
+  if (!nodeA || !nodeB) return { ok: false, error: "Geçersiz bağlantı." };
+  const chk = checkPortPair(nodeA, i, nodeB, j);
+  if (!chk.ok) return { ok: false, error: chk.error };
+  const kind = chk.kind;
+  const link = {
+    lid: "l" + (state.seq++), a: nodeA.nid, b: nodeB.nid, pa: i, pb: j, kind,
+    cable: kind === "copper" ? "copper" : (kind === "stack" ? "stack" : (opts.cable === "dac" ? "dac" : "fiber")),
+    lengthM: kind === "stack" ? 1 : (Number(opts.lengthM) > 0 ? Number(opts.lengthM) : 10)
+  };
+  if (kind === "qsfp") link.speed = opts.speed === "40G" ? "40G" : "100G";
+  state.links.push(link);
+  return { ok: true, link };
+}
+function createLink(nodeA, nodeB, opts) {
   if (!nodeA || !nodeB || nodeA.nid === nodeB.nid) return { ok: false, error: "Geçersiz bağlantı." };
   if (ENDPOINT_ROLES.includes(nodeA.role) && ENDPOINT_ROLES.includes(nodeB.role)) {
     return { ok: false, error: "İki uç cihaz doğrudan bağlanamaz. Bir switch veya router'a bağlayın." };
@@ -589,34 +726,39 @@ function createLink(nodeA, nodeB, opts) {
     const poeHint = ["camera", "phone", "ap"].includes(nodeA.role) || ["camera", "phone", "ap"].includes(nodeB.role);
     let why = "uyumlu boş port bulunamadı";
     if (poeHint) why = "PoE destekli boş bakır port bulunamadı (kamera/telefon/AP PoE portu ister)";
-    else if (opts.cable === "fiber") why = "uyumlu boş SFP/QSFP portu bulunamadı";
+    else if (opts.cable === "fiber") why = "uyumlu boş SFP/QSFP portu bulunamadı (modül seçili mi?)";
     return { ok: false, error: `${nodeA.sku} ↔ ${nodeB.sku}: ${why}.` };
   }
-  const link = {
-    lid: "l" + (state.seq++), a: nodeA.nid, b: nodeB.nid, pa: pair.i, pb: pair.j, kind: pair.kind,
-    cable: pair.kind === "copper" ? "copper" : "fiber", lengthM: 10
-  };
-  state.links.push(link);
-  return { ok: true, link };
+  return createLinkBetween(nodeA, pair.i, nodeB, pair.j, opts);
 }
 
 /* ---------- OPTİK / KABLO SEÇİMİ ---------- */
 function resolveOptic(l) {
   const len = Math.max(0.5, Number(l.lengthM) || 0.5);
   if (l.kind === "copper") return { error: "Bakır bağlantıda optik modül kullanılmaz." };
+  if (l.kind === "stack") return { error: "Stack bağlantısında optik modül kullanılmaz." };
   if (l.cable === "dac") {
+    let sku = null;
     if (l.kind === "sfp10g") {
       if (len > 5) return { error: "10G DAC kablo en fazla 5 m olabilir. Daha uzun mesafe için Fiber seçin." };
-      const sku = len <= 1.5 ? ["SFP-H10GB-CU1M=", "SFP-H10GB-CU1M"] : len <= 2.5 ? ["SFP-H10GB-CU2M=", "SFP-H10GB-CU2M"] : len <= 4 ? ["SFP-H10GB-CU3M", "SFP-H10GB-CU3M="] : ["SFP-H10GB-CU5M=", "SFP-H10GB-CU5M"];
-      const p = pickProd(sku);
-      return p ? { prod: p } : { error: "10G DAC ürünü katalogda bulunamadı." };
-    }
-    if (l.kind === "sfp25g") {
+      sku = len <= 1.5 ? ["SFP-H10GB-CU1M=", "SFP-H10GB-CU1M"] : len <= 2.5 ? ["SFP-H10GB-CU2M=", "SFP-H10GB-CU2M"] : len <= 4 ? ["SFP-H10GB-CU3M", "SFP-H10GB-CU3M="] : ["SFP-H10GB-CU5M=", "SFP-H10GB-CU5M"];
+    } else if (l.kind === "sfp25g") {
       if (len > 5) return { error: "25G DAC kablo en fazla 5 m olabilir. Fiber seçin." };
-      const p = pickProd(["SFP-H25G-CU5M=", "SFP-H25G-CU5M"]);
-      return p ? { prod: p } : { error: "25G DAC ürünü katalogda bulunamadı." };
+      sku = ["SFP-H25G-CU5M=", "SFP-H25G-CU5M"];
+    } else if (l.kind === "qsfp") {
+      const spd = l.speed === "40G" ? "40G" : "100G";
+      if (spd === "40G") {
+        if (len > 10) return { error: "40G DAC kablo en fazla 10 m (aktif) olabilir. Daha uzun mesafe için Fiber seçin." };
+        sku = len <= 0.5 ? ["QSFP-H40G-CU0-5M="] : len <= 1 ? ["QSFP-H40G-CU1M="] : len <= 2 ? ["QSFP-H40G-CU2M="] : len <= 3 ? ["QSFP-H40G-CU3M="] : len <= 5 ? ["QSFP-H40G-CU5M="] : len <= 7 ? ["QSFP-H40G-ACU7M="] : ["QSFP-H40G-ACU10M="];
+      } else {
+        if (len > 3) return { error: "100G DAC kablo en fazla 3 m olabilir. Fiber seçin veya hızı 40G yapın." };
+        sku = len <= 1.5 ? ["QSFP-100G-CU1M="] : ["QSFP-100G-CU3M="];
+      }
+    } else {
+      return { error: "Bu port tipi için DAC kablo katalogda yok. Fiber seçin." };
     }
-    return { error: "Bu hız için DAC kablo katalogda yok. Fiber seçin." };
+    const p = pickProd(sku || []);
+    return p ? { prod: p } : { error: "Uygun DAC kablo katalogda bulunamadı." };
   }
   if (l.cable !== "fiber") return { error: "Geçersiz kablo türü." };
   let sku = null;
@@ -635,14 +777,39 @@ function resolveOptic(l) {
     else if (len <= 10000) sku = ["SFP-25G-LR-S=", "SFP-25G-LR-S", "SFP-25G-SR-S"];
     else return { error: "25G fiber mesafesi 10 km tasarım sınırını aşıyor." };
   } else if (l.kind === "qsfp") {
-    if (len <= 100) sku = ["QSFP-100G-SR4-S", "QSFP-100G-SR4-S="];
-    else if (len <= 10000) sku = ["QSFP-100G-LR4-S=", "QSFP-100G-LR4-S"];
-    else return { error: "100G fiber mesafesi 10 km tasarım sınırını aşıyor." };
+    const spd = l.speed === "40G" ? "40G" : "100G";
+    if (spd === "40G") {
+      if (len <= 100) sku = ["QSFP-40G-SR4-S=", "QSFP-40G-SR-BD="];
+      else return { error: "40G fiber 100 m üstü için LR4 modül katalogda yok. 100G LR4 (10 km) seçebilirsiniz." };
+    } else {
+      if (len <= 100) sku = ["QSFP-100G-SR4-S", "QSFP-100G-SR4-S=", "QSFP-100G-SR1.2"];
+      else if (len <= 10000) sku = ["QSFP-100G-LR4-S=", "QSFP-100G-LR4-S"];
+      else return { error: "100G fiber mesafesi 10 km tasarım sınırını aşıyor." };
+    }
   }
   const p = pickProd(sku || []);
   return p ? { prod: p } : { error: "Uygun optik modül katalogda bulunamadı." };
 }
-function linkCableLabel(l) { return l.cable === "copper" ? "Cat6 Bakır" : (l.cable === "dac" ? "DAC" : "Fiber"); }
+function resolveStack(l) {
+  const a = getNode(l.a);
+  const info = a ? stackInfo(a.sku) : null;
+  const len = Number(l.lengthM) || 1;
+  if (!info) return { error: "Bu cihaz stack kablosu desteklemiyor." };
+  const sku = len <= 0.5 ? [info.cablePrefix + "50CM="] : len <= 1 ? [info.cablePrefix + "1M="] : len <= 3 ? [info.cablePrefix + "3M="] : null;
+  if (!sku) return { error: "Stack kablosu 0,5 / 1 / 3 m seçenekleri vardır. Lütfen mesafeyi buna göre girin." };
+  const p = pickProd(sku);
+  return p ? { prod: p } : { error: "Stack kablosu katalogda bulunamadı." };
+}
+function linkSpeedLabel(l) {
+  if (l.kind === "qsfp") return l.speed === "40G" ? "40G" : "100G";
+  if (l.kind === "stack") return "Stack";
+  return SPEED_LABEL[l.kind] || "";
+}
+function linkCableLabel(l) { return l.kind === "stack" ? "Stack" : (l.cable === "copper" ? "Cat6 Bakır" : (l.cable === "dac" ? "DAC" : "Fiber")); }
+function linkLabel(l) {
+  if (l.kind === "stack") return "Stack";
+  return linkSpeedLabel(l) + " " + (l.cable === "copper" ? "Cat6" : (l.cable === "dac" ? "DAC" : "Fiber"));
+}
 
 /* ---------- BOM / KONTROLLER ---------- */
 function addBomLine(map, line) {
@@ -653,16 +820,13 @@ function addBomLine(map, line) {
 function computeProject() {
   const cartMap = new Map(), extMap = new Map();
   const cables = [], errors = [], warnings = [];
-  const populated = state.nodes.filter(n => state.links.some(l => l.a === n.nid || l.b === n.nid));
 
   for (const n of state.nodes) {
     if (n.external) addBomLine(extMap, { sku: n.sku, title: n.title, qty: 1, unitUSD: 0, external: true });
     else addBomLine(cartMap, { sku: n.sku, title: n.title, qty: 1, unitUSD: n.priceUSD, prodId: n.prodId });
-  }
-  for (const n of state.nodes) {
-    if (!n.module) continue;
-    const usedMod = state.links.some(l => (l.a === n.nid && n.ports[l.pa] && n.ports[l.pa].module) || (l.b === n.nid && n.ports[l.pb] && n.ports[l.pb].module));
-    if (usedMod) addBomLine(cartMap, { sku: n.module.sku, title: n.module.title, qty: 1, unitUSD: n.module.priceUSD, prodId: n.module.prodId });
+    if (n.module) addBomLine(cartMap, { sku: n.module.sku, title: n.module.title, qty: 1, unitUSD: n.module.priceUSD, prodId: n.module.prodId });
+    if (n.psu) addBomLine(cartMap, { sku: n.psu.sku, title: n.psu.title, qty: 1, unitUSD: n.psu.priceUSD, prodId: n.psu.prodId });
+    if (n.stackModule) addBomLine(cartMap, { sku: n.stackModule.sku, title: n.stackModule.title, qty: 1, unitUSD: n.stackModule.priceUSD, prodId: n.stackModule.prodId });
   }
   for (const n of state.nodes) {
     const used = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
@@ -679,7 +843,18 @@ function computeProject() {
   for (const l of state.links) {
     const a = getNode(l.a), b = getNode(l.b);
     if (!a || !b) continue;
-    const spd = SPEED_LABEL[l.kind] || "";
+    const spd = linkSpeedLabel(l);
+    if (l.kind === "stack") {
+      const info = resolveStack(l);
+      if (info.error) {
+        errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
+        cables.push({ a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: "Kablo yok" });
+      } else {
+        addBomLine(cartMap, { sku: info.prod.sku, title: info.prod.title, qty: 1, unitUSD: info.prod.priceUSD, prodId: info.prod.id });
+        cables.push({ a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: `${info.prod.sku} × 1` });
+      }
+      continue;
+    }
     if (l.cable === "copper") {
       if (l.lengthM > 100) errors.push(`${a.sku} ↔ ${b.sku}: Cat6 mesafesi ${l.lengthM} m. Bakır sınırı 100 m'dir; fiber seçin.`);
       cables.push({ a: a.sku, b: b.sku, type: "Cat6 Bakır", speed: spd, lengthM: l.lengthM, detail: "Kablo planı (harici) · RJ45" });
@@ -695,7 +870,6 @@ function computeProject() {
       }
     }
   }
-  // PoE bütçe kontrolü
   for (const n of state.nodes) {
     if (n.role !== "switch" || !n.poeBudgetW) continue;
     let load = 0;
@@ -727,7 +901,8 @@ function nodeSvg(n) {
   const src = state.linkSource === n.nid || state.pingA === n.nid;
   const usedP = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
   const stroke = src ? "#f59e0b" : (sel ? "#38bdf8" : "#2a3f60");
-  const priceLbl = n.external ? "Harici" : fmtUsd(n.priceUSD);
+  const hasExtra = !!(n.module || n.psu || n.stackModule);
+  const priceLbl = n.external ? "Harici" : (fmtUsd(n.priceUSD) + (hasExtra ? " +" : ""));
   return `<g class="node${sel ? " sel" : ""}" data-nid="${n.nid}" transform="translate(${n.x},${n.y})">
     <rect width="${PW}" height="${PH}" rx="11" fill="#0f1c33" stroke="${stroke}" stroke-width="${sel || src ? 2.2 : 1.2}"></rect>
     <rect width="4" height="${PH}" rx="2" x="0" y="0" fill="${meta.color}"></rect>
@@ -739,27 +914,24 @@ function nodeSvg(n) {
   </g>`;
 }
 function renderNodes() {
-  const el = document.getElementById("nodesLayer");
-  el.innerHTML = state.nodes.map(nodeSvg).join("");
+  document.getElementById("nodesLayer").innerHTML = state.nodes.map(nodeSvg).join("");
 }
 function linkSvg(l) {
   const a = getNode(l.a), b = getNode(l.b);
   if (!a || !b) return "";
-  const color = l.cable === "copper" ? "#f59e0b" : (l.cable === "dac" ? "#c084fc" : "#38bdf8");
+  const color = l.kind === "stack" ? "#f472b6" : (l.cable === "copper" ? "#f59e0b" : (l.cable === "dac" ? "#c084fc" : "#38bdf8"));
   const ax = a.x + PW / 2, ay = a.y + PH / 2, bx = b.x + PW / 2, by = b.y + PH / 2;
   const mx = (ax + bx) / 2, my = (ay + by) / 2;
   const sel = state.selected && state.selected.kind === "link" && state.selected.id === l.lid;
-  const lbl = SPEED_LABEL[l.kind] + " " + (l.cable === "copper" ? "Cat6" : (l.cable === "dac" ? "DAC" : "Fiber"));
   return `<g class="link" data-lid="${l.lid}">
     <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="${sel ? 4 : 2.4}" stroke-opacity="0.92"></line>
     <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="transparent" stroke-width="16"></line>
     <rect x="${mx - 36}" y="${my - 24}" width="72" height="17" rx="8.5" fill="#0b1526" stroke="${color}" stroke-opacity="0.55"></rect>
-    <text x="${mx}" y="${my - 12}" text-anchor="middle" class="l-lbl">${escHtml(lbl)}</text>
+    <text x="${mx}" y="${my - 12}" text-anchor="middle" class="l-lbl">${escHtml(linkLabel(l))}</text>
   </g>`;
 }
 function renderLinks() {
-  const el = document.getElementById("linksLayer");
-  el.innerHTML = state.links.map(linkSvg).join("");
+  document.getElementById("linksLayer").innerHTML = state.links.map(linkSvg).join("");
 }
 function renderPalette() {
   const q = (document.getElementById("palSearch").value || "").trim().toLowerCase();
@@ -775,7 +947,6 @@ function renderPalette() {
   ];
   const byRole = {};
   for (const p of CATALOG.values()) {
-    if (p.category === "Switch" && !p.sku) continue;
     const role = deriveRole(p);
     if (role === "other") continue;
     (byRole[role] = byRole[role] || []).push(p);
@@ -797,8 +968,61 @@ function renderPalette() {
   }
   document.getElementById("palette").innerHTML = html || `<div class="empty">Arama sonucu yok.</div>`;
 }
+function kindCableHint(kind) {
+  if (kind === "copper") return "Cat6 bakır";
+  if (kind === "stack") return "Stack kablosu";
+  if (kind === "qsfp") return "40/100G fiber veya DAC";
+  if (kind === "sfp1g") return "1G fiber (SFP/GBIC)";
+  return "10G/25G fiber veya DAC";
+}
+function renderConnectInspector(box) {
+  const src = getNode(state.linkSource);
+  if (!src) { state.linkSource = null; return renderInspector(); }
+  if (state.linkSourcePort == null) {
+    const free = src.ports.map((p, i) => ({ p, i })).filter(x => !isPortUsed(src.nid, x.i));
+    box.innerHTML = `
+      <h2 class="card-title">Bağla · 1. Kaynak Port</h2>
+      <div class="mono" style="font-size:12px;font-weight:800;color:#7dd3fc;">${escHtml(src.sku)}</div>
+      <div class="subtitle" style="margin:4px 0 8px;">Bağlantının başlayacağı portu seçin. Sonra hedef cihaza tıklayın.</div>
+      ${free.length ? `<div class="port-list">${free.map(x => `<button type="button" class="port-chip" style="cursor:pointer;" onclick="chooseSourcePort('${src.nid}', ${x.i})">${escHtml(x.p.label)} · ${escHtml(portTypeName(x.p))}</button>`).join("")}</div>` : `<div class="msg warn">Bu cihazın boş portu yok.</div>`}
+      <div style="margin-top:10px;"><button type="button" class="btn sm danger" onclick="cancelConnect()">Vazgeç</button></div>`;
+    return;
+  }
+  const srcPort = src.ports[state.linkSourcePort];
+  const tgt = state.connectTarget ? getNode(state.connectTarget) : null;
+  if (!tgt) {
+    box.innerHTML = `
+      <h2 class="card-title">Bağla · 2. Hedef Cihaz</h2>
+      <div class="msg ok" style="margin-bottom:8px;">Kaynak port: <strong>${escHtml(src.sku)} · ${escHtml(srcPort.label)}</strong> (${escHtml(portTypeName(srcPort))})</div>
+      <div class="subtitle">Şimdi topolojide hedef cihaza tıklayın; uyumlu portlar listelenecek.</div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" onclick="backToSourcePorts()">Portu Değiştir</button>
+        <button type="button" class="btn sm danger" onclick="cancelConnect()">Vazgeç</button>
+      </div>`;
+    return;
+  }
+  const cands = [];
+  tgt.ports.forEach((p, j) => {
+    if (isPortUsed(tgt.nid, j)) return;
+    const chk = checkPortPair(src, state.linkSourcePort, tgt, j);
+    if (chk.ok) cands.push({ p, j, kind: chk.kind });
+  });
+  box.innerHTML = `
+    <h2 class="card-title">Bağla · 3. Hedef Port</h2>
+    <div class="msg ok" style="margin-bottom:8px;">Kaynak: <strong>${escHtml(src.sku)} · ${escHtml(srcPort.label)}</strong> (${escHtml(portTypeName(srcPort))})</div>
+    <div class="mono" style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">${escHtml(tgt.sku)}</div>
+    ${cands.length ? `<div class="subtitle" style="margin-bottom:6px;">Uyumlu boş portlar. Kablo türü seçilen porta göre otomatik belirlenir:</div>
+      <div class="port-list">${cands.map(c => `<button type="button" class="port-chip" style="cursor:pointer;" onclick="chooseTargetPort('${tgt.nid}', ${c.j})">${escHtml(c.p.label)} · ${escHtml(portTypeName(c.p))} → ${escHtml(kindCableHint(c.kind))}</button>`).join("")}</div>`
+      : `<div class="msg err">Bu portla uyumlu boş port yok. Farklı bir kaynak port seçin (bakır için RJ45, fiber için SFP/QSFP, stack için Stack portu).</div>`}
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn sm" onclick="backToSourcePorts()">Portu Değiştir</button>
+      <button type="button" class="btn sm" onclick="state.connectTarget=null;renderAll()">Hedefi Değiştir</button>
+      <button type="button" class="btn sm danger" onclick="cancelConnect()">Vazgeç</button>
+    </div>`;
+}
 function renderInspector() {
   const box = document.getElementById("inspector");
+  if (state.mode === "connect" && state.linkSource) { renderConnectInspector(box); return; }
   const sel = state.selected;
   if (sel && sel.kind === "node") {
     const n = getNode(sel.id);
@@ -807,12 +1031,38 @@ function renderInspector() {
     const usedP = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
     const groups = {};
     n.ports.forEach((p, i) => {
-      const key = p.type + (p.poe ? " PoE" : "") + (p.module ? " [modül]" : "");
-      groups[key] = groups[key] || { total: 0, used: 0, poe: p.poe, module: p.module };
+      const key = portTypeName(p) + (p.module ? " [modül]" : "");
+      groups[key] = groups[key] || { total: 0, used: 0, module: p.module, poe: p.poe };
       groups[key].total++;
       if (isPortUsed(n.nid, i)) groups[key].used++;
     });
     const chips = Object.keys(groups).map(k => `<span class="port-chip${groups[k].used ? " u" : ""}${groups[k].module ? " mod" : ""}">${escHtml(k)}: ${groups[k].used}/${groups[k].total}</span>`).join("");
+
+    const psuProds = psuOptionsFor(n.sku).map(findProduct).filter(Boolean);
+    const modRule = moduleOptionsFor(n.sku);
+    const st = stackInfo(n.sku);
+    let cfgHtml = "";
+    if (psuProds.length) {
+      cfgHtml += `<label style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;">Yedek Güç Kaynağı (PSU)
+        <select class="sel" style="margin-top:4px;" onchange="setNodePsu('${n.nid}', this.value)">
+          <option value="">Dahili PSU (ek ürün yok)</option>
+          ${psuProds.map(p => `<option value="${escHtml(p.sku)}"${n.psuSku === p.sku ? " selected" : ""}>${escHtml(shorten(p.title, 42))} · ${fmtUsd(p.priceUSD)}</option>`).join("")}
+        </select></label>`;
+    }
+    if (modRule) {
+      cfgHtml += `<label style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;">Ağ / Uplink Modülü
+        <select class="sel" style="margin-top:4px;" onchange="setNodeModule('${n.nid}', this.value)">
+          ${modRule.list.map(opt => { const mp = opt.sku ? findProduct(opt.sku) : null; const priceTxt = mp ? " · " + fmtUsd(mp.priceUSD) : ""; return `<option value="${escHtml(opt.sku)}"${n.moduleSku === opt.sku ? " selected" : ""}>${escHtml(opt.label + priceTxt)}</option>`; }).join("")}
+        </select></label>`;
+    }
+    if (st && !st.builtIn) {
+      const sp = findProduct(st.moduleSku);
+      cfgHtml += `<label style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;">Yığınlama (Stack) Modülü
+        <select class="sel" style="margin-top:4px;" onchange="setNodeStack('${n.nid}', this.value)">
+          <option value="">Stack modülü yok</option>
+          <option value="${escHtml(st.moduleSku)}"${n.stackSku === st.moduleSku ? " selected" : ""}>${escHtml(sp ? sp.title : st.moduleSku)} · ${fmtUsd(sp ? sp.priceUSD : 0)}</option>
+        </select></label>`;
+    }
     box.innerHTML = `
       <h2 class="card-title">Seçili Cihaz</h2>
       <div style="font-family:ui-monospace,monospace;font-weight:800;color:#7dd3fc;font-size:13px;">${escHtml(n.sku)}</div>
@@ -823,9 +1073,14 @@ function renderInspector() {
         <dt>Kullanılan port</dt><dd>${usedP} / ${n.ports.length}</dd>
         ${n.poeBudgetW ? `<dt>PoE bütçesi</dt><dd>${n.poeBudgetW} W</dd>` : ""}
         ${n.poeInW ? `<dt>PoE çekişi</dt><dd>${n.poeInW} W</dd>` : ""}
+        ${n.module ? `<dt>Ağ modülü</dt><dd>${escHtml(n.module.sku)}</dd>` : ""}
+        ${n.psu ? `<dt>Yedek PSU</dt><dd>${escHtml(n.psu.sku)}</dd>` : ""}
+        ${n.stackModule ? `<dt>Stack modülü</dt><dd>${escHtml(n.stackModule.sku)}</dd>` : ""}
       </dl>
       <div class="port-list">${chips}</div>
-      ${n.module ? `<div class="msg warn" style="font-size:10.5px;">SFP/QSFP portları için modül gerekir: <strong>${escHtml(n.module.sku)}</strong> · ${fmtUsd(n.module.priceUSD)} (fiber/DAC bağlantı kullanılırsa BOM'a 1 adet eklenir).</div>` : ""}
+      ${st && st.builtIn ? `<div class="msg" style="font-size:10.5px;">2 adet Stack portu hazır (StackWise). Stack bağlantısı "Bağla" aracında Stack portları seçilerek kurulur.</div>` : ""}
+      ${st && !st.builtIn && !n.stackModule ? `<div class="msg warn" style="font-size:10.5px;">Stack kullanmak için yukarıdan C9200L Stack Modülü'nü seçin.</div>` : ""}
+      ${cfgHtml}
       <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn sm" onclick="startConnectFrom('${n.nid}')">Bu cihazdan bağla</button>
         <button type="button" class="btn sm danger" onclick="removeNode('${n.nid}')">Cihazı Sil</button>
@@ -837,26 +1092,35 @@ function renderInspector() {
     if (!l) { state.selected = null; return renderInspector(); }
     const a = getNode(l.a), b = getNode(l.b);
     if (!a || !b) { state.selected = null; return renderInspector(); }
-    const info = resolveOptic(l);
-    const isSfpLink = l.kind !== "copper";
-    const dacAllowed = l.kind === "sfp10g" || l.kind === "sfp25g";
+    const aPort = a.ports[l.pa], bPort = b.ports[l.pb];
+    const isStack = l.kind === "stack";
+    const fiberAllowed = l.kind !== "copper" && !isStack;
+    const dacAllowed = l.kind === "sfp10g" || l.kind === "sfp25g" || l.kind === "qsfp";
+    const info = isStack ? resolveStack(l) : resolveOptic(l);
+    const useTxt = l.cable === "dac" ? 1 : 2;
     box.innerHTML = `
       <h2 class="card-title">Seçili Bağlantı</h2>
-      <div class="mono" style="font-size:12px;font-weight:800;">${escHtml(a.sku)} ↔ ${escHtml(b.sku)}</div>
-      <span class="pill" style="margin:6px 0;">${escHtml(SPEED_LABEL[l.kind])} · ${escHtml(linkCableLabel(l))}</span>
+      <div class="mono" style="font-size:12px;font-weight:800;">${escHtml(a.sku)} <span style="color:#7dd3fc;">[${escHtml(aPort ? aPort.label : "-")}]</span> ↔ ${escHtml(b.sku)} <span style="color:#7dd3fc;">[${escHtml(bPort ? bPort.label : "-")}]</span></div>
+      <span class="pill" style="margin:6px 0;">${escHtml(linkSpeedLabel(l))} · ${escHtml(linkCableLabel(l))}</span>
       <div style="display:grid;gap:8px;margin-top:8px;">
-        ${isSfpLink ? `<label style="font-size:11px;color:var(--muted);font-weight:700;">Kablo türü
+        ${fiberAllowed ? `<label style="font-size:11px;color:var(--muted);font-weight:700;">Kablo türü
           <select class="sel" style="margin-top:4px;" onchange="setLinkCable('${l.lid}', this.value)">
-            <option value="fiber"${l.cable === "fiber" ? " selected" : ""}>Fiber (SFP/GBIC optik modül)</option>
-            <option value="dac"${l.cable === "dac" ? " selected" : ""}${dacAllowed ? "" : " disabled"}>DAC / Twinax (en fazla 5 m)</option>
-          </select></label>` : `<div class="subtitle">Cat6 bakır bağlantı (100 m sınırı)</div>`}
+            <option value="fiber"${l.cable === "fiber" ? " selected" : ""}>Fiber (${l.kind === "qsfp" ? "40/100G QSFP" : (l.kind === "sfp1g" ? "1G SFP/GBIC" : "SFP+/SFP28")} optik modül)</option>
+            <option value="dac"${l.cable === "dac" ? " selected" : ""}${dacAllowed ? "" : " disabled"}>DAC / Twinax kablo</option>
+          </select></label>` : (isStack ? `<div class="subtitle">Stack bağlantısı (StackWise yığınlama kablosu)</div>` : `<div class="subtitle">Cat6 bakır bağlantı (100 m sınırı)</div>`)}
+        ${l.kind === "qsfp" ? `<label style="font-size:11px;color:var(--muted);font-weight:700;">Hız
+          <select class="sel" style="margin-top:4px;" onchange="setLinkSpeed('${l.lid}', this.value)">
+            <option value="100G"${l.speed !== "40G" ? " selected" : ""}>100G (QSFP28)</option>
+            <option value="40G"${l.speed === "40G" ? " selected" : ""}>40G (QSFP+)</option>
+          </select></label>` : ""}
         <label style="font-size:11px;color:var(--muted);font-weight:700;">Mesafe (metre)
-          <input type="number" class="inp" min="0.5" step="1" value="${escHtml(String(l.lengthM))}" style="margin-top:4px;" onchange="setLinkLength('${l.lid}', this.value)">
+          <input type="number" class="inp" min="0.5" step="${isStack ? "0.5" : "1"}" value="${escHtml(String(l.lengthM))}" style="margin-top:4px;" onchange="setLinkLength('${l.lid}', this.value)">
         </label>
       </div>
       <div class="msg ${info.error ? "err" : "ok"}" style="margin-top:10px;font-size:11px;">
-        ${info.error ? escHtml(info.error) : (l.cable === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${l.cable === "dac" ? 1 : 2} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
+        ${info.error ? escHtml(info.error) : (l.kind === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${useTxt} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
       </div>
+      ${isStack ? `<div class="subtitle" style="margin-top:6px;">Stack kablosu boy seçenekleri: 0,5 m / 1 m / 3 m. Uzunluğa göre otomatik seçilir.</div>` : ""}
       <div style="margin-top:10px;">
         <button type="button" class="btn sm danger" onclick="removeLink('${l.lid}')">Bağlantıyı Sil</button>
       </div>`;
@@ -881,8 +1145,8 @@ function renderInspector() {
     </dl>
     ${totalPoe.length ? `<div class="msg" style="font-size:11px;">PoE: ${totalPoe.map(x => `${escHtml(x.sku)} ${x.load.toFixed(1)}/${x.budget} W`).join(" · ")}</div>` : ""}
     <div class="subtitle" style="margin-top:10px;">
-      <strong>Nasıl kullanılır:</strong> Soldan cihaz ekleyin. "Bağla" aracını seçip iki cihaza sırayla tıklayın.
-      Kamera, telefon ve AP için PoE portu otomatik aranır. Fiber/DAC bağlantıda uygun SFP/GBIC modülü ve mesafe seçimi otomatik yapılır.
+      <strong>Nasıl kullanılır:</strong> Soldan cihazı tıklayın veya sürükleyip tuvale bırakın. Cihaza tıklayıp yedek PSU, ağ modülü ve stack modülünü seçin.
+      "Bağla" aracında önce kaynak portu, sonra hedef portu seçin. Kablo türü ve modül (SFP/GBIC, 40-100G QSFP, DAC, stack kablosu) portlara göre otomatik belirlenir.
     </div>`;
 }
 function renderBom() {
@@ -939,13 +1203,20 @@ function updateModeUI() {
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
   const svg = document.getElementById("topo");
   svg.className.baseVal = "mode-" + state.mode;
-  const hints = {
-    select: "Cihazı sürükleyerek taşıyın. Boş alanı sürükleyerek kaydırın, tekerlekle yakınlaştırın.",
-    connect: state.linkSource ? `Kaynak: ${(getNode(state.linkSource) || {}).sku || ""} — hedef cihaza tıklayın.` : "Bağlamak için önce bir cihaza, sonra ikinci cihaza tıklayın.",
-    ping: state.pingA ? `Ping kaynağı: ${(getNode(state.pingA) || {}).sku || ""} — hedef cihaza tıklayın.` : "Ping testi için önce kaynak, sonra hedef cihaza tıklayın.",
-    delete: "Silmek için cihaza veya bağlantıya tıklayın."
-  };
-  document.getElementById("hintText").textContent = hints[state.mode] || "";
+  const srcNode = state.linkSource ? getNode(state.linkSource) : null;
+  const srcPort = srcNode && state.linkSourcePort != null ? srcNode.ports[state.linkSourcePort] : null;
+  let hint = "Cihazı sürükleyerek taşıyın. Boş alanı sürükleyerek kaydırın, tekerlekle yakınlaştırın.";
+  if (state.mode === "connect") {
+    if (!srcNode) hint = "Bağlamak için önce kaynak cihaza tıklayın, ardından portunu seçin.";
+    else if (!srcPort) hint = `Kaynak: ${srcNode.sku} — sağ panelden bağlanacak portu seçin.`;
+    else if (!state.connectTarget) hint = `Kaynak port: ${srcNode.sku} ${srcPort.label} — hedef cihaza tıklayın.`;
+    else hint = "Sağ panelden hedef portu seçin.";
+  } else if (state.mode === "ping") {
+    hint = state.pingA ? `Ping kaynağı: ${(getNode(state.pingA) || {}).sku || ""} — hedef cihaza tıklayın.` : "Ping testi için önce kaynak, sonra hedef cihaza tıklayın.";
+  } else if (state.mode === "delete") {
+    hint = "Silmek için cihaza veya bağlantıya tıklayın.";
+  }
+  document.getElementById("hintText").textContent = hint;
 }
 
 /* ---------- ETKİLEŞİM ---------- */
@@ -975,11 +1246,22 @@ function zoomBy(f) {
   applyView();
 }
 function setMode(mode) {
-  state.mode = mode; state.linkSource = null; state.pingA = null;
+  state.mode = mode; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+  if (mode === "connect" && !state.nodes.length) showToast("Önce soldan bir cihaz ekleyin.");
   renderAll();
 }
 function startConnectFrom(nid) {
-  state.mode = "connect"; state.pingA = null; state.linkSource = nid;
+  state.mode = "connect"; state.pingA = null; state.linkSource = nid; state.linkSourcePort = null; state.connectTarget = null;
+  state.selected = { kind: "node", id: nid };
+  renderAll();
+}
+function cancelConnect() {
+  state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null;
+  renderAll();
+}
+function backToSourcePorts() {
+  state.linkSourcePort = null; state.connectTarget = null;
+  if (state.linkSource) state.selected = { kind: "node", id: state.linkSource };
   renderAll();
 }
 function addByPalette(sku, clientX, clientY) {
@@ -1003,20 +1285,48 @@ function addByPalette(sku, clientX, clientY) {
   renderAll();
   showToast(`${n.sku} eklendi.`);
 }
+function chooseSourcePort(nid, idx) {
+  const n = getNode(nid);
+  if (!n || !n.ports[idx]) return;
+  if (isPortUsed(nid, idx)) { showToast("Bu port zaten kullanımda.", true); return; }
+  state.linkSource = nid; state.linkSourcePort = idx; state.connectTarget = null;
+  state.selected = { kind: "node", id: nid };
+  renderAll();
+}
+function chooseTargetPort(nid, idx) {
+  const src = getNode(state.linkSource);
+  const tgt = getNode(nid);
+  if (!src || !tgt || state.linkSourcePort == null) { showToast("Önce kaynak portu seçin.", true); return; }
+  const res = createLinkBetween(src, state.linkSourcePort, tgt, idx);
+  state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null;
+  if (!res.ok) { showToast(res.error, true); renderAll(); return; }
+  state.selected = { kind: "link", id: res.link.lid };
+  const ap = src.ports[res.link.pa], bp = tgt.ports[res.link.pb];
+  showToast(`Bağlantı kuruldu: ${src.sku} [${ap.label}] ↔ ${tgt.sku} [${bp.label}] · ${linkLabel(res.link)}`);
+  renderAll();
+}
 function handleConnectClick(n) {
   if (!state.linkSource) {
-    state.linkSource = n.nid;
+    state.linkSource = n.nid; state.linkSourcePort = null; state.connectTarget = null;
     state.selected = { kind: "node", id: n.nid };
     renderAll();
     return;
   }
-  if (state.linkSource === n.nid) { state.linkSource = null; renderAll(); return; }
-  const a = getNode(state.linkSource);
-  const res = createLink(a, n);
-  state.linkSource = null;
-  if (!res.ok) { showToast(res.error, true); renderAll(); return; }
-  state.selected = { kind: "link", id: res.link.lid };
-  showToast(`Bağlantı kuruldu: ${a.sku} ↔ ${n.sku} · ${SPEED_LABEL[res.link.kind]} ${linkCableLabel(res.link)}`);
+  if (state.linkSource === n.nid) {
+    if (state.linkSourcePort == null && state.connectTarget == null) { state.linkSource = null; }
+    else { state.linkSourcePort = null; state.connectTarget = null; }
+    state.selected = { kind: "node", id: n.nid };
+    renderAll();
+    return;
+  }
+  if (state.linkSourcePort == null) {
+    showToast("Önce kaynak cihazın portunu sağ panelden seçin.", true);
+    state.selected = { kind: "node", id: state.linkSource };
+    renderAll();
+    return;
+  }
+  state.connectTarget = n.nid;
+  state.selected = { kind: "node", id: n.nid };
   renderAll();
 }
 function handlePingClick(n) {
@@ -1080,9 +1390,41 @@ function animatePacket(path, done) {
   }
   requestAnimationFrame(step);
 }
+function setNodePsu(nid, sku) {
+  const n = getNode(nid); if (!n) return;
+  applyNodeConfig(n, { psuSku: sku || "" });
+  renderAll();
+  showToast(n.psu ? `${n.sku}: ${n.psu.sku} seçildi.` : `${n.sku}: dahili PSU kullanılıyor.`);
+}
+function setNodeModule(nid, sku) {
+  const n = getNode(nid); if (!n) return;
+  const isModPort = p => p && p.module;
+  const attached = state.links.filter(l => (l.a === nid && isModPort(n.ports[l.pa])) || (l.b === nid && isModPort(n.ports[l.pb])));
+  if (attached.length) {
+    state.links = state.links.filter(l => !((l.a === nid && isModPort(n.ports[l.pa])) || (l.b === nid && isModPort(n.ports[l.pb]))));
+    if (state.selected && state.selected.kind === "link" && !getLink(state.selected.id)) state.selected = null;
+  }
+  applyNodeConfig(n, { moduleSku: sku || "" });
+  renderAll();
+  if (attached.length) showToast(`Ağ modülü değişti; modül portundaki ${attached.length} bağlantı kaldırıldı.`, true);
+  else showToast(n.module ? `${n.sku}: ${n.module.sku} seçildi.` : `${n.sku}: ağ modülü kaldırıldı.`);
+}
+function setNodeStack(nid, sku) {
+  const n = getNode(nid); if (!n) return;
+  const isStackPort = p => p && p.type === "stack";
+  const attached = state.links.filter(l => (l.a === nid && isStackPort(n.ports[l.pa])) || (l.b === nid && isStackPort(n.ports[l.pb])));
+  if (attached.length) {
+    state.links = state.links.filter(l => !((l.a === nid && isStackPort(n.ports[l.pa])) || (l.b === nid && isStackPort(n.ports[l.pb]))));
+    if (state.selected && state.selected.kind === "link" && !getLink(state.selected.id)) state.selected = null;
+  }
+  applyNodeConfig(n, { stackSku: sku || "" });
+  renderAll();
+  if (attached.length) showToast(`Stack modülü değişti; stack portundaki ${attached.length} bağlantı kaldırıldı.`, true);
+  else showToast(n.stackModule ? `${n.sku}: ${n.stackModule.sku} seçildi.` : `${n.sku}: stack modülü kaldırıldı.`);
+}
 function setLinkCable(lid, val) {
   const l = getLink(lid); if (!l) return;
-  if (l.cable === "copper") return;
+  if (l.kind === "copper" || l.kind === "stack") return;
   l.cable = val === "dac" ? "dac" : "fiber";
   renderAll();
 }
@@ -1092,9 +1434,14 @@ function setLinkLength(lid, val) {
   l.lengthM = Number.isFinite(num) && num > 0 ? Math.min(40000, Math.round(num * 10) / 10) : 10;
   renderAll();
 }
+function setLinkSpeed(lid, val) {
+  const l = getLink(lid); if (!l || l.kind !== "qsfp") return;
+  l.speed = val === "40G" ? "40G" : "100G";
+  renderAll();
+}
 function clearProject() {
   if (state.nodes.length && !confirm("Tüm topoloji temizlensin mi?")) return;
-  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
   renderAll();
 }
@@ -1131,7 +1478,7 @@ const TEMPLATES = {
 function applyTemplate(name) {
   const tpl = TEMPLATES[name];
   if (!tpl) return;
-  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   const created = [];
   let failed = 0;
   tpl.nodes.forEach(([sku, x, y]) => {
@@ -1252,7 +1599,6 @@ function bindEvents() {
       renderAll();
       return;
     }
-    // boş alan: kaydırma + seçimi bırakma
     state.selected = null;
     pan = { sx: e.clientX, sy: e.clientY, tx: view.tx, ty: view.ty, moved: false };
     renderAll();
@@ -1293,7 +1639,7 @@ function bindEvents() {
 
   window.addEventListener("resize", () => applyView());
   window.addEventListener("keydown", e => {
-    if (e.key === "Escape") { state.linkSource = null; state.pingA = null; state.selected = null; renderAll(); }
+    if (e.key === "Escape") { state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.selected = null; renderAll(); }
     if ((e.key === "Delete" || e.key === "Backspace") && state.selected) {
       const tag = (document.activeElement && document.activeElement.tagName) || "";
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
@@ -1327,6 +1673,7 @@ function bindEvents() {
   }
   renderAll();
 })();
+
 </script>
 </body>
 </html>
