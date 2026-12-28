@@ -9323,9 +9323,10 @@
             _ecorpBooted = true;
             initHostSecurityRouting();
             ensureAdminBaselineInitialized();
+            // Paylasilan sepet (simulator -> portal aktarimi) okunmadan once bos sepetin localStorage'a yazilmasini onle
+            handleInitialSeoUrlParams();
             refreshAllUI();
             updateAdminHistoryAndSaveUI();
-            handleInitialSeoUrlParams();
             initCloudD1SyncEngine().finally(() => {
                 startHourlyTcmbRateScheduler();
             });

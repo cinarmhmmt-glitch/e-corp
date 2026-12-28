@@ -15,16 +15,12 @@
                 }
                 if (h === 'www.e-corptech.com') {
                     window.location.replace('https://e-corptech.com/simulator/' + window.location.search + window.location.hash);
-                    return;
-                }
-                if (decodeURIComponent(window.location.pathname).indexOf('/simulatör') === 0) {
-                    window.location.replace('/simulator/' + window.location.search + window.location.hash);
                 }
             } catch (e) {}
         })();
     </script>
-    <title translate="no" class="notranslate">Enterprise Corporation Technology | Cisco Switch 3D Simülatör</title>
-    <meta name="description" content="Cisco Catalyst 9200, 9300, 9500, 9600, Nexus 9300 ve Endüstriyel IE Switch modellerini 360 derece 3D şasi üzerinde inceleyin, uplink ve yedek PSU seçerek B2B sepete aktarın.">
+    <title translate="no" class="notranslate">Ağ Topoloji Simülatörü | e-corptech</title>
+    <meta name="description" content="Cisco Packet Tracer tarzı ağ topoloji simülatörü: router, switch, firewall, access point, IP telefon ve CCTV kamera yerleşimi yapın. Fiber/GBIC modülleri, PoE gücü ve kablolamayı otomatik hesaplayın, projeyi sepete ve proformaya aktarın.">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#060b16">
     <link rel="canonical" href="https://e-corptech.com/simulator/">
@@ -35,7 +31,6 @@
         --bg: #060b16; --panel: #0f172a; --panel-2: #162038; --border: #233554;
         --text: #f1f5f9; --muted: #94a3b8; --accent: #0ea5e9; --accent-2: #38bdf8;
         --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
-        --sw-w: 720px; --sw-h: 72px; --sw-d: 500px;
       }
       * { box-sizing: border-box; }
       body {
@@ -44,20 +39,19 @@
         color: var(--text); line-height: 1.45; min-height: 100vh;
       }
       header {
-        padding: 12px 22px; border-bottom: 1px solid var(--border);
+        padding: 10px 20px; border-bottom: 1px solid var(--border);
         background: rgba(6, 11, 22, 0.92); backdrop-filter: blur(12px);
-        position: sticky; top: 0; z-index: 40;
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+        position: sticky; top: 0; z-index: 60;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       }
       .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
       .brand-badge {
         background: linear-gradient(135deg, #0284c7, #38bdf8); color: #041322;
         font-weight: 900; font-size: 10.5px; padding: 5px 9px; border-radius: 7px; letter-spacing: 0.5px;
       }
-      h1 { margin: 0; font-size: 15.5px; font-weight: 800; }
+      h1 { margin: 0; font-size: 15px; font-weight: 800; }
       .subtitle { font-size: 11.5px; color: var(--muted); }
       .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
       .btn {
         border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
         padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
@@ -68,274 +62,115 @@
       .btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
       .btn.cta { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; border: none; font-weight: 800; }
       .btn.cta:hover { filter: brightness(1.08); }
+      .btn.sm { padding: 5px 9px; font-size: 11px; }
+      .btn.danger:hover { border-color: var(--err); color: #fecaca; }
 
-      .selector-bar {
-        max-width: 1380px; margin: 14px auto 0; padding: 0 20px;
-        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      .toolbar {
+        max-width: 1560px; margin: 10px auto 0; padding: 0 16px;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
       }
-      .series-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-      .pill-btn {
-        border: 1px solid var(--border); background: var(--panel); color: var(--muted);
-        padding: 6px 11px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      }
-      .pill-btn:hover { color: var(--text); border-color: #3b5584; }
-      .pill-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); font-weight: 800; }
+      .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .tool-label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 2px; }
 
-      .picker-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; justify-content: flex-end; min-width: 280px; }
+      .workspace {
+        max-width: 1560px; margin: 10px auto 0; padding: 0 16px 36px;
+        display: grid; grid-template-columns: 286px minmax(0, 1fr) 340px; gap: 14px; align-items: start;
+      }
+      .card {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 15px;
+        padding: 12px 13px; box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      }
+      .card-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent-2); margin: 0 0 8px; }
+      .col { display: grid; gap: 14px; }
+      aside.col { position: sticky; top: 72px; }
+
       .inp, .sel {
-        background: var(--panel); color: var(--text); border: 1px solid var(--border);
-        border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; outline: none;
+        background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+        border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 600; outline: none; width: 100%;
       }
       .inp:focus, .sel:focus { border-color: var(--accent-2); }
-      .sku-sel { min-width: 290px; max-width: 430px; }
 
-      main { max-width: 1380px; margin: 0 auto; padding: 14px 20px 42px; display: grid; gap: 16px; }
-      .card {
-        background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-        padding: 16px 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      /* PALETTE */
+      .pal-scroll { max-height: calc(100vh - 200px); overflow-y: auto; padding-right: 4px; margin-top: 8px; }
+      .pal-sec-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px; }
+      .pal-sec-title:first-child { margin-top: 0; }
+      .pal-item {
+        width: 100%; text-align: left; border: 1px solid var(--border); background: var(--panel-2);
+        color: var(--text); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer;
+        display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-family: inherit;
       }
-      .card-hdr {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-        margin-bottom: 12px;
-      }
-      .card-title { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent-2); }
-      .badge {
-        display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
-        font-size: 11px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        background: rgba(14,165,233,0.16); color: var(--accent-2); border: 1px solid rgba(56,189,248,0.3);
-      }
-      .badge.ok { background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
-      .badge.warn { background: rgba(245,158,11,0.14); color: #fde68a; border-color: rgba(245,158,11,0.35); }
+      .pal-item:hover { border-color: var(--accent-2); background: #1b2b49; }
+      .pal-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #7dd3fc; }
+      .pal-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: #fde68a; text-align: right; }
+      .pal-title { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
 
-      /* 3D SAHNE */
-      .stage-wrap {
-        position: relative; height: 450px; border-radius: 14px; border: 1.5px solid #293d63;
-        background: radial-gradient(circle at 50% 42%, #172a4c 0%, #060a13 78%);
-        overflow: hidden; cursor: grab; user-select: none; touch-action: none;
+      /* CANVAS */
+      .canvas-card { padding: 10px; }
+      .canvas-wrap {
+        position: relative; height: 560px; border-radius: 12px; border: 1.5px solid #293d63;
+        background: radial-gradient(circle at 50% 40%, #12213d 0%, #070d1a 80%);
+        overflow: hidden;
       }
-      .stage-wrap:active { cursor: grabbing; }
-      .stage-wrap::after {
-        content: ""; position: absolute; inset: 0;
-        background-image: radial-gradient(rgba(56,189,248,0.1) 1px, transparent 1px);
-        background-size: 26px 26px; pointer-events: none; opacity: 0.55;
+      svg#topo { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; cursor: grab; }
+      svg#topo.mode-connect { cursor: crosshair; }
+      svg#topo.mode-delete { cursor: not-allowed; }
+      svg#topo.mode-ping { cursor: cell; }
+      .node { cursor: pointer; }
+      .n-title { fill: #e2e8f0; font-size: 11.5px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .n-sub { fill: #94a3b8; font-size: 9px; }
+      .n-meta { fill: #7dd3fc; font-size: 9px; font-weight: 700; }
+      .n-price { fill: #fde68a; font-size: 9.5px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .l-lbl { fill: #e2e8f0; font-size: 9px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .link { cursor: pointer; }
+      .canvas-hint {
+        position: absolute; left: 10px; bottom: 10px; right: 10px; pointer-events: none;
+        font-size: 10.5px; color: #cbd5e1; background: rgba(6,11,22,0.72); border: 1px solid #24365a;
+        padding: 6px 9px; border-radius: 8px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
       }
-      .hud-top, .hud-bottom {
-        position: absolute; left: 12px; right: 12px; display: flex; flex-wrap: wrap;
-        justify-content: space-between; gap: 8px; z-index: 20; pointer-events: none;
+      .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90;
+        background: #0b1a33; border: 1px solid #38bdf8; color: #e0f2fe; padding: 10px 16px;
+        border-radius: 11px; font-size: 12px; font-weight: 700; max-width: 90vw; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
       }
-      .hud-top { top: 12px; }
-      .hud-bottom { bottom: 12px; align-items: center; }
-      .hud-box {
-        pointer-events: auto; display: flex; flex-wrap: wrap; gap: 5px;
-        background: rgba(6, 11, 22, 0.86); backdrop-filter: blur(8px);
-        padding: 5px 8px; border-radius: 10px; border: 1px solid #283c63;
-      }
-      .hud-info {
-        pointer-events: auto; background: rgba(6, 11, 22, 0.88);
-        border: 1px solid rgba(56,189,248,0.35); color: #bae6fd;
-        padding: 5px 10px; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
-      }
+      .toast.show { opacity: 1; }
+      .toast.err { border-color: #ef4444; color: #fecaca; }
 
-      .scene-3d { width: 100%; height: 100%; perspective: 1650px; display: flex; align-items: center; justify-content: center; }
-      .pivot-3d { position: relative; width: var(--sw-w); height: var(--sw-h); transform-style: preserve-3d; transition: transform 0.06s linear; }
-      .pivot-3d.smooth { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-
-      .face { position: absolute; box-sizing: border-box; }
-      .face-front {
-        width: var(--sw-w); height: var(--sw-h);
-        transform: translateZ(calc(var(--sw-d) / 2)); transform-style: preserve-3d;
-        border: 1.5px solid #94a3b8;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 14px 32px rgba(0,0,0,0.6);
-      }
-      .face-front.theme-catalyst {
-        background:
-          linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) 18%, rgba(15,23,42,0.18) 85%, rgba(2,6,23,0.5) 100%),
-          linear-gradient(90deg, #94a3b8 0%, #cbd5e1 16%, #64748b 84%, #475569 100%);
-      }
-      .face-front.theme-dark {
-        background: linear-gradient(180deg, #273449 0%, #131c2e 55%, #090e18 100%);
-        border-color: #475569;
-      }
-      .face-back {
-        width: var(--sw-w); height: var(--sw-h);
-        transform: rotateY(180deg) translateZ(calc(var(--sw-d) / 2)); transform-style: preserve-3d;
-        background: linear-gradient(180deg, #64748b 0%, #475569 50%, #334155 100%);
-        border: 1.5px solid #64748b;
-      }
-      .face-top {
-        width: var(--sw-w); height: var(--sw-d); top: calc((var(--sw-h) - var(--sw-d)) / 2);
-        transform: rotateX(90deg) translateZ(calc(var(--sw-h) / 2));
-        background:
-          repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px),
-          linear-gradient(180deg, #475569 0%, #334155 55%, #1e293b 100%);
-        border: 1px solid #64748b; display: flex; flex-direction: column; justify-content: space-between;
-        padding: 24px 32px; color: rgba(226,232,240,0.7); font-family: ui-monospace, monospace;
-        font-size: 12px; font-weight: 800; pointer-events: none;
-      }
-      .face-bottom {
-        width: var(--sw-w); height: var(--sw-d); top: calc((var(--sw-h) - var(--sw-d)) / 2);
-        transform: rotateX(-90deg) translateZ(calc(var(--sw-h) / 2));
-        background: #0b111e; border: 1px solid #334155; box-shadow: 0 0 70px rgba(0,0,0,0.9); pointer-events: none;
-      }
-      .face-left, .face-right {
-        width: var(--sw-d); height: var(--sw-h); left: calc((var(--sw-w) - var(--sw-d)) / 2);
-        background: linear-gradient(180deg, #3b495e, #1e293b); border: 1px solid #64748b;
-        display: flex; align-items: center; justify-content: space-around; padding: 0 24px; pointer-events: none;
-      }
-      .face-left { transform: rotateY(-90deg) translateZ(calc(var(--sw-w) / 2)); }
-      .face-right { transform: rotateY(90deg) translateZ(calc(var(--sw-w) / 2)); }
-      .side-vent {
-        width: 36%; height: 54%; border-radius: 3px; border: 1px solid #475569;
-        background: repeating-linear-gradient(90deg, #090e17 0 4px, #334155 4px 7px);
-      }
-      .top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-      .top-vent {
-        width: 110px; height: 42px; border-radius: 4px; border: 1px solid rgba(148,163,184,0.25);
-        background: repeating-radial-gradient(circle, #090e17 0 2px, transparent 2.5px 6px); background-size: 8px 8px;
-      }
-
-      /* ÖN PANEL BİLEŞENLERİ */
-      .rack-ear {
-        position: absolute; top: 0; bottom: 0; width: 22px;
-        background: linear-gradient(180deg, #64748b 0%, #334155 50%, #1e293b 100%);
-        border: 1px solid #94a3b8; z-index: 3; pointer-events: none;
-        display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7px 0;
-      }
-      .rack-ear.left { left: 0; }
-      .rack-ear.right { right: 0; }
-      .screw {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: radial-gradient(circle at 35% 35%, #f8fafc, #475569); border: 1px solid #0f172a;
-      }
-      .brand-plate {
-        position: absolute; left: 26px; top: 6px; bottom: 6px; width: 92px;
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        border: 1px solid rgba(148,163,184,0.45); border-radius: 3px;
-        padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;
-        font-family: ui-monospace, monospace; pointer-events: none; z-index: 4;
-      }
-      .led-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 4px; }
-      .led-item { display: flex; align-items: center; gap: 3px; font-size: 6px; color: #cbd5e1; font-weight: 700; }
-      .led-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 5px #22c55e; }
-      .led-dot.off { background: #334155; box-shadow: none; }
-      .led-dot.blue { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
-
-      .port-bank {
-        position: absolute; display: grid; gap: 2px; transform: translateZ(1.5px);
-        background: linear-gradient(180deg, #0b1220 0%, #020617 100%);
-        border: 1.5px solid #475569; border-radius: 3px; padding: 3px;
-        box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
-      }
-      .sw-port {
-        position: relative; border-radius: 1.5px;
-        background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
-        border: 1px solid #475569; cursor: pointer;
-        display: flex; align-items: center; justify-content: center;
-        min-height: 10px;
-      }
-      .sw-port.mgig { border-color: #0284c7; }
-      .sw-port.fiber-cage { background: #030712; border-color: #38bdf8; }
-      .sw-port.qsfp-cage { background: #04131d; border-color: #2dd4bf; }
-      .sw-port:hover { border-color: #7dd3fc; box-shadow: 0 0 7px rgba(56,189,248,0.85); z-index: 5; }
-
-      .plug-badge {
-        display: none; width: 88%; height: 82%; border-radius: 1.5px;
-        font-size: 6px; font-weight: 900; font-family: ui-monospace, monospace;
-        align-items: center; justify-content: center; letter-spacing: -0.3px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.85);
-      }
-      .sw-port.plugged .plug-badge { display: flex; }
-      .sw-port.b-upoe .plug-badge { background: #db2777; color: #fff; }
-      .sw-port.b-poe30 .plug-badge { background: #f59e0b; color: #1c1002; }
-      .sw-port.b-poe15 .plug-badge { background: #8b5cf6; color: #fff; }
-      .sw-port.b-data .plug-badge { background: #38bdf8; color: #031524; }
-      .sw-port.b-qsfp100 .plug-badge { background: #14b8a6; color: #021c1a; }
-      .sw-port.b-sfp25 .plug-badge { background: #a855f7; color: #fff; }
-      .sw-port.b-sfp10 .plug-badge { background: #0ea5e9; color: #031524; }
-      .sw-port.b-dac .plug-badge { background: #64748b; color: #f8fafc; }
-      .sw-port.denied .plug-badge { background: #ef4444; color: #fff; }
-
-      .p-led { display: none; position: absolute; top: -2px; right: 1px; width: 4px; height: 4px; border-radius: 50%; }
-      .sw-port.link-ok .p-led { display: block; background: #22c55e; box-shadow: 0 0 5px 1px #22c55e; }
-      .sw-port.denied .p-led { display: block; background: #ef4444; box-shadow: 0 0 5px 1px #ef4444; }
-
-      .uplink-bay {
-        position: absolute; transform: translateZ(2px);
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-        border: 1.5px solid #94a3b8; border-radius: 3px; padding: 3px 5px;
-        display: flex; flex-direction: column; justify-content: space-between;
-        transition: transform 0.45s ease, border-color 0.2s;
-      }
-      .uplink-bay.modular { border-color: #38bdf8; cursor: pointer; }
-      .uplink-bay.modular:hover { box-shadow: 0 0 10px rgba(56,189,248,0.45); }
-      .uplink-bay.sliding { transform: translateZ(48px); }
-
-      /* ARKA PANEL BİLEŞENLERİ */
-      .rear-box {
-        position: absolute; transform: translateZ(1.5px); border-radius: 3px;
-        background: linear-gradient(180deg, #1e293b, #0f172a); border: 1.5px solid #475569;
-        display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-        padding: 4px; font-family: ui-monospace, monospace; font-size: 7.5px; font-weight: 800; color: #e2e8f0;
-      }
-      .rear-box.psu-active { border-color: #22c55e; background: linear-gradient(180deg, #14281d, #0b1610); }
-      .rear-box.psu-empty {
-        border: 1.5px dashed #94a3b8; background: repeating-linear-gradient(45deg, #090f1c, #090f1c 6px, #131e36 6px, #131e36 12px);
-        color: #cbd5e1; cursor: pointer; justify-content: center; gap: 3px;
-      }
-      .rear-box.psu-clickable { cursor: pointer; }
-      .rear-box.psu-clickable:hover, .rear-box.psu-empty:hover { border-color: #38bdf8; }
-      .iec-plug {
-        width: 22px; height: 13px; background: #020617; border: 1px solid #64748b; border-radius: 2px;
-        display: flex; align-items: center; justify-content: space-around; padding: 0 3px;
-      }
-      .iec-pin { width: 2px; height: 6px; background: #cbd5e1; }
-      .fan-ring {
-        width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(56,189,248,0.6);
-        position: relative; animation: spin 1.2s linear infinite;
-      }
-      .fan-ring::before, .fan-ring::after {
-        content: ""; position: absolute; top: 50%; left: 50%; width: 20px; height: 3px;
-        background: #94a3b8; border-radius: 2px; transform: translate(-50%,-50%);
-      }
-      .fan-ring::after { transform: translate(-50%,-50%) rotate(90deg); }
-      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-      .readout-bar {
-        margin-top: 10px; padding: 9px 13px; background: #09101f; border: 1px solid var(--border);
-        border-radius: 10px; font-size: 12px; color: var(--muted);
-        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      }
-
-      /* ALT ÖZET VE KONFİGÜRASYON */
-      .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-      .bottom-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
-      @media (max-width: 980px) { .kpi-grid, .bottom-grid { grid-template-columns: 1fr; } }
-
-      .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
-      .kpi-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; }
-      .kpi-val { font-size: 20px; font-weight: 900; color: #fff; margin-top: 4px; }
-      .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-      .meter { height: 8px; background: #060b16; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 7px 0 4px; }
-      .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width 0.25s ease; }
-      .meter-fill.err { background: linear-gradient(90deg, #ef4444, #f97316); }
-
-      .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      @media (max-width: 640px) { .cfg-grid { grid-template-columns: 1fr; } }
-      .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; }
-      .field select { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 12px; font-weight: 600; outline: none; }
-      .stepper { display: inline-flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 4px 8px; }
-      .stepper button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 900; cursor: pointer; }
-      .stepper span { min-width: 28px; text-align: center; font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px; }
-
-      .alert { padding: 10px 13px; border-radius: 10px; font-size: 12px; margin-top: 10px; display: none; }
-      .alert.show { display: block; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
-      .notice-info { padding: 8px 13px; border-radius: 10px; font-size: 11.5px; background: rgba(14,165,233,0.13); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; display: none; margin-bottom: 10px; }
-
-      table { width: 100%; border-collapse: collapse; font-size: 12px; }
-      th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); }
-      th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; font-weight: 800; }
+      /* INSPECTOR */
+      .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 11.5px; margin: 6px 0; }
+      .kv dt { color: var(--muted); font-weight: 700; }
+      .kv dd { margin: 0; font-weight: 700; text-align: right; }
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-      footer { max-width: 1380px; margin: 0 auto 28px; padding: 0 20px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; border: 1px solid rgba(56,189,248,0.35); background: rgba(14,165,233,0.14); color: var(--accent-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .pill.ok { background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
+      .pill.warn { background: rgba(245,158,11,0.14); color: #fde68a; border-color: rgba(245,158,11,0.35); }
+      .pill.err { background: rgba(239,68,68,0.14); color: #fecaca; border-color: rgba(239,68,68,0.35); }
+      .port-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+      .port-chip { font-size: 10px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 7px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); }
+      .port-chip.u { border-color: #38bdf8; color: #bae6fd; background: rgba(14,165,233,0.14); }
+      .port-chip.mod { border-style: dashed; color: #fde68a; }
+      .msg-list { display: grid; gap: 6px; font-size: 11px; }
+      .msg { padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); }
+      .msg.err { border-color: rgba(239,68,68,0.5); color: #fecaca; background: rgba(239,68,68,0.08); }
+      .msg.warn { border-color: rgba(245,158,11,0.45); color: #fde68a; background: rgba(245,158,11,0.07); }
+      .msg.ok { border-color: rgba(34,197,94,0.4); color: #86efac; background: rgba(34,197,94,0.07); }
+
+      table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      th { text-align: left; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px; border-bottom: 1px solid var(--border); }
+      td { padding: 5px 4px; border-bottom: 1px solid rgba(35,53,84,0.6); vertical-align: top; }
+      td.num, th.num { text-align: right; white-space: nowrap; }
+      .sku-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; color: #7dd3fc; }
+      .tot-row { display: flex; justify-content: space-between; font-size: 11.5px; padding: 3px 0; color: var(--muted); font-weight: 700; }
+      .tot-row.big { font-size: 15px; color: var(--accent-2); font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding-top: 6px; }
+      .empty { color: var(--muted); font-size: 11.5px; padding: 8px 0; }
+      footer { border-top: 1px solid var(--border); padding: 14px 20px; color: var(--muted); font-size: 11px; text-align: center; }
+      @media (max-width: 1180px) {
+        .workspace { grid-template-columns: 1fr; }
+        aside.col { position: static; }
+        .pal-scroll { max-height: 260px; }
+        .canvas-wrap { height: 460px; }
+      }
     </style>
 </head>
 <body>
@@ -345,1213 +180,1112 @@
     <img src="/assets/favicon.svg?v=2026v35" alt="e-corptech" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(56,189,248,0.35);">
     <div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="brand-badge">CISCO SWITCH 3D</span>
-        <h1 id="hdrTitle">C9300-24P-E — Cisco Switch 3D Simülatörü</h1>
+        <span class="brand-badge">AĞ TOPOLOJİ SİMÜLATÖRÜ</span>
+        <h1 id="hdrTitle">Cisco Ağ Topoloji ve Proje Planlama Simülatörü</h1>
       </div>
-      <div class="subtitle" id="hdrSub">Sadece Cisco Switch serileri için sadeleştirilmiş 360° ön/arka şasi, port ve modül yapılandırıcı</div>
+      <div class="subtitle">Packet Tracer tarzı yerleşim: cihazları bağlayın, fiber/GBIC ve PoE ihtiyacını görün, projeyi sepete aktarın.</div>
     </div>
   </a>
   <div class="nav-actions">
-    <a href="/magaza/?kategori=switch" class="btn">Switch Mağazası</a>
+    <a href="chassis/" class="btn">3D Şasi İncele</a>
+    <a href="/magaza/" class="btn">Mağaza</a>
     <a href="/" class="btn">Ana Portal</a>
-    <button type="button" class="btn cta" onclick="transferBomToPortalCart()">Sepete &amp; Proformaya Aktar →</button>
+    <button type="button" class="btn cta" onclick="transferToCart()">Sepete &amp; Proformaya Aktar →</button>
   </div>
 </header>
 
-<div class="selector-bar">
-  <div class="series-pills" id="seriesPills"></div>
-  <div class="picker-group">
-    <input type="search" id="skuSearchInp" class="inp" placeholder="Cisco Switch SKU ara (C9300, C9200L, N9K...)" oninput="filterSkuDropdown(this.value)">
-    <select id="skuSelect" class="sel sku-sel" onchange="loadSkuProfile(this.value)"></select>
+<div class="toolbar">
+  <div class="tool-group">
+    <span class="tool-label">Araç</span>
+    <button type="button" class="btn sm active" data-mode="select" onclick="setMode('select')">Seç / Taşı</button>
+    <button type="button" class="btn sm" data-mode="connect" onclick="setMode('connect')">Bağla</button>
+    <button type="button" class="btn sm" data-mode="ping" onclick="setMode('ping')">Ping Testi</button>
+    <button type="button" class="btn sm" data-mode="delete" onclick="setMode('delete')">Sil</button>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label">Şablon</span>
+    <button type="button" class="btn sm" data-tpl="sube" onclick="applyTemplate('sube')">Küçük Şube Ofisi</button>
+    <button type="button" class="btn sm" data-tpl="cctv" onclick="applyTemplate('cctv')">CCTV Kamera Sistemi</button>
+    <button type="button" class="btn sm" data-tpl="campus" onclick="applyTemplate('campus')">Kampüs Ağı</button>
+  </div>
+  <div class="tool-group">
+    <button type="button" class="btn sm" onclick="fitView()">Sığdır</button>
+    <button type="button" class="btn sm" onclick="zoomBy(1.15)">+</button>
+    <button type="button" class="btn sm" onclick="zoomBy(0.87)">-</button>
+    <button type="button" class="btn sm danger" onclick="clearProject()">Temizle</button>
   </div>
 </div>
 
-<main>
-  <!-- 1. 360° 3D SWITCH SAHNESİ -->
-  <section class="card">
-    <div id="fallbackNotice" class="notice-info"></div>
-    <div class="card-hdr">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge" id="skuBadge">C9300-24P-E</span>
-        <span class="badge ok" id="stockBadge">Stokta: 4 Adet</span>
-        <span class="badge" id="formBadge">1U Rack</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="brushToolbar"></div>
-    </div>
+<main class="workspace">
+  <!-- SOL: CİHAZ KÜTÜPHANESİ -->
+  <aside class="col">
+    <section class="card">
+      <h2 class="card-title">Cihaz Kütüphanesi</h2>
+      <input type="search" id="palSearch" class="inp" placeholder="Model veya SKU ara (C9300, FPR, kamera...)" oninput="renderPalette()">
+      <div class="pal-scroll" id="palette"></div>
+    </section>
+  </aside>
 
-    <div class="stage-wrap" id="stage3dWrap">
-      <div class="hud-top">
-        <div class="hud-box">
-          <button type="button" class="btn" onclick="setCam(0, 0, 1.08)">Ön Panel</button>
-          <button type="button" class="btn" onclick="setCam(-24, -15, 1.0)">3/4 Ön Açılı</button>
-          <button type="button" class="btn" onclick="setCam(180, 0, 1.08)">Arka Panel (PSU)</button>
-          <button type="button" class="btn" onclick="setCam(154, -15, 1.0)">3/4 Arka Açılı</button>
-          <button type="button" class="btn" onclick="setCam(0, -76, 0.84)">Üstten</button>
-          <button type="button" class="btn" id="btnAutoSpin" onclick="toggleAutoSpin()">360° Döndür</button>
-        </div>
-        <div class="hud-box">
-          <button type="button" class="btn" onclick="fillSamplePorts()">Örnek Port Doldur</button>
-          <button type="button" class="btn" onclick="clearAllPorts()">Portları Temizle</button>
-        </div>
-      </div>
-
-      <div class="scene-3d">
-        <div class="pivot-3d smooth" id="pivot3d">
-          <div class="face face-front theme-catalyst" id="faceFront3d"></div>
-          <div class="face face-back" id="faceBack3d"></div>
-          <div class="face-top face">
-            <div class="top-row"><div class="top-vent"></div><span id="topSeriesTitle">CISCO CATALYST SWITCH</span><div class="top-vent"></div></div>
-            <div style="text-align:center;color:#7dd3fc;letter-spacing:1.4px;">▼ ÖN PANEL (PORTLAR &amp; UPLINK) ————— ARKA PANEL (PSU &amp; SOĞUTMA) ▲</div>
-            <div class="top-row"><div class="top-vent"></div><span id="topModelEngrave">C9300-24P-E</span><div class="top-vent"></div></div>
-          </div>
-          <div class="face face-bottom"></div>
-          <div class="face face-left"><div class="side-vent"></div><div class="side-vent"></div></div>
-          <div class="face face-right"><div class="side-vent"></div><div class="side-vent"></div></div>
+  <!-- ORTA: KANVAS -->
+  <section class="col">
+    <div class="card canvas-card">
+      <div class="canvas-wrap">
+        <svg id="topo" xmlns="http://www.w3.org/2000/svg" aria-label="Ağ topoloji çalışma alanı">
+          <defs>
+            <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(56,189,248,0.10)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect id="gridBg" x="0" y="0" width="100%" height="100%" fill="url(#gridPat)"></rect>
+          <g id="viewport">
+            <g id="linksLayer"></g>
+            <g id="nodesLayer"></g>
+            <g id="fxLayer"></g>
+          </g>
+        </svg>
+        <div class="canvas-hint" id="hintBar">
+          <span><span class="legend-dot" style="background:#f59e0b"></span>Bakır (Cat6)</span>
+          <span><span class="legend-dot" style="background:#38bdf8"></span>Fiber (SFP/GBIC)</span>
+          <span><span class="legend-dot" style="background:#c084fc"></span>DAC</span>
+          <span id="hintText" style="margin-left:auto;"></span>
         </div>
       </div>
-
-      <div class="hud-bottom">
-        <div class="hud-info" id="dimBadge">Ölçüler: 44.5 × 4.4 (1U) × 40.9 cm</div>
-        <div class="hud-info">Sürükle: 360° Çevir · Tekerlek: Yakınlaştır · Portlara veya Arka PSU-2 Yuvasına Tıkla</div>
-      </div>
     </div>
 
-    <div class="readout-bar">
-      <span id="hoverReadout"><strong>İpucu:</strong> Ön paneldeki portlara tıklayarak cihaz/SFP takabilir, arka panelde 2. yedek güç kaynağını (PSU-2) ekleyip çıkarabilirsiniz.</span>
-      <a id="detailLink" href="/?sku=C9300-24P-E" class="mono" style="color:var(--accent-2);text-decoration:none;font-weight:700;">Ürün Sayfasına Git ↗</a>
-    </div>
-
-    <div class="alert" id="simAlert"></div>
-  </section>
-
-  <!-- 2. SADE ÖZET KARTLARI -->
-  <section class="kpi-grid">
-    <div class="kpi">
-      <div class="kpi-lbl">Aktif Port &amp; Uplink</div>
-      <div class="kpi-val" id="kpiPortsVal">0 / 24 Port</div>
-      <div class="kpi-sub" id="kpiPortsSub">Modüler Uplink Yuvası</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl" id="kpiPoeLabel">PoE Güç Bütçesi</div>
-      <div class="kpi-val" id="kpiPoeVal">0 W / 445 W</div>
-      <div class="meter"><div class="meter-fill" id="poeMeter"></div></div>
-      <div class="kpi-sub" id="kpiPoeSub">0 PoE port aktif</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Anahtarlama &amp; Depo Stoğu</div>
-      <div class="kpi-val" id="kpiChassisVal">208 Gbps</div>
-      <div class="kpi-sub" id="kpiChassisSub">1U Rack · Stokta 4 Adet</div>
-    </div>
-  </section>
-
-  <!-- 3. HIZLI YAPILANDIRMA & B2B SEPET LİSTESİ -->
-  <section class="bottom-grid">
     <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">Switch &amp; Uyumlu Aksesuar Seçimi</span>
-        <span class="badge" id="seriesBadge">Catalyst 9300</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 class="card-title" style="margin:0;">Kablolama Planı &amp; Kontroller</h2>
+        <span id="issueSummary" class="pill ok">Sorun yok</span>
       </div>
-
-      <div class="cfg-grid">
-        <div class="field">
-          <label>Switch Adedi</label>
-          <div class="stepper">
-            <button type="button" onclick="changeSwitchQty(-1)">-</button>
-            <span id="qtyVal">1</span>
-            <button type="button" onclick="changeSwitchQty(1)">+</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Uplink Ağ Modülü (NM)</label>
-          <select id="uplinkSel" onchange="onUplinkSelectChange()"></select>
-        </div>
-
-        <div class="field">
-          <label>Güç Kaynağı (Yedek 2. PSU)</label>
-          <select id="psuSel" onchange="onConfigChange()"></select>
-        </div>
-
-        <div class="field">
-          <label>Yığınlama (Stack) Kiti / Kablosu</label>
-          <select id="stackSel" onchange="onConfigChange()"></select>
-        </div>
-
-        <div class="field">
-          <label>Fiber Optik SFP / DAC Modül</label>
-          <select id="opticSel" onchange="onConfigChange()"></select>
-        </div>
-
-        <div class="field">
-          <label>SFP / DAC Modül Adedi</label>
-          <div class="stepper">
-            <button type="button" onclick="changeOpticQty(-2)">-</button>
-            <span id="opticQtyVal">0</span>
-            <button type="button" onclick="changeOpticQty(2)">+</button>
-          </div>
-        </div>
+      <div id="issuesBox" class="msg-list" style="margin-top:8px;"></div>
+      <div style="overflow-x:auto; margin-top:10px;">
+        <table id="cableTable">
+          <thead><tr><th>Bağlantı</th><th>Tür</th><th>Hız</th><th class="num">Uzunluk</th><th>Modül / Not</th></tr></thead>
+          <tbody id="cableBody"></tbody>
+        </table>
       </div>
+      <div id="cableEmpty" class="empty">Henüz bağlantı yok. "Bağla" aracını seçip iki cihaza sırayla tıklayın.</div>
     </div>
+  </section>
 
-    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
-      <div>
-        <div class="card-hdr">
-          <span class="card-title">Seçilen Konfigürasyon (BOM)</span>
-          <button type="button" class="btn cta" onclick="transferBomToPortalCart()">Sepete Ekle →</button>
-        </div>
+  <!-- SAĞ: İNCELEYİCİ + BOM -->
+  <aside class="col">
+    <section class="card" id="inspector"></section>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 class="card-title" style="margin:0;">Proje Malzeme Listesi (BOM)</h2>
+        <button type="button" class="btn cta sm" onclick="transferToCart()">Sepete Ekle →</button>
+      </div>
+      <div style="overflow-x:auto; margin-top:6px;">
         <table>
-          <thead>
-            <tr><th>SKU</th><th>Adet</th><th>Açıklama</th><th style="text-align:right;">Toplam</th></tr>
-          </thead>
+          <thead><tr><th>SKU</th><th class="num">Adet</th><th class="num">Tutar</th></tr></thead>
           <tbody id="bomBody"></tbody>
         </table>
       </div>
-
-      <div style="margin-top:14px;padding:12px 14px;background:var(--panel-2);border-radius:11px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:12px;color:var(--muted);font-weight:700;">KDV Hariç Net Toplam:</span>
-        <div style="text-align:right;">
-          <div id="bomTotalUsd" class="mono" style="font-size:20px;font-weight:900;color:var(--accent-2);">$0,00</div>
-          <div id="bomTotalTry" class="mono" style="font-size:11.5px;color:var(--muted);">≈ 0 ₺ + KDV</div>
-        </div>
+      <div id="extNote" style="margin-top:8px;"></div>
+      <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
+        <div class="tot-row"><span>KDV Hariç Net (USD)</span><span id="bomNetUsd" class="mono">$0,00</span></div>
+        <div class="tot-row"><span>KDV %20</span><span id="bomVat" class="mono">$0,00</span></div>
+        <div class="tot-row big"><span>Genel Toplam (KDV Dahil)</span><span id="bomTotalUsd">$0,00</span></div>
+        <div class="tot-row"><span>KDV Dahil (TRY)</span><span id="bomTotalTry" class="mono">0,00 ₺</span></div>
+        <div class="subtitle" style="margin-top:6px;">Bayi indirimi sepette ve proformada bayi kademesine göre uygulanır. Sepetteki önceki içerik bu proje listesiyle değiştirilir.</div>
       </div>
-    </div>
-  </section>
+    </section>
+  </aside>
 </main>
 
 <footer>
-  <div>Enterprise Corporation Technology (e-corptech.com) — Cisco Switch 3D Simülatörü</div>
-  <div>Yalnızca Cisco Switch Kategorisi (38 Model) · Canlı B2B Sepet &amp; Proforma Entegrasyonu</div>
+  Enterprise Corporation Technology (e-corptech.com) — Ağ Topoloji Simülatörü · Cisco + uyumlu ürün kataloğu üzerinden çalışır.
 </footer>
 
+<div class="toast" id="toast"></div>
+
 <script>
+"use strict";
 const STORAGE_KEY = "ecorptech_unified_b2b_v2";
 const SHARED_CART_KEY = "ecorp_shared_cart_v1";
-let rateUSD = 51.32;
+const AUTOSAVE_KEY = "ecorp_topo_autosave_v2";
 
-const SEED_SWITCHES = [
-  { id: 121,  sku: "C9300-24P-E",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch", priceUSD: 2650.00, stock: 4 },
-  { id: 103,  sku: "C9300-48P-A",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch", priceUSD: 15376.80, stock: 45 },
-  { id: 2020, sku: "C9300-48P-E",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 48-Port PoE+ Network Essentials Switch", priceUSD: 15376.80, stock: 1 },
-  { id: 2002, sku: "C9300-24U-A",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 24-Port UPOE Network Advantage Switch", priceUSD: 9759.56, stock: 10 },
-  { id: 2001, sku: "C9300-48U-A",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 48-Port UPOE Network Advantage Switch", priceUSD: 17028.26, stock: 15 },
-  { id: 2025, sku: "C9300-24T-E",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300 24-Port Data Only Network Essentials", priceUSD: 7607.35, stock: 2 },
-  { id: 119,  sku: "C9300L-24P-4X-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch", priceUSD: 10120.78, stock: 1 },
-  { id: 2024, sku: "C9300L-24P-4X-A",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300L 24-Port PoE+ 4x10G Network Advantage", priceUSD: 10120.78, stock: 1 },
-  { id: 120,  sku: "C9300L-48P-4X-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch", priceUSD: 14878.18, stock: 1 },
-  { id: 2022, sku: "C9300L-48P-4X-A",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300L 48-Port PoE+ 4x10G Network Advantage", priceUSD: 14878.18, stock: 1 },
-  { id: 3002, sku: "C9300X-12Y-A",       brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9300X 12-Port 25G/10G SFP28 Network Advantage", priceUSD: 27283.73, stock: 0 },
-  { id: 2011, sku: "C9200-48P-A",        brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200 48-Port PoE+ Modüler Network Advantage", priceUSD: 10558.70, stock: 1 },
-  { id: 116,  sku: "C9200L-24P-4G-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch", priceUSD: 4004.03, stock: 100 },
-  { id: 2004, sku: "C9200L-24P-4G-A",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 24-Port PoE+ 4x1G Network Advantage", priceUSD: 4136.16, stock: 13 },
-  { id: 104,  sku: "C9200L-24P-4X-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch", priceUSD: 6148.22, stock: 100 },
-  { id: 2008, sku: "C9200L-48P-4G-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 48-Port PoE+ 4x1G Network Essentials", priceUSD: 6567.72, stock: 106 },
-  { id: 117,  sku: "C9200L-48P-4X-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch", priceUSD: 2980.00, stock: 100 },
-  { id: 2005, sku: "C9200L-48PXG-4X-E",  brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 48-Port (12xmGig + 36x1G) PoE+ 4x10G", priceUSD: 15642.11, stock: 1 },
-  { id: 118,  sku: "C9200L-48T-4G-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch", priceUSD: 4950.57, stock: 9 },
-  { id: 3001, sku: "C9200L-48T-4X-E",    brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9200L 48-Port Data 4x10G Network Essentials", priceUSD: 6936.62, stock: 50 },
-  { id: 3003, sku: "WS-C3850-24P-E",     brand: "Cisco", category: "Switch", title: "Cisco Catalyst 3850 24-Port PoE+ IP Services Switch", priceUSD: 11300.00, stock: 12 },
-  { id: 3004, sku: "WS-C3850-48P-E",     brand: "Cisco", category: "Switch", title: "Cisco Catalyst 3850 48-Port PoE+ IP Services Switch", priceUSD: 21000.00, stock: 12 },
-  { id: 3005, sku: "WS-C3850-48P-S",     brand: "Cisco", category: "Switch", title: "Cisco Catalyst 3850 48-Port PoE+ IP Base Switch", priceUSD: 13000.00, stock: 1 },
-  { id: 2040, sku: "WS-C3850-48XS-S-RF", brand: "Cisco", category: "Switch", title: "Cisco Catalyst 3850 48-Port 10G SFP+ Fiber Switch (-RF)", priceUSD: 30978.17, stock: 1 },
-  { id: 3006, sku: "WS-C2960X-24PS-L",   brand: "Cisco", category: "Switch", title: "Cisco Catalyst 2960-X 24-Port PoE+ (370W) 4x1G SFP Switch", priceUSD: 5021.35, stock: 3 },
-  { id: 123,  sku: "CBS250-48T-4X-EU",   brand: "Cisco", category: "Switch", title: "Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch", priceUSD: 485.00, stock: 2 },
-  { id: 122,  sku: "C9500-48Y4C-A",      brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9500 48-Port 25G SFP28 + 4x100G Core Switch", priceUSD: 11400.00, stock: 2 },
-  { id: 2065, sku: "C9606R-48Y24C-BN-A", brand: "Cisco", category: "Switch", title: "Cisco Catalyst 9606R 6-Slot Modüler Core Şasi (48x25G + 24x100G)", priceUSD: 155088.67, stock: 2 },
-  { id: 105,  sku: "N9K-C9336C-FX2",     brand: "Cisco", category: "Switch", title: "Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch", priceUSD: 14900.00, stock: 4 },
-  { id: 2064, sku: "N9K-C93180YC-FX3",   brand: "Cisco", category: "Switch", title: "Cisco Nexus 93180YC-FX3 48-Port 25G SFP28 + 6x100G QSFP28", priceUSD: 41569.28, stock: 1 },
-  { id: 2062, sku: "N9K-C93216TC-FX2",   brand: "Cisco", category: "Switch", title: "Cisco Nexus 93216TC-FX2 2U 96-Port 10G-T + 12x100G QSFP28", priceUSD: 58697.14, stock: 3 },
-  { id: 2063, sku: "N9K-C93360YC-FX2",   brand: "Cisco", category: "Switch", title: "Cisco Nexus 93360YC-FX2 2U 96-Port 25G SFP28 + 12x100G QSFP28", priceUSD: 58894.46, stock: 1 },
-  { id: 2041, sku: "N3K-C31108PC-V-RF",  brand: "Cisco", category: "Switch", title: "Cisco Nexus 31108PC-V 48-Port 10G SFP+ + 6x100G QSFP28 (-RF)", priceUSD: 16846.33, stock: 1 },
-  { id: 2039, sku: "IE-1000-4P2S-LM",    brand: "Cisco", category: "Switch", title: "Cisco IE1000 4-Port FE PoE+ + 2x1G SFP Endüstriyel DIN Switch", priceUSD: 2351.41, stock: 6 },
-  { id: 2051, sku: "IE-3200-8P2S-E",     brand: "Cisco", category: "Switch", title: "Cisco Catalyst IE3200 8-Port GE PoE+ + 2x1G SFP DIN Switch", priceUSD: 9704.45, stock: 1 },
-  { id: 124,  sku: "IE-3300-8P2S-E",     brand: "Cisco", category: "Switch", title: "Cisco Catalyst IE3300 8-Port GE PoE+ + 2x1G SFP Modüler DIN", priceUSD: 1690.00, stock: 6 },
-  { id: 3007, sku: "IE-4010-4S24P",      brand: "Cisco", category: "Switch", title: "Cisco IE4010 24-Port GE PoE+ + 4x1G SFP 1U Endüstriyel Switch", priceUSD: 8591.06, stock: 1 },
-  { id: 2010, sku: "IE-4010-4S24P-RF",   brand: "Cisco", category: "Switch", title: "Cisco IE4010 24-Port GE PoE+ + 4x1G SFP Endüstriyel (-RF)", priceUSD: 8504.36, stock: 1 }
-];
+/* Katalog yedek verisi (canlı D1 verisi gelene kadar ve çevrimdışı kullanım için) */
+const FALLBACK_INVENTORY = [{"id":103,"sku":"C9300-48P-A","title":"Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":45},{"id":104,"sku":"C9200L-24P-4X-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":6148.22,"stock":100},{"id":105,"sku":"N9K-C9336C-FX2","title":"Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch","brand":"Cisco","category":"Switch","priceUSD":14900,"stock":4},{"id":106,"sku":"CE6881-48S6CQ","title":"Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch","brand":"Huawei","category":"Switch","priceUSD":5450,"stock":9},{"id":101,"sku":"DGX-B200-8X-1440G","title":"NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi","brand":"NVIDIA","category":"Server & Storage","priceUSD":385000,"stock":2},{"id":102,"sku":"PE-XE9680-H200","title":"Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server","brand":"Dell","category":"Server & Storage","priceUSD":264000,"stock":3},{"id":107,"sku":"CW9176I-E","title":"Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point","brand":"Cisco","category":"Access Point","priceUSD":1390,"stock":19},{"id":108,"sku":"AE8771-WIFI7","title":"Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point","brand":"Huawei","category":"Access Point","priceUSD":1120,"stock":3},{"id":111,"sku":"SFP-10G-SR-S","title":"Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver","brand":"Cisco","category":"SFP / Gbic","priceUSD":145,"stock":104},{"id":112,"sku":"QSFP-100G-SR4-S","title":"Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":590,"stock":38},{"id":114,"sku":"SFP-H10GB-CU3M","title":"Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo","brand":"Cisco","category":"DAC Kablolar","priceUSD":54,"stock":249},{"id":113,"sku":"C9300-STACK-KIT","title":"Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":620,"stock":15},{"id":109,"sku":"C8300-1N1S-4T2X","title":"Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)","brand":"Cisco","category":"Router","priceUSD":3890,"stock":7},{"id":110,"sku":"FPR2130-NGFW-K9","title":"Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":5950,"stock":2},{"id":115,"sku":"PWR-C1-715WAC-P","title":"Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)","brand":"Cisco","category":"Güç Üniteleri","priceUSD":465,"stock":14},{"id":116,"sku":"C9200L-24P-4G-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4004.03,"stock":100},{"id":117,"sku":"C9200L-48P-4X-E","title":"Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2980,"stock":100},{"id":118,"sku":"C9200L-48T-4G-E","title":"Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4950.57,"stock":9},{"id":119,"sku":"C9300L-24P-4X-E","title":"Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":120,"sku":"C9300L-48P-4X-E","title":"Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":121,"sku":"C9300-24P-E","title":"Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2650,"stock":4},{"id":122,"sku":"C9500-48Y4C-A","title":"Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch","brand":"Cisco","category":"Switch","priceUSD":11400,"stock":2},{"id":123,"sku":"CBS250-48T-4X-EU","title":"Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch","brand":"Cisco","category":"Switch","priceUSD":485,"stock":2},{"id":124,"sku":"IE-3300-8P2S-E","title":"Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch","brand":"Cisco","category":"Switch","priceUSD":1690,"stock":6},{"id":125,"sku":"S5735-L48P4XE-A-V2","title":"Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch","brand":"Huawei","category":"Switch","priceUSD":1240,"stock":15},{"id":126,"sku":"C8200-1N-4T","title":"Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router","brand":"Cisco","category":"Router","priceUSD":1890,"stock":11},{"id":127,"sku":"FPR1120-NGFW-K9","title":"Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":2250,"stock":8},{"id":128,"sku":"CW9166I-ROW","title":"Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point","brand":"Cisco","category":"Access Point","priceUSD":890,"stock":26},{"id":129,"sku":"GLC-LH-SMD","title":"Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":95,"stock":218},{"id":130,"sku":"SFP-25G-SR-S","title":"Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":275,"stock":40},{"id":131,"sku":"C9300-NM-8X","title":"Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1150,"stock":12},{"id":2001,"sku":"C9300-48U-A","title":"Cisco Catalyst 9300 48-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":17028.26,"stock":15},{"id":2002,"sku":"C9300-24U-A","title":"Cisco Catalyst 9300 24-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":9759.56,"stock":10},{"id":2004,"sku":"C9200L-24P-4G-A","title":"Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":4136.16,"stock":13},{"id":2005,"sku":"C9200L-48PXG-4X-E","title":"Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15642.11,"stock":1},{"id":2008,"sku":"C9200L-48P-4G-E","title":"Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6567.72,"stock":106},{"id":2009,"sku":"C8200L-1N-4T","title":"Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports","brand":"Cisco","category":"Router","priceUSD":3086.94,"stock":3},{"id":2010,"sku":"IE-4010-4S24P-RF","title":"Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":8504.36,"stock":1},{"id":2011,"sku":"C9200-48P-A","title":"Cisco Catalyst 9200 48-port PoE+, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":10558.7,"stock":1},{"id":2012,"sku":"C9300-NM-8X=","title":"Cisco Catalyst 9300 8 x 10GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":70},{"id":2013,"sku":"C9300-NM-4G=","title":"Cisco Catalyst 9300 4 x 1GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":680.51,"stock":1},{"id":2014,"sku":"C9300X-NM-8Y=","title":"Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":3},{"id":2015,"sku":"C3850-NM-4-10G-RF","title":"Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4704.26,"stock":20},{"id":2016,"sku":"C3850-NM-4-1G-RF","title":"Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":514.23,"stock":20},{"id":2017,"sku":"C9200-NM-4G=","title":"Cisco Catalyst 9200 4 x 1G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":657.4,"stock":2},{"id":2018,"sku":"C9200-NM-4X=","title":"Cisco Catalyst 9200 4 x 10G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":2578.21,"stock":9},{"id":2020,"sku":"C9300-48P-E","title":"Cisco Catalyst 9300 48-port PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":1},{"id":2022,"sku":"C9300L-48P-4X-A","title":"Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":2024,"sku":"C9300L-24P-4X-A","title":"Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":2025,"sku":"C9300-24T-E","title":"Cisco Catalyst 9300 24-port data only, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":7607.35,"stock":2},{"id":2026,"sku":"C9K-PWR-650WAC-R=","title":"Cisco 650W AC Config 4 Power Supply front to back cooling","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2837.31,"stock":8},{"id":2027,"sku":"PWR-C1-715WAC-P=","title":"Cisco 715W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1575.24,"stock":12},{"id":2028,"sku":"PWR-C1-350WAC-P=","title":"Cisco 350W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":819.12,"stock":7},{"id":2029,"sku":"PWR-CC1-230WAC=","title":"Cisco 230W AC Power Supply with PoE","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1787.93,"stock":4},{"id":2030,"sku":"PWR-C5-125WAC=","title":"Cisco 125W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2004.86,"stock":19},{"id":2031,"sku":"PWR-C5-1KWAC=","title":"Cisco 1KW AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":4296.13,"stock":30},{"id":2032,"sku":"PWR-C5-600WAC=","title":"Cisco 600W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2864.09,"stock":2},{"id":2033,"sku":"PWR-C6-125WAC=","title":"Cisco 125W AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1074.04,"stock":25},{"id":2034,"sku":"PWR-C6-1KWAC=","title":"Cisco 1KW AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2577.68,"stock":10},{"id":2035,"sku":"PWR-C1-1100WAC-P=","title":"Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2394.37,"stock":20},{"id":2036,"sku":"AIR-PWRINJ6=","title":"Cisco Power Injector (802.3at)  for Aironet Access Points","brand":"Cisco","category":"Güç Üniteleri","priceUSD":197.58,"stock":4},{"id":2037,"sku":"AIR-AP2802E-EK9-RF","title":"Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1448.47,"stock":48},{"id":2038,"sku":"AIR-AP2802I-EK9-RF","title":"Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1368.28,"stock":2},{"id":2039,"sku":"IE-1000-4P2S-LM","title":"Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks","brand":"Cisco","category":"Switch","priceUSD":2351.41,"stock":6},{"id":2040,"sku":"WS-C3850-48XS-S-RF","title":"Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":30978.17,"stock":1},{"id":2041,"sku":"N3K-C31108PC-V-RF","title":"Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":16846.33,"stock":1},{"id":2042,"sku":"STACK-T1-1M=","title":"Cisco 1M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":291.11,"stock":15},{"id":2043,"sku":"STACK-T1-3M=","title":"Cisco 3M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":436.68,"stock":5},{"id":2044,"sku":"STACK-T1-50CM=","title":"Cisco 50CM Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":132.33,"stock":7},{"id":2045,"sku":"CAB-SPWR-150CM=","title":"Cisco Catalyst Stack Power Cable 150 CM Spare","brand":"Cisco","category":"DAC Kablolar","priceUSD":271.25,"stock":3},{"id":2046,"sku":"C9200L-STACK-KIT=","title":"Cisco Catalyst 9200L Stack Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1628.51,"stock":110},{"id":2047,"sku":"STACK-T4-3M=","title":"Cisco 3M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":429.61,"stock":13},{"id":2048,"sku":"STACK-T4-1M=","title":"Cisco 1M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":286.42,"stock":42},{"id":2049,"sku":"STACK-T4-50CM=","title":"Cisco 50CM Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":143.2,"stock":66},{"id":2050,"sku":"PWR-IE170W-PC-AC=","title":"Cisco 170W AC to DC or High DC to DC Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1946.71,"stock":4},{"id":2051,"sku":"IE-3200-8P2S-E","title":"Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE","brand":"Cisco","category":"Switch","priceUSD":9704.45,"stock":1},{"id":2052,"sku":"C9130AXI-E","title":"Cisco Catalyst 9130AX Series","brand":"Cisco","category":"Access Point","priceUSD":3527.18,"stock":4},{"id":2053,"sku":"C9120AXI-E-RF","title":"Cisco Catalyst 9120AX Series REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":2284.47,"stock":36},{"id":2054,"sku":"C9115AXI-E","title":"Cisco Catalyst 9115AX Series","brand":"Cisco","category":"Access Point","priceUSD":1783.56,"stock":2},{"id":2055,"sku":"C9105AXI-E","title":"Cisco Catalyst 9105AX Series","brand":"Cisco","category":"Access Point","priceUSD":1057.24,"stock":12},{"id":2056,"sku":"C9105AXW-E","title":"Cisco Catalyst 9105AX Series-Wallplate","brand":"Cisco","category":"Access Point","priceUSD":928.62,"stock":2},{"id":2057,"sku":"C927-4PM-RF","title":"Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":1205.93,"stock":4},{"id":2058,"sku":"C9800-L-F-K9","title":"Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink","brand":"Cisco","category":"Controller","priceUSD":15607,"stock":3},{"id":2059,"sku":"FMC1600-K9-RF","title":"Cisco Firepower Management Center 1600Chassis REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":24834.46,"stock":2},{"id":2060,"sku":"FPR4115-NGFW-K9-RF","title":"CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":148337.16,"stock":2},{"id":2061,"sku":"ISR4431-AXV/K9-RF","title":"Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":18664.96,"stock":2},{"id":2062,"sku":"N9K-C93216TC-FX2","title":"Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58697.14,"stock":3},{"id":2063,"sku":"N9K-C93360YC-FX2","title":"Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58894.46,"stock":1},{"id":2064,"sku":"N9K-C93180YC-FX3","title":"Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE","brand":"Cisco","category":"Switch","priceUSD":41569.28,"stock":1},{"id":2065,"sku":"C9606R-48Y24C-BN-A","title":"Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC","brand":"Cisco","category":"Switch","priceUSD":155088.67,"stock":2},{"id":2066,"sku":"CP-7841-K9=","title":"Cisco IP Phone 7841","brand":"Cisco","category":"IP Telefon","priceUSD":599.82,"stock":110},{"id":2067,"sku":"CP-8841-K9=","title":"Cisco IP Phone 8841","brand":"Cisco","category":"IP Telefon","priceUSD":840.89,"stock":7},{"id":2068,"sku":"CP-8851-K9=","title":"Cisco IP Phone 8851","brand":"Cisco","category":"IP Telefon","priceUSD":1003.13,"stock":1},{"id":2069,"sku":"CP-7861-K9=","title":"Cisco IP Phone 7861","brand":"Cisco","category":"IP Telefon","priceUSD":643.24,"stock":20},{"id":2070,"sku":"CP-7821-K9=","title":"Cisco IP Phone 7821","brand":"Cisco","category":"IP Telefon","priceUSD":423.87,"stock":5},{"id":3001,"sku":"C9200L-48T-4X-E","title":"Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6936.62,"stock":50},{"id":3002,"sku":"C9300X-12Y-A","title":"Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":27283.73,"stock":0},{"id":3003,"sku":"WS-C3850-24P-E","title":"Catalyst 3850 24-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":11300,"stock":12},{"id":3004,"sku":"WS-C3850-48P-E","title":"Catalyst 3850 48-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":21000,"stock":12},{"id":3005,"sku":"WS-C3850-48P-S","title":"Catalyst 3850 48-port PoE+, IP Base","brand":"Cisco","category":"Switch","priceUSD":13000,"stock":1},{"id":3006,"sku":"WS-C2960X-24PS-L","title":"Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base","brand":"Cisco","category":"Switch","priceUSD":5021.35,"stock":3},{"id":3007,"sku":"IE-4010-4S24P","title":"IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports","brand":"Cisco","category":"Switch","priceUSD":8591.06,"stock":1},{"id":3008,"sku":"IEM-3400-8T","title":"Catalyst IE3400 Expansion Module, 8 x GE Copper Ports","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4697.19,"stock":1},{"id":3009,"sku":"C9200L-DNA-E-24-3Y","title":"C9200L Cisco DNA Essentials, 24-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":719.72,"stock":200},{"id":3010,"sku":"C9200L-DNA-E-48-3Y","title":"C9200L Cisco DNA Essentials, 48-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1321.16,"stock":256},{"id":3011,"sku":"PWR-RGD-AC-DC-H","title":"IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC","brand":"Cisco","category":"Güç Üniteleri","priceUSD":825.88,"stock":1},{"id":3012,"sku":"C3850-NM-4-10G","title":"Catalyst 3850 4 x 10GE Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":7060.39,"stock":20},{"id":3013,"sku":"GLC-SX-MMD=","title":"1000BASE-SX SFP transceiver module, MMF, 850nm, DOM","brand":"Cisco","category":"SFP / Gbic","priceUSD":633.46,"stock":648},{"id":3014,"sku":"GLC-SX-MM-RGD=","title":"1000BASE-SX SFP transceiver module, MMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":696.8,"stock":103},{"id":3015,"sku":"GLC-LX-SM-RGD=","title":"1000BASE-LX SFP transceiver module, SMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":183},{"id":3016,"sku":"GLC-EX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":2527.49,"stock":50},{"id":3017,"sku":"GLC-ZX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":18},{"id":3018,"sku":"GLC-TE=","title":"1GBASE-T SFP transceiver module for Category 5E cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":570.1,"stock":236},{"id":3019,"sku":"SFP-10G-LR-S=","title":"10GBASE-LR SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2533.82,"stock":104},{"id":3020,"sku":"SFP-10G-LR=","title":"10GBASE-LR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":0},{"id":3021,"sku":"SFP-10G-SR=","title":"10GBASE-SR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":1260.58,"stock":436},{"id":3022,"sku":"SFP-10G-T-X=","title":"10GBASE-T SFP+ transceiver module for Category 6A cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":886.83,"stock":28},{"id":3023,"sku":"SFP-10G-ER-S=","title":"10GBASE-ER SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":10008.56,"stock":3},{"id":3024,"sku":"X2-10GB-LR","title":"10GBASE-LR X2 Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":4968.12,"stock":2},{"id":3025,"sku":"DS-SFP-FC16G-SW","title":"16 Gbps Fibre Channel SW SFP+, LC","brand":"Cisco","category":"SFP / Gbic","priceUSD":404.05,"stock":1},{"id":3026,"sku":"QSFP-40G-SR4-S=","title":"40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2141.08,"stock":20},{"id":3027,"sku":"QSFP-40G-SR-BD=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":2},{"id":3028,"sku":"QSFP-40G-SR-RX=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":7},{"id":3029,"sku":"QSFP-100G-LR4-S=","title":"100GBASE LR4 QSFP Transceiver, LC, 10km over SMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":38000.86,"stock":9},{"id":3030,"sku":"QSFP-100G-SR1.2","title":"100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":2147.39,"stock":8},{"id":3031,"sku":"SFP-H10GB-CU1M=","title":"10GBASE-CU SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":151},{"id":3032,"sku":"SFP-H10GB-CU2M=","title":"10GBASE-CU SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":459},{"id":3033,"sku":"SFP-H10GB-CU5M=","title":"10GBASE-CU SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":190.03,"stock":298},{"id":3034,"sku":"SFP-H10GB-ACU7M=","title":"Active Twinax cable assembly, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":456.09,"stock":19},{"id":3035,"sku":"SFP-H10GB-ACU10M=","title":"Active Twinax cable assembly, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":519.43,"stock":1},{"id":3036,"sku":"SFP-10G-AOC1M=","title":"10GBASE Active Optical SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":15},{"id":3037,"sku":"SFP-10G-AOC2M=","title":"10GBASE Active Optical SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":16},{"id":3038,"sku":"SFP-10G-AOC3M=","title":"10GBASE Active Optical SFP+ Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":111},{"id":3039,"sku":"SFP-10G-AOC5M=","title":"10GBASE Active Optical SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":73},{"id":3040,"sku":"SFP-10G-AOC10M=","title":"10GBASE Active Optical SFP+ Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":4},{"id":3041,"sku":"SFP-H25G-CU5M=","title":"25GBASE-CU SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":231.78,"stock":2},{"id":3042,"sku":"SFP-25G-AOC3M=","title":"25GBASE Active Optical SFP28 Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":532.1,"stock":68},{"id":3043,"sku":"SFP-25G-AOC4M=","title":"25GBASE Active Optical SFP28 Cable, 4m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":8},{"id":3044,"sku":"SFP-25G-AOC5M=","title":"25GBASE Active Optical SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":30},{"id":3045,"sku":"SFP-25G-AOC10M=","title":"25GBASE Active Optical SFP28 Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":5},{"id":3046,"sku":"QSFP-4SFP10G-CU1M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":8},{"id":3047,"sku":"QSFP-4SFP10G-CU2M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":6},{"id":3048,"sku":"QSFP-4SFP10G-CU3M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":2},{"id":3049,"sku":"QSFP-4SFP10G-CU5M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":855.17,"stock":16},{"id":3050,"sku":"QSFP-4X10G-AC7M=","title":"QSFP to 4xSFP10G Active Copper Splitter Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":8},{"id":3051,"sku":"QSFP-4X10G-AOC7M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":7},{"id":3052,"sku":"QSFP-4X10G-AOC10M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":5},{"id":3053,"sku":"QSFP-4SFP25G-CU5M=","title":"100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":886.83,"stock":2},{"id":3054,"sku":"QSFP-H40G-CU0-5M=","title":"40GBASE-CR4 Passive Copper Cable, 0.5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":8},{"id":3055,"sku":"QSFP-H40G-CU1M=","title":"40GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":6},{"id":3056,"sku":"QSFP-H40G-CU2M=","title":"40GBASE-CR4 Passive Copper Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":1},{"id":3057,"sku":"QSFP-H40G-CU3M=","title":"40GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":44},{"id":3058,"sku":"QSFP-H40G-CU5M=","title":"40GBASE-CR4 Passive Copper Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":475.1,"stock":65},{"id":3059,"sku":"QSFP-H40G-ACU7M=","title":"40GBASE-CR4 Active Copper Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1393.6,"stock":1},{"id":3060,"sku":"QSFP-H40G-ACU10M=","title":"40GBASE-CR4 Active Copper Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":2},{"id":3061,"sku":"QSFP-H40G-AOC1M=","title":"40GBASE Active Optical Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":15},{"id":3062,"sku":"QSFP-H40G-AOC2M=","title":"40GBASE Active Optical Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":8},{"id":3063,"sku":"QSFP-H40G-AOC3M=","title":"40GBASE Active Optical Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":79},{"id":3064,"sku":"QSFP-H40G-AOC5M=","title":"40GBASE Active Optical Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":19},{"id":3065,"sku":"QSFP-H40G-AOC7M=","title":"40GBASE Active Optical Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":10},{"id":3066,"sku":"QSFP-H40G-AOC10M=","title":"40GBASE Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":2},{"id":3067,"sku":"QSFP-H40G-AOC20M=","title":"40GBASE Active Optical Cable, 20m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3068,"sku":"QSFP-H40G-AOC25M=","title":"40GBASE Active Optical Cable, 25m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3069,"sku":"QSFP-100G-CU1M=","title":"100GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":7},{"id":3070,"sku":"QSFP-100G-CU3M=","title":"100GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":4},{"id":3071,"sku":"QSFP-100G-AOC10M=","title":"100GBASE QSFP Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":2780.87,"stock":12},{"id":3072,"sku":"QSFP-100G-AOC15M=","title":"100GBASE QSFP Active Optical Cable, 15m","brand":"Cisco","category":"DAC Kablolar","priceUSD":3034.24,"stock":17}];
 
-const SEED_ACCESSORIES = [
-  { id: 131,  sku: "C9300-NM-8X",       priceUSD: 1150.00, title: "Catalyst 9300 8x 10G SFP+ Modüler Uplink Kartı" },
-  { id: 2014, sku: "C9300X-NM-8Y=",     priceUSD: 3213.50, title: "Catalyst 9300 8x 25G/10G SFP28 Uplink Kartı" },
-  { id: 2013, sku: "C9300-NM-4G=",      priceUSD: 680.51,  title: "Catalyst 9300 4x 1G SFP Uplink Kartı" },
-  { id: 2018, sku: "C9200-NM-4X=",      priceUSD: 2578.21, title: "Catalyst 9200 4x 10G SFP+ Uplink Kartı" },
-  { id: 2017, sku: "C9200-NM-4G=",      priceUSD: 657.40,  title: "Catalyst 9200 4x 1G SFP Uplink Kartı" },
-  { id: 3012, sku: "C3850-NM-4-10G",    priceUSD: 7060.39, title: "Catalyst 3850 4x 10G SFP+ Ağ Modülü" },
-  { id: 2015, sku: "C3850-NM-4-10G-RF", priceUSD: 4704.26, title: "Catalyst 3850 4x 10G Ağ Modülü (-RF)" },
-  { id: 2016, sku: "C3850-NM-4-1G-RF",  priceUSD: 514.23,  title: "Catalyst 3850 4x 1G Ağ Modülü (-RF)" },
-  { id: 3008, sku: "IEM-3400-8T",       priceUSD: 4697.19, title: "Catalyst IE3300/3400 +8 GE Genişleme Modülü" },
-  { id: 115,  sku: "PWR-C1-715WAC-P",   priceUSD: 465.00,  title: "Catalyst 9300/3850 715W AC Platinum Yedek PSU" },
-  { id: 2035, sku: "PWR-C1-1100WAC-P=", priceUSD: 2394.37, title: "Catalyst 9300 1100W AC Platinum Yedek PSU" },
-  { id: 2028, sku: "PWR-C1-350WAC-P=",  priceUSD: 819.12,  title: "Catalyst 9300 350W AC Platinum Yedek PSU" },
-  { id: 2032, sku: "PWR-C5-600WAC=",    priceUSD: 2864.09, title: "Catalyst 9200L 600W AC Config-5 Yedek PSU" },
-  { id: 2031, sku: "PWR-C5-1KWAC=",     priceUSD: 4296.13, title: "Catalyst 9200L 1000W AC Config-5 Yedek PSU" },
-  { id: 2030, sku: "PWR-C5-125WAC=",    priceUSD: 2004.86, title: "Catalyst 9200L 125W AC Config-5 Yedek PSU" },
-  { id: 2034, sku: "PWR-C6-1KWAC=",     priceUSD: 2577.68, title: "Catalyst 9200 1000W AC Config-6 Yedek PSU" },
-  { id: 2026, sku: "C9K-PWR-650WAC-R=", priceUSD: 2837.31, title: "Catalyst 9500 650W AC Yedek Güç Kaynağı" },
-  { id: 2050, sku: "PWR-IE170W-PC-AC=", priceUSD: 1946.71, title: "Catalyst IE 170W DIN-Ray AC/DC Güç Ünitesi" },
-  { id: 3011, sku: "PWR-RGD-AC-DC-H",   priceUSD: 825.88,  title: "Cisco IE4010 Yedek AC/DC Güç Ünitesi" },
-  { id: 113,  sku: "C9300-STACK-KIT",   priceUSD: 620.00,  title: "Catalyst 9300 StackWise-480 Yığınlama Kiti" },
-  { id: 2044, sku: "STACK-T1-50CM=",    priceUSD: 132.33,  title: "Cisco 50cm Type-1 StackWise-480 Kablosu" },
-  { id: 2042, sku: "STACK-T1-1M=",      priceUSD: 291.11,  title: "Cisco 1m Type-1 StackWise-480 Kablosu" },
-  { id: 2046, sku: "C9200L-STACK-KIT=", priceUSD: 1628.51, title: "Catalyst 9200L StackWise-80 Modül & Kablo Kiti" },
-  { id: 2049, sku: "STACK-T4-50CM=",    priceUSD: 143.20,  title: "Cisco 50cm Type-4 StackWise Kablosu" },
-  { id: 129,  sku: "GLC-LH-SMD",        priceUSD: 95.00,   title: "Cisco 1GBASE-LX/LH SFP Fiber Optik Modül" },
-  { id: 3013, sku: "GLC-SX-MMD=",       priceUSD: 633.46,  title: "Cisco 1GBASE-SX Multimode SFP Optik Modül" },
-  { id: 111,  sku: "SFP-10G-SR-S",      priceUSD: 145.00,  title: "Cisco 10GBASE-SR SFP+ Multimode Optik Modül" },
-  { id: 114,  sku: "SFP-H10GB-CU3M",    priceUSD: 54.00,   title: "Cisco 10G SFP+ 3 Metre Twinax DAC Kablo" },
-  { id: 130,  sku: "SFP-25G-SR-S",      priceUSD: 275.00,  title: "Cisco 25GBASE-SR SFP28 Multimode Optik Modül" },
-  { id: 112,  sku: "QSFP-100G-SR4-S",   priceUSD: 590.00,  title: "Cisco 100GBASE-SR4 QSFP28 Optik Modül" }
-];
-
-const SERIES_GROUPS = [
-  { key: "ALL",      label: "Tümü" },
-  { key: "CAT9300",  label: "Catalyst 9300 / 9300L / 9300X" },
-  { key: "CAT9200",  label: "Catalyst 9200 / 9200L" },
-  { key: "CAT3K",    label: "Catalyst 3850 / 2960-X / CBS" },
-  { key: "CATCORE",  label: "Catalyst 9500 / 9600 Core" },
-  { key: "NEXUS",    label: "Nexus 9300 / 3100" },
-  { key: "IE",       label: "Endüstriyel (IE)" }
-];
-
-const BRUSHES = {
-  copper: [
-    { key: "upoe",  label: "UPOE (60W)",      watts: 60.0, short: "60W", upoeOnly: true },
-    { key: "poe30", label: "PoE+ AP (30W)",   watts: 30.0, short: "30W", poeOnly: true },
-    { key: "poe15", label: "Kamera/Tel (15W)",watts: 15.4, short: "15W", poeOnly: true },
-    { key: "data",  label: "RJ-45 Data (0W)", watts: 0,    short: "1G" },
-    { key: "empty", label: "Port Boşalt",     watts: 0,    short: "" }
-  ],
-  fiber: [
-    { key: "qsfp100", label: "100G QSFP28", watts: 0, short: "100G", qsfpOnly: true },
-    { key: "sfp25",   label: "25G SFP28",   watts: 0, short: "25G" },
-    { key: "sfp10",   label: "10G SFP+",    watts: 0, short: "10G" },
-    { key: "dac",     label: "Twinax DAC",  watts: 0, short: "DAC" },
-    { key: "empty",   label: "Port Boşalt", watts: 0, short: "" }
-  ]
+/* ---------- SABİTLER ---------- */
+const PW = 170, PH = 80;
+const SPEED_LABEL = { copper: "1G", sfp1g: "1G", sfp10g: "10G", sfp25g: "25G", qsfp: "100G" };
+const ENDPOINT_ROLES = ["camera", "phone", "ap", "pc", "nvr"];
+const NETWORK_ROLES = ["router", "firewall", "switch", "wlc", "server"];
+const ROLE_META = {
+  router:   { label: "Yönlendirici", color: "#38bdf8" },
+  firewall: { label: "Güvenlik Duvarı", color: "#fb923c" },
+  switch:   { label: "Switch", color: "#22c55e" },
+  ap:       { label: "Access Point", color: "#a78bfa" },
+  phone:    { label: "IP Telefon", color: "#2dd4bf" },
+  server:   { label: "Sunucu", color: "#eab308" },
+  wlc:      { label: "Kablosuz Kontrolcü", color: "#c084fc" },
+  camera:   { label: "IP Kamera (CCTV)", color: "#fb7185" },
+  pc:       { label: "PC / İstemci", color: "#94a3b8" },
+  nvr:      { label: "NVR Kayıt (Harici)", color: "#fbbf24" }
 };
+const EXTERNAL_DEVICES = [
+  { sku: "CCTV-IPC-POE", title: "PoE IP Kamera (CCTV) — Harici Tedarik", role: "camera", priceUSD: 0, external: true },
+  { sku: "CCTV-NVR", title: "NVR Kayıt Cihazı — Harici Tedarik", role: "nvr", priceUSD: 0, external: true },
+  { sku: "PC-CLIENT", title: "Masaüstü PC / İstemci — Harici", role: "pc", priceUSD: 0, external: true }
+];
 
-let switchCatalog = [...SEED_SWITCHES];
-let fullInventory = [...SEED_SWITCHES, ...SEED_ACCESSORIES];
-let activeSeries = "ALL";
-let activeSpec = null;
-let currentBrush = "poe30";
-let portsState = [];
-let switchQty = 1;
-let opticQty = 0;
-let nmSliding = false;
+/* ---------- DURUM ---------- */
+let CATALOG = new Map();
+let SETTINGS = { effectiveUSD: 51.32, effectiveEUR: 55.03 };
+let state = {
+  nodes: [], links: [], seq: 1,
+  selected: null, mode: "select", linkSource: null, pingA: null
+};
+let view = { tx: 30, ty: 30, k: 1 };
+let drag = null, pan = null;
 
-let rotY = -18, rotX = -14, zoom3d = 1.04;
-let isDragging = false, dragMoved = false, downX = 0, downY = 0, prevX = 0, prevY = 0;
-let autoSpin = false, spinTimer = null;
-
-function escH(s) {
-  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* ---------- YARDIMCILAR ---------- */
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-
-function isCiscoSwitchItem(p) {
-  return Boolean(p && p.category === "Switch" && String(p.brand || "").trim().toLowerCase() === "cisco" && p.active !== false);
-}
-
-function detectSeriesGroup(sku) {
-  const s = String(sku || "").toUpperCase();
-  if (/^C9300/.test(s)) return "CAT9300";
-  if (/^C9200/.test(s)) return "CAT9200";
-  if (/^C9500|^C960/.test(s)) return "CATCORE";
-  if (/^N9K|^N3K/.test(s)) return "NEXUS";
-  if (/^IE-/.test(s)) return "IE";
-  return "CAT3K";
-}
-
-function getAccessoryInfo(sku, fallbackPrice, fallbackTitle) {
-  const clean = String(sku || "").toUpperCase();
-  const hit = fullInventory.find(x => String(x.sku || "").toUpperCase() === clean || String(x.sku || "").toUpperCase().replace(/=$/, "") === clean.replace(/=$/, ""));
-  return {
-    id: hit ? hit.id : ("sim-" + clean),
-    sku: hit ? hit.sku : sku,
-    priceUSD: hit && Number(hit.priceUSD) > 0 ? Number(hit.priceUSD) : fallbackPrice,
-    title: hit && hit.title ? hit.title : fallbackTitle
+function shorten(s, n) { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+function fmtUsd(n) { return "$" + (Number(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtTry(n) { return (Number(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺"; }
+function roleIcon(role) {
+  const p = {
+    router: '<circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',
+    firewall: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12h6"/>',
+    switch: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M7 14h10"/>',
+    ap: '<path d="M5 12a10 10 0 0 1 14 0"/><path d="M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/><path d="M2 9a14 14 0 0 1 20 0"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    server: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+    wlc: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7 11a7 7 0 0 1 10 0"/>',
+    camera: '<rect x="3" y="7" width="12" height="7" rx="1.5"/><path d="M15 9l6-2v9l-6-2"/><path d="M7 17v3M5 20h4"/>',
+    pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    nvr: '<rect x="4" y="5" width="16" height="6" rx="1.5"/><rect x="4" y="13" width="16" height="6" rx="1.5"/><path d="M11 8h5M11 16h5"/>'
   };
+  return p[role] || p.pc;
+}
+function showToast(msg, isErr) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.className = "toast"; }, 4200);
 }
 
-function buildSwitchSpec(rawSku) {
-  const prod = switchCatalog.find(x => x.sku.toUpperCase() === String(rawSku || "").toUpperCase()) || switchCatalog[0];
-  const sku = prod.sku.toUpperCase();
-
-  let spec = {
-    id: prod.id,
-    sku,
-    title: prod.title,
-    unitUSD: Number(prod.priceUSD) || 0,
-    stock: Number(prod.stock) || 0,
-    seriesGroup: detectSeriesGroup(sku),
-    seriesLabel: "Catalyst 9300",
-    theme: "catalyst",
-    formLabel: "1U Rack",
-    cssW: 720, cssH: 72, cssD: 500,
-    dimsTxt: "44.5 × 4.4 (1U) × 40.9 cm",
-    ports: 24,
-    mgigPorts: 0,
-    portType: "copper",
-    isPoe: true,
-    isUpoe: false,
-    basePoeW: 445,
-    dualPoeW: 890,
-    swCapText: "208 Gbps",
-    fanCount: 3,
-    hasStack: true,
-    modularNm: false,
-    fixedUplinkCount: 4,
-    fixedUplinkLabel: "4× 10G SFP+",
-    uplinkOpts: [],
-    psuOpts: [],
-    stackOpts: [],
-    opticOpts: []
-  };
-
-  const opt1G   = getAccessoryInfo("GLC-LH-SMD", 95, "1G SFP Fiber Optik Modül");
-  const opt10G  = getAccessoryInfo("SFP-10G-SR-S", 145, "10G SFP+ Multimode Optik Modül");
-  const optDac  = getAccessoryInfo("SFP-H10GB-CU3M", 54, "10G SFP+ 3m Twinax DAC Kablo");
-  const opt25G  = getAccessoryInfo("SFP-25G-SR-S", 275, "25G SFP28 Optik Modül");
-  const opt100G = getAccessoryInfo("QSFP-100G-SR4-S", 590, "100G QSFP28 Optik Modül");
-
-  if (/^C9300X-12Y/.test(sku)) {
-    spec.seriesLabel = "Catalyst 9300X Fiber";
-    spec.ports = 12; spec.portType = "fiber"; spec.isPoe = false; spec.basePoeW = 0; spec.dualPoeW = 0;
-    spec.swCapText = "1000 Gbps"; spec.modularNm = true;
-    const nm8y = getAccessoryInfo("C9300X-NM-8Y=", 3213.5, "8× 25G SFP28 Uplink Modülü");
-    const nm8x = getAccessoryInfo("C9300-NM-8X", 1150, "8× 10G SFP+ Uplink Modülü");
-    const psu = getAccessoryInfo("PWR-C1-715WAC-P", 465, "715W AC Yedek PSU");
-    const stk = getAccessoryInfo("STACK-T1-50CM=", 132.33, "StackWise-1T/480 Kablosu");
-    spec.uplinkOpts = [
-      { sku: nm8y.sku, label: `${nm8y.sku} (8× 25G SFP28)`, cages: 8, price: nm8y.priceUSD },
-      { sku: nm8x.sku, label: `${nm8x.sku} (8× 10G SFP+)`, cages: 8, price: nm8x.priceUSD },
-      { sku: "NM-BLANK", label: "Boş Modül Yuvası (NM-BLANK)", cages: 0, price: 0 }
-    ];
-    spec.psuOpts = [
-      { id: "1x", label: "Tek Standart 715W AC PSU (Dahili)", dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ 2. Yedek ${psu.sku} Ekle (1+1 HA)`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "Yığınlama Kablosu Yok", price: 0 }, { sku: stk.sku, label: stk.title, price: stk.priceUSD }];
-    spec.opticOpts = [opt25G, opt10G, optDac];
-  } else if (/^C9300-/.test(sku)) {
-    const is48 = /48/.test(sku);
-    const isU = /24U|48U/.test(sku);
-    const isT = /24T|48T/.test(sku);
-    spec.seriesLabel = "Catalyst 9300 Modüler";
-    spec.ports = is48 ? 48 : 24;
-    spec.isUpoe = isU; spec.isPoe = !isT;
-    spec.basePoeW = isT ? 0 : (isU ? 822 : (is48 ? 740 : 445));
-    spec.dualPoeW = isT ? 0 : (isU ? 1800 : (is48 ? 1440 : 890));
-    spec.swCapText = is48 ? "256 Gbps (480G Stack)" : "208 Gbps (480G Stack)";
-    spec.modularNm = true;
-    const nm8x = getAccessoryInfo("C9300-NM-8X", 1150, "8× 10G SFP+ Modüler Ağ Kartı");
-    const nm8y = getAccessoryInfo("C9300X-NM-8Y=", 3213.5, "8× 25G SFP28 Modüler Ağ Kartı");
-    const nm4g = getAccessoryInfo("C9300-NM-4G=", 680.51, "4× 1G SFP Modüler Ağ Kartı");
-    const psu = isU ? getAccessoryInfo("PWR-C1-1100WAC-P=", 2394.37, "1100W AC Platinum Yedek PSU")
-                    : (isT ? getAccessoryInfo("PWR-C1-350WAC-P=", 819.12, "350W AC Yedek PSU")
-                           : getAccessoryInfo("PWR-C1-715WAC-P", 465, "715W AC Platinum Yedek PSU"));
-    const stk = getAccessoryInfo("C9300-STACK-KIT", 620, "Catalyst 9300 StackWise-480 Kiti");
-    spec.uplinkOpts = [
-      { sku: nm8x.sku, label: `${nm8x.sku} (8× 10G SFP+)`, cages: 8, price: nm8x.priceUSD },
-      { sku: nm8y.sku, label: `${nm8y.sku} (8× 25G SFP28)`, cages: 8, price: nm8y.priceUSD },
-      { sku: nm4g.sku, label: `${nm4g.sku} (4× 1G SFP)`, cages: 4, price: nm4g.priceUSD },
-      { sku: "NM-BLANK", label: "Boş Yuva (Modülsüz)", cages: 0, price: 0 }
-    ];
-    spec.psuOpts = [
-      { id: "1x", label: `Tek Standart PSU (${spec.isPoe ? spec.basePoeW + "W PoE" : "AC"})`, dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ 2. Yedek ${psu.sku} (${spec.isPoe ? spec.dualPoeW + "W PoE" : "1+1 Yedekli"})`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "Stack Kiti Yok", price: 0 }, { sku: stk.sku, label: `${stk.sku} (StackWise-480)`, price: stk.priceUSD }];
-    spec.opticOpts = [opt10G, optDac, opt1G];
-  } else if (/^C9300L-/.test(sku)) {
-    const is48 = /48/.test(sku);
-    spec.seriesLabel = "Catalyst 9300L Sabit Uplink";
-    spec.ports = is48 ? 48 : 24;
-    spec.basePoeW = 505; spec.dualPoeW = 1010;
-    spec.swCapText = is48 ? "176 Gbps (320G Stack)" : "128 Gbps (320G Stack)";
-    spec.fixedUplinkCount = 4; spec.fixedUplinkLabel = "Sabit 4× 10G SFP+";
-    const psu = getAccessoryInfo("PWR-C1-715WAC-P", 465, "715W AC Yedek PSU");
-    spec.uplinkOpts = [{ sku: "FIXED", label: "Sabit 4× 10G SFP+ (Dahili)", cages: 4, price: 0 }];
-    spec.psuOpts = [
-      { id: "1x", label: "Tek Standart 715W PSU (505W PoE+)", dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ 2. Yedek ${psu.sku} (1010W PoE+)`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "Stack Kiti Yok", price: 0 }];
-    spec.opticOpts = [opt10G, optDac, opt1G];
-  } else if (/^C9200-|^C9200L-/.test(sku)) {
-    const isMod = /^C9200-/.test(sku);
-    const is48 = /48/.test(sku);
-    const isT = /48T|24T/.test(sku);
-    const is4X = /4X/.test(sku);
-    const isPxg = /PXG/.test(sku);
-    spec.seriesLabel = isMod ? "Catalyst 9200 Modüler" : "Catalyst 9200L";
-    spec.cssD = 450; spec.dimsTxt = "44.5 × 4.4 (1U) × 35.0 cm";
-    spec.ports = is48 ? 48 : 24;
-    spec.mgigPorts = isPxg ? 12 : 0;
-    spec.isPoe = !isT;
-    spec.basePoeW = isT ? 0 : (is48 ? 740 : 370);
-    spec.dualPoeW = isT ? 0 : (is48 ? 1440 : 740);
-    spec.fanCount = 2;
-    spec.swCapText = is48 ? "176 Gbps" : "128 Gbps";
-    spec.modularNm = isMod;
-    spec.fixedUplinkCount = 4;
-    spec.fixedUplinkLabel = is4X ? "Sabit 4× 10G SFP+" : "Sabit 4× 1G SFP";
-    const nm4x = getAccessoryInfo("C9200-NM-4X=", 2578.21, "4× 10G SFP+ Modül");
-    const nm4g = getAccessoryInfo("C9200-NM-4G=", 657.40, "4× 1G SFP Modül");
-    const psuSku = isMod ? "PWR-C6-1KWAC=" : (isT ? "PWR-C5-125WAC=" : (is48 ? "PWR-C5-1KWAC=" : "PWR-C5-600WAC="));
-    const psu = getAccessoryInfo(psuSku, 1800, "Yedek Hot-Plug PSU");
-    const stk = getAccessoryInfo("C9200L-STACK-KIT=", 1628.51, "Catalyst 9200L Stack Kiti");
-    spec.uplinkOpts = isMod ? [
-      { sku: nm4x.sku, label: `${nm4x.sku} (4× 10G SFP+)`, cages: 4, price: nm4x.priceUSD },
-      { sku: nm4g.sku, label: `${nm4g.sku} (4× 1G SFP)`, cages: 4, price: nm4g.priceUSD },
-      { sku: "NM-BLANK", label: "Boş Yuva (Modülsüz)", cages: 0, price: 0 }
-    ] : [{ sku: "FIXED", label: `${spec.fixedUplinkLabel} (Dahili)`, cages: 4, price: 0 }];
-    spec.psuOpts = [
-      { id: "1x", label: `Tek Standart PSU (${spec.isPoe ? spec.basePoeW + "W PoE+" : "AC"})`, dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ 2. Yedek ${psu.sku} Ekle`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "Stack Kiti Yok", price: 0 }, { sku: stk.sku, label: `${stk.sku} (StackWise)`, price: stk.priceUSD }];
-    spec.opticOpts = (is4X || isMod) ? [opt10G, optDac, opt1G] : [opt1G];
-  } else if (/^WS-C3850/.test(sku)) {
-    const isFiber48 = /48XS/.test(sku);
-    const is48 = /48/.test(sku);
-    spec.seriesLabel = "Catalyst 3850";
-    spec.ports = is48 ? 48 : 24;
-    spec.portType = isFiber48 ? "fiber" : "copper";
-    spec.isPoe = !isFiber48;
-    spec.basePoeW = isFiber48 ? 0 : (is48 ? 715 : 435);
-    spec.dualPoeW = isFiber48 ? 0 : (is48 ? 1100 : 715);
-    spec.swCapText = isFiber48 ? "960 Gbps Fiber" : (is48 ? "176 Gbps (480G Stack)" : "92 Gbps (480G Stack)");
-    spec.modularNm = !isFiber48;
-    spec.fixedUplinkCount = 4; spec.fixedUplinkLabel = "4× 40G QSFP+ Uplink";
-    const nm10 = getAccessoryInfo("C3850-NM-4-10G-RF", 4704.26, "4× 10G SFP+ Modül");
-    const nm1  = getAccessoryInfo("C3850-NM-4-1G-RF", 514.23, "4× 1G SFP Modül");
-    const psu  = getAccessoryInfo("PWR-C1-715WAC-P", 465, "715W AC Yedek PSU");
-    const stk  = getAccessoryInfo("STACK-T1-50CM=", 132.33, "StackWise-480 Kablosu");
-    spec.uplinkOpts = isFiber48
-      ? [{ sku: "FIXED", label: "Entegre 10G SFP+ / QSFP+ Yapısı", cages: 4, price: 0 }]
-      : [
-          { sku: nm10.sku, label: `${nm10.sku} (4× 10G SFP+)`, cages: 4, price: nm10.priceUSD },
-          { sku: nm1.sku,  label: `${nm1.sku} (4× 1G SFP)`,   cages: 4, price: nm1.priceUSD },
-          { sku: "NM-BLANK", label: "Boş Yuva", cages: 0, price: 0 }
-        ];
-    spec.psuOpts = [
-      { id: "1x", label: "Tek Standart 715W AC PSU", dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ 2. Yedek ${psu.sku} Ekle`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "Stack Kablosu Yok", price: 0 }, { sku: stk.sku, label: stk.title, price: stk.priceUSD }];
-    spec.opticOpts = [opt10G, optDac, opt1G];
-  } else if (/^WS-C2960X|^CBS250/.test(sku)) {
-    const is2960 = /^WS-C2960X/.test(sku);
-    spec.seriesLabel = is2960 ? "Catalyst 2960-X" : "Cisco Business CBS250";
-    spec.ports = is2960 ? 24 : 48;
-    spec.isPoe = is2960; spec.basePoeW = is2960 ? 370 : 0; spec.dualPoeW = spec.basePoeW;
-    spec.fanCount = is2960 ? 1 : 0; spec.hasStack = is2960;
-    spec.swCapText = is2960 ? "216 Gbps" : "176 Gbps";
-    spec.fixedUplinkCount = 4;
-    spec.fixedUplinkLabel = is2960 ? "Sabit 4× 1G SFP" : "Sabit 4× 10G SFP+";
-    spec.uplinkOpts = [{ sku: "FIXED", label: `${spec.fixedUplinkLabel} (Dahili)`, cages: 4, price: 0 }];
-    spec.psuOpts = [{ id: "1x", label: "Dahili 100-240V AC Güç Kaynağı", dual: false, psu1: "INTERNAL-AC", psu2: "", price: 0 }];
-    spec.stackOpts = [{ sku: "NONE", label: "Stack Kiti Seçilmedi", price: 0 }];
-    spec.opticOpts = is2960 ? [opt1G] : [opt10G, optDac, opt1G];
-  } else if (/^C9500/.test(sku)) {
-    spec.seriesLabel = "Catalyst 9500 Core";
-    spec.theme = "dark";
-    spec.ports = 48; spec.portType = "fiber"; spec.isPoe = false; spec.basePoeW = 0; spec.dualPoeW = 0;
-    spec.fanCount = 5; spec.hasStack = false;
-    spec.swCapText = "3.2 Tbps Core";
-    spec.fixedUplinkCount = 4; spec.fixedUplinkLabel = "4× 40/100G QSFP28";
-    const psu = getAccessoryInfo("C9K-PWR-650WAC-R=", 2837.31, "650W AC Config-4 Yedek PSU");
-    spec.uplinkOpts = [{ sku: "FIXED", label: "Sabit 4× 40/100G QSFP28 Core Uplink", cages: 4, price: 0 }];
-    spec.psuOpts = [
-      { id: "2x_inc", label: "Çift Redundant 650W PSU (Kutuya Dahil)", dual: true, psu1: psu.sku, psu2: psu.sku, price: 0 },
-      { id: "spare", label: `+ Ekstra Yedek ${psu.sku} Ekle`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "StackWise Virtual (100G Optik ile)", price: 0 }];
-    spec.opticOpts = [opt25G, opt100G, opt10G, optDac];
-  } else if (/^C9606R/.test(sku)) {
-    spec.seriesLabel = "Catalyst 9600 Modüler Core";
-    spec.theme = "catalyst"; spec.formLabel = "8U 6-Slot Şasi";
-    spec.cssW = 600; spec.cssH = 260; spec.cssD = 420;
-    spec.dimsTxt = "44.2 × 35.4 (8U) × 40.9 cm · 6-Slot";
-    spec.ports = 48; spec.portType = "chassis6"; spec.isPoe = false; spec.basePoeW = 0; spec.dualPoeW = 0;
-    spec.fanCount = 4; spec.hasStack = false;
-    spec.swCapText = "25.6 Tbps Core Şasi";
-    spec.fixedUplinkCount = 24; spec.fixedUplinkLabel = "2× Hat Kartı (48×25G + 24×100G) + 1× Sup";
-    spec.uplinkOpts = [{ sku: "BUNDLE", label: "1× Supervisor + 2× Hat Kartı (48Y + 24C Dahil)", cages: 8, price: 0 }];
-    spec.psuOpts = [{ id: "3x2kw", label: "3× 2000W AC Platinum PSU (Pakete Dahil)", dual: true, psu1: "C9600-PWR-2KWAC", psu2: "C9600-PWR-2KWAC", price: 0 }];
-    spec.stackOpts = [{ sku: "NONE", label: "StackWise Virtual Destekli", price: 0 }];
-    spec.opticOpts = [opt100G, opt25G];
-  } else if (/^N9K|^N3K/.test(sku)) {
-    const is36C = /9336C/.test(sku);
-    const is96 = /93216|93360/.test(sku);
-    const isCopper96 = /93216TC/.test(sku);
-    spec.seriesLabel = /^N3K/.test(sku) ? "Nexus 3100 Data Center" : "Nexus 9300 Data Center";
-    spec.theme = "dark";
-    spec.formLabel = is96 ? "2U Veri Merkezi" : "1U Veri Merkezi";
-    spec.cssH = is96 ? 124 : 72; spec.cssD = 540;
-    spec.dimsTxt = is96 ? "44.2 × 8.8 (2U) × 56.0 cm" : "43.9 × 4.4 (1U) × 57.1 cm";
-    spec.ports = is36C ? 36 : (is96 ? 96 : 48);
-    spec.portType = is36C ? "qsfp" : (isCopper96 ? "copper" : "fiber");
-    spec.isPoe = false; spec.basePoeW = 0; spec.dualPoeW = 0;
-    spec.fanCount = 4; spec.hasStack = false;
-    spec.swCapText = is36C || is96 ? "7.2 Tbps VXLAN" : "3.6 Tbps VXLAN";
-    spec.fixedUplinkCount = is36C ? 0 : (is96 ? 12 : 6);
-    spec.fixedUplinkLabel = is36C ? "36× 40/100G QSFP28 Spine" : `${spec.fixedUplinkCount}× 100G QSFP28 Uplink`;
-    spec.uplinkOpts = [{ sku: "FIXED", label: spec.fixedUplinkLabel, cages: spec.fixedUplinkCount, price: 0 }];
-    spec.psuOpts = [{ id: "2x_dc", label: "Çift Hot-Plug Redundant AC PSU (1+1)", dual: true, psu1: "NXA-PAC-1100W", psu2: "NXA-PAC-1100W", price: 0 }];
-    spec.stackOpts = [{ sku: "NONE", label: "Cisco vPC Fabric (100G Optik/DAC ile)", price: 0 }];
-    spec.opticOpts = is36C ? [opt100G] : [opt100G, opt25G, opt10G, optDac];
-  } else if (/^IE-/.test(sku)) {
-    const is1U = /^IE-4010/.test(sku);
-    const is4P = /4P2S/.test(sku);
-    const isModIe = /3300/.test(sku);
-    spec.seriesLabel = "Catalyst IE Endüstriyel";
-    spec.theme = "dark";
-    spec.formLabel = is1U ? "1U Endüstriyel Rack" : "DIN-Ray Saha Tipi";
-    spec.cssW = is1U ? 720 : 280;
-    spec.cssH = is1U ? 72 : 250;
-    spec.cssD = is1U ? 420 : 220;
-    spec.dimsTxt = is1U ? "44.5 × 4.4 (1U) × 35.6 cm (Fansız IP30)" : "9.1 × 15.2 × 13.5 cm (DIN-Ray Fansız)";
-    spec.ports = is1U ? 24 : (is4P ? 4 : 8);
-    spec.isPoe = true;
-    spec.basePoeW = is1U ? 370 : (is4P ? 65 : 240);
-    spec.dualPoeW = spec.basePoeW;
-    spec.fanCount = 0; spec.hasStack = false;
-    spec.swCapText = is1U ? "56 Gbps Endüstriyel" : "20 Gbps Endüstriyel Ring";
-    spec.modularNm = isModIe;
-    spec.fixedUplinkCount = is1U ? 4 : 2;
-    spec.fixedUplinkLabel = `${spec.fixedUplinkCount}× 1G SFP Fiber`;
-    const iem = getAccessoryInfo("IEM-3400-8T", 4697.19, "+8 Port GE Genişleme Modülü");
-    const psu = is1U ? getAccessoryInfo("PWR-RGD-AC-DC-H", 825.88, "IE4010 AC/DC Güç Ünitesi")
-                     : getAccessoryInfo("PWR-IE170W-PC-AC=", 1946.71, "170W DIN-Ray AC/DC PSU");
-    spec.uplinkOpts = isModIe
-      ? [
-          { sku: "BASE", label: "Sabit 2× 1G SFP (Ek Modül Yok)", cages: 2, price: 0 },
-          { sku: iem.sku, label: `+ ${iem.sku} (+8 GE Bakır Modül)`, cages: 2, price: iem.priceUSD }
-        ]
-      : [{ sku: "FIXED", label: `Sabit ${spec.fixedUplinkLabel}`, cages: spec.fixedUplinkCount, price: 0 }];
-    spec.psuOpts = [
-      { id: "1x", label: "Tek Güç Girişi", dual: false, psu1: psu.sku, psu2: "", price: 0 },
-      { id: "2x", label: `+ ${psu.sku} Güç Ünitesi Ekle`, dual: true, psu1: psu.sku, psu2: psu.sku, price: psu.priceUSD }
-    ];
-    spec.stackOpts = [{ sku: "NONE", label: "REP / MRP Fiber Ring", price: 0 }];
-    spec.opticOpts = [opt1G];
-  }
-
-  return spec;
+/* ---------- KATALOG ---------- */
+function addCatalogItem(p) {
+  if (!p || !p.sku) return;
+  const k = String(p.sku).toUpperCase();
+  const prev = CATALOG.get(k) || {};
+  CATALOG.set(k, Object.assign({}, prev, p, { sku: k }));
 }
-
-function applyTransform(smooth) {
-  const p = document.getElementById("pivot3d");
-  p.classList.toggle("smooth", !!smooth);
-  p.style.transform = `scale(${zoom3d.toFixed(2)}) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+function findProduct(sku) {
+  const k = String(sku || "").toUpperCase();
+  if (CATALOG.has(k)) return CATALOG.get(k);
+  const ext = EXTERNAL_DEVICES.find(e => e.sku === k);
+  return ext || null;
 }
-
-function setCam(y, x, z) {
-  stopAutoSpin();
-  rotY = y; rotX = x;
-  if (typeof z === "number") zoom3d = z;
-  applyTransform(true);
+function pickProd(cands) {
+  for (const c of cands) { const p = findProduct(c); if (p) return p; }
+  return null;
 }
-
-function stopAutoSpin() {
-  autoSpin = false;
-  document.getElementById("btnAutoSpin").classList.remove("active");
-  if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
-}
-
-function toggleAutoSpin() {
-  if (autoSpin) { stopAutoSpin(); return; }
-  autoSpin = true;
-  document.getElementById("btnAutoSpin").classList.add("active");
-  spinTimer = setInterval(() => { rotY = (rotY + 0.9) % 360; applyTransform(false); }, 25);
-}
-
-(function bindStageEvents() {
-  const wrap = document.getElementById("stage3dWrap");
-  wrap.addEventListener("pointerdown", e => {
-    if (e.target.closest(".hud-top") || e.target.closest(".hud-bottom")) return;
-    isDragging = true; dragMoved = false; downX = prevX = e.clientX; downY = prevY = e.clientY;
-    if (autoSpin) stopAutoSpin();
-  });
-  window.addEventListener("pointermove", e => {
-    if (!isDragging) return;
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) dragMoved = true;
-    rotY += (e.clientX - prevX) * 0.42;
-    rotX = Math.max(-82, Math.min(82, rotX - (e.clientY - prevY) * 0.34));
-    prevX = e.clientX; prevY = e.clientY;
-    applyTransform(false);
-  });
-  window.addEventListener("pointerup", () => { isDragging = false; });
-  wrap.addEventListener("wheel", e => {
-    e.preventDefault();
-    zoom3d = Math.max(0.55, Math.min(1.75, zoom3d - e.deltaY * 0.0008));
-    applyTransform(false);
-  }, { passive: false });
-})();
-
-function getAvailableBrushes() {
-  if (activeSpec.portType === "copper") {
-    return BRUSHES.copper.filter(b => (!b.upoeOnly || activeSpec.isUpoe) && (!b.poeOnly || activeSpec.isPoe));
-  }
-  return BRUSHES.fiber.filter(b => !b.qsfpOnly || activeSpec.portType === "qsfp" || activeSpec.portType === "chassis6");
-}
-
-function getBrushObj(key) {
-  const all = [...BRUSHES.copper, ...BRUSHES.fiber];
-  return all.find(b => b.key === key) || { key: "empty", label: "Boş", watts: 0, short: "" };
-}
-
-function renderBrushBar() {
-  const list = getAvailableBrushes();
-  if (!list.some(b => b.key === currentBrush)) currentBrush = list[0].key;
-  document.getElementById("brushToolbar").innerHTML =
-    `<span style="font-size:11px;color:var(--muted);font-weight:700;">Port Bağlantısı:</span>` +
-    list.map(b => `<button type="button" class="btn ${b.key === currentBrush ? "active" : ""}" style="padding:5px 9px;font-size:11px;" onclick="selectBrush('${b.key}')">${escH(b.label)}</button>`).join("");
-}
-
-function selectBrush(k) {
-  currentBrush = k;
-  renderBrushBar();
-}
-
-function togglePort(idx) {
-  if (dragMoved) return;
-  portsState[idx] = portsState[idx] === currentBrush ? "empty" : currentBrush;
-  updateSimulation();
-}
-
-function hoverPort(idx, denied) {
-  const st = portsState[idx];
-  const br = getBrushObj(st);
-  const pref = activeSpec.portType === "qsfp" ? "Hu1/0/" : (activeSpec.portType === "fiber" ? "Te1/0/" : "Gi1/0/");
-  const msg = st === "empty"
-    ? "Port boş — tıklayarak seçili bağlantıyı takabilirsiniz"
-    : (denied ? `PoE Güç Reddi (${br.watts}W bütçe aşımı)` : `Aktif Bağlantı (${br.label})`);
-  document.getElementById("hoverReadout").innerHTML = `<strong style="color:var(--accent-2);" class="mono">${pref}${idx + 1}</strong> · ${escH(msg)}`;
-}
-
-function fillSamplePorts() {
-  const n = activeSpec.ports;
-  portsState = Array(n).fill("empty");
-  const list = getAvailableBrushes().filter(b => b.key !== "empty");
-  const primary = list[0]?.key || "data";
-  const secondary = list[1]?.key || primary;
-  const fillCnt = Math.max(2, Math.round(n * 0.35));
-  for (let i = 0; i < fillCnt; i++) {
-    portsState[i] = (i % 2 === 0) ? primary : secondary;
-  }
-  updateSimulation();
-}
-
-function clearAllPorts() {
-  portsState = Array(activeSpec.ports).fill("empty");
-  updateSimulation();
-}
-
-function toggleRearPsuClick() {
-  if (dragMoved || activeSpec.psuOpts.length < 2) return;
-  const sel = document.getElementById("psuSel");
-  sel.selectedIndex = sel.selectedIndex === 0 ? 1 : 0;
-  setCam(162, -14, zoom3d);
-  updateSimulation();
-}
-
-function cycleModularUplinkClick() {
-  if (dragMoved || !activeSpec.modularNm) return;
-  const sel = document.getElementById("uplinkSel");
-  sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
-  onUplinkSelectChange();
-}
-
-function onUplinkSelectChange() {
-  if (activeSpec.modularNm) {
-    nmSliding = true;
-    updateSimulation();
-    setTimeout(() => { nmSliding = false; updateSimulation(); }, 420);
-  } else {
-    updateSimulation();
-  }
-}
-
-function changeSwitchQty(delta) {
-  switchQty = Math.max(1, Math.min(8, switchQty + delta));
-  document.getElementById("qtyVal").textContent = String(switchQty);
-  updateSimulation();
-}
-
-function changeOpticQty(delta) {
-  opticQty = Math.max(0, Math.min(96, opticQty + delta));
-  document.getElementById("opticQtyVal").textContent = String(opticQty);
-  updateSimulation();
-}
-
-function onConfigChange() {
-  updateSimulation();
-}
-
-function renderChassis3D(state) {
-  const m = activeSpec;
-  const front = document.getElementById("faceFront3d");
-  front.className = `face face-front ${m.theme === "dark" ? "theme-dark" : "theme-catalyst"}`;
-
-  let fHtml = "";
-
-  if (m.formLabel.includes("DIN-Ray")) {
-    fHtml += `
-      <div style="position:absolute;inset:8px;border:1px solid #334155;border-radius:5px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#111827,#030712);">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-family:ui-monospace,monospace;">
-          <div>
-            <div style="color:#38bdf8;font-weight:900;font-size:10px;">CISCO RUGGED</div>
-            <div style="color:#f8fafc;font-weight:800;font-size:9px;">${escH(m.sku)}</div>
-          </div>
-          <div style="display:flex;gap:5px;align-items:center;">
-            <span class="led-dot"></span><span style="font-size:7px;color:#86efac;font-family:monospace;">PWR</span>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:6px;background:#090f1d;border:1px solid #38bdf8;border-radius:4px;">
-          ${Array.from({ length: m.fixedUplinkCount }, (_, u) => `<div style="height:18px;background:#020617;border:1px solid #38bdf8;border-radius:2px;font-size:7px;color:#7dd3fc;display:flex;align-items:center;justify-content:center;font-family:monospace;font-weight:800;">SFP ${u + 1}</div>`).join("")}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(${m.ports <= 4 ? 2 : 4},1fr);gap:5px;padding:6px;background:#050811;border:1px solid #475569;border-radius:4px;flex:1;margin-top:6px;max-height:130px;">
-          ${Array.from({ length: m.ports }, (_, idx) => renderPortCellHtml(idx, state)).join("")}
-        </div>
-      </div>`;
-    front.innerHTML = fHtml;
-  } else if (m.portType === "chassis6") {
-    fHtml += `
-      <div class="rack-ear left"><span class="screw"></span><span class="screw"></span><span class="screw"></span><span class="screw"></span></div>
-      <div class="rack-ear right"><span class="screw"></span><span class="screw"></span><span class="screw"></span><span class="screw"></span></div>
-      <div style="position:absolute;left:28px;right:92px;top:8px;bottom:42px;display:grid;grid-template-rows:repeat(6,1fr);gap:3px;">
-        <div style="background:#0b1220;border:1px solid #38bdf8;border-radius:3px;padding:3px;display:grid;grid-template-columns:repeat(24,1fr);gap:1.5px;">
-          ${Array.from({ length: 24 }, (_, idx) => renderPortCellHtml(idx, state)).join("")}
-        </div>
-        <div style="background:#0b1220;border:1px solid #38bdf8;border-radius:3px;padding:3px;display:grid;grid-template-columns:repeat(24,1fr);gap:1.5px;">
-          ${Array.from({ length: 24 }, (_, idx) => renderPortCellHtml(idx + 24, state)).join("")}
-        </div>
-        <div style="background:linear-gradient(90deg,#0f172a,#1e3a5f);border:1px solid #22c55e;border-radius:3px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;font-family:monospace;font-size:8px;color:#e2e8f0;font-weight:800;">
-          <span>SLOT 3 · C9600-SUP-1 SUPERVISOR ENGINE (ACTIVE)</span><span style="color:#86efac;">● SSO READY</span>
-        </div>
-        <div style="background:#1e293b;border:1px dashed #64748b;border-radius:3px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;font-family:monospace;font-size:7.5px;color:#94a3b8;">
-          <span>SLOT 4 · YEDEK SUPERVISOR YUVASI</span><span>BLANK</span>
-        </div>
-        <div style="background:#07131a;border:1px solid #2dd4bf;border-radius:3px;padding:3px;display:grid;grid-template-columns:repeat(12,1fr);gap:2px;">
-          ${Array.from({ length: 12 }, (_, q) => `<div class="sw-port qsfp-cage"><span style="font-size:5.5px;color:#5eead4;font-family:monospace;">100G</span></div>`).join("")}
-        </div>
-        <div style="background:#1e293b;border:1px solid #475569;border-radius:3px;padding:0 8px;display:flex;align-items:center;font-family:monospace;font-size:7.5px;color:#94a3b8;">SLOT 6 · LINE CARD EXPANSION BAY</div>
-      </div>
-      <div style="position:absolute;right:26px;width:60px;top:8px;bottom:42px;background:#0f172a;border:1px solid #64748b;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:6px 0;font-family:monospace;font-size:7px;color:#38bdf8;font-weight:800;">
-        <span>CISCO</span><span>C9606R</span><div class="fan-ring" style="width:22px;height:22px;"></div><div class="fan-ring" style="width:22px;height:22px;"></div><span>FAN TRAY</span>
-      </div>
-      <div style="position:absolute;left:28px;right:26px;bottom:6px;height:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-family:monospace;font-size:7px;">
-        <div style="background:#0f2419;border:1px solid #22c55e;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#86efac;font-weight:800;">PSU-1 2KW OK</div>
-        <div style="background:#0f2419;border:1px solid #22c55e;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#86efac;font-weight:800;">PSU-2 2KW OK</div>
-        <div style="background:#0f2419;border:1px solid #22c55e;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#86efac;font-weight:800;">PSU-3 2KW OK</div>
-        <div style="background:#1e293b;border:1px dashed #64748b;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#94a3b8;">PSU-4 BOŞ</div>
-      </div>`;
-    front.innerHTML = fHtml;
-  } else {
-    const pwrTag = m.isUpoe ? "UPOE" : (m.isPoe ? "PoE+" : (m.portType === "qsfp" ? "100G" : (m.portType === "fiber" ? "SFP+" : "DATA")));
-    fHtml += `
-      <div class="rack-ear left"><span class="screw"></span><span class="screw"></span></div>
-      <div class="rack-ear right"><span class="screw"></span><span class="screw"></span></div>
-      <div class="brand-plate">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="color:#38bdf8;font-weight:900;font-size:8.5px;">CISCO</span>
-          <span style="background:#0284c7;color:#fff;font-size:6px;padding:0 3px;border-radius:2px;font-weight:800;">${pwrTag}</span>
-        </div>
-        <div style="color:#f8fafc;font-size:6.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escH(m.sku)}</div>
-        <div class="led-grid">
-          <div class="led-item"><span class="led-dot"></span>SYST</div>
-          <div class="led-item"><span class="led-dot ${state.psuOpt.dual ? "" : "blue"}"></span>RPS</div>
-          <div class="led-item"><span class="led-dot ${state.activeLinks > 0 ? "" : "off"}"></span>STAT</div>
-          <div class="led-item"><span class="led-dot ${m.isPoe ? "" : "off"}"></span>PoE</div>
-        </div>
-      </div>`;
-
-    const hasRightUplink = m.modularNm || m.fixedUplinkCount > 0;
-    const banksEndPct = hasRightUplink ? 79.5 : 95.5;
-    const banksStartPct = 17.8;
-
-    let bankDefs = [];
-    if (m.ports === 12) {
-      bankDefs.push({ left: 26, top: 18, width: 50, height: 64, cols: 6, rows: 2 });
-    } else if (m.ports === 24) {
-      bankDefs.push(
-        { left: 24.0, top: 18, width: 25.8, height: 64, cols: 6, rows: 2 },
-        { left: 51.4, top: 18, width: 25.8, height: 64, cols: 6, rows: 2 }
-      );
-    } else if (m.ports === 36) {
-      bankDefs.push(
-        { left: 18.5, top: 17, width: 37.5, height: 66, cols: 9, rows: 2 },
-        { left: 57.5, top: 17, width: 37.5, height: 66, cols: 9, rows: 2 }
-      );
-    } else if (m.ports === 48) {
-      const w = (banksEndPct - banksStartPct - 3.6) / 4;
-      for (let b = 0; b < 4; b++) {
-        bankDefs.push({ left: banksStartPct + b * (w + 1.2), top: 18, width: w, height: 64, cols: 6, rows: 2 });
-      }
-    } else if (m.ports === 96) {
-      const w = (banksEndPct - banksStartPct - 3.6) / 4;
-      for (let b = 0; b < 4; b++) {
-        bankDefs.push({ left: banksStartPct + b * (w + 1.2), top: 12, width: w, height: 76, cols: 6, rows: 4 });
+async function loadCatalog() {
+  FALLBACK_INVENTORY.forEach(addCatalogItem);
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (raw && raw.settings) {
+      if (Number(raw.settings.effectiveUSD) > 0) SETTINGS.effectiveUSD = Number(raw.settings.effectiveUSD);
+      if (Number(raw.settings.effectiveEUR) > 0) SETTINGS.effectiveEUR = Number(raw.settings.effectiveEUR);
+    }
+  } catch (e) {}
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (res.ok) {
+      const j = await res.json();
+      if (j && j.ok && j.state && Array.isArray(j.state.inventory)) {
+        j.state.inventory.forEach(addCatalogItem);
+        if (j.state.settings && Number(j.state.settings.effectiveUSD) > 0) {
+          SETTINGS.effectiveUSD = Number(j.state.settings.effectiveUSD);
+          if (Number(j.state.settings.effectiveEUR) > 0) SETTINGS.effectiveEUR = Number(j.state.settings.effectiveEUR);
+        }
       }
     }
+  } catch (e) {}
+}
 
-    let pIdx = 0;
-    bankDefs.forEach(bk => {
-      fHtml += `<div class="port-bank" style="left:${bk.left}%;top:${bk.top}%;width:${bk.width}%;height:${bk.height}%;grid-template-columns:repeat(${bk.cols},1fr);grid-template-rows:repeat(${bk.rows},1fr);">`;
-      const totalCells = bk.cols * bk.rows;
-      for (let c = 0; c < totalCells; c++) {
-        if (pIdx < m.ports) fHtml += renderPortCellHtml(pIdx++, state);
+/* ---------- CİHAZ MODELİ (PORT / PoE TÜRETME) ---------- */
+function deriveRole(p) {
+  const sku = String(p.sku || "").toUpperCase();
+  const t = String(p.title || "").toUpperCase();
+  const cat = p.category || "";
+  if (cat === "Switch") return "switch";
+  if (cat === "Router") return /FPR|FMC|FIREPOWER|FIREWALL/.test(sku + " " + t) ? "firewall" : "router";
+  if (cat === "Access Point") return "ap";
+  if (cat === "IP Telefon") return "phone";
+  if (cat === "Server & Storage") return "server";
+  if (cat === "Controller") return "wlc";
+  return "other";
+}
+function deriveSwitch(sku, title) {
+  let mt;
+  if ((mt = sku.match(/^C9300L-(\d+)[A-Z]*-4X/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(sku.split("-")[1] || ""), budget: n >= 48 ? 740 : 370, sfp: [{ type: "sfp10g", count: 4 }] }; }
+  if ((mt = sku.match(/^C9200L-(\d+)([A-Z]*)-4(X|G)/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(mt[2]), budget: n >= 48 ? 740 : 370, sfp: [{ type: mt[3] === "X" ? "sfp10g" : "sfp1g", count: 4 }] }; }
+  if ((mt = sku.match(/^C9200-(\d+)([A-Z]*)/))) { const n = +mt[1]; return { copper: n, poe: /P/.test(mt[2]), budget: n >= 48 ? 740 : 370, sfp: [{ type: "sfp1g", count: 4, module: { sku: "C9200-NM-4G=", title: "Catalyst 9200 4x1G Ağ Modülü", count: 4, portType: "sfp1g" } }] }; }
+  if ((mt = sku.match(/^C9300X-(\d+)Y/))) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: +mt[1] }] };
+  if ((mt = sku.match(/^C9300-(\d+)([PUT])/))) { const n = +mt[1], w = mt[2]; return { copper: n, poe: w !== "T", budget: w === "U" ? (n >= 48 ? 1670 : 830) : (n >= 48 ? 830 : 445), sfp: [{ type: "sfp10g", count: 8, module: { sku: "C9300-NM-8X", title: "Catalyst 9300 8x10G SFP+ Ağ Modülü", count: 8, portType: "sfp10g" } }] }; }
+  if (/^C9500-48Y4C/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 48 }, { type: "qsfp", count: 4 }] };
+  if (/^C9606R/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 48 }, { type: "qsfp", count: 24 }] };
+  if (/^N9K-C9336C/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "qsfp", count: 36 }] };
+  if (/^N9K-C93180YC/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 48 }, { type: "qsfp", count: 6 }] };
+  if (/^N9K-C93216TC/.test(sku)) return { copper: 96, poe: false, sfp: [{ type: "qsfp", count: 12 }] };
+  if (/^N9K-C93360YC/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp25g", count: 96 }, { type: "qsfp", count: 12 }] };
+  if (/^WS-C3850-48XS/.test(sku)) return { copper: 0, poe: false, sfp: [{ type: "sfp10g", count: 48 }] };
+  if ((mt = sku.match(/^WS-C3850-(\d+)P/))) return { copper: +mt[1], poe: true, budget: +mt[1] >= 48 ? 740 : 370, sfp: [{ type: "sfp1g", count: 4 }] };
+  if (/^WS-C2960X-24PS/.test(sku)) return { copper: 24, poe: true, budget: 370, sfp: [{ type: "sfp1g", count: 4 }] };
+  if (/^CBS250-48T-4X/.test(sku)) return { copper: 48, poe: false, sfp: [{ type: "sfp10g", count: 4 }] };
+  if (/^IE-4010-4S24P/.test(sku)) return { copper: 24, poe: true, budget: 240, sfp: [{ type: "sfp1g", count: 4 }] };
+  const t = (title || "").toUpperCase();
+  const pm = t.match(/(\d+)[- ]PORT/);
+  const n = pm ? Math.min(96, Math.max(8, +pm[1])) : 24;
+  const poe = /POE|UPOE/i.test(t);
+  return { copper: n, poe, budget: poe ? (n >= 48 ? 740 : 370) : 0, sfp: /SFP/i.test(t) ? [{ type: /25G/.test(t) ? "sfp25g" : (/10G/.test(t) ? "sfp10g" : "sfp1g"), count: 4 }] : [] };
+}
+function buildModel(prod) {
+  const sku = String(prod.sku || "").toUpperCase();
+  const title = String(prod.title || "");
+  const role = prod.role || deriveRole(prod);
+  const m = { role, ports: [], poeBudgetW: 0, poeInW: 0, module: null };
+  const add = (type, count, opts) => {
+    opts = opts || {};
+    for (let i = 0; i < count; i++) {
+      m.ports.push({ type, poe: !!opts.poe, poeIn: !!opts.poeIn, power: Number(opts.power) || 0, module: !!opts.module });
+    }
+  };
+  if (role === "switch") {
+    const sw = deriveSwitch(sku, title);
+    add("copper", sw.copper, { poe: sw.poe });
+    m.poeBudgetW = sw.poe ? (sw.budget || 0) : 0;
+    for (const u of (sw.sfp || [])) {
+      add(u.type, u.count, { module: !!u.module });
+      if (u.module && !m.module) {
+        const mp = findProduct(u.module.sku);
+        m.module = { sku: u.module.sku, title: u.module.title, priceUSD: mp ? mp.priceUSD : 0, prodId: mp ? mp.id : null, count: u.module.count };
       }
-      fHtml += `</div>`;
+    }
+  } else if (role === "router") {
+    if (/^C8300/.test(sku)) { add("copper", 4); add("sfp10g", 2); }
+    else if (/^C8200/.test(sku)) { add("copper", 4); add("sfp1g", 2); }
+    else if (/^C927/.test(sku)) { add("copper", 4); add("sfp1g", 1); }
+    else if (/^ISR4431/.test(sku)) { add("copper", 4); add("sfp10g", 4); }
+    else { add("copper", 4); add("sfp1g", 2); }
+  } else if (role === "firewall") {
+    if (/^FPR1120/.test(sku)) { add("copper", 8); add("sfp1g", 4); }
+    else if (/^FPR2130/.test(sku)) { add("copper", 8); add("sfp1g", 2); add("sfp10g", 2); }
+    else if (/^FPR4115/.test(sku)) { add("copper", 8); add("sfp10g", 8); }
+    else if (/^FMC/.test(sku)) { add("copper", 2); add("sfp1g", 2); }
+    else { add("copper", 4); add("sfp1g", 2); }
+  } else if (role === "ap") {
+    add("copper", 1, { poeIn: true, power: /9176|8771/i.test(sku) ? 25 : 18 });
+  } else if (role === "phone") {
+    add("copper", 1, { poeIn: true, power: 9 });
+  } else if (role === "server") {
+    add("copper", 2); add("sfp10g", 2);
+  } else if (role === "wlc") {
+    add("copper", 2); add("sfp10g", 2);
+  } else if (role === "camera") {
+    add("copper", 1, { poeIn: true, power: 12.95 });
+  } else if (role === "nvr") {
+    add("copper", 2);
+  } else if (role === "pc") {
+    add("copper", 1);
+  }
+  m.poeInW = m.ports.reduce((s, p) => s + (p.poeIn ? p.power : 0), 0);
+  return m;
+}
+
+/* ---------- DÜĞÜM / BAĞLANTI ---------- */
+function getNode(nid) { return state.nodes.find(n => n.nid === nid) || null; }
+function getLink(lid) { return state.links.find(l => l.lid === lid) || null; }
+function isPortUsed(nid, idx) {
+  return state.links.some(l => (l.a === nid && l.pa === idx) || (l.b === nid && l.pb === idx));
+}
+function addDevice(prod, x, y) {
+  if (!prod) return null;
+  const sku = String(prod.sku || "").toUpperCase();
+  const p = prod.role ? prod : (CATALOG.get(sku) || prod);
+  const role = p.role || deriveRole(p);
+  if (role === "other") return null;
+  const m = buildModel(p);
+  const node = {
+    nid: "n" + (state.seq++), sku, title: p.title || sku, role, x: Math.round(x), y: Math.round(y),
+    priceUSD: Number(p.priceUSD) || 0, prodId: p.id != null ? p.id : null, external: !!p.external,
+    ports: m.ports, module: m.module, poeBudgetW: m.poeBudgetW, poeInW: m.poeInW
+  };
+  state.nodes.push(node);
+  return node;
+}
+function removeNode(nid) {
+  state.links = state.links.filter(l => l.a !== nid && l.b !== nid);
+  state.nodes = state.nodes.filter(n => n.nid !== nid);
+  if (state.selected && state.selected.id === nid) state.selected = null;
+  if (state.linkSource === nid) state.linkSource = null;
+  renderAll();
+}
+function removeLink(lid) {
+  state.links = state.links.filter(l => l.lid !== lid);
+  if (state.selected && state.selected.id === lid) state.selected = null;
+  renderAll();
+}
+function portCompatible(ta, tb) {
+  if (ta === "copper" && tb === "copper") return "copper";
+  if (ta === "qsfp" && tb === "qsfp") return "qsfp";
+  const sfp = ["sfp1g", "sfp10g", "sfp25g"];
+  if (sfp.includes(ta) && sfp.includes(tb)) {
+    if (ta === tb) return ta;
+    if ((ta === "sfp10g" && tb === "sfp25g") || (ta === "sfp25g" && tb === "sfp10g")) return "sfp10g";
+  }
+  return null;
+}
+function findPortPair(nodeA, nodeB, opts) {
+  opts = opts || {};
+  const want = opts.cable || "auto";
+  const needPoeA = ["camera", "phone", "ap"].includes(nodeA.role);
+  const needPoeB = ["camera", "phone", "ap"].includes(nodeB.role);
+  const cands = [];
+  for (let i = 0; i < nodeA.ports.length; i++) {
+    if (isPortUsed(nodeA.nid, i)) continue;
+    const pa = nodeA.ports[i];
+    for (let j = 0; j < nodeB.ports.length; j++) {
+      if (isPortUsed(nodeB.nid, j)) continue;
+      const pb = nodeB.ports[j];
+      const kind = portCompatible(pa.type, pb.type);
+      if (!kind) continue;
+      if (needPoeA && !(pb.type === "copper" && pb.poe)) continue;
+      if (needPoeB && !(pa.type === "copper" && pa.poe)) continue;
+      const isCopper = kind === "copper";
+      if (want === "copper" && !isCopper) continue;
+      if (want === "fiber" && isCopper) continue;
+      cands.push({ i, j, kind, isCopper });
+    }
+  }
+  if (!cands.length) return null;
+  if (want === "fiber") return cands[0];
+  const copper = cands.find(c => c.isCopper);
+  return copper || cands[0];
+}
+function createLink(nodeA, nodeB, opts) {
+  opts = opts || {};
+  if (!nodeA || !nodeB || nodeA.nid === nodeB.nid) return { ok: false, error: "Geçersiz bağlantı." };
+  if (ENDPOINT_ROLES.includes(nodeA.role) && ENDPOINT_ROLES.includes(nodeB.role)) {
+    return { ok: false, error: "İki uç cihaz doğrudan bağlanamaz. Bir switch veya router'a bağlayın." };
+  }
+  const pair = findPortPair(nodeA, nodeB, opts);
+  if (!pair) {
+    const poeHint = ["camera", "phone", "ap"].includes(nodeA.role) || ["camera", "phone", "ap"].includes(nodeB.role);
+    let why = "uyumlu boş port bulunamadı";
+    if (poeHint) why = "PoE destekli boş bakır port bulunamadı (kamera/telefon/AP PoE portu ister)";
+    else if (opts.cable === "fiber") why = "uyumlu boş SFP/QSFP portu bulunamadı";
+    return { ok: false, error: `${nodeA.sku} ↔ ${nodeB.sku}: ${why}.` };
+  }
+  const link = {
+    lid: "l" + (state.seq++), a: nodeA.nid, b: nodeB.nid, pa: pair.i, pb: pair.j, kind: pair.kind,
+    cable: pair.kind === "copper" ? "copper" : "fiber", lengthM: 10
+  };
+  state.links.push(link);
+  return { ok: true, link };
+}
+
+/* ---------- OPTİK / KABLO SEÇİMİ ---------- */
+function resolveOptic(l) {
+  const len = Math.max(0.5, Number(l.lengthM) || 0.5);
+  if (l.kind === "copper") return { error: "Bakır bağlantıda optik modül kullanılmaz." };
+  if (l.cable === "dac") {
+    if (l.kind === "sfp10g") {
+      if (len > 5) return { error: "10G DAC kablo en fazla 5 m olabilir. Daha uzun mesafe için Fiber seçin." };
+      const sku = len <= 1.5 ? ["SFP-H10GB-CU1M=", "SFP-H10GB-CU1M"] : len <= 2.5 ? ["SFP-H10GB-CU2M=", "SFP-H10GB-CU2M"] : len <= 4 ? ["SFP-H10GB-CU3M", "SFP-H10GB-CU3M="] : ["SFP-H10GB-CU5M=", "SFP-H10GB-CU5M"];
+      const p = pickProd(sku);
+      return p ? { prod: p } : { error: "10G DAC ürünü katalogda bulunamadı." };
+    }
+    if (l.kind === "sfp25g") {
+      if (len > 5) return { error: "25G DAC kablo en fazla 5 m olabilir. Fiber seçin." };
+      const p = pickProd(["SFP-H25G-CU5M=", "SFP-H25G-CU5M"]);
+      return p ? { prod: p } : { error: "25G DAC ürünü katalogda bulunamadı." };
+    }
+    return { error: "Bu hız için DAC kablo katalogda yok. Fiber seçin." };
+  }
+  if (l.cable !== "fiber") return { error: "Geçersiz kablo türü." };
+  let sku = null;
+  if (l.kind === "sfp1g") {
+    if (len <= 550) sku = ["GLC-SX-MMD=", "GLC-SX-MMD"];
+    else if (len <= 10000) sku = ["GLC-LH-SMD", "GLC-LH-SMD=", "GLC-LX-SM-RGD="];
+    else if (len <= 40000) sku = ["GLC-EX-SMD=", "GLC-ZX-SMD="];
+    else return { error: "1G fiber mesafesi 40 km sınırını aşıyor." };
+  } else if (l.kind === "sfp10g") {
+    if (len <= 300) sku = ["SFP-10G-SR-S", "SFP-10G-SR=", "SFP-10G-SR-S="];
+    else if (len <= 10000) sku = ["SFP-10G-LR-S=", "SFP-10G-LR-S", "SFP-10G-LR="];
+    else if (len <= 40000) sku = ["SFP-10G-ER-S=", "SFP-10G-ER-S"];
+    else return { error: "10G fiber mesafesi 40 km sınırını aşıyor." };
+  } else if (l.kind === "sfp25g") {
+    if (len <= 100) sku = ["SFP-25G-SR-S", "SFP-25G-SR-S="];
+    else if (len <= 10000) sku = ["SFP-25G-LR-S=", "SFP-25G-LR-S", "SFP-25G-SR-S"];
+    else return { error: "25G fiber mesafesi 10 km tasarım sınırını aşıyor." };
+  } else if (l.kind === "qsfp") {
+    if (len <= 100) sku = ["QSFP-100G-SR4-S", "QSFP-100G-SR4-S="];
+    else if (len <= 10000) sku = ["QSFP-100G-LR4-S=", "QSFP-100G-LR4-S"];
+    else return { error: "100G fiber mesafesi 10 km tasarım sınırını aşıyor." };
+  }
+  const p = pickProd(sku || []);
+  return p ? { prod: p } : { error: "Uygun optik modül katalogda bulunamadı." };
+}
+function linkCableLabel(l) { return l.cable === "copper" ? "Cat6 Bakır" : (l.cable === "dac" ? "DAC" : "Fiber"); }
+
+/* ---------- BOM / KONTROLLER ---------- */
+function addBomLine(map, line) {
+  const prev = map.get(line.sku);
+  if (prev) { prev.qty += line.qty; }
+  else map.set(line.sku, Object.assign({}, line));
+}
+function computeProject() {
+  const cartMap = new Map(), extMap = new Map();
+  const cables = [], errors = [], warnings = [];
+  const populated = state.nodes.filter(n => state.links.some(l => l.a === n.nid || l.b === n.nid));
+
+  for (const n of state.nodes) {
+    if (n.external) addBomLine(extMap, { sku: n.sku, title: n.title, qty: 1, unitUSD: 0, external: true });
+    else addBomLine(cartMap, { sku: n.sku, title: n.title, qty: 1, unitUSD: n.priceUSD, prodId: n.prodId });
+  }
+  for (const n of state.nodes) {
+    if (!n.module) continue;
+    const usedMod = state.links.some(l => (l.a === n.nid && n.ports[l.pa] && n.ports[l.pa].module) || (l.b === n.nid && n.ports[l.pb] && n.ports[l.pb].module));
+    if (usedMod) addBomLine(cartMap, { sku: n.module.sku, title: n.module.title, qty: 1, unitUSD: n.module.priceUSD, prodId: n.module.prodId });
+  }
+  for (const n of state.nodes) {
+    const used = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
+    if (used === 0) {
+      warnings.push(`${n.sku} hiçbir cihaza bağlı değil.`);
+    } else if (NETWORK_ROLES.includes(n.role)) {
+      const onlyEndpoints = state.links.filter(l => l.a === n.nid || l.b === n.nid).every(l => {
+        const o = getNode(l.a === n.nid ? l.b : l.a);
+        return o && ENDPOINT_ROLES.includes(o.role);
+      });
+      if (onlyEndpoints && n.role !== "server") warnings.push(`${n.sku} yalnızca uç cihazlara bağlı; üst seviye (router/firewall/core) bağlantısı yok.`);
+    }
+  }
+  for (const l of state.links) {
+    const a = getNode(l.a), b = getNode(l.b);
+    if (!a || !b) continue;
+    const spd = SPEED_LABEL[l.kind] || "";
+    if (l.cable === "copper") {
+      if (l.lengthM > 100) errors.push(`${a.sku} ↔ ${b.sku}: Cat6 mesafesi ${l.lengthM} m. Bakır sınırı 100 m'dir; fiber seçin.`);
+      cables.push({ a: a.sku, b: b.sku, type: "Cat6 Bakır", speed: spd, lengthM: l.lengthM, detail: "Kablo planı (harici) · RJ45" });
+    } else {
+      const info = resolveOptic(l);
+      if (info.error) {
+        errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
+        cables.push({ a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: "Modül yok" });
+      } else {
+        const qty = l.cable === "dac" ? 1 : 2;
+        addBomLine(cartMap, { sku: info.prod.sku, title: info.prod.title, qty, unitUSD: info.prod.priceUSD, prodId: info.prod.id });
+        cables.push({ a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: `${info.prod.sku} × ${qty}` });
+      }
+    }
+  }
+  // PoE bütçe kontrolü
+  for (const n of state.nodes) {
+    if (n.role !== "switch" || !n.poeBudgetW) continue;
+    let load = 0;
+    for (const l of state.links) {
+      if (l.a !== n.nid && l.b !== n.nid) continue;
+      const o = getNode(l.a === n.nid ? l.b : l.a);
+      if (o && ["camera", "phone", "ap"].includes(o.role)) load += o.poeInW;
+    }
+    if (load > n.poeBudgetW) {
+      errors.push(`${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçe ${n.poeBudgetW} W. Daha büyük PoE bütçeli switch seçin veya cihaz azaltın.`);
+    } else if (load > n.poeBudgetW * 0.85) {
+      warnings.push(`${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçenin %${Math.round(load / n.poeBudgetW * 100)}'i. Rezerv düşük.`);
+    }
+  }
+  const cartLines = Array.from(cartMap.values());
+  const extLines = Array.from(extMap.values());
+  const net = cartLines.reduce((s, x) => s + x.unitUSD * x.qty, 0);
+  return { cartLines, extLines, cables, errors, warnings, net, vat: net * 0.20, total: net * 1.20 };
+}
+
+/* ---------- ÇİZİM ---------- */
+function applyView() {
+  const vp = document.getElementById("viewport");
+  if (vp) vp.setAttribute("transform", `translate(${view.tx.toFixed(1)},${view.ty.toFixed(1)}) scale(${view.k.toFixed(3)})`);
+}
+function nodeSvg(n) {
+  const meta = ROLE_META[n.role] || { label: n.role, color: "#64748b" };
+  const sel = state.selected && state.selected.kind === "node" && state.selected.id === n.nid;
+  const src = state.linkSource === n.nid || state.pingA === n.nid;
+  const usedP = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
+  const stroke = src ? "#f59e0b" : (sel ? "#38bdf8" : "#2a3f60");
+  const priceLbl = n.external ? "Harici" : fmtUsd(n.priceUSD);
+  return `<g class="node${sel ? " sel" : ""}" data-nid="${n.nid}" transform="translate(${n.x},${n.y})">
+    <rect width="${PW}" height="${PH}" rx="11" fill="#0f1c33" stroke="${stroke}" stroke-width="${sel || src ? 2.2 : 1.2}"></rect>
+    <rect width="4" height="${PH}" rx="2" x="0" y="0" fill="${meta.color}"></rect>
+    <g transform="translate(13,15)" fill="none" stroke="${meta.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${roleIcon(n.role)}</g>
+    <text x="46" y="24" class="n-title">${escHtml(shorten(n.sku, 15))}</text>
+    <text x="46" y="41" class="n-sub">${escHtml(shorten(n.title, 24))}</text>
+    <text x="46" y="61" class="n-meta">${escHtml(shorten(meta.label, 13))} · ${usedP}/${n.ports.length} p</text>
+    <text x="${PW - 9}" y="61" text-anchor="end" class="n-price">${escHtml(priceLbl)}</text>
+  </g>`;
+}
+function renderNodes() {
+  const el = document.getElementById("nodesLayer");
+  el.innerHTML = state.nodes.map(nodeSvg).join("");
+}
+function linkSvg(l) {
+  const a = getNode(l.a), b = getNode(l.b);
+  if (!a || !b) return "";
+  const color = l.cable === "copper" ? "#f59e0b" : (l.cable === "dac" ? "#c084fc" : "#38bdf8");
+  const ax = a.x + PW / 2, ay = a.y + PH / 2, bx = b.x + PW / 2, by = b.y + PH / 2;
+  const mx = (ax + bx) / 2, my = (ay + by) / 2;
+  const sel = state.selected && state.selected.kind === "link" && state.selected.id === l.lid;
+  const lbl = SPEED_LABEL[l.kind] + " " + (l.cable === "copper" ? "Cat6" : (l.cable === "dac" ? "DAC" : "Fiber"));
+  return `<g class="link" data-lid="${l.lid}">
+    <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="${sel ? 4 : 2.4}" stroke-opacity="0.92"></line>
+    <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="transparent" stroke-width="16"></line>
+    <rect x="${mx - 36}" y="${my - 24}" width="72" height="17" rx="8.5" fill="#0b1526" stroke="${color}" stroke-opacity="0.55"></rect>
+    <text x="${mx}" y="${my - 12}" text-anchor="middle" class="l-lbl">${escHtml(lbl)}</text>
+  </g>`;
+}
+function renderLinks() {
+  const el = document.getElementById("linksLayer");
+  el.innerHTML = state.links.map(linkSvg).join("");
+}
+function renderPalette() {
+  const q = (document.getElementById("palSearch").value || "").trim().toLowerCase();
+  const sections = [
+    { key: "router", title: "Yönlendirici" },
+    { key: "firewall", title: "Güvenlik Duvarı" },
+    { key: "switch", title: "Switch" },
+    { key: "ap", title: "Access Point" },
+    { key: "phone", title: "IP Telefon" },
+    { key: "wlc", title: "Kablosuz Kontrolcü" },
+    { key: "server", title: "Sunucu" },
+    { key: "ext", title: "Uç Cihazlar (Harici / Fiyata Dahil Değil)" }
+  ];
+  const byRole = {};
+  for (const p of CATALOG.values()) {
+    if (p.category === "Switch" && !p.sku) continue;
+    const role = deriveRole(p);
+    if (role === "other") continue;
+    (byRole[role] = byRole[role] || []).push(p);
+  }
+  for (const k of Object.keys(byRole)) byRole[k].sort((a, b) => (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+  let html = "";
+  for (const sec of sections) {
+    let items = sec.key === "ext" ? EXTERNAL_DEVICES.slice() : (byRole[sec.key] || []);
+    if (q) items = items.filter(p => (p.sku + " " + p.title).toLowerCase().includes(q));
+    if (!items.length) continue;
+    html += `<div class="pal-sec-title">${escHtml(sec.title)} (${items.length})</div>`;
+    for (const p of items) {
+      html += `<button type="button" class="pal-item" data-sku="${escHtml(p.sku)}">
+        <span class="pal-sku">${escHtml(shorten(p.sku, 22))}</span>
+        <span class="pal-price">${p.external ? "Harici" : fmtUsd(p.priceUSD)}</span>
+        <span class="pal-title">${escHtml(shorten(p.title, 70))}</span>
+      </button>`;
+    }
+  }
+  document.getElementById("palette").innerHTML = html || `<div class="empty">Arama sonucu yok.</div>`;
+}
+function renderInspector() {
+  const box = document.getElementById("inspector");
+  const sel = state.selected;
+  if (sel && sel.kind === "node") {
+    const n = getNode(sel.id);
+    if (!n) { state.selected = null; return renderInspector(); }
+    const meta = ROLE_META[n.role] || { label: n.role, color: "#64748b" };
+    const usedP = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
+    const groups = {};
+    n.ports.forEach((p, i) => {
+      const key = p.type + (p.poe ? " PoE" : "") + (p.module ? " [modül]" : "");
+      groups[key] = groups[key] || { total: 0, used: 0, poe: p.poe, module: p.module };
+      groups[key].total++;
+      if (isPortUsed(n.nid, i)) groups[key].used++;
     });
-
-    if (hasRightUplink) {
-      const cages = m.modularNm ? state.upObj.cages : m.fixedUplinkCount;
-      const upTitle = m.modularNm ? state.upObj.sku : m.fixedUplinkLabel.replace("Sabit ", "");
-      const cols = cages >= 8 ? 4 : (cages >= 6 ? 3 : 2);
-      const isQsfpUp = /QSFP|100G/.test(m.fixedUplinkLabel);
-      fHtml += `
-        <div class="uplink-bay ${m.modularNm ? "modular" : ""} ${nmSliding ? "sliding" : ""}"
-             style="left:80.8%;top:10%;width:15.2%;height:80%;"
-             ${m.modularNm ? 'onclick="cycleModularUplinkClick()" title="Modüler Uplink Yuvası — Değiştirmek için tıklayın"' : ""}>
-          <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:5.8px;color:#7dd3fc;font-weight:800;">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escH(upTitle)}</span>
-            <span>${m.modularNm ? "NM" : "UP"}</span>
-          </div>
-          ${cages === 0
-            ? `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:6.5px;color:#64748b;">NM-BLANK</div>`
-            : `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:2px;height:74%;">
-                ${Array.from({ length: cages }, (_, u) => `<div style="background:#020617;border:1px solid ${isQsfpUp ? "#2dd4bf" : "#38bdf8"};border-radius:1.5px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:5.5px;color:#bae6fd;font-weight:800;">${isQsfpUp ? "100G" : (u + 1)}</div>`).join("")}
-              </div>`
-          }
-        </div>`;
-    }
-    front.innerHTML = fHtml;
-  }
-
-  const back = document.getElementById("faceBack3d");
-  if (m.formLabel.includes("DIN-Ray")) {
-    back.innerHTML = `
-      <div style="position:absolute;inset:10px;background:#1e293b;border:1px solid #475569;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px;font-family:monospace;color:#cbd5e1;font-size:8px;">
-        <span>35mm DIN-RAY MONTAJ KLİPSİ</span>
-        <div style="width:44px;height:120px;background:#090f1d;border:1.5px solid #64748b;border-radius:3px;"></div>
-        <span>FANSIZ ALÜMİNYUM SOĞUTUCU GÖVDE</span>
+    const chips = Object.keys(groups).map(k => `<span class="port-chip${groups[k].used ? " u" : ""}${groups[k].module ? " mod" : ""}">${escHtml(k)}: ${groups[k].used}/${groups[k].total}</span>`).join("");
+    box.innerHTML = `
+      <h2 class="card-title">Seçili Cihaz</h2>
+      <div style="font-family:ui-monospace,monospace;font-weight:800;color:#7dd3fc;font-size:13px;">${escHtml(n.sku)}</div>
+      <div class="subtitle" style="margin:2px 0 8px;">${escHtml(n.title)}</div>
+      <span class="pill" style="border-color:${meta.color};color:${meta.color};">${escHtml(meta.label)}</span>
+      ${n.external ? `<span class="pill warn" style="margin-left:6px;">Harici · Fiyata dahil değil</span>` : `<span class="pill" style="margin-left:6px;">${escHtml(fmtUsd(n.priceUSD))} · Stok: ${escHtml(String((CATALOG.get(n.sku) || {}).stock != null ? CATALOG.get(n.sku).stock : "-"))}</span>`}
+      <dl class="kv">
+        <dt>Kullanılan port</dt><dd>${usedP} / ${n.ports.length}</dd>
+        ${n.poeBudgetW ? `<dt>PoE bütçesi</dt><dd>${n.poeBudgetW} W</dd>` : ""}
+        ${n.poeInW ? `<dt>PoE çekişi</dt><dd>${n.poeInW} W</dd>` : ""}
+      </dl>
+      <div class="port-list">${chips}</div>
+      ${n.module ? `<div class="msg warn" style="font-size:10.5px;">SFP/QSFP portları için modül gerekir: <strong>${escHtml(n.module.sku)}</strong> · ${fmtUsd(n.module.priceUSD)} (fiber/DAC bağlantı kullanılırsa BOM'a 1 adet eklenir).</div>` : ""}
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" onclick="startConnectFrom('${n.nid}')">Bu cihazdan bağla</button>
+        <button type="button" class="btn sm danger" onclick="removeNode('${n.nid}')">Cihazı Sil</button>
       </div>`;
     return;
   }
-
-  let bHtml = `
-    <div class="rear-box" style="left:1.5%;top:10%;width:9.5%;height:80%;">
-      <span>CONSOLE</span>
-      <div style="width:16px;height:11px;background:#020617;border:1px solid #38bdf8;border-radius:2px;"></div>
-      <span style="color:#94a3b8;font-size:6px;">MGMT</span>
-    </div>`;
-
-  if (m.hasStack) {
-    const stkOn = document.getElementById("stackSel").value !== "NONE";
-    bHtml += `
-      <div class="rear-box" style="left:12%;top:10%;width:12%;height:80%;border-color:${stkOn ? "#22c55e" : "#475569"};">
-        <span>STACKWISE</span>
-        <div style="width:76%;height:12px;background:#020617;border:1px solid ${stkOn ? "#22c55e" : "#64748b"};border-radius:2px;"></div>
-        <span style="font-size:6px;color:${stkOn ? "#86efac" : "#94a3b8"};">${stkOn ? "BAĞLI" : "PORT 1/2"}</span>
+  if (sel && sel.kind === "link") {
+    const l = getLink(sel.id);
+    if (!l) { state.selected = null; return renderInspector(); }
+    const a = getNode(l.a), b = getNode(l.b);
+    if (!a || !b) { state.selected = null; return renderInspector(); }
+    const info = resolveOptic(l);
+    const isSfpLink = l.kind !== "copper";
+    const dacAllowed = l.kind === "sfp10g" || l.kind === "sfp25g";
+    box.innerHTML = `
+      <h2 class="card-title">Seçili Bağlantı</h2>
+      <div class="mono" style="font-size:12px;font-weight:800;">${escHtml(a.sku)} ↔ ${escHtml(b.sku)}</div>
+      <span class="pill" style="margin:6px 0;">${escHtml(SPEED_LABEL[l.kind])} · ${escHtml(linkCableLabel(l))}</span>
+      <div style="display:grid;gap:8px;margin-top:8px;">
+        ${isSfpLink ? `<label style="font-size:11px;color:var(--muted);font-weight:700;">Kablo türü
+          <select class="sel" style="margin-top:4px;" onchange="setLinkCable('${l.lid}', this.value)">
+            <option value="fiber"${l.cable === "fiber" ? " selected" : ""}>Fiber (SFP/GBIC optik modül)</option>
+            <option value="dac"${l.cable === "dac" ? " selected" : ""}${dacAllowed ? "" : " disabled"}>DAC / Twinax (en fazla 5 m)</option>
+          </select></label>` : `<div class="subtitle">Cat6 bakır bağlantı (100 m sınırı)</div>`}
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Mesafe (metre)
+          <input type="number" class="inp" min="0.5" step="1" value="${escHtml(String(l.lengthM))}" style="margin-top:4px;" onchange="setLinkLength('${l.lid}', this.value)">
+        </label>
+      </div>
+      <div class="msg ${info.error ? "err" : "ok"}" style="margin-top:10px;font-size:11px;">
+        ${info.error ? escHtml(info.error) : (l.cable === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${l.cable === "dac" ? 1 : 2} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" class="btn sm danger" onclick="removeLink('${l.lid}')">Bağlantıyı Sil</button>
       </div>`;
+    return;
   }
-
-  const fanStart = m.hasStack ? 25.2 : 13.0;
-  if (m.fanCount > 0) {
-    const fanW = Math.min(8.5, 23.0 / m.fanCount);
-    for (let f = 0; f < m.fanCount; f++) {
-      bHtml += `
-        <div class="rear-box" style="left:${fanStart + f * (fanW + 0.8)}%;top:10%;width:${fanW}%;height:80%;">
-          <span style="color:#86efac;font-size:6.5px;">FAN-${f + 1}</span>
-          <div class="fan-ring"></div>
-        </div>`;
-    }
-  } else {
-    bHtml += `
-      <div class="rear-box" style="left:${fanStart}%;top:12%;width:22%;height:76%;background:repeating-linear-gradient(90deg,#0f172a 0 4px,#334155 4px 8px);justify-content:center;">
-        <span style="background:#090f1d;padding:2px 6px;border-radius:3px;">FANSIZ SOĞUTMA</span>
-      </div>`;
-  }
-
-  if (m.psuOpts.length > 1) {
-    if (state.psuOpt.dual) {
-      bHtml += `
-        <div class="rear-box psu-active psu-clickable" style="left:50%;top:10%;width:23%;height:80%;" onclick="toggleRearPsuClick()" title="Çıkarmak için tıklayın">
-          <div style="display:flex;justify-content:space-between;width:100%;"><span>PSU-2 (YEDEK)</span><span style="color:#86efac;">● OK</span></div>
-          <div style="display:flex;align-items:center;gap:8px;"><div class="iec-plug"><span class="iec-pin"></span><span class="iec-pin"></span><span class="iec-pin"></span></div><span>${escH(state.psuOpt.psu2)}</span></div>
-        </div>`;
-    } else {
-      bHtml += `
-        <div class="rear-box psu-empty" style="left:50%;top:10%;width:23%;height:80%;" onclick="toggleRearPsuClick()" title="2. Yedek PSU eklemek için tıklayın">
-          <span style="color:#38bdf8;">+ PSU-2 YUVASI BOŞ</span>
-          <span style="font-size:6.5px;color:#94a3b8;">Tıkla Yedek PSU Tak</span>
-        </div>`;
-    }
-  }
-
-  bHtml += `
-    <div class="rear-box psu-active" style="left:74.5%;top:10%;width:23.5%;height:80%;">
-      <div style="display:flex;justify-content:space-between;width:100%;"><span>PSU-1 (ANA GÜÇ)</span><span style="color:#86efac;">● AKTİF</span></div>
-      <div style="display:flex;align-items:center;gap:8px;"><div class="iec-plug"><span class="iec-pin"></span><span class="iec-pin"></span><span class="iec-pin"></span></div><span>${escH(state.psuOpt.psu1)}</span></div>
-    </div>`;
-
-  back.innerHTML = bHtml;
-}
-
-function renderPortCellHtml(idx, state) {
-  const m = activeSpec;
-  const st = portsState[idx] || "empty";
-  const br = getBrushObj(st);
-  const plugged = st !== "empty";
-  const denied = state.deniedFlags[idx];
-  const linkOk = plugged && !denied;
-  const extraTypeCls = m.portType === "qsfp" ? "qsfp-cage" : (m.portType === "fiber" ? "fiber-cage" : (idx < m.mgigPorts ? "mgig" : ""));
-  return `<div class="sw-port ${extraTypeCls} b-${st}${plugged ? " plugged" : ""}${linkOk ? " link-ok" : ""}${denied ? " denied" : ""}"
-               onclick="togglePort(${idx})" onmouseenter="hoverPort(${idx}, ${denied})">
-            <span class="p-led"></span>
-            <div class="plug-badge">${denied ? "ERR" : escH(br.short)}</div>
-          </div>`;
-}
-
-function updateSimulation() {
-  const m = activeSpec;
-  const upSku = document.getElementById("uplinkSel").value;
-  const upObj = m.uplinkOpts.find(o => o.sku === upSku) || m.uplinkOpts[0];
-  const psuId = document.getElementById("psuSel").value;
-  const psuOpt = m.psuOpts.find(o => o.id === psuId) || m.psuOpts[0];
-  const stkSku = document.getElementById("stackSel").value;
-  const stkObj = m.stackOpts.find(o => o.sku === stkSku) || m.stackOpts[0];
-  const optSku = document.getElementById("opticSel").value;
-  const optObj = m.opticOpts.find(o => o.sku === optSku) || null;
-
-  const maxPoe = m.isPoe ? (psuOpt.dual ? m.dualPoeW : m.basePoeW) : 0;
-  let usedPoe = 0, activeLinks = 0, poePorts = 0, deniedCnt = 0;
-  const deniedFlags = Array(m.ports).fill(false);
-
-  for (let i = 0; i < m.ports; i++) {
-    const st = portsState[i];
-    if (st === "empty") continue;
-    const br = getBrushObj(st);
-    if (br.watts > 0) {
-      if (usedPoe + br.watts <= maxPoe + 0.01) {
-        usedPoe += br.watts; poePorts++; activeLinks++;
-      } else {
-        deniedFlags[i] = true; deniedCnt++;
-      }
-    } else {
-      activeLinks++;
-    }
-  }
-
-  document.getElementById("kpiPortsVal").textContent = `${activeLinks} / ${m.ports} Port`;
-  document.getElementById("kpiPortsSub").textContent = upObj.label;
-
-  const meter = document.getElementById("poeMeter");
-  if (m.isPoe) {
-    const pct = maxPoe > 0 ? Math.min(100, (usedPoe / maxPoe) * 100) : 0;
-    document.getElementById("kpiPoeLabel").textContent = m.isUpoe ? "Cisco UPOE Güç Bütçesi" : "PoE+ Güç Bütçesi";
-    document.getElementById("kpiPoeVal").textContent = `${usedPoe.toFixed(0)} W / ${maxPoe} W`;
-    meter.style.width = `${pct.toFixed(1)}%`;
-    meter.className = "meter-fill" + (deniedCnt > 0 ? " err" : "");
-    document.getElementById("kpiPoeSub").textContent = deniedCnt > 0
-      ? `${poePorts} PoE aktif · ${deniedCnt} port bütçe aşımında!`
-      : `${poePorts} PoE port besleniyor (%${pct.toFixed(0)})`;
-  } else {
-    document.getElementById("kpiPoeLabel").textContent = "Port Mimarisi";
-    document.getElementById("kpiPoeVal").textContent = m.portType === "qsfp" ? "40/100G QSFP28" : (m.portType === "fiber" || m.portType === "chassis6" ? "SFP+ / SFP28 Fiber" : "Data Only (L2/L3)");
-    meter.style.width = `${Math.min(100, (activeLinks / Math.max(1, m.ports)) * 100).toFixed(0)}%`;
-    meter.className = "meter-fill";
-    document.getElementById("kpiPoeSub").textContent = "Data / Fiber Optik Anahtarlama (PoE Yok)";
-  }
-
-  document.getElementById("kpiChassisVal").textContent = m.swCapText;
-  document.getElementById("kpiChassisSub").textContent = `${m.formLabel} · ${m.stock > 0 ? "Stokta " + m.stock + " Adet" : "Proje Tedarik"}`;
-
-  const alertBox = document.getElementById("simAlert");
-  if (deniedCnt > 0) {
-    alertBox.className = "alert show";
-    alertBox.innerHTML = `<strong>PoE Güç Bütçesi Aşıldı:</strong> ${deniedCnt} port güç alamıyor. Aşağıdan <strong>2. Yedek PSU</strong> seçerek bütçeyi artırabilirsiniz.`;
-  } else {
-    alertBox.className = "alert";
-  }
-
-  const bom = [
-    { id: m.id, sku: m.sku, qty: switchQty, desc: m.title, unitUSD: m.unitUSD }
-  ];
-  if (upObj && upObj.price > 0) {
-    bom.push({ id: "sim-" + upObj.sku, sku: upObj.sku, qty: switchQty, desc: upObj.label, unitUSD: upObj.price });
-  }
-  if (psuOpt && psuOpt.price > 0 && psuOpt.psu2) {
-    bom.push({ id: "sim-" + psuOpt.psu2, sku: psuOpt.psu2, qty: switchQty, desc: "2. Yedek Hot-Plug Güç Kaynağı (PSU)", unitUSD: psuOpt.price });
-  }
-  if (stkObj && stkObj.price > 0 && stkObj.sku !== "NONE") {
-    bom.push({ id: "sim-" + stkObj.sku, sku: stkObj.sku, qty: switchQty, desc: stkObj.label, unitUSD: stkObj.price });
-  }
-  if (optObj && opticQty > 0) {
-    bom.push({ id: optObj.id, sku: optObj.sku, qty: opticQty, desc: optObj.title, unitUSD: optObj.priceUSD });
-  }
-
-  const totalUSD = bom.reduce((sum, r) => sum + r.qty * r.unitUSD, 0);
-  document.getElementById("bomBody").innerHTML = bom.map(r => `
-    <tr>
-      <td class="mono"><strong>${escH(r.sku)}</strong></td>
-      <td class="mono">${r.qty}</td>
-      <td>${escH(r.desc)}</td>
-      <td class="mono" style="text-align:right;font-weight:800;">$${(r.qty * r.unitUSD).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}</td>
-    </tr>`).join("");
-  document.getElementById("bomTotalUsd").textContent = "$" + totalUSD.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById("bomTotalTry").textContent = `≈ ${(totalUSD * rateUSD).toLocaleString("tr-TR", { maximumFractionDigits: 0 })} ₺ + KDV`;
-
-  window._activeSwitchBom = bom;
-  renderChassis3D({ upObj, psuOpt, activeLinks, deniedFlags });
-}
-
-function loadSkuProfile(requestedSku) {
-  const cleanReq = String(requestedSku || "C9300-24P-E").trim().toUpperCase();
-  const exactSwitch = switchCatalog.find(p => p.sku.toUpperCase() === cleanReq);
-  const notice = document.getElementById("fallbackNotice");
-
-  if (!exactSwitch && requestedSku) {
-    notice.style.display = "block";
-    notice.innerHTML = `<strong>Bilgi:</strong> 3D Simülatör yalnızca <strong>Cisco Switch</strong> kategorisindeki ürünleri kapsamaktadır. Varsayılan model (<strong>C9300-24P-E</strong>) yüklendi.`;
-  } else {
-    notice.style.display = "none";
-  }
-
-  const targetSku = exactSwitch ? exactSwitch.sku : "C9300-24P-E";
-  activeSpec = buildSwitchSpec(targetSku);
-
-  document.documentElement.style.setProperty("--sw-w", activeSpec.cssW + "px");
-  document.documentElement.style.setProperty("--sw-h", activeSpec.cssH + "px");
-  document.documentElement.style.setProperty("--sw-d", activeSpec.cssD + "px");
-
-  document.getElementById("hdrTitle").textContent = `${activeSpec.sku} — Cisco Switch 3D Simülatörü`;
-  document.getElementById("hdrSub").textContent = activeSpec.title;
-  document.getElementById("skuBadge").textContent = activeSpec.sku;
-  document.getElementById("seriesBadge").textContent = activeSpec.seriesLabel;
-  document.getElementById("formBadge").textContent = activeSpec.formLabel;
-  document.getElementById("topSeriesTitle").textContent = `CISCO ${activeSpec.seriesLabel.toUpperCase()}`;
-  document.getElementById("topModelEngrave").textContent = `${activeSpec.sku} · ${activeSpec.formLabel}`;
-  document.getElementById("dimBadge").textContent = `Ölçüler: ${activeSpec.dimsTxt}`;
-  document.getElementById("detailLink").href = `/?sku=${encodeURIComponent(activeSpec.sku)}`;
-
-  const stBadge = document.getElementById("stockBadge");
-  stBadge.textContent = activeSpec.stock > 0 ? `Stokta: ${activeSpec.stock} Adet` : "Proje Tedarik";
-  stBadge.className = "badge " + (activeSpec.stock > 0 ? "ok" : "warn");
-
-  document.getElementById("uplinkSel").innerHTML = activeSpec.uplinkOpts.map(o => `<option value="${escH(o.sku)}">${escH(o.label)}</option>`).join("");
-  document.getElementById("uplinkSel").disabled = activeSpec.uplinkOpts.length <= 1;
-
-  document.getElementById("psuSel").innerHTML = activeSpec.psuOpts.map(o => `<option value="${escH(o.id)}">${escH(o.label)}</option>`).join("");
-  document.getElementById("psuSel").disabled = activeSpec.psuOpts.length <= 1;
-
-  document.getElementById("stackSel").innerHTML = activeSpec.stackOpts.map(o => `<option value="${escH(o.sku)}">${escH(o.label)}</option>`).join("");
-  document.getElementById("stackSel").disabled = activeSpec.stackOpts.length <= 1;
-
-  document.getElementById("opticSel").innerHTML = activeSpec.opticOpts.map(o => `<option value="${escH(o.sku)}">${escH(o.sku)} — ${escH(o.title)} ($${o.priceUSD})</option>`).join("");
-
-  switchQty = 1; opticQty = 0;
-  document.getElementById("qtyVal").textContent = "1";
-  document.getElementById("opticQtyVal").textContent = "0";
-
-  portsState = Array(activeSpec.ports).fill("empty");
-  zoom3d = activeSpec.cssH > 200 ? 0.90 : 1.04;
-  renderBrushBar();
-  fillSamplePorts();
-  applyTransform(true);
-
-  const sel = document.getElementById("skuSelect");
-  if (sel && Array.from(sel.options).some(o => o.value === activeSpec.sku)) sel.value = activeSpec.sku;
-  if (window.history) window.history.replaceState({}, "", `/simulator/?sku=${encodeURIComponent(activeSpec.sku)}`);
-}
-
-function renderSeriesPills() {
-  document.getElementById("seriesPills").innerHTML = SERIES_GROUPS.map(g => {
-    const cnt = g.key === "ALL" ? switchCatalog.length : switchCatalog.filter(p => detectSeriesGroup(p.sku) === g.key).length;
-    return `<button type="button" class="pill-btn ${g.key === activeSeries ? "active" : ""}" onclick="selectSeries('${g.key}')">${escH(g.label)} (${cnt})</button>`;
-  }).join("");
-  filterSkuDropdown(document.getElementById("skuSearchInp").value);
-}
-
-function selectSeries(key) {
-  activeSeries = key;
-  renderSeriesPills();
-  const list = switchCatalog.filter(p => key === "ALL" || detectSeriesGroup(p.sku) === key);
-  if (list.length && (!activeSpec || !list.some(p => p.sku === activeSpec.sku))) {
-    loadSkuProfile(list[0].sku);
-  }
-}
-
-function filterSkuDropdown(q) {
-  const low = String(q || "").trim().toLowerCase();
-  const list = switchCatalog.filter(p =>
-    (activeSeries === "ALL" || detectSeriesGroup(p.sku) === activeSeries) &&
-    (!low || `${p.sku} ${p.title}`.toLowerCase().includes(low))
-  );
-  const sel = document.getElementById("skuSelect");
-  sel.innerHTML = list.map(p => {
-    const st = Number(p.stock) > 0 ? `Stok:${p.stock}` : "Sipariş";
-    return `<option value="${escH(p.sku)}">${escH(p.sku)} — ${escH(String(p.title).slice(0, 44))} [${st}]</option>`;
-  }).join("");
-  if (activeSpec && list.some(p => p.sku === activeSpec.sku)) sel.value = activeSpec.sku;
-}
-
-function transferBomToPortalCart() {
-  const bom = window._activeSwitchBom || [];
-  try {
-    const cart = JSON.parse(localStorage.getItem(SHARED_CART_KEY) || "[]");
-    bom.forEach(b => {
-      const hit = fullInventory.find(x => String(x.sku).toUpperCase() === String(b.sku).toUpperCase());
-      const ex = cart.find(c => String(c.sku).toUpperCase() === String(b.sku).toUpperCase());
-      if (ex) ex.qty = (Number(ex.qty) || 0) + Number(b.qty);
-      else cart.push({ id: hit ? hit.id : b.id, sku: b.sku, title: b.desc, listUSD: b.unitUSD, qty: Number(b.qty) || 1 });
+  const proj = computeProject();
+  const totalPoe = state.nodes.filter(n => n.role === "switch" && n.poeBudgetW).map(n => {
+    let load = 0;
+    state.links.forEach(l => {
+      if (l.a !== n.nid && l.b !== n.nid) return;
+      const o = getNode(l.a === n.nid ? l.b : l.a);
+      if (o && ["camera", "phone", "ap"].includes(o.role)) load += o.poeInW;
     });
-    localStorage.setItem(SHARED_CART_KEY, JSON.stringify(cart));
-    window.location.href = "/?openCart=1";
-  } catch (e) {
-    window.location.href = `/?sku=${encodeURIComponent(activeSpec.sku)}`;
-  }
-}
-
-function mergeInventoryFromPortal(invList) {
-  if (!Array.isArray(invList) || !invList.length) return;
-  fullInventory = invList;
-  const map = new Map();
-  SEED_SWITCHES.forEach(p => map.set(p.sku.toUpperCase(), { ...p }));
-  invList.filter(isCiscoSwitchItem).forEach(p => {
-    map.set(String(p.sku).toUpperCase(), { ...map.get(String(p.sku).toUpperCase()), ...p });
+    return { sku: n.sku, load, budget: n.poeBudgetW };
   });
-  switchCatalog = Array.from(map.values());
+  box.innerHTML = `
+    <h2 class="card-title">Proje Özeti</h2>
+    <dl class="kv">
+      <dt>Cihaz sayısı</dt><dd>${state.nodes.length} (${state.nodes.filter(n => !n.external).length} faturalı + ${state.nodes.filter(n => n.external).length} harici)</dd>
+      <dt>Bağlantı sayısı</dt><dd>${state.links.length}</dd>
+      <dt>Fiber / DAC modülü</dt><dd>${proj.cartLines.filter(x => /^(SFP|GLC|QSFP)/.test(x.sku)).reduce((s, x) => s + x.qty, 0)} adet</dd>
+    </dl>
+    ${totalPoe.length ? `<div class="msg" style="font-size:11px;">PoE: ${totalPoe.map(x => `${escHtml(x.sku)} ${x.load.toFixed(1)}/${x.budget} W`).join(" · ")}</div>` : ""}
+    <div class="subtitle" style="margin-top:10px;">
+      <strong>Nasıl kullanılır:</strong> Soldan cihaz ekleyin. "Bağla" aracını seçip iki cihaza sırayla tıklayın.
+      Kamera, telefon ve AP için PoE portu otomatik aranır. Fiber/DAC bağlantıda uygun SFP/GBIC modülü ve mesafe seçimi otomatik yapılır.
+    </div>`;
+}
+function renderBom() {
+  const proj = computeProject();
+  const body = document.getElementById("bomBody");
+  body.innerHTML = proj.cartLines.length
+    ? proj.cartLines.map(l => `<tr>
+        <td><span class="sku-cell">${escHtml(l.sku)}</span><div style="color:var(--muted);font-size:10px;">${escHtml(shorten(l.title, 42))}</div></td>
+        <td class="num mono">${l.qty}</td>
+        <td class="num mono">${fmtUsd(l.unitUSD * l.qty)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="3" class="empty">Sepete eklenecek ürün yok.</td></tr>`;
+  document.getElementById("extNote").innerHTML = proj.extLines.length
+    ? `<div class="msg warn" style="font-size:10.5px;">Fiyata dahil olmayan harici kalemler: ${proj.extLines.map(l => escHtml(`${l.title} × ${l.qty}`)).join(", ")}</div>`
+    : "";
+  document.getElementById("bomNetUsd").textContent = fmtUsd(proj.net);
+  document.getElementById("bomVat").textContent = fmtUsd(proj.vat);
+  document.getElementById("bomTotalUsd").textContent = fmtUsd(proj.total);
+  document.getElementById("bomTotalTry").textContent = fmtTry(proj.total * (Number(SETTINGS.effectiveUSD) || 51.32));
+}
+function renderCablesAndIssues() {
+  const proj = computeProject();
+  const body = document.getElementById("cableBody");
+  body.innerHTML = proj.cables.map(c => `<tr>
+    <td><span class="mono" style="font-weight:700;">${escHtml(shorten(c.a, 18))} ↔ ${escHtml(shorten(c.b, 18))}</span></td>
+    <td>${escHtml(c.type)}</td>
+    <td class="mono">${escHtml(c.speed)}</td>
+    <td class="num mono">${escHtml(String(c.lengthM))} m</td>
+    <td class="mono" style="font-size:10px;">${escHtml(c.detail)}</td>
+  </tr>`).join("");
+  document.getElementById("cableTable").style.display = proj.cables.length ? "" : "none";
+  document.getElementById("cableEmpty").style.display = proj.cables.length ? "none" : "";
+  const msgs = [];
+  proj.errors.forEach(e => msgs.push(`<div class="msg err">Hata: ${escHtml(e)}</div>`));
+  proj.warnings.forEach(w => msgs.push(`<div class="msg warn">Uyarı: ${escHtml(w)}</div>`));
+  if (!msgs.length) msgs.push(`<div class="msg ok">Tüm bağlantılar ve PoE bütçeleri uygun. Proje sepete aktarılabilir.</div>`);
+  document.getElementById("issuesBox").innerHTML = msgs.join("");
+  const sum = document.getElementById("issueSummary");
+  if (proj.errors.length) { sum.className = "pill err"; sum.textContent = `${proj.errors.length} hata`; }
+  else if (proj.warnings.length) { sum.className = "pill warn"; sum.textContent = `${proj.warnings.length} uyarı`; }
+  else { sum.className = "pill ok"; sum.textContent = "Sorun yok"; }
+}
+function renderAll() {
+  renderNodes();
+  renderLinks();
+  renderInspector();
+  renderBom();
+  renderCablesAndIssues();
+  applyView();
+  updateModeUI();
+  saveAutosave();
+}
+function updateModeUI() {
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+  const svg = document.getElementById("topo");
+  svg.className.baseVal = "mode-" + state.mode;
+  const hints = {
+    select: "Cihazı sürükleyerek taşıyın. Boş alanı sürükleyerek kaydırın, tekerlekle yakınlaştırın.",
+    connect: state.linkSource ? `Kaynak: ${(getNode(state.linkSource) || {}).sku || ""} — hedef cihaza tıklayın.` : "Bağlamak için önce bir cihaza, sonra ikinci cihaza tıklayın.",
+    ping: state.pingA ? `Ping kaynağı: ${(getNode(state.pingA) || {}).sku || ""} — hedef cihaza tıklayın.` : "Ping testi için önce kaynak, sonra hedef cihaza tıklayın.",
+    delete: "Silmek için cihaza veya bağlantıya tıklayın."
+  };
+  document.getElementById("hintText").textContent = hints[state.mode] || "";
 }
 
-(async function initSwitchSimulator() {
-  try {
-    const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (localData?.settings?.effectiveUSD) rateUSD = Number(localData.settings.effectiveUSD);
-    if (Array.isArray(localData?.inventory)) mergeInventoryFromPortal(localData.inventory);
-  } catch (e) {}
-
-  renderSeriesPills();
-  const initialSku = new URLSearchParams(window.location.search).get("sku") || "C9300-24P-E";
-  loadSkuProfile(initialSku);
-
-  if (window.location.protocol !== "file:") {
-    try {
-      const r = await fetch("/api/state", { headers: { "Accept": "application/json" } });
-      if (r.ok) {
-        const d = await r.json();
-        if (d?.ok && Array.isArray(d?.state?.inventory)) {
-          if (d.state.settings?.effectiveUSD) rateUSD = Number(d.state.settings.effectiveUSD);
-          mergeInventoryFromPortal(d.state.inventory);
-          renderSeriesPills();
-          loadSkuProfile(activeSpec ? activeSpec.sku : initialSku);
-        }
-      }
-    } catch (e) {}
+/* ---------- ETKİLEŞİM ---------- */
+function screenToWorld(clientX, clientY) {
+  const rect = document.getElementById("topo").getBoundingClientRect();
+  return { x: (clientX - rect.left - view.tx) / view.k, y: (clientY - rect.top - view.ty) / view.k };
+}
+function fitView() {
+  const svg = document.getElementById("topo");
+  const rect = svg.getBoundingClientRect();
+  if (!state.nodes.length) { view = { tx: 30, ty: 30, k: 1 }; applyView(); return; }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of state.nodes) { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + PW); maxY = Math.max(maxY, n.y + PH); }
+  const pad = 50, bw = Math.max(200, maxX - minX), bh = Math.max(150, maxY - minY);
+  const k = Math.min(1.25, Math.max(0.32, Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh)));
+  view.k = k;
+  view.tx = (rect.width - bw * k) / 2 - minX * k;
+  view.ty = (rect.height - bh * k) / 2 - minY * k;
+  applyView();
+}
+function zoomBy(f) {
+  const rect = document.getElementById("topo").getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const wx = (cx - view.tx) / view.k, wy = (cy - view.ty) / view.k;
+  view.k = Math.min(2.4, Math.max(0.3, view.k * f));
+  view.tx = cx - wx * view.k; view.ty = cy - wy * view.k;
+  applyView();
+}
+function setMode(mode) {
+  state.mode = mode; state.linkSource = null; state.pingA = null;
+  renderAll();
+}
+function startConnectFrom(nid) {
+  state.mode = "connect"; state.pingA = null; state.linkSource = nid;
+  renderAll();
+}
+function addByPalette(sku) {
+  const prod = findProduct(sku);
+  if (!prod) return;
+  const svg = document.getElementById("topo");
+  const rect = svg.getBoundingClientRect();
+  const cx = (rect.width / 2 - view.tx) / view.k - PW / 2;
+  const cy = (rect.height / 2 - view.ty) / view.k - PH / 2;
+  const off = (state.nodes.length % 7) * 24;
+  const n = addDevice(prod, cx + off, cy + off);
+  if (!n) { showToast("Bu ürün topoloji cihazı olarak kullanılamaz.", true); return; }
+  state.selected = { kind: "node", id: n.nid };
+  renderAll();
+  showToast(`${n.sku} eklendi.`);
+}
+function handleConnectClick(n) {
+  if (!state.linkSource) {
+    state.linkSource = n.nid;
+    state.selected = { kind: "node", id: n.nid };
+    renderAll();
+    return;
   }
+  if (state.linkSource === n.nid) { state.linkSource = null; renderAll(); return; }
+  const a = getNode(state.linkSource);
+  const res = createLink(a, n);
+  state.linkSource = null;
+  if (!res.ok) { showToast(res.error, true); renderAll(); return; }
+  state.selected = { kind: "link", id: res.link.lid };
+  showToast(`Bağlantı kuruldu: ${a.sku} ↔ ${n.sku} · ${SPEED_LABEL[res.link.kind]} ${linkCableLabel(res.link)}`);
+  renderAll();
+}
+function handlePingClick(n) {
+  if (!state.pingA) {
+    state.pingA = n.nid; state.selected = { kind: "node", id: n.nid }; renderAll();
+    return;
+  }
+  if (state.pingA === n.nid) { state.pingA = null; renderAll(); return; }
+  const a = getNode(state.pingA), b = n;
+  state.pingA = null;
+  const path = findPath(a.nid, b.nid);
+  renderAll();
+  if (!path) { showToast(`Ping başarısız: ${a.sku} → ${n.sku} arasında yol yok.`, true); return; }
+  animatePacket(path, () => showToast(`Ping başarılı: ${a.sku} → ${n.sku} · ${path.length - 1} atlama · ${path.map(id => getNode(id).sku).join(" → ")}`));
+}
+function findPath(startId, endId) {
+  if (startId === endId) return [startId];
+  const adj = {};
+  state.links.forEach(l => {
+    (adj[l.a] = adj[l.a] || []).push(l.b);
+    (adj[l.b] = adj[l.b] || []).push(l.a);
+  });
+  const q = [startId], prev = { [startId]: null };
+  while (q.length) {
+    const cur = q.shift();
+    for (const nx of (adj[cur] || [])) {
+      if (nx in prev) continue;
+      prev[nx] = cur;
+      if (nx === endId) {
+        const path = [];
+        let c = nx;
+        while (c) { path.unshift(c); c = prev[c]; }
+        return path;
+      }
+      q.push(nx);
+    }
+  }
+  return null;
+}
+function animatePacket(path, done) {
+  const fx = document.getElementById("fxLayer");
+  if (!fx) { done && done(); return; }
+  fx.innerHTML = "";
+  const pts = path.map(id => { const n = getNode(id); return { x: n.x + PW / 2, y: n.y + PH / 2 }; });
+  const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  dot.setAttribute("r", "6");
+  dot.setAttribute("fill", "#22d3ee");
+  dot.setAttribute("stroke", "#083344");
+  dot.setAttribute("stroke-width", "2");
+  fx.appendChild(dot);
+  const t0 = performance.now(), dur = Math.max(600, pts.length * 260);
+  function step(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const seg = Math.min(pts.length - 2, Math.floor(p * (pts.length - 1)));
+    const local = p * (pts.length - 1) - seg;
+    const a = pts[seg], b = pts[seg + 1];
+    dot.setAttribute("cx", (a.x + (b.x - a.x) * local).toFixed(1));
+    dot.setAttribute("cy", (a.y + (b.y - a.y) * local).toFixed(1));
+    if (p < 1) requestAnimationFrame(step);
+    else { fx.innerHTML = ""; done && done(); }
+  }
+  requestAnimationFrame(step);
+}
+function setLinkCable(lid, val) {
+  const l = getLink(lid); if (!l) return;
+  if (l.cable === "copper") return;
+  l.cable = val === "dac" ? "dac" : "fiber";
+  renderAll();
+}
+function setLinkLength(lid, val) {
+  const l = getLink(lid); if (!l) return;
+  const num = Number(val);
+  l.lengthM = Number.isFinite(num) && num > 0 ? Math.min(40000, Math.round(num * 10) / 10) : 10;
+  renderAll();
+}
+function clearProject() {
+  if (state.nodes.length && !confirm("Tüm topoloji temizlensin mi?")) return;
+  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.pingA = null;
+  try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+  renderAll();
+}
+
+/* ---------- ŞABLONLAR ---------- */
+const TEMPLATES = {
+  sube: {
+    nodes: [
+      ["C8200-1N-4T", 60, 170], ["FPR1120-NGFW-K9", 300, 170], ["C9200L-24P-4G-E", 540, 170],
+      ["CW9166I-ROW", 800, 40], ["CP-7841-K9=", 800, 140], ["CP-7841-K9=", 800, 240],
+      ["PC-CLIENT", 800, 340], ["PC-CLIENT", 800, 440]
+    ],
+    links: [[0, 1, {}], [1, 2, {}], [2, 3, {}], [2, 4, {}], [2, 5, {}], [2, 6, {}], [2, 7, {}]]
+  },
+  cctv: {
+    nodes: [
+      ["C8200-1N-4T", 60, 150], ["FPR2130-NGFW-K9", 300, 150], ["C9300L-24P-4X-E", 540, 150],
+      ["CCTV-NVR", 810, 20], ["CCTV-IPC-POE", 810, 120], ["CCTV-IPC-POE", 810, 210],
+      ["CCTV-IPC-POE", 810, 300], ["CCTV-IPC-POE", 810, 390], ["CCTV-IPC-POE", 810, 480],
+      ["CW9166I-ROW", 810, 580], ["CP-7841-K9=", 810, 680]
+    ],
+    links: [[0, 1, {}], [1, 2, { cable: "fiber" }], [2, 3, {}], [2, 4, {}], [2, 5, {}], [2, 6, {}], [2, 7, {}], [2, 8, {}], [2, 9, {}], [2, 10, {}]]
+  },
+  campus: {
+    nodes: [
+      ["C8300-1N1S-4T2X", 40, 230], ["FPR2130-NGFW-K9", 280, 230], ["C9500-48Y4C-A", 520, 230],
+      ["C9300-48P-A", 790, 90], ["C9300-48P-A", 790, 370],
+      ["CW9166I-ROW", 1080, 20], ["CP-7841-K9=", 1080, 115],
+      ["CW9166I-ROW", 1080, 330], ["CP-7841-K9=", 1080, 425], ["CP-7841-K9=", 1080, 520]
+    ],
+    links: [[0, 1, { cable: "fiber" }], [1, 2, { cable: "fiber" }], [2, 3, { cable: "fiber" }], [2, 4, { cable: "fiber" }], [3, 5, {}], [3, 6, {}], [4, 7, {}], [4, 8, {}], [4, 9, {}]]
+  }
+};
+function applyTemplate(name) {
+  const tpl = TEMPLATES[name];
+  if (!tpl) return;
+  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.pingA = null;
+  const created = [];
+  let failed = 0;
+  tpl.nodes.forEach(([sku, x, y]) => {
+    const prod = findProduct(sku);
+    const n = prod ? addDevice(prod, x, y) : null;
+    if (!n) failed++;
+    created.push(n);
+  });
+  tpl.links.forEach(([ai, bi, opts]) => {
+    const a = created[ai], b = created[bi];
+    if (!a || !b) return;
+    const res = createLink(a, b, opts || {});
+    if (!res.ok) { failed++; showToast(res.error, true); }
+  });
+  renderAll();
+  requestAnimationFrame(fitView);
+  showToast(failed ? `Şablon yüklendi ama ${failed} kalem kurulamadı.` : "Şablon yüklendi. Cihazları sürükleyip bağlantıları düzenleyebilirsiniz.");
+}
+
+/* ---------- SEPETE AKTARMA ---------- */
+function transferToCart() {
+  const proj = computeProject();
+  if (proj.errors.length) { showToast(`Önce hatayı düzeltin: ${proj.errors[0]}`, true); return; }
+  if (!proj.cartLines.length) { showToast("Sepete eklenecek ürün yok. Önce cihaz ekleyin.", true); return; }
+  const cart = proj.cartLines.map(l => ({
+    id: l.prodId != null ? l.prodId : ("sim-" + l.sku),
+    sku: l.sku, title: l.title, listUSD: Number(l.unitUSD) || 0, qty: Math.max(1, Number(l.qty) || 1)
+  }));
+  try {
+    localStorage.setItem(SHARED_CART_KEY, JSON.stringify(cart));
+    localStorage.setItem("ecorp_topo_project_v1", JSON.stringify({
+      savedAt: Date.now(), netUSD: proj.net, totalUSD: proj.total,
+      lines: cart, cables: proj.cables, external: proj.extLines
+    }));
+  } catch (e) {}
+  showToast("Proje listesi sepete aktarılıyor...");
+  window.location.href = "/?openCart=1";
+}
+
+/* ---------- OTO KAYIT ---------- */
+function saveAutosave() {
+  try {
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ nodes: state.nodes, links: state.links, seq: state.seq }));
+  } catch (e) {}
+}
+function restoreAutosave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || "null");
+    if (!raw || !Array.isArray(raw.nodes) || !raw.nodes.length) return false;
+    const nodes = raw.nodes.filter(n => n && n.nid && Array.isArray(n.ports));
+    const nids = new Set(nodes.map(n => n.nid));
+    const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b) &&
+      nodes.find(n => n.nid === l.a).ports[l.pa] && nodes.find(n => n.nid === l.b).ports[l.pb]);
+    state.nodes = nodes; state.links = links;
+    state.seq = Math.max(Number(raw.seq) || 1, state.seq);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- OLAY BAĞLAMA ---------- */
+function bindEvents() {
+  const svg = document.getElementById("topo");
+
+  document.getElementById("palette").addEventListener("click", e => {
+    const btn = e.target.closest("[data-sku]");
+    if (btn) addByPalette(btn.dataset.sku);
+  });
+
+  svg.addEventListener("pointerdown", e => {
+    const nodeEl = e.target.closest("[data-nid]");
+    const linkEl = e.target.closest("[data-lid]");
+    if (nodeEl) {
+      const n = getNode(nodeEl.dataset.nid);
+      if (!n) return;
+      if (state.mode === "delete") { removeNode(n.nid); return; }
+      if (state.mode === "connect") { handleConnectClick(n); return; }
+      if (state.mode === "ping") { handlePingClick(n); return; }
+      e.preventDefault();
+      state.selected = { kind: "node", id: n.nid };
+      const w = screenToWorld(e.clientX, e.clientY);
+      drag = { nid: n.nid, dx: w.x - n.x, dy: w.y - n.y, moved: false };
+      renderAll();
+      return;
+    }
+    if (linkEl) {
+      const lid = linkEl.dataset.lid;
+      if (state.mode === "delete") { removeLink(lid); return; }
+      state.selected = { kind: "link", id: lid };
+      renderAll();
+      return;
+    }
+    // boş alan: kaydırma + seçimi bırakma
+    state.selected = null;
+    pan = { sx: e.clientX, sy: e.clientY, tx: view.tx, ty: view.ty, moved: false };
+    renderAll();
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (drag) {
+      const n = getNode(drag.nid);
+      if (!n) return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      n.x = Math.round(w.x - drag.dx); n.y = Math.round(w.y - drag.dy);
+      drag.moved = true;
+      const el = svg.querySelector(`[data-nid="${drag.nid}"]`);
+      if (el) el.setAttribute("transform", `translate(${n.x},${n.y})`);
+      renderLinks();
+    } else if (pan) {
+      view.tx = pan.tx + (e.clientX - pan.sx);
+      view.ty = pan.ty + (e.clientY - pan.sy);
+      pan.moved = true;
+      applyView();
+    }
+  });
+  window.addEventListener("pointerup", () => {
+    if (drag) { drag = null; renderAll(); }
+    if (pan) { pan = null; saveAutosave(); }
+  });
+
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const wx = (sx - view.tx) / view.k, wy = (sy - view.ty) / view.k;
+    const f = e.deltaY < 0 ? 1.12 : 0.89;
+    view.k = Math.min(2.4, Math.max(0.3, view.k * f));
+    view.tx = sx - wx * view.k; view.ty = sy - wy * view.k;
+    applyView();
+  }, { passive: false });
+
+  window.addEventListener("resize", () => applyView());
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") { state.linkSource = null; state.pingA = null; state.selected = null; renderAll(); }
+    if ((e.key === "Delete" || e.key === "Backspace") && state.selected) {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (state.selected.kind === "node") removeNode(state.selected.id);
+      else if (state.selected.kind === "link") removeLink(state.selected.id);
+    }
+  });
+}
+
+/* ---------- BAŞLAT ---------- */
+(async function init() {
+  bindEvents();
+  await loadCatalog();
+  renderPalette();
+  const params = new URLSearchParams(location.search);
+  const tplParam = params.get("tpl");
+  const skuParam = params.get("sku");
+  if (tplParam && TEMPLATES[tplParam]) {
+    applyTemplate(tplParam);
+  } else if (skuParam && findProduct(skuParam)) {
+    state.nodes = []; state.links = [];
+    const n = addDevice(findProduct(skuParam), 380, 240);
+    if (n) state.selected = { kind: "node", id: n.nid };
+    renderAll();
+    requestAnimationFrame(fitView);
+  } else if (restoreAutosave()) {
+    renderAll();
+    requestAnimationFrame(fitView);
+  } else {
+    applyTemplate("sube");
+  }
+  renderAll();
 })();
 </script>
 </body>
