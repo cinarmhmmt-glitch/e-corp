@@ -36,7 +36,7 @@
       body {
         margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
         background: radial-gradient(circle at 50% 0%, #132342 0%, var(--bg) 60%);
-        color: var(--text); line-height: 1.45; min-height: 100vh;
+        color: var(--text); line-height: 1.45; min-height: 100vh; padding-bottom: 82px;
       }
       header {
         padding: 10px 20px; border-bottom: 1px solid var(--border);
@@ -110,6 +110,29 @@
 
       /* CANVAS */
       .canvas-card { padding: 10px; }
+      .topo-layout { display: flex; gap: 10px; align-items: stretch; }
+      .topo-layout > .canvas-wrap { flex: 1 1 auto; min-width: 0; }
+      .cab-panel { width: 236px; flex: 0 0 236px; max-height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 3px; }
+      .cab-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+      .cab-card { border: 1px solid var(--border); border-radius: 11px; background: var(--panel-2); padding: 8px; }
+      .cab-card.over { border-color: rgba(239,68,68,0.65); }
+      .cab-name-inp { font-size: 11px; font-weight: 800; color: #7dd3fc; padding: 4px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .cab-meta { font-size: 10px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+      .cab-rack { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 4px; border: 1px dashed #2b4066; border-radius: 7px; background: #0b1427; min-height: 26px; }
+      .cab-rack.drag-over { border-color: var(--accent-2); box-shadow: inset 0 0 0 2px rgba(56,189,248,0.35); }
+      .cab-slot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; padding: 3px 6px; border-radius: 5px; background: #1a2b4a; border-left: 3px solid var(--accent-2); cursor: grab; }
+      .cab-slot:active { cursor: grabbing; }
+      .cab-slot.sel { outline: 1px solid #38bdf8; background: #21365c; }
+      .cab-slot.dragging { opacity: 0.45; }
+      .cab-slot.empty { justify-content: center; background: transparent; border: 1px dashed #233554; color: #3f5378; padding: 1px 6px; font-size: 8.5px; cursor: default; }
+      .cab-empty { font-size: 10px; color: var(--muted); line-height: 1.35; }
+      .livebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 8px 16px 10px; background: linear-gradient(to top, rgba(6,11,22,0.98) 60%, rgba(6,11,22,0)); }
+      .livebar-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; background: rgba(8,15,30,0.97); border: 1px solid #2b4670; border-radius: 12px; padding: 8px 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 11px; color: #cbd5e1; }
+      .live-title { font-size: 10px; font-weight: 900; color: #7dd3fc; letter-spacing: 0.6px; text-transform: uppercase; }
+      .live-item { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+      .live-item b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #f1f5f9; }
+      .live-bar { display: inline-block; width: 58px; height: 7px; border-radius: 4px; background: #1c2c4b; overflow: hidden; margin-left: 4px; }
+      .live-bar i { display: block; height: 100%; background: #22c55e; border-radius: 4px; }
       .canvas-wrap {
         position: relative; height: 560px; border-radius: 12px; border: 1.5px solid #293d63;
         background: radial-gradient(circle at 50% 40%, #12213d 0%, #070d1a 80%);
@@ -133,7 +156,7 @@
       }
       .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
       .toast {
-        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90;
+        position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 90;
         background: #0b1a33; border: 1px solid #38bdf8; color: #e0f2fe; padding: 10px 16px;
         border-radius: 11px; font-size: 12px; font-weight: 700; max-width: 90vw; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
@@ -174,6 +197,8 @@
         aside.col { position: static; }
         .pal-scroll { max-height: 260px; }
         .canvas-wrap { height: 460px; }
+        .topo-layout { flex-direction: column; }
+        .cab-panel { width: 100%; flex: none; max-height: 260px; }
       }
     </style>
 </head>
@@ -233,6 +258,7 @@
   <!-- ORTA: KANVAS -->
   <section class="col">
     <div class="card canvas-card">
+      <div class="topo-layout">
       <div class="canvas-wrap">
         <svg id="topo" xmlns="http://www.w3.org/2000/svg" aria-label="Ağ topoloji çalışma alanı">
           <defs>
@@ -255,6 +281,8 @@
           <span id="hintText" style="margin-left:auto;"></span>
         </div>
       </div>
+      <aside class="cab-panel" id="cabPanel" aria-label="Kabinet görünümü"></aside>
+      </div>
     </div>
 
     <div class="card">
@@ -265,7 +293,7 @@
       <div id="issuesBox" class="msg-list" style="margin-top:8px;"></div>
       <div style="overflow-x:auto; margin-top:10px;">
         <table id="cableTable">
-          <thead><tr><th>Bağlantı</th><th>Tür</th><th>Hız</th><th class="num">Uzunluk</th><th>Modül / Not</th></tr></thead>
+          <thead><tr><th>Bağlantı</th><th>Tür</th><th>Hız</th><th class="num">Uzunluk</th><th class="num">Trafik</th><th>Modül / Not</th></tr></thead>
           <tbody id="cableBody"></tbody>
         </table>
       </div>
@@ -299,6 +327,8 @@
   </aside>
 </main>
 
+<div class="livebar" id="liveBar" aria-live="polite"></div>
+
 <footer>
   Enterprise Corporation Technology (e-corptech.com) — Ağ Topoloji Simülatörü · Cisco + uyumlu ürün kataloğu üzerinden çalışır.
 </footer>
@@ -309,7 +339,7 @@
 "use strict";
 const STORAGE_KEY = "ecorptech_unified_b2b_v2";
 const SHARED_CART_KEY = "ecorp_shared_cart_v1";
-const AUTOSAVE_KEY = "ecorp_topo_autosave_v3";
+const AUTOSAVE_KEY = "ecorp_topo_autosave_v4";
 
 /* Katalog yedek verisi (canlı D1 verisi gelene kadar ve çevrimdışı kullanım için) */
 const FALLBACK_INVENTORY = [{"id":103,"sku":"C9300-48P-A","title":"Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":45},{"id":104,"sku":"C9200L-24P-4X-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":6148.22,"stock":100},{"id":105,"sku":"N9K-C9336C-FX2","title":"Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch","brand":"Cisco","category":"Switch","priceUSD":14900,"stock":4},{"id":106,"sku":"CE6881-48S6CQ","title":"Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch","brand":"Huawei","category":"Switch","priceUSD":5450,"stock":9},{"id":101,"sku":"DGX-B200-8X-1440G","title":"NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi","brand":"NVIDIA","category":"Server & Storage","priceUSD":385000,"stock":2},{"id":102,"sku":"PE-XE9680-H200","title":"Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server","brand":"Dell","category":"Server & Storage","priceUSD":264000,"stock":3},{"id":107,"sku":"CW9176I-E","title":"Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point","brand":"Cisco","category":"Access Point","priceUSD":1390,"stock":19},{"id":108,"sku":"AE8771-WIFI7","title":"Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point","brand":"Huawei","category":"Access Point","priceUSD":1120,"stock":3},{"id":111,"sku":"SFP-10G-SR-S","title":"Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver","brand":"Cisco","category":"SFP / Gbic","priceUSD":145,"stock":104},{"id":112,"sku":"QSFP-100G-SR4-S","title":"Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":590,"stock":38},{"id":114,"sku":"SFP-H10GB-CU3M","title":"Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo","brand":"Cisco","category":"DAC Kablolar","priceUSD":54,"stock":249},{"id":113,"sku":"C9300-STACK-KIT","title":"Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":620,"stock":15},{"id":109,"sku":"C8300-1N1S-4T2X","title":"Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)","brand":"Cisco","category":"Router","priceUSD":3890,"stock":7},{"id":110,"sku":"FPR2130-NGFW-K9","title":"Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":5950,"stock":2},{"id":115,"sku":"PWR-C1-715WAC-P","title":"Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)","brand":"Cisco","category":"Güç Üniteleri","priceUSD":465,"stock":14},{"id":116,"sku":"C9200L-24P-4G-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4004.03,"stock":100},{"id":117,"sku":"C9200L-48P-4X-E","title":"Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2980,"stock":100},{"id":118,"sku":"C9200L-48T-4G-E","title":"Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4950.57,"stock":9},{"id":119,"sku":"C9300L-24P-4X-E","title":"Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":120,"sku":"C9300L-48P-4X-E","title":"Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":121,"sku":"C9300-24P-E","title":"Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2650,"stock":4},{"id":122,"sku":"C9500-48Y4C-A","title":"Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch","brand":"Cisco","category":"Switch","priceUSD":11400,"stock":2},{"id":123,"sku":"CBS250-48T-4X-EU","title":"Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch","brand":"Cisco","category":"Switch","priceUSD":485,"stock":2},{"id":124,"sku":"IE-3300-8P2S-E","title":"Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch","brand":"Cisco","category":"Switch","priceUSD":1690,"stock":6},{"id":125,"sku":"S5735-L48P4XE-A-V2","title":"Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch","brand":"Huawei","category":"Switch","priceUSD":1240,"stock":15},{"id":126,"sku":"C8200-1N-4T","title":"Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router","brand":"Cisco","category":"Router","priceUSD":1890,"stock":11},{"id":127,"sku":"FPR1120-NGFW-K9","title":"Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":2250,"stock":8},{"id":128,"sku":"CW9166I-ROW","title":"Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point","brand":"Cisco","category":"Access Point","priceUSD":890,"stock":26},{"id":129,"sku":"GLC-LH-SMD","title":"Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":95,"stock":218},{"id":130,"sku":"SFP-25G-SR-S","title":"Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":275,"stock":40},{"id":131,"sku":"C9300-NM-8X","title":"Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1150,"stock":12},{"id":2001,"sku":"C9300-48U-A","title":"Cisco Catalyst 9300 48-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":17028.26,"stock":15},{"id":2002,"sku":"C9300-24U-A","title":"Cisco Catalyst 9300 24-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":9759.56,"stock":10},{"id":2004,"sku":"C9200L-24P-4G-A","title":"Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":4136.16,"stock":13},{"id":2005,"sku":"C9200L-48PXG-4X-E","title":"Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15642.11,"stock":1},{"id":2008,"sku":"C9200L-48P-4G-E","title":"Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6567.72,"stock":106},{"id":2009,"sku":"C8200L-1N-4T","title":"Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports","brand":"Cisco","category":"Router","priceUSD":3086.94,"stock":3},{"id":2010,"sku":"IE-4010-4S24P-RF","title":"Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":8504.36,"stock":1},{"id":2011,"sku":"C9200-48P-A","title":"Cisco Catalyst 9200 48-port PoE+, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":10558.7,"stock":1},{"id":2012,"sku":"C9300-NM-8X=","title":"Cisco Catalyst 9300 8 x 10GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":70},{"id":2013,"sku":"C9300-NM-4G=","title":"Cisco Catalyst 9300 4 x 1GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":680.51,"stock":1},{"id":2014,"sku":"C9300X-NM-8Y=","title":"Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":3},{"id":2015,"sku":"C3850-NM-4-10G-RF","title":"Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4704.26,"stock":20},{"id":2016,"sku":"C3850-NM-4-1G-RF","title":"Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":514.23,"stock":20},{"id":2017,"sku":"C9200-NM-4G=","title":"Cisco Catalyst 9200 4 x 1G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":657.4,"stock":2},{"id":2018,"sku":"C9200-NM-4X=","title":"Cisco Catalyst 9200 4 x 10G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":2578.21,"stock":9},{"id":2020,"sku":"C9300-48P-E","title":"Cisco Catalyst 9300 48-port PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":1},{"id":2022,"sku":"C9300L-48P-4X-A","title":"Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":2024,"sku":"C9300L-24P-4X-A","title":"Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":2025,"sku":"C9300-24T-E","title":"Cisco Catalyst 9300 24-port data only, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":7607.35,"stock":2},{"id":2026,"sku":"C9K-PWR-650WAC-R=","title":"Cisco 650W AC Config 4 Power Supply front to back cooling","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2837.31,"stock":8},{"id":2027,"sku":"PWR-C1-715WAC-P=","title":"Cisco 715W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1575.24,"stock":12},{"id":2028,"sku":"PWR-C1-350WAC-P=","title":"Cisco 350W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":819.12,"stock":7},{"id":2029,"sku":"PWR-CC1-230WAC=","title":"Cisco 230W AC Power Supply with PoE","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1787.93,"stock":4},{"id":2030,"sku":"PWR-C5-125WAC=","title":"Cisco 125W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2004.86,"stock":19},{"id":2031,"sku":"PWR-C5-1KWAC=","title":"Cisco 1KW AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":4296.13,"stock":30},{"id":2032,"sku":"PWR-C5-600WAC=","title":"Cisco 600W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2864.09,"stock":2},{"id":2033,"sku":"PWR-C6-125WAC=","title":"Cisco 125W AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1074.04,"stock":25},{"id":2034,"sku":"PWR-C6-1KWAC=","title":"Cisco 1KW AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2577.68,"stock":10},{"id":2035,"sku":"PWR-C1-1100WAC-P=","title":"Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2394.37,"stock":20},{"id":2036,"sku":"AIR-PWRINJ6=","title":"Cisco Power Injector (802.3at)  for Aironet Access Points","brand":"Cisco","category":"Güç Üniteleri","priceUSD":197.58,"stock":4},{"id":2037,"sku":"AIR-AP2802E-EK9-RF","title":"Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1448.47,"stock":48},{"id":2038,"sku":"AIR-AP2802I-EK9-RF","title":"Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1368.28,"stock":2},{"id":2039,"sku":"IE-1000-4P2S-LM","title":"Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks","brand":"Cisco","category":"Switch","priceUSD":2351.41,"stock":6},{"id":2040,"sku":"WS-C3850-48XS-S-RF","title":"Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":30978.17,"stock":1},{"id":2041,"sku":"N3K-C31108PC-V-RF","title":"Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":16846.33,"stock":1},{"id":2042,"sku":"STACK-T1-1M=","title":"Cisco 1M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":291.11,"stock":15},{"id":2043,"sku":"STACK-T1-3M=","title":"Cisco 3M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":436.68,"stock":5},{"id":2044,"sku":"STACK-T1-50CM=","title":"Cisco 50CM Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":132.33,"stock":7},{"id":2045,"sku":"CAB-SPWR-150CM=","title":"Cisco Catalyst Stack Power Cable 150 CM Spare","brand":"Cisco","category":"DAC Kablolar","priceUSD":271.25,"stock":3},{"id":2046,"sku":"C9200L-STACK-KIT=","title":"Cisco Catalyst 9200L Stack Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1628.51,"stock":110},{"id":2047,"sku":"STACK-T4-3M=","title":"Cisco 3M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":429.61,"stock":13},{"id":2048,"sku":"STACK-T4-1M=","title":"Cisco 1M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":286.42,"stock":42},{"id":2049,"sku":"STACK-T4-50CM=","title":"Cisco 50CM Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":143.2,"stock":66},{"id":2050,"sku":"PWR-IE170W-PC-AC=","title":"Cisco 170W AC to DC or High DC to DC Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1946.71,"stock":4},{"id":2051,"sku":"IE-3200-8P2S-E","title":"Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE","brand":"Cisco","category":"Switch","priceUSD":9704.45,"stock":1},{"id":2052,"sku":"C9130AXI-E","title":"Cisco Catalyst 9130AX Series","brand":"Cisco","category":"Access Point","priceUSD":3527.18,"stock":4},{"id":2053,"sku":"C9120AXI-E-RF","title":"Cisco Catalyst 9120AX Series REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":2284.47,"stock":36},{"id":2054,"sku":"C9115AXI-E","title":"Cisco Catalyst 9115AX Series","brand":"Cisco","category":"Access Point","priceUSD":1783.56,"stock":2},{"id":2055,"sku":"C9105AXI-E","title":"Cisco Catalyst 9105AX Series","brand":"Cisco","category":"Access Point","priceUSD":1057.24,"stock":12},{"id":2056,"sku":"C9105AXW-E","title":"Cisco Catalyst 9105AX Series-Wallplate","brand":"Cisco","category":"Access Point","priceUSD":928.62,"stock":2},{"id":2057,"sku":"C927-4PM-RF","title":"Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":1205.93,"stock":4},{"id":2058,"sku":"C9800-L-F-K9","title":"Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink","brand":"Cisco","category":"Controller","priceUSD":15607,"stock":3},{"id":2059,"sku":"FMC1600-K9-RF","title":"Cisco Firepower Management Center 1600Chassis REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":24834.46,"stock":2},{"id":2060,"sku":"FPR4115-NGFW-K9-RF","title":"CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":148337.16,"stock":2},{"id":2061,"sku":"ISR4431-AXV/K9-RF","title":"Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":18664.96,"stock":2},{"id":2062,"sku":"N9K-C93216TC-FX2","title":"Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58697.14,"stock":3},{"id":2063,"sku":"N9K-C93360YC-FX2","title":"Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58894.46,"stock":1},{"id":2064,"sku":"N9K-C93180YC-FX3","title":"Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE","brand":"Cisco","category":"Switch","priceUSD":41569.28,"stock":1},{"id":2065,"sku":"C9606R-48Y24C-BN-A","title":"Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC","brand":"Cisco","category":"Switch","priceUSD":155088.67,"stock":2},{"id":2066,"sku":"CP-7841-K9=","title":"Cisco IP Phone 7841","brand":"Cisco","category":"IP Telefon","priceUSD":599.82,"stock":110},{"id":2067,"sku":"CP-8841-K9=","title":"Cisco IP Phone 8841","brand":"Cisco","category":"IP Telefon","priceUSD":840.89,"stock":7},{"id":2068,"sku":"CP-8851-K9=","title":"Cisco IP Phone 8851","brand":"Cisco","category":"IP Telefon","priceUSD":1003.13,"stock":1},{"id":2069,"sku":"CP-7861-K9=","title":"Cisco IP Phone 7861","brand":"Cisco","category":"IP Telefon","priceUSD":643.24,"stock":20},{"id":2070,"sku":"CP-7821-K9=","title":"Cisco IP Phone 7821","brand":"Cisco","category":"IP Telefon","priceUSD":423.87,"stock":5},{"id":3001,"sku":"C9200L-48T-4X-E","title":"Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6936.62,"stock":50},{"id":3002,"sku":"C9300X-12Y-A","title":"Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":27283.73,"stock":0},{"id":3003,"sku":"WS-C3850-24P-E","title":"Catalyst 3850 24-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":11300,"stock":12},{"id":3004,"sku":"WS-C3850-48P-E","title":"Catalyst 3850 48-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":21000,"stock":12},{"id":3005,"sku":"WS-C3850-48P-S","title":"Catalyst 3850 48-port PoE+, IP Base","brand":"Cisco","category":"Switch","priceUSD":13000,"stock":1},{"id":3006,"sku":"WS-C2960X-24PS-L","title":"Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base","brand":"Cisco","category":"Switch","priceUSD":5021.35,"stock":3},{"id":3007,"sku":"IE-4010-4S24P","title":"IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports","brand":"Cisco","category":"Switch","priceUSD":8591.06,"stock":1},{"id":3008,"sku":"IEM-3400-8T","title":"Catalyst IE3400 Expansion Module, 8 x GE Copper Ports","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4697.19,"stock":1},{"id":3009,"sku":"C9200L-DNA-E-24-3Y","title":"C9200L Cisco DNA Essentials, 24-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":719.72,"stock":200},{"id":3010,"sku":"C9200L-DNA-E-48-3Y","title":"C9200L Cisco DNA Essentials, 48-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1321.16,"stock":256},{"id":3011,"sku":"PWR-RGD-AC-DC-H","title":"IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC","brand":"Cisco","category":"Güç Üniteleri","priceUSD":825.88,"stock":1},{"id":3012,"sku":"C3850-NM-4-10G","title":"Catalyst 3850 4 x 10GE Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":7060.39,"stock":20},{"id":3013,"sku":"GLC-SX-MMD=","title":"1000BASE-SX SFP transceiver module, MMF, 850nm, DOM","brand":"Cisco","category":"SFP / Gbic","priceUSD":633.46,"stock":648},{"id":3014,"sku":"GLC-SX-MM-RGD=","title":"1000BASE-SX SFP transceiver module, MMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":696.8,"stock":103},{"id":3015,"sku":"GLC-LX-SM-RGD=","title":"1000BASE-LX SFP transceiver module, SMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":183},{"id":3016,"sku":"GLC-EX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":2527.49,"stock":50},{"id":3017,"sku":"GLC-ZX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":18},{"id":3018,"sku":"GLC-TE=","title":"1GBASE-T SFP transceiver module for Category 5E cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":570.1,"stock":236},{"id":3019,"sku":"SFP-10G-LR-S=","title":"10GBASE-LR SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2533.82,"stock":104},{"id":3020,"sku":"SFP-10G-LR=","title":"10GBASE-LR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":0},{"id":3021,"sku":"SFP-10G-SR=","title":"10GBASE-SR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":1260.58,"stock":436},{"id":3022,"sku":"SFP-10G-T-X=","title":"10GBASE-T SFP+ transceiver module for Category 6A cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":886.83,"stock":28},{"id":3023,"sku":"SFP-10G-ER-S=","title":"10GBASE-ER SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":10008.56,"stock":3},{"id":3024,"sku":"X2-10GB-LR","title":"10GBASE-LR X2 Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":4968.12,"stock":2},{"id":3025,"sku":"DS-SFP-FC16G-SW","title":"16 Gbps Fibre Channel SW SFP+, LC","brand":"Cisco","category":"SFP / Gbic","priceUSD":404.05,"stock":1},{"id":3026,"sku":"QSFP-40G-SR4-S=","title":"40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2141.08,"stock":20},{"id":3027,"sku":"QSFP-40G-SR-BD=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":2},{"id":3028,"sku":"QSFP-40G-SR-RX=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":7},{"id":3029,"sku":"QSFP-100G-LR4-S=","title":"100GBASE LR4 QSFP Transceiver, LC, 10km over SMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":38000.86,"stock":9},{"id":3030,"sku":"QSFP-100G-SR1.2","title":"100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":2147.39,"stock":8},{"id":3031,"sku":"SFP-H10GB-CU1M=","title":"10GBASE-CU SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":151},{"id":3032,"sku":"SFP-H10GB-CU2M=","title":"10GBASE-CU SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":459},{"id":3033,"sku":"SFP-H10GB-CU5M=","title":"10GBASE-CU SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":190.03,"stock":298},{"id":3034,"sku":"SFP-H10GB-ACU7M=","title":"Active Twinax cable assembly, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":456.09,"stock":19},{"id":3035,"sku":"SFP-H10GB-ACU10M=","title":"Active Twinax cable assembly, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":519.43,"stock":1},{"id":3036,"sku":"SFP-10G-AOC1M=","title":"10GBASE Active Optical SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":15},{"id":3037,"sku":"SFP-10G-AOC2M=","title":"10GBASE Active Optical SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":16},{"id":3038,"sku":"SFP-10G-AOC3M=","title":"10GBASE Active Optical SFP+ Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":111},{"id":3039,"sku":"SFP-10G-AOC5M=","title":"10GBASE Active Optical SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":73},{"id":3040,"sku":"SFP-10G-AOC10M=","title":"10GBASE Active Optical SFP+ Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":4},{"id":3041,"sku":"SFP-H25G-CU5M=","title":"25GBASE-CU SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":231.78,"stock":2},{"id":3042,"sku":"SFP-25G-AOC3M=","title":"25GBASE Active Optical SFP28 Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":532.1,"stock":68},{"id":3043,"sku":"SFP-25G-AOC4M=","title":"25GBASE Active Optical SFP28 Cable, 4m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":8},{"id":3044,"sku":"SFP-25G-AOC5M=","title":"25GBASE Active Optical SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":30},{"id":3045,"sku":"SFP-25G-AOC10M=","title":"25GBASE Active Optical SFP28 Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":5},{"id":3046,"sku":"QSFP-4SFP10G-CU1M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":8},{"id":3047,"sku":"QSFP-4SFP10G-CU2M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":6},{"id":3048,"sku":"QSFP-4SFP10G-CU3M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":2},{"id":3049,"sku":"QSFP-4SFP10G-CU5M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":855.17,"stock":16},{"id":3050,"sku":"QSFP-4X10G-AC7M=","title":"QSFP to 4xSFP10G Active Copper Splitter Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":8},{"id":3051,"sku":"QSFP-4X10G-AOC7M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":7},{"id":3052,"sku":"QSFP-4X10G-AOC10M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":5},{"id":3053,"sku":"QSFP-4SFP25G-CU5M=","title":"100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":886.83,"stock":2},{"id":3054,"sku":"QSFP-H40G-CU0-5M=","title":"40GBASE-CR4 Passive Copper Cable, 0.5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":8},{"id":3055,"sku":"QSFP-H40G-CU1M=","title":"40GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":6},{"id":3056,"sku":"QSFP-H40G-CU2M=","title":"40GBASE-CR4 Passive Copper Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":1},{"id":3057,"sku":"QSFP-H40G-CU3M=","title":"40GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":44},{"id":3058,"sku":"QSFP-H40G-CU5M=","title":"40GBASE-CR4 Passive Copper Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":475.1,"stock":65},{"id":3059,"sku":"QSFP-H40G-ACU7M=","title":"40GBASE-CR4 Active Copper Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1393.6,"stock":1},{"id":3060,"sku":"QSFP-H40G-ACU10M=","title":"40GBASE-CR4 Active Copper Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":2},{"id":3061,"sku":"QSFP-H40G-AOC1M=","title":"40GBASE Active Optical Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":15},{"id":3062,"sku":"QSFP-H40G-AOC2M=","title":"40GBASE Active Optical Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":8},{"id":3063,"sku":"QSFP-H40G-AOC3M=","title":"40GBASE Active Optical Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":79},{"id":3064,"sku":"QSFP-H40G-AOC5M=","title":"40GBASE Active Optical Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":19},{"id":3065,"sku":"QSFP-H40G-AOC7M=","title":"40GBASE Active Optical Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":10},{"id":3066,"sku":"QSFP-H40G-AOC10M=","title":"40GBASE Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":2},{"id":3067,"sku":"QSFP-H40G-AOC20M=","title":"40GBASE Active Optical Cable, 20m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3068,"sku":"QSFP-H40G-AOC25M=","title":"40GBASE Active Optical Cable, 25m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3069,"sku":"QSFP-100G-CU1M=","title":"100GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":7},{"id":3070,"sku":"QSFP-100G-CU3M=","title":"100GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":4},{"id":3071,"sku":"QSFP-100G-AOC10M=","title":"100GBASE QSFP Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":2780.87,"stock":12},{"id":3072,"sku":"QSFP-100G-AOC15M=","title":"100GBASE QSFP Active Optical Cable, 15m","brand":"Cisco","category":"DAC Kablolar","priceUSD":3034.24,"stock":17}];
@@ -384,7 +414,7 @@ function stackInfo(sku) {
 let CATALOG = new Map();
 let SETTINGS = { effectiveUSD: 51.32, effectiveEUR: 55.03 };
 let state = {
-  nodes: [], links: [], seq: 1,
+  nodes: [], links: [], cabinets: [], seq: 1, cabSeq: 1,
   selected: null, mode: "select", linkSource: null, linkSourcePort: null, connectTarget: null, pingA: null
 };
 let view = { tx: 30, ty: 30, k: 1 };
@@ -613,7 +643,7 @@ function addDevice(prod, x, y, cfg) {
     priceUSD: Number(p.priceUSD) || 0, prodId: p.id != null ? p.id : null, external: !!p.external,
     ports: m.ports, module: m.module, psu: m.psu, stackModule: m.stackModule,
     moduleSku: m.module ? m.module.sku : "", psuSku: m.psu ? m.psu.sku : "", stackSku: m.stackModule ? m.stackModule.sku : "",
-    poeBudgetW: m.poeBudgetW, poeInW: m.poeInW
+    poeBudgetW: m.poeBudgetW, poeInW: m.poeInW, cabinet: ""
   };
   state.nodes.push(node);
   return node;
@@ -848,25 +878,25 @@ function computeProject() {
       const info = resolveStack(l);
       if (info.error) {
         errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
-        cables.push({ a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: "Kablo yok" });
+        cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: "Kablo yok" });
       } else {
         addBomLine(cartMap, { sku: info.prod.sku, title: info.prod.title, qty: 1, unitUSD: info.prod.priceUSD, prodId: info.prod.id });
-        cables.push({ a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: `${info.prod.sku} × 1` });
+        cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: "Stack", speed: "StackWise", lengthM: l.lengthM, detail: `${info.prod.sku} × 1` });
       }
       continue;
     }
     if (l.cable === "copper") {
       if (l.lengthM > 100) errors.push(`${a.sku} ↔ ${b.sku}: Cat6 mesafesi ${l.lengthM} m. Bakır sınırı 100 m'dir; fiber seçin.`);
-      cables.push({ a: a.sku, b: b.sku, type: "Cat6 Bakır", speed: spd, lengthM: l.lengthM, detail: "Kablo planı (harici) · RJ45" });
+      cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: "Cat6 Bakır", speed: spd, lengthM: l.lengthM, detail: "Kablo planı (harici) · RJ45" });
     } else {
       const info = resolveOptic(l);
       if (info.error) {
         errors.push(`${a.sku} ↔ ${b.sku}: ${info.error}`);
-        cables.push({ a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: "Modül yok" });
+        cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: "Modül yok" });
       } else {
         const qty = l.cable === "dac" ? 1 : 2;
         addBomLine(cartMap, { sku: info.prod.sku, title: info.prod.title, qty, unitUSD: info.prod.priceUSD, prodId: info.prod.id });
-        cables.push({ a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: `${info.prod.sku} × ${qty}` });
+        cables.push({ lid: l.lid, a: a.sku, b: b.sku, type: linkCableLabel(l), speed: spd, lengthM: l.lengthM, detail: `${info.prod.sku} × ${qty}` });
       }
     }
   }
@@ -884,10 +914,243 @@ function computeProject() {
       warnings.push(`${n.sku}: PoE yükü ${load.toFixed(1)} W, bütçenin %${Math.round(load / n.poeBudgetW * 100)}'i. Rezerv düşük.`);
     }
   }
+  const liveTraffic = computeLiveStats();
+  for (const c of cables) {
+    const load = liveTraffic.linkLoads[c.lid] || 0;
+    const link = getLink(c.lid);
+    const cap = link ? linkCapacityMbps(link) : 0;
+    c.loadMbps = load;
+    c.utilPct = cap ? (load / cap * 100) : 0;
+    if (link && cap) {
+      if (load > cap) errors.push(`${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik ${fmtMbps(load)}, kapasite ${fmtMbps(cap)}. Daha yüksek hızlı bağlantı seçin.`);
+      else if (c.utilPct >= 70) warnings.push(`${c.a} ↔ ${c.b} (${linkLabel(link)}): tahmini trafik kapasitenin %${Math.round(c.utilPct)}'i (${fmtMbps(load)} / ${fmtMbps(cap)}).`);
+    }
+  }
+  for (const c of liveTraffic.cabs) {
+    if (c.over) warnings.push(`"${c.name}" kabineti kapasitesi aşıldı: ${c.usedU}/${c.u} U. Kabinet boyunu büyütün veya cihazları taşıyın.`);
+  }
   const cartLines = Array.from(cartMap.values());
   const extLines = Array.from(extMap.values());
   const net = cartLines.reduce((s, x) => s + x.unitUSD * x.qty, 0);
   return { cartLines, extLines, cables, errors, warnings, net, vat: net * 0.20, total: net * 1.20 };
+}
+
+/* ---------- KABİNETLER ---------- */
+const U_BY_ROLE = { server: 2 };
+function nodeU(n) { return U_BY_ROLE[n.role] || 1; }
+function getCabinet(cid) { return state.cabinets.find(c => c.cid === cid) || null; }
+function addCabinet(name) {
+  const cab = { cid: "cab" + (state.cabSeq++), name: String(name || "").trim() || ("Kabinet " + (state.cabinets.length + 1)), u: 8 };
+  state.cabinets.push(cab);
+  renderAll();
+  return cab;
+}
+function renameCabinet(cid, name) {
+  const c = getCabinet(cid); if (!c) return;
+  const v = String(name || "").trim().slice(0, 40);
+  c.name = v || c.name;
+  renderAll();
+}
+function setCabinetU(cid, val) {
+  const c = getCabinet(cid); if (!c) return;
+  const v = Math.round(Number(val));
+  c.u = Number.isFinite(v) ? Math.min(48, Math.max(1, v)) : 8;
+  renderAll();
+}
+function removeCabinet(cid) {
+  const c = getCabinet(cid); if (!c) return;
+  if (!confirm(`"${c.name}" kabineti silinsin mi? İçindeki cihazlar kabinetsiz kalır.`)) return;
+  state.nodes.forEach(n => { if (n.cabinet === cid) n.cabinet = ""; });
+  state.cabinets = state.cabinets.filter(x => x.cid !== cid);
+  renderAll();
+}
+function setNodeCabinet(nid, cid) {
+  const n = getNode(nid); if (!n) return;
+  n.cabinet = cid && getCabinet(cid) ? cid : "";
+  renderAll();
+  const c = n.cabinet ? getCabinet(n.cabinet) : null;
+  showToast(c ? `${n.sku} → ${c.name}` : `${n.sku} kabinet dışı.`);
+}
+function cabinetSlotHtml(n) {
+  const meta = ROLE_META[n.role] || { label: n.role, color: "#64748b" };
+  const sel = state.selected && state.selected.kind === "node" && state.selected.id === n.nid;
+  const u = nodeU(n);
+  return `<div class="cab-slot${sel ? " sel" : ""}" draggable="true" data-cab-nid="${n.nid}" style="border-left-color:${meta.color};" title="${escHtml(n.sku + " · " + meta.label + (n.poeInW ? " · PoE " + fmtW(n.poeInW) : ""))}">
+    <span class="mono">${escHtml(shorten(n.sku, 16))}</span><span style="color:var(--muted);font-size:9px;">${u}U${n.poeInW ? " · " + fmtW(n.poeInW) : ""}</span>
+  </div>`;
+}
+function renderCabinets() {
+  const el = document.getElementById("cabPanel");
+  if (!el) return;
+  const unassigned = state.nodes.filter(n => !getCabinet(n.cabinet));
+  let html = `<div class="cab-head"><span class="card-title" style="margin:0;">Kabinetler (${state.cabinets.length})</span><button type="button" class="btn sm" onclick="addCabinet()">+ Kabinet</button></div>`;
+  if (!state.cabinets.length) html += `<div class="cab-empty">Kabinet yok. "+ Kabinet" ile ekleyin. Cihazı kabinet kutusuna sürükleyin veya cihaz kartından kabinet seçin.</div>`;
+  for (const c of state.cabinets) {
+    const devs = state.nodes.filter(n => n.cabinet === c.cid);
+    const usedU = devs.reduce((s, n) => s + nodeU(n), 0);
+    const over = usedU > c.u;
+    const poeW = devs.reduce((s, n) => s + (["camera", "phone", "ap"].includes(n.role) ? (n.poeInW || 0) : 0), 0);
+    const emptyU = Math.max(0, c.u - usedU);
+    const sizes = [4, 6, 8, 12, 16, 24, 42];
+    if (!sizes.includes(c.u)) sizes.push(c.u);
+    sizes.sort((a, b) => a - b);
+    html += `<div class="cab-card${over ? " over" : ""}" data-cab="${c.cid}">
+      <div class="cab-head">
+        <input class="inp cab-name-inp" value="${escHtml(c.name)}" maxlength="40" title="Kabinet adını değiştir" onchange="renameCabinet('${c.cid}', this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        <button type="button" class="btn sm danger" title="Kabineti sil" onclick="removeCabinet('${c.cid}')">×</button>
+      </div>
+      <div class="cab-meta"><span>${devs.length} cihaz · ${usedU}/${c.u} U${over ? " · KAPASİTE AŞILDI" : ""}</span><span>${poeW ? "PoE " + fmtW(poeW) : ""}</span></div>
+      <div class="cab-meta" style="margin-top:4px;"><label style="display:flex;gap:5px;align-items:center;">Kabinet boyu
+        <select class="sel" style="width:auto;padding:2px 5px;font-size:10px;" onchange="setCabinetU('${c.cid}', this.value)">${sizes.map(v => `<option value="${v}"${c.u === v ? " selected" : ""}>${v} U</option>`).join("")}</select></label></div>
+      <div class="cab-rack" data-cab-drop="${c.cid}">
+        ${devs.map(cabinetSlotHtml).join("")}
+        ${Array.from({ length: Math.min(emptyU, 42) }, () => `<div class="cab-slot empty">boş</div>`).join("")}
+      </div>
+    </div>`;
+  }
+  html += `<div class="cab-head" style="margin-top:2px;"><span class="card-title" style="margin:0;">Kabinet Dışı (${unassigned.length})</span></div>
+    <div class="cab-rack" data-cab-drop="" style="margin-top:0;">
+      ${unassigned.length ? unassigned.map(cabinetSlotHtml).join("") : `<div class="cab-empty">Tüm cihazlar bir kabinette.</div>`}
+    </div>
+    <div class="cab-empty">Cihazı kutuya sürükleyip bırakarak kabinetini değiştirin.</div>`;
+  el.innerHTML = html;
+}
+
+/* ---------- PoE GÜÇ / TRAFİK (CANLI) ---------- */
+const TRAFFIC_MBPS = { camera: 4, phone: 0.1, ap: 150, pc: 50, server: 200, wlc: 2 };
+function fmtW(w) { return (Math.round((Number(w) || 0) * 10) / 10).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " W"; }
+function fmtMbps(m) {
+  m = Number(m) || 0;
+  if (m >= 1000) return (Math.round(m / 10) / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " Gbps";
+  return (Math.round(m * 10) / 10).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " Mbps";
+}
+function linkCapacityMbps(l) {
+  if (l.kind === "copper" || l.kind === "sfp1g") return 1000;
+  if (l.kind === "sfp10g") return 10000;
+  if (l.kind === "sfp25g") return 25000;
+  if (l.kind === "qsfp") return l.speed === "40G" ? 40000 : 100000;
+  return 0;
+}
+function findDataLink(a, b) {
+  return state.links.find(l => l.kind !== "stack" && ((l.a === a && l.b === b) || (l.a === b && l.b === a))) || null;
+}
+function findDataPath(startId, endId) {
+  if (startId === endId) return [startId];
+  const adj = {};
+  state.links.forEach(l => {
+    if (l.kind === "stack") return;
+    (adj[l.a] = adj[l.a] || []).push(l.b);
+    (adj[l.b] = adj[l.b] || []).push(l.a);
+  });
+  const q = [startId], prev = { [startId]: null };
+  while (q.length) {
+    const cur = q.shift();
+    for (const nx of (adj[cur] || [])) {
+      if (nx in prev) continue;
+      prev[nx] = cur;
+      if (nx === endId) {
+        const path = [];
+        let c = nx;
+        while (c) { path.unshift(c); c = prev[c]; }
+        return path;
+      }
+      q.push(nx);
+    }
+  }
+  return null;
+}
+function computeLiveStats() {
+  const rolePoe = {};
+  let totalPoeW = 0, poeDeviceCount = 0;
+  for (const n of state.nodes) {
+    if (!(n.poeInW > 0)) continue;
+    poeDeviceCount++;
+    totalPoeW += n.poeInW;
+    const r = ROLE_META[n.role] ? ROLE_META[n.role].label : n.role;
+    rolePoe[r] = rolePoe[r] || { count: 0, w: 0, unit: n.poeInW };
+    rolePoe[r].count++; rolePoe[r].w += n.poeInW;
+  }
+  const poeTitle = Object.keys(rolePoe).map(r => `${r}: ${rolePoe[r].count} × ${fmtW(rolePoe[r].unit)} = ${fmtW(rolePoe[r].w)}`).join(" · ");
+  const poeSwitches = [];
+  for (const n of state.nodes) {
+    if (n.role !== "switch" || !n.poeBudgetW) continue;
+    let load = 0;
+    for (const l of state.links) {
+      if (l.a !== n.nid && l.b !== n.nid) continue;
+      const o = getNode(l.a === n.nid ? l.b : l.a);
+      if (o && ["camera", "phone", "ap"].includes(o.role)) load += o.poeInW;
+    }
+    poeSwitches.push({ nid: n.nid, sku: n.sku, load, budget: n.poeBudgetW, pct: load / n.poeBudgetW * 100 });
+  }
+  const poeBudgetTotal = poeSwitches.reduce((s, x) => s + x.budget, 0);
+  const poeLoadTotal = poeSwitches.reduce((s, x) => s + x.load, 0);
+  const cabs = state.cabinets.map(c => {
+    const devs = state.nodes.filter(n => n.cabinet === c.cid);
+    const usedU = devs.reduce((s, n) => s + nodeU(n), 0);
+    return { cid: c.cid, name: c.name, u: c.u, count: devs.length, usedU, over: usedU > c.u };
+  });
+  const unassignedCount = state.nodes.filter(n => !getCabinet(n.cabinet)).length;
+  const connected = state.nodes.filter(n => state.links.some(l => l.kind !== "stack" && (l.a === n.nid || l.b === n.nid)));
+  const gateway = connected.find(n => n.role === "router") || connected.find(n => n.role === "firewall") || connected.find(n => n.role === "switch") || null;
+  const nvr = connected.find(n => n.role === "nvr") || null;
+  const linkLoads = {};
+  let totalMbps = 0, sourceCount = 0;
+  for (const n of connected) {
+    const rate = TRAFFIC_MBPS[n.role] || 0;
+    if (!rate) continue;
+    let dst = (n.role === "camera" && nvr) ? nvr : gateway;
+    if (!dst || dst.nid === n.nid) continue;
+    let path = findDataPath(n.nid, dst.nid);
+    if (!path || path.length < 2) {
+      const l = state.links.find(x => x.kind !== "stack" && (x.a === n.nid || x.b === n.nid));
+      if (!l) continue;
+      const other = l.a === n.nid ? l.b : l.a;
+      path = [n.nid, other];
+      dst = getNode(other);
+    }
+    for (let i = 0; i < path.length - 1; i++) {
+      const l = findDataLink(path[i], path[i + 1]);
+      if (l) linkLoads[l.lid] = (linkLoads[l.lid] || 0) + rate;
+    }
+    totalMbps += rate;
+    sourceCount++;
+  }
+  let maxLink = null;
+  for (const l of state.links) {
+    const cap = linkCapacityMbps(l);
+    if (!cap) continue;
+    const load = linkLoads[l.lid] || 0;
+    const pct = load / cap * 100;
+    if (!maxLink || pct > maxLink.pct || (pct === maxLink.pct && load > maxLink.mbps)) {
+      const a = getNode(l.a), b = getNode(l.b);
+      maxLink = { lid: l.lid, mbps: load, cap, pct, label: linkLabel(l), a: a ? a.sku : "", b: b ? b.sku : "" };
+    }
+  }
+  return { rolePoe, poeTitle, totalPoeW, poeDeviceCount, poeSwitches, poeBudgetTotal, poeLoadTotal, cabs, unassignedCount, totalMbps, sourceCount, linkLoads, maxLink };
+}
+function renderLiveBar() {
+  const el = document.getElementById("liveBar");
+  if (!el) return;
+  const s = computeLiveStats();
+  const proj = computeProject();
+  const poePct = s.poeBudgetTotal ? Math.min(100, s.poeLoadTotal / s.poeBudgetTotal * 100) : 0;
+  const poeColor = s.poeLoadTotal > s.poeBudgetTotal ? "#ef4444" : poePct > 85 ? "#f59e0b" : "#22c55e";
+  const mx = s.maxLink;
+  const trafColor = !mx ? "#38bdf8" : mx.pct > 100 ? "#ef4444" : mx.pct >= 70 ? "#f59e0b" : "#22c55e";
+  const cabUsed = state.nodes.filter(n => getCabinet(n.cabinet)).length;
+  const status = proj.errors.length
+    ? `<span class="pill err">${proj.errors.length} hata</span>`
+    : (proj.warnings.length ? `<span class="pill warn">${proj.warnings.length} uyarı</span>` : `<span class="pill ok">Sorun yok</span>`);
+  el.innerHTML = `<div class="livebar-inner">
+    <span class="live-title">Canlı</span>
+    <span class="live-item" title="PoE çeken cihazların toplam çekişi — ${escHtml(s.poeTitle || "PoE cihaz yok")}">PoE çekişi <b>${fmtW(s.totalPoeW)}</b> <span style="color:var(--muted)">(${s.poeDeviceCount} cihaz)</span></span>
+    <span class="live-item" title="PoE switch bütçelerinin toplam kullanımı">PoE bütçesi <b>${fmtW(s.poeLoadTotal)} / ${fmtW(s.poeBudgetTotal)}</b><span class="live-bar"><i style="width:${poePct.toFixed(0)}%;background:${poeColor}"></i></span></span>
+    <span class="live-item" title="Bağlı uç cihazların tahmini toplam trafiği (${s.sourceCount} kaynak)">Trafik <b>${fmtMbps(s.totalMbps)}</b></span>
+    <span class="live-item" title="${mx ? escHtml(mx.a + " ↔ " + mx.b + " · " + mx.label) : "Bağlantı yok"}">En yoğun hat <b>${mx ? "%" + Math.round(mx.pct) + " · " + fmtMbps(mx.mbps) : "—"}</b><span class="live-bar"><i style="width:${mx ? Math.min(100, mx.pct).toFixed(0) : 0}%;background:${trafColor}"></i></span></span>
+    <span class="live-item">Kabinet <b>${state.cabinets.length}</b> <span style="color:var(--muted)">(${cabUsed} cihaz${s.unassignedCount ? ", " + s.unassignedCount + " dışarıda" : ""})</span></span>
+    <span class="live-item">Cihaz <b>${state.nodes.length}</b> · Hat <b>${state.links.length}</b></span>
+    <span style="margin-left:auto;">${status}</span>
+  </div>`;
 }
 
 /* ---------- ÇİZİM ---------- */
@@ -1041,7 +1304,14 @@ function renderInspector() {
     const psuProds = psuOptionsFor(n.sku).map(findProduct).filter(Boolean);
     const modRule = moduleOptionsFor(n.sku);
     const st = stackInfo(n.sku);
-    let cfgHtml = "";
+    const live = computeLiveStats();
+    const myPoe = live.poeSwitches.find(x => x.nid === n.nid);
+    const cab = getCabinet(n.cabinet);
+    let cfgHtml = `<label style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;">Kabinet
+      <select class="sel" style="margin-top:4px;" onchange="setNodeCabinet('${n.nid}', this.value)">
+        <option value="">Kabinet dışı</option>
+        ${state.cabinets.map(c => `<option value="${escHtml(c.cid)}"${n.cabinet === c.cid ? " selected" : ""}>${escHtml(c.name)}</option>`).join("")}
+      </select></label>`;
     if (psuProds.length) {
       cfgHtml += `<label style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;">Yedek Güç Kaynağı (PSU)
         <select class="sel" style="margin-top:4px;" onchange="setNodePsu('${n.nid}', this.value)">
@@ -1071,8 +1341,10 @@ function renderInspector() {
       ${n.external ? `<span class="pill warn" style="margin-left:6px;">Harici · Fiyata dahil değil</span>` : `<span class="pill" style="margin-left:6px;">${escHtml(fmtUsd(n.priceUSD))} · Stok: ${escHtml(String((CATALOG.get(n.sku) || {}).stock != null ? CATALOG.get(n.sku).stock : "-"))}</span>`}
       <dl class="kv">
         <dt>Kullanılan port</dt><dd>${usedP} / ${n.ports.length}</dd>
-        ${n.poeBudgetW ? `<dt>PoE bütçesi</dt><dd>${n.poeBudgetW} W</dd>` : ""}
-        ${n.poeInW ? `<dt>PoE çekişi</dt><dd>${n.poeInW} W</dd>` : ""}
+        <dt>Kabinet</dt><dd>${cab ? escHtml(cab.name) : "Dışarıda"}</dd>
+        ${myPoe ? `<dt>PoE yükü</dt><dd>${fmtW(myPoe.load)} / ${myPoe.budget} W (%${Math.round(myPoe.pct)})</dd>` : ""}
+        ${n.poeInW ? `<dt>PoE çekişi</dt><dd>${fmtW(n.poeInW)}</dd>` : ""}
+        ${TRAFFIC_MBPS[n.role] ? `<dt>Tahmini trafik</dt><dd>${fmtMbps(TRAFFIC_MBPS[n.role])}</dd>` : ""}
         ${n.module ? `<dt>Ağ modülü</dt><dd>${escHtml(n.module.sku)}</dd>` : ""}
         ${n.psu ? `<dt>Yedek PSU</dt><dd>${escHtml(n.psu.sku)}</dd>` : ""}
         ${n.stackModule ? `<dt>Stack modülü</dt><dd>${escHtml(n.stackModule.sku)}</dd>` : ""}
@@ -1098,6 +1370,9 @@ function renderInspector() {
     const dacAllowed = l.kind === "sfp10g" || l.kind === "sfp25g" || l.kind === "qsfp";
     const info = isStack ? resolveStack(l) : resolveOptic(l);
     const useTxt = l.cable === "dac" ? 1 : 2;
+    const lv = computeLiveStats();
+    const loadMbps = lv.linkLoads[l.lid] || 0;
+    const capMbps = linkCapacityMbps(l);
     box.innerHTML = `
       <h2 class="card-title">Seçili Bağlantı</h2>
       <div class="mono" style="font-size:12px;font-weight:800;">${escHtml(a.sku)} <span style="color:#7dd3fc;">[${escHtml(aPort ? aPort.label : "-")}]</span> ↔ ${escHtml(b.sku)} <span style="color:#7dd3fc;">[${escHtml(bPort ? bPort.label : "-")}]</span></div>
@@ -1120,6 +1395,7 @@ function renderInspector() {
       <div class="msg ${info.error ? "err" : "ok"}" style="margin-top:10px;font-size:11px;">
         ${info.error ? escHtml(info.error) : (l.kind === "copper" ? "Kablolama planına RJ45 Cat6 olarak eklenir (harici)." : `${escHtml(info.prod.sku)} × ${useTxt} otomatik seçildi · ${fmtUsd(info.prod.priceUSD)} adet`)}
       </div>
+      ${capMbps ? `<div class="msg" style="margin-top:6px;font-size:11px;">Tahmini trafik: <strong>${fmtMbps(loadMbps)}</strong> / ${fmtMbps(capMbps)} (%${Math.round(loadMbps / capMbps * 100)})</div>` : ""}
       ${isStack ? `<div class="subtitle" style="margin-top:6px;">Stack kablosu boy seçenekleri: 0,5 m / 1 m / 3 m. Uzunluğa göre otomatik seçilir.</div>` : ""}
       <div style="margin-top:10px;">
         <button type="button" class="btn sm danger" onclick="removeLink('${l.lid}')">Bağlantıyı Sil</button>
@@ -1147,6 +1423,10 @@ function renderInspector() {
     <div class="subtitle" style="margin-top:10px;">
       <strong>Nasıl kullanılır:</strong> Soldan cihazı tıklayın veya sürükleyip tuvale bırakın. Cihaza tıklayıp yedek PSU, ağ modülü ve stack modülünü seçin.
       "Bağla" aracında önce kaynak portu, sonra hedef portu seçin. Kablo türü ve modül (SFP/GBIC, 40-100G QSFP, DAC, stack kablosu) portlara göre otomatik belirlenir.
+      Cihazı kabinet kutusuna sürükleyip bırakarak kabinetini değiştirebilirsiniz. Ekranın altındaki çubuk PoE çekişini ve tahmini trafiği anlık gösterir.
+    </div>
+    <div class="subtitle" style="margin-top:6px;">
+      <strong>Trafik tahmini:</strong> kamera 4 Mbps, IP telefon 0,1 Mbps, AP 150 Mbps, PC 50 Mbps, sunucu 200 Mbps, WLC 2 Mbps. Kameralar NVR'a, diğer cihazlar router/firewall'a akar; yük hat kapasitesiyle karşılaştırılır.
     </div>`;
 }
 function renderBom() {
@@ -1175,6 +1455,7 @@ function renderCablesAndIssues() {
     <td>${escHtml(c.type)}</td>
     <td class="mono">${escHtml(c.speed)}</td>
     <td class="num mono">${escHtml(String(c.lengthM))} m</td>
+    <td class="num mono" style="font-size:10px;">${c.loadMbps ? `${fmtMbps(c.loadMbps)} · %${Math.round(c.utilPct || 0)}` : "—"}</td>
     <td class="mono" style="font-size:10px;">${escHtml(c.detail)}</td>
   </tr>`).join("");
   document.getElementById("cableTable").style.display = proj.cables.length ? "" : "none";
@@ -1195,6 +1476,8 @@ function renderAll() {
   renderInspector();
   renderBom();
   renderCablesAndIssues();
+  renderCabinets();
+  renderLiveBar();
   applyView();
   updateModeUI();
   saveAutosave();
@@ -1441,7 +1724,7 @@ function setLinkSpeed(lid, val) {
 }
 function clearProject() {
   if (state.nodes.length && !confirm("Tüm topoloji temizlensin mi?")) return;
-  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.cabinets = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
   renderAll();
 }
@@ -1449,6 +1732,7 @@ function clearProject() {
 /* ---------- ŞABLONLAR ---------- */
 const TEMPLATES = {
   sube: {
+    cabinets: [{ name: "Ofis Kabineti", u: 8, nodes: [0, 1, 2] }],
     nodes: [
       ["C8200-1N-4T", 60, 170], ["FPR1120-NGFW-K9", 300, 170], ["C9200L-24P-4G-E", 540, 170],
       ["CW9166I-ROW", 800, 40], ["CP-7841-K9=", 800, 140], ["CP-7841-K9=", 800, 240],
@@ -1457,6 +1741,7 @@ const TEMPLATES = {
     links: [[0, 1, {}], [1, 2, {}], [2, 3, {}], [2, 4, {}], [2, 5, {}], [2, 6, {}], [2, 7, {}]]
   },
   cctv: {
+    cabinets: [{ name: "CCTV Kabineti", u: 8, nodes: [0, 1, 2, 3] }],
     nodes: [
       ["C8200-1N-4T", 60, 150], ["FPR2130-NGFW-K9", 300, 150], ["C9300L-24P-4X-E", 540, 150],
       ["CCTV-NVR", 810, 20], ["CCTV-IPC-POE", 810, 120], ["CCTV-IPC-POE", 810, 210],
@@ -1466,6 +1751,7 @@ const TEMPLATES = {
     links: [[0, 1, {}], [1, 2, { cable: "fiber" }], [2, 3, {}], [2, 4, {}], [2, 5, {}], [2, 6, {}], [2, 7, {}], [2, 8, {}], [2, 9, {}], [2, 10, {}]]
   },
   campus: {
+    cabinets: [{ name: "Ana Kabinet", u: 8, nodes: [0, 1, 2] }, { name: "Kat Kabineti", u: 8, nodes: [3, 4] }],
     nodes: [
       ["C8300-1N1S-4T2X", 40, 230], ["FPR2130-NGFW-K9", 280, 230], ["C9500-48Y4C-A", 520, 230],
       ["C9300-48P-A", 790, 90], ["C9300-48P-A", 790, 370],
@@ -1478,7 +1764,7 @@ const TEMPLATES = {
 function applyTemplate(name) {
   const tpl = TEMPLATES[name];
   if (!tpl) return;
-  state.nodes = []; state.links = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.cabinets = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   const created = [];
   let failed = 0;
   tpl.nodes.forEach(([sku, x, y]) => {
@@ -1492,6 +1778,11 @@ function applyTemplate(name) {
     if (!a || !b) return;
     const res = createLink(a, b, opts || {});
     if (!res.ok) { failed++; showToast(res.error, true); }
+  });
+  (tpl.cabinets || []).forEach(cb => {
+    const cab = { cid: "cab" + (state.cabSeq++), name: cb.name, u: cb.u || 8 };
+    state.cabinets.push(cab);
+    (cb.nodes || []).forEach(i => { if (created[i]) created[i].cabinet = cab.cid; });
   });
   renderAll();
   requestAnimationFrame(fitView);
@@ -1521,7 +1812,7 @@ function transferToCart() {
 /* ---------- OTO KAYIT ---------- */
 function saveAutosave() {
   try {
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ nodes: state.nodes, links: state.links, seq: state.seq }));
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq }));
   } catch (e) {}
 }
 function restoreAutosave() {
@@ -1532,8 +1823,12 @@ function restoreAutosave() {
     const nids = new Set(nodes.map(n => n.nid));
     const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b) &&
       nodes.find(n => n.nid === l.a).ports[l.pa] && nodes.find(n => n.nid === l.b).ports[l.pb]);
-    state.nodes = nodes; state.links = links;
+    const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name).map(c => ({ cid: String(c.cid), name: String(c.name).slice(0, 40), u: Math.min(48, Math.max(1, Math.round(Number(c.u) || 8))) }));
+    const cabIds = new Set(cabs.map(c => c.cid));
+    nodes.forEach(n => { if (!cabIds.has(n.cabinet)) n.cabinet = ""; });
+    state.nodes = nodes; state.links = links; state.cabinets = cabs;
     state.seq = Math.max(Number(raw.seq) || 1, state.seq);
+    state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
     return true;
   } catch (e) { return false; }
 }
@@ -1637,6 +1932,46 @@ function bindEvents() {
     applyView();
   }, { passive: false });
 
+  const cabEl = document.getElementById("cabPanel");
+  if (cabEl) {
+    cabEl.addEventListener("click", e => {
+      if (e.target.closest("input,select,button")) return;
+      const slot = e.target.closest("[data-cab-nid]");
+      if (slot) { state.selected = { kind: "node", id: slot.dataset.cabNid }; renderAll(); }
+    });
+    cabEl.addEventListener("dragstart", e => {
+      const slot = e.target.closest("[data-cab-nid]");
+      if (!slot) return;
+      e.dataTransfer.setData("text/nid", slot.dataset.cabNid);
+      e.dataTransfer.effectAllowed = "move";
+      slot.classList.add("dragging");
+    });
+    cabEl.addEventListener("dragend", e => {
+      const slot = e.target.closest("[data-cab-nid]");
+      if (slot) slot.classList.remove("dragging");
+      cabEl.querySelectorAll(".drag-over").forEach(x => x.classList.remove("drag-over"));
+    });
+    cabEl.addEventListener("dragover", e => {
+      const rack = e.target.closest("[data-cab-drop]");
+      if (!rack || !e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("text/nid")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      rack.classList.add("drag-over");
+    });
+    cabEl.addEventListener("dragleave", e => {
+      const rack = e.target.closest("[data-cab-drop]");
+      if (rack && !rack.contains(e.relatedTarget)) rack.classList.remove("drag-over");
+    });
+    cabEl.addEventListener("drop", e => {
+      const rack = e.target.closest("[data-cab-drop]");
+      if (!rack) return;
+      e.preventDefault();
+      rack.classList.remove("drag-over");
+      const nid = e.dataTransfer ? e.dataTransfer.getData("text/nid") : "";
+      if (nid) setNodeCabinet(nid, rack.dataset.cabDrop || "");
+    });
+  }
+
   window.addEventListener("resize", () => applyView());
   window.addEventListener("keydown", e => {
     if (e.key === "Escape") { state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.selected = null; renderAll(); }
@@ -1660,9 +1995,14 @@ function bindEvents() {
   if (tplParam && TEMPLATES[tplParam]) {
     applyTemplate(tplParam);
   } else if (skuParam && findProduct(skuParam)) {
-    state.nodes = []; state.links = [];
+    state.nodes = []; state.links = []; state.cabinets = [];
     const n = addDevice(findProduct(skuParam), 380, 240);
-    if (n) state.selected = { kind: "node", id: n.nid };
+    if (n) {
+      const cab = { cid: "cab" + (state.cabSeq++), name: "Kabinet 1", u: 8 };
+      state.cabinets.push(cab);
+      n.cabinet = cab.cid;
+      state.selected = { kind: "node", id: n.nid };
+    }
     renderAll();
     requestAnimationFrame(fitView);
   } else if (restoreAutosave()) {
