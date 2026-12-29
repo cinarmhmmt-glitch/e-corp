@@ -199,6 +199,13 @@
       /* CANVAS */
       .canvas-card { padding: 10px; }
       .cab-panel { display: block; }
+      .cab-toggle { display: flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 5px 4px; margin: -5px 0 -5px -4px; border-radius: 7px; cursor: pointer; color: inherit; text-align: left; }
+      .cab-toggle:hover { background: rgba(56,189,248,0.08); }
+      .cab-toggle:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+      .cab-toggle:hover .card-title { color: #bae6fd; }
+      .cab-caret { display: inline-block; font-size: 11px; color: var(--muted); transition: transform 0.15s ease; }
+      .cab-toggle[aria-expanded="false"] .cab-caret { transform: rotate(-90deg); }
+      .cab-body[hidden] { display: none; }
       .cab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-items: start; }
       .cab-outside { border: 1px solid var(--border); border-radius: 11px; background: rgba(15,23,42,0.45); padding: 8px; }
       .cab-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -1150,6 +1157,7 @@ function getCabinet(cid) { return state.cabinets.find(c => c.cid === cid) || nul
 function addCabinet(name) {
   const cab = { cid: "cab" + (state.cabSeq++), name: String(name || "").trim() || ("Kabinet " + (state.cabinets.length + 1)), u: 8 };
   state.cabinets.push(cab);
+  cabSaveOpen(true);
   renderAll();
   return cab;
 }
@@ -1191,7 +1199,8 @@ function renderCabinets() {
   const el = document.getElementById("cabPanel");
   if (!el) return;
   const unassigned = state.nodes.filter(n => !getCabinet(n.cabinet));
-  let html = `<div class="cab-head" style="margin-bottom:8px;"><span class="card-title" style="margin:0;">Kabinetler (${state.cabinets.length})</span><button type="button" class="btn sm" onclick="addCabinet()">+ Kabinet</button></div><div class="cab-grid">`;
+  const cabOpen = cabLoadOpen();
+  let html = `<div class="cab-head" style="margin-bottom:8px;">      <button type="button" class="cab-toggle" id="cabToggle" aria-expanded="${cabOpen ? "true" : "false"}" aria-controls="cabBody" onclick="toggleCabPanel()"><span class="card-title" style="margin:0;">Kabinetler (${state.cabinets.length})</span><span class="cab-caret" aria-hidden="true">▾</span></button><button type="button" class="btn sm" onclick="addCabinet()">+ Kabinet</button></div><div class="cab-grid cab-body" id="cabBody"${cabOpen ? "" : " hidden"}>`;
   if (!state.cabinets.length) html += `<div class="cab-empty">Kabinet yok. "+ Kabinet" ile ekleyin. Cihazı kabinet kutusuna sürükleyin veya cihaz kartından kabinet seçin.</div>`;
   for (const c of state.cabinets) {
     const devs = state.nodes.filter(n => n.cabinet === c.cid);
@@ -1225,6 +1234,17 @@ function renderCabinets() {
     </div>
   </div>`;
   el.innerHTML = html;
+}
+const CAB_OPEN_KEY = "ecorp_topo_cab_open_v1";
+function cabLoadOpen() {
+  try { return localStorage.getItem(CAB_OPEN_KEY) !== "0"; } catch (e) { return true; }
+}
+function cabSaveOpen(open) {
+  try { localStorage.setItem(CAB_OPEN_KEY, open ? "1" : "0"); } catch (e) {}
+}
+function toggleCabPanel() {
+  cabSaveOpen(!cabLoadOpen());
+  renderCabinets();
 }
 
 /* ---------- PoE GÜÇ / TRAFİK (CANLI) ---------- */
