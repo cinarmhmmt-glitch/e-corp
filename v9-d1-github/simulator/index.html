@@ -322,6 +322,35 @@
       .cli-in { flex: 1; background: transparent; border: none; outline: none; color: #f1f5f9; font-family: inherit; font-size: 12px; padding: 0; width: 100%; }
       .cli-help { padding: 7px 12px; font-size: 10.5px; color: var(--muted); border-top: 1px solid #14233c; background: #07101f; }
 
+      /* EĞİTİM: GÖREV, ETKİNLİK, SIRALAMA, PAYLAŞIM */
+      .act-hud { position: absolute; top: 8px; left: 8px; z-index: 5; width: min(310px, calc(100% - 16px)); background: rgba(8,15,30,0.94); border: 1px solid #2b5080; border-radius: 11px; padding: 8px 10px; box-shadow: 0 10px 24px rgba(0,0,0,0.45); font-size: 11px; color: #cbd5e1; }
+      .act-hud[hidden] { display: none; }
+      .act-hud.done { border-color: rgba(34,197,94,0.6); }
+      .act-hud-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+      .act-hud-title { font-weight: 800; color: #7dd3fc; font-size: 11px; }
+      .act-hud-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #fde68a; font-weight: 700; }
+      .act-hud-bar { height: 6px; border-radius: 4px; background: #1c2c4b; overflow: hidden; margin: 6px 0; }
+      .act-hud-bar i { display: block; height: 100%; background: linear-gradient(90deg,#06b6d4,#22c55e); border-radius: 4px; }
+      .act-hud-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; }
+      .act-hud-meta b { color: #f1f5f9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .act-card { width: min(880px, 97vw); }
+      .act-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+      .act-tab { padding: 5px 10px; font-size: 11px; font-weight: 800; border-radius: 8px; border: 1px solid var(--border); background: #13223c; color: #cbd5e1; cursor: pointer; }
+      .act-tab.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+      .act-item { border: 1px solid var(--border); border-radius: 11px; background: var(--panel-2); padding: 10px; margin-bottom: 8px; }
+      .act-item-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+      .act-item-title { font-weight: 800; color: #e2e8f0; font-size: 12.5px; }
+      .act-item-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+      .act-goals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+      .act-goal { display: flex; gap: 7px; align-items: center; font-size: 11px; color: #cbd5e1; padding: 4px 7px; border-radius: 7px; background: #0b1427; border: 1px solid #1e3154; }
+      .act-goal.ok { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.08); color: #bbf7d0; }
+      .act-goal .mk { font-weight: 900; width: 14px; flex: none; text-align: center; }
+      .act-goal .pts { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #fde68a; flex: none; }
+      .act-builder-row { display: grid; grid-template-columns: 1.2fr 1.4fr auto auto; gap: 6px; align-items: end; }
+      .act-builder-row .sel, .act-builder-row .inp { font-size: 11px; padding: 5px 6px; }
+      .act-code { width: 100%; min-height: 84px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; resize: vertical; }
+      .act-banner { border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.1); color: #bbf7d0; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }
+      @media (max-width: 640px) { .act-builder-row { grid-template-columns: 1fr; } }
       table { width: 100%; border-collapse: collapse; font-size: 11px; }
       th { text-align: left; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px; border-bottom: 1px solid var(--border); }
       td { padding: 5px 4px; border-bottom: 1px solid rgba(35,53,84,0.6); vertical-align: top; }
@@ -379,7 +408,7 @@
         <span class="brand-badge">AĞ TOPOLOJİ SİMÜLATÖRÜ</span>
         <h1 id="hdrTitle">Cisco Ağ Topoloji ve Proje Planlama Simülatörü</h1>
       </div>
-      <div class="subtitle">Packet Tracer tarzı ağ topoloji simülatörü: cihazları ekleyip bağlayın, Cisco IOS CLI komutlarıyla yapılandırın; PSU, ağ modülü, stack, kabinet, PoE/trafik ve fiber/GBIC/DAC ihtiyacını görün.</div>
+      <div class="subtitle">Packet Tracer tarzı ağ topoloji simülatörü: cihazları ekleyip bağlayın, Cisco IOS CLI komutlarıyla yapılandırın; PSU, ağ modülü, stack, kabinet, PoE/trafik ve fiber/GBIC/DAC ihtiyacını görün. Öğretmenler etkinlik oluşturup kodla paylaşabilir; öğrenciler görevleri tamamlayıp sıralamaya girer.</div>
     </div>
   </a>
   <div class="nav-actions">
@@ -396,6 +425,12 @@
     <button type="button" class="btn sm" data-mode="connect" onclick="setMode('connect')">Bağla</button>
     <button type="button" class="btn sm" data-mode="ping" onclick="setMode('ping')">Ping Testi</button>
     <button type="button" class="btn sm" data-mode="delete" onclick="setMode('delete')">Sil</button>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label">Eğitim</span>
+    <button type="button" class="btn sm cta" onclick="openActModal('tasks')">Görevler &amp; Sıralama</button>
+    <button type="button" class="btn sm" onclick="openActModal('create')">Etkinlik Oluştur</button>
+    <button type="button" class="btn sm" onclick="openActModal('share')">Paylaş</button>
   </div>
   <div class="tool-group">
     <span class="tool-label">Şablon</span>
@@ -450,6 +485,7 @@
           <span><span class="legend-dot" style="background:#f472b6"></span>Stack</span>
           <span id="hintText" style="margin-left:auto;"></span>
         </div>
+        <div class="act-hud" id="actHud" hidden></div>
       </div>
     </div>
 
@@ -512,10 +548,20 @@
     <div class="cli-help">Enter: çalıştır · Tab: tamamla · ↑/↓: komut geçmişi · ?: yardım · Çıkmak için: exit / logout</div>
   </div>
 </div>
+<div class="modal act-modal" id="actModal" onclick="if(event.target===this)closeActModal()">
+  <div class="modal-card act-card" role="dialog" aria-modal="true" aria-label="Eğitim merkezi">
+    <div class="modal-head">
+      <div><span class="card-title" style="margin:0;">Eğitim Merkezi — Görevler, Etkinlikler, Sıralama</span></div>
+      <button type="button" class="btn sm danger" onclick="closeActModal()">Kapat ×</button>
+    </div>
+    <div class="act-tabs" id="actTabs"></div>
+    <div id="actContent"></div>
+  </div>
+</div>
 <div class="livebar" id="liveBar" aria-live="polite"></div>
 
 <footer>
-  <p style="margin:0 0 4px;">Enterprise Corporation Technology (e-corptech.com) — Ücretsiz Cisco Packet Tracer tarzı ağ topoloji ve proje planlama simülatörü: router, switch, firewall, access point, IP telefon ve CCTV kamera yerleşimi; Cisco IOS CLI komutlarıyla yapılandırma ve test; PoE gücü, trafik, kabinet ve 40/100G kablolama hesabı; B2B proforma.</p>
+  <p style="margin:0 0 4px;">Enterprise Corporation Technology (e-corptech.com) — Ücretsiz Cisco Packet Tracer tarzı ağ topoloji ve proje planlama simülatörü: router, switch, firewall, access point, IP telefon ve CCTV kamera yerleşimi; Cisco IOS CLI komutlarıyla yapılandırma ve test; eğitim görevleri, etkinlik oluşturma, sıralama ve kodla paylaşım; PoE gücü, trafik, kabinet ve 40/100G kablolama hesabı; B2B proforma.</p>
   <span>Cisco + uyumlu ürün kataloğu üzerinden çalışır.</span>
 </footer>
 
@@ -1823,6 +1869,7 @@ function renderAll() {
   renderCablesAndIssues();
   renderCabinets();
   renderLiveBar();
+  renderActHud();
   applyView();
   updateModeUI();
   saveAutosave();
@@ -3860,6 +3907,8 @@ function bindEvents() {
   window.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       if (pendingAdd) { closeAddModal(); return; }
+      const am = document.getElementById("actModal");
+      if (am && am.classList.contains("show")) { closeActModal(); return; }
       state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.selected = null; renderAll();
     }
     if ((e.key === "Delete" || e.key === "Backspace") && state.selected) {
@@ -3871,9 +3920,511 @@ function bindEvents() {
   });
 }
 
+/* ---------- EĞİTİM: GÖREVLER, ETKİNLİK OLUŞTURMA, SIRALAMA, PAYLAŞIM ---------- */
+const ACT_CUSTOM_KEY = "ecorp_topo_acts_v1";
+const ACT_SCORES_KEY = "ecorp_topo_scores_v1";
+const ACT_ACTIVE_KEY = "ecorp_topo_active_v1";
+const ACT_ROLE_CHOICES = ["router", "switch", "firewall", "ap", "wlc", "server", "phone", "camera", "pc", "nvr"];
+const ACT_GOAL_TYPES = {
+  role:     { label: "Cihaz sayısı (rol)",          fields: ["role", "n"], def: { role: "switch", n: 1 } },
+  link:     { label: "Bağlantı sayısı (tür)",       fields: ["kind", "n"], def: { kind: "copper", n: 1 } },
+  connect:  { label: "İki rol arasında bağlantı",    fields: ["a", "b", "n"], def: { a: "router", b: "switch", n: 1 } },
+  cabinet:  { label: "Kabinet sayısı",               fields: ["n"], def: { n: 1 } },
+  caball:   { label: "Tüm cihazlar kabinette",       fields: [], def: {} },
+  vlan:     { label: "Switch'te VLAN oluşturma",     fields: ["vlan", "n"], def: { vlan: 10, n: 1 } },
+  hostname: { label: "Hostname değiştirilen cihaz",  fields: ["n"], def: { n: 1 } },
+  ip:       { label: "IP adresi tanımlı cihaz",      fields: ["n"], def: { n: 1 } },
+  ping:     { label: "İki rol arasında IP'li ping",  fields: ["a", "b"], def: { a: "pc", b: "pc" } }
+};
+const BUILTIN_ACTIVITIES = [
+  {
+    id: "b1", builtin: true, level: "Kolay", tpl: "bos",
+    title: "İlk Ağın: PC'ler Konuşsun",
+    desc: "Bir switch, iki PC ve VLAN 10 kurun; cihazlara hostname ve IP verin. Sonunda PC'ler arasında ping başarılı olsun.",
+    goals: [
+      { t: "role", role: "switch", n: 1, p: 10 },
+      { t: "role", role: "pc", n: 2, p: 10 },
+      { t: "link", kind: "copper", n: 2, p: 10 },
+      { t: "vlan", vlan: 10, n: 1, p: 15 },
+      { t: "hostname", n: 1, p: 15 },
+      { t: "ip", n: 2, p: 20 },
+      { t: "ping", a: "pc", b: "pc", p: 20 }
+    ]
+  },
+  {
+    id: "b2", builtin: true, level: "Orta", tpl: "bos",
+    title: "Küçük Şube Ofisi",
+    desc: "Router, switch, AP, IP telefon ve kamera ile küçük bir şube ağı kurun. Fiber uplink, VLAN 10/20 ve kabinet yerleşimi istenir.",
+    goals: [
+      { t: "role", role: "router", n: 1, p: 10 },
+      { t: "role", role: "switch", n: 1, p: 10 },
+      { t: "role", role: "ap", n: 1, p: 10 },
+      { t: "role", role: "phone", n: 1, p: 10 },
+      { t: "role", role: "camera", n: 1, p: 10 },
+      { t: "link", kind: "fiber", n: 1, p: 15 },
+      { t: "vlan", vlan: 10, n: 1, p: 10 },
+      { t: "vlan", vlan: 20, n: 1, p: 10 },
+      { t: "hostname", n: 2, p: 15 },
+      { t: "caball", p: 15 },
+      { t: "ping", a: "router", b: "switch", p: 20 }
+    ]
+  },
+  {
+    id: "b3", builtin: true, level: "Zor", tpl: "bos",
+    title: "Kurumsal Kampüs Ağı",
+    desc: "İki switch, router, firewall, sunucu ve iki AP ile kampüs ağı tasarlayın. Çift fiber uplink, iki kabinet, VLAN'lar, IP adresleme ve router–sunucu ping'i gerekir.",
+    goals: [
+      { t: "role", role: "router", n: 1, p: 10 },
+      { t: "role", role: "firewall", n: 1, p: 10 },
+      { t: "role", role: "switch", n: 2, p: 10 },
+      { t: "role", role: "server", n: 1, p: 10 },
+      { t: "role", role: "ap", n: 2, p: 10 },
+      { t: "link", kind: "fiber", n: 2, p: 10 },
+      { t: "cabinet", n: 2, p: 10 },
+      { t: "caball", p: 10 },
+      { t: "vlan", vlan: 10, n: 1, p: 15 },
+      { t: "vlan", vlan: 20, n: 1, p: 15 },
+      { t: "hostname", n: 3, p: 15 },
+      { t: "ip", n: 2, p: 15 },
+      { t: "ping", a: "router", b: "server", p: 20 }
+    ]
+  },
+  {
+    id: "b4", builtin: true, level: "Orta", tpl: "bos",
+    title: "Kablosuz Ofis: WLC + 2 AP",
+    desc: "Kablosuz kontrolcü ve iki erişim noktası kurun; switch üzerinden bağlayın, VLAN 30 oluşturun ve tüm cihazları kabinete yerleştirin.",
+    goals: [
+      { t: "role", role: "wlc", n: 1, p: 10 },
+      { t: "role", role: "ap", n: 2, p: 10 },
+      { t: "role", role: "switch", n: 1, p: 10 },
+      { t: "connect", a: "wlc", b: "switch", n: 1, p: 15 },
+      { t: "connect", a: "ap", b: "switch", n: 2, p: 15 },
+      { t: "vlan", vlan: 30, n: 1, p: 15 },
+      { t: "hostname", n: 2, p: 15 },
+      { t: "caball", p: 10 }
+    ]
+  }
+];
+let actModalTab = "tasks";
+let actLastBanner = "";
+let actDraft = null;
+let actSession = null;
+let actTimer = null;
+
+function actLoadCustom() {
+  try { const a = JSON.parse(localStorage.getItem(ACT_CUSTOM_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id && x.title) : []; } catch (e) { return []; }
+}
+function actSaveCustom(arr) { try { localStorage.setItem(ACT_CUSTOM_KEY, JSON.stringify(arr)); } catch (e) {} }
+function actAll() { return BUILTIN_ACTIVITIES.concat(actLoadCustom()); }
+function actById(id) { return actAll().find(a => a.id === id) || null; }
+function actLoadScores() { try { const a = JSON.parse(localStorage.getItem(ACT_SCORES_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function actLoadSession() {
+  try { const s = JSON.parse(localStorage.getItem(ACT_ACTIVE_KEY) || "null"); if (s && s.actId) { actSession = s; return; } } catch (e) {}
+  actSession = null;
+}
+function actSaveSession() {
+  try { if (actSession) localStorage.setItem(ACT_ACTIVE_KEY, JSON.stringify(actSession)); else localStorage.removeItem(ACT_ACTIVE_KEY); } catch (e) {}
+}
+function actRoleLabel(r) { return ROLE_META[r] ? ROLE_META[r].label : r; }
+function actGoalText(g) {
+  const n = Math.max(1, Number(g.n) || 1);
+  switch (g.t) {
+    case "role": return `En az ${n} adet ${actRoleLabel(g.role)} ekleyin.`;
+    case "link": {
+      const kl = { any: "her türde", copper: "bakır (Cat6)", fiber: "fiber (DAC hariç)", stack: "stack" }[g.kind || "any"] || g.kind;
+      return `En az ${n} adet ${kl} bağlantı kurun.`;
+    }
+    case "connect": return `${actRoleLabel(g.a)} ile ${actRoleLabel(g.b)} arasında en az ${n} bağlantı kurun.`;
+    case "cabinet": return `En az ${n} kabinet oluşturun.`;
+    case "caball": return `Tüm cihazları kabinetlere yerleştirin.`;
+    case "vlan": return `En az ${n} switch'te VLAN ${Number(g.vlan) || 10} oluşturun (CLI: vlan ${Number(g.vlan) || 10}).`;
+    case "hostname": return `En az ${n} cihazda hostname'i değiştirin (CLI: hostname ...).`;
+    case "ip": return `En az ${n} cihazda bir arayüze IP adresi tanımlayın (CLI: ip address ...).`;
+    case "ping": return `${actRoleLabel(g.a)} ile ${actRoleLabel(g.b)} arasında IP'li kesintisiz yol kurun (uçlarda IP, portlar açık; ping başarılı olmalı).`;
+  }
+  return String(g.t || "");
+}
+function actNodeHasIp(x) {
+  if (!x.cli || !x.cli.interfaces) return false;
+  return Object.keys(x.cli.interfaces).some(k => { const ic = x.cli.interfaces[k]; return ic && ic.ip && !ic.shutdown; });
+}
+function actEvalGoal(g) {
+  const nodes = state.nodes, links = state.links;
+  const n = Math.max(1, Number(g.n) || 1);
+  const roleOf = id => { const x = getNode(id); return x ? x.role : ""; };
+  switch (g.t) {
+    case "role": return nodes.filter(x => x.role === g.role).length >= n;
+    case "link": {
+      if (!g.kind || g.kind === "any") return links.length >= n;
+      if (g.kind === "copper") return links.filter(l => l.kind === "copper").length >= n;
+      if (g.kind === "stack") return links.filter(l => l.kind === "stack").length >= n;
+      return links.filter(l => l.kind !== "copper" && l.kind !== "stack" && l.cable !== "dac").length >= n;
+    }
+    case "connect": return links.filter(l => { const ra = roleOf(l.a), rb = roleOf(l.b); return (ra === g.a && rb === g.b) || (ra === g.b && rb === g.a); }).length >= n;
+    case "cabinet": return state.cabinets.length >= n;
+    case "caball": return nodes.length > 0 && nodes.every(x => !!getCabinet(x.cabinet));
+    case "vlan": {
+      const v = String(Number(g.vlan) || 10);
+      if (v === "1") return false;
+      return nodes.filter(x => x.role === "switch" && x.cli && x.cli.vlans && x.cli.vlans[v]).length >= n;
+    }
+    case "hostname": return nodes.filter(x => x.cli && x.cli.hostname && x.cli.hostname !== defaultHostname(x)).length >= n;
+    case "ip": return nodes.filter(actNodeHasIp).length >= n;
+    case "ping": {
+      const as = nodes.filter(x => x.role === g.a && actNodeHasIp(x));
+      const bs = nodes.filter(x => x.role === g.b && actNodeHasIp(x));
+      for (const a of as) for (const b of bs) { if (a.nid === b.nid) continue; if (cliPathUsable(a.nid, b.nid)) return true; }
+      return false;
+    }
+  }
+  return false;
+}
+function actEval(act) {
+  const goals = (act.goals || []).map(g => { const ok = actEvalGoal(g); return { g, ok, p: Math.max(1, Number(g.p) || 10) }; });
+  const maxPoints = goals.reduce((s, x) => s + x.p, 0);
+  const points = goals.filter(x => x.ok).reduce((s, x) => s + x.p, 0);
+  const done = goals.filter(x => x.ok).length;
+  return { goals, done, total: goals.length, points, maxPoints, allDone: goals.length > 0 && done === goals.length };
+}
+function actFmtDuration(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+}
+function actEnsureTimer() {
+  if (actTimer) return;
+  actTimer = setInterval(() => {
+    if (actSession && !actSession.completed) {
+      const t = document.getElementById("actHudTime");
+      if (t) t.textContent = actFmtDuration(Date.now() - actSession.startedAt);
+    }
+  }, 1000);
+}
+function renderActHud() {
+  const el = document.getElementById("actHud");
+  if (!el) return;
+  const act = actSession ? actById(actSession.actId) : null;
+  if (!actSession || !act) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  const res = actEval(act);
+  const elapsed = actSession.completed && actSession.finishedAt ? (actSession.finishedAt - actSession.startedAt) : (Date.now() - actSession.startedAt);
+  el.className = "act-hud" + (res.allDone ? " done" : "");
+  el.innerHTML = `<div class="act-hud-head"><span class="act-hud-title">${escHtml(shorten(act.title, 34))}</span><span class="act-hud-time" id="actHudTime">${actFmtDuration(elapsed)}</span></div>
+    <div class="act-hud-bar"><i style="width:${res.total ? Math.round((res.done / res.total) * 100) : 0}%"></i></div>
+    <div class="act-hud-meta"><span><b>${res.done}/${res.total}</b> hedef · <b>${res.points}/${res.maxPoints}</b> puan</span>
+    <span style="display:inline-flex;gap:4px;"><button type="button" class="pal-tool-btn" onclick="openActModal('tasks')">Hedefler</button><button type="button" class="pal-tool-btn" onclick="stopActivity()">Bitir</button></span></div>`;
+  if (res.allDone && !actSession.completed) {
+    actSession.completed = true; actSession.finishedAt = Date.now(); actSession.points = res.points; actSaveSession();
+    setTimeout(() => actComplete(act, res), 60);
+  }
+}
+function actComplete(act, res) {
+  const elapsed = actSession && actSession.finishedAt ? (actSession.finishedAt - actSession.startedAt) : 0;
+  const raw = prompt(`Tebrikler! "${act.title}" görevini tamamladınız.\nPuan: ${res.points}/${res.maxPoints} · Süre: ${actFmtDuration(elapsed)}\n\nSıralamaya eklenecek adınızı yazın (boş bırakırsanız eklenmez):`, "");
+  const name = String(raw || "").trim().slice(0, 24);
+  actLastBanner = `Tebrikler! <b>${escHtml(act.title)}</b> tamamlandı · ${res.points}/${res.maxPoints} puan · ${actFmtDuration(elapsed)}.`;
+  if (name) {
+    try { const arr = actLoadScores(); arr.push({ name, actId: act.id, act: act.title, points: res.points, max: res.maxPoints, ms: elapsed, at: Date.now() }); localStorage.setItem(ACT_SCORES_KEY, JSON.stringify(arr.slice(-300))); } catch (e) {}
+    actLastBanner += ` Sıralamaya eklendi: <b>${escHtml(name)}</b>.`;
+    showToast(`Sıralamaya eklendi: ${name} · ${res.points} puan`);
+  } else showToast("Görev tamamlandı!");
+  renderActHud();
+  openActModal("tasks");
+}
+function resetTopology() {
+  state.nodes = []; state.links = []; state.cabinets = []; state.selected = null;
+  state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+}
+function topoSnapshot() { return { nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq }; }
+function applyTopoSnapshot(raw) {
+  try {
+    if (typeof raw === "string") raw = JSON.parse(raw);
+    if (!raw || !Array.isArray(raw.nodes)) return false;
+    const nodes = raw.nodes.filter(n => n && n.nid && Array.isArray(n.ports));
+    const nids = new Set(nodes.map(n => n.nid));
+    const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b) && nodes.find(n => n.nid === l.a).ports[l.pa] && nodes.find(n => n.nid === l.b).ports[l.pb]);
+    const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name).map(c => ({ cid: String(c.cid), name: String(c.name).slice(0, 40), u: Math.min(48, Math.max(1, Math.round(Number(c.u) || 8))) }));
+    const cabIds = new Set(cabs.map(c => c.cid));
+    nodes.forEach(n => { if (!cabIds.has(n.cabinet)) n.cabinet = ""; });
+    state.nodes = nodes; state.links = links; state.cabinets = cabs;
+    state.seq = Math.max(Number(raw.seq) || 1, state.seq);
+    state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
+    state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+    return true;
+  } catch (e) { return false; }
+}
+function startActivity(id) {
+  const act = actById(id);
+  if (!act) return;
+  const hasStarter = !!(act.topo || (act.tpl && act.tpl !== "bos"));
+  if (state.nodes.length && !confirm(`"${act.title}" başlatılınca mevcut topoloji ${hasStarter ? "başlangıç düzenine göre yeniden kurulur" : "temizlenir"}. Devam edilsin mi?`)) return;
+  let loaded = false;
+  if (act.topo && applyTopoSnapshot(act.topo)) loaded = true;
+  else if (act.tpl && act.tpl !== "bos" && TEMPLATES[act.tpl]) { applyTemplate(act.tpl); loaded = true; }
+  if (!loaded) resetTopology();
+  actSession = { actId: act.id, startedAt: Date.now(), completed: false };
+  actLastBanner = "";
+  actSaveSession();
+  closeActModal();
+  renderAll();
+  requestAnimationFrame(fitView);
+  actEnsureTimer();
+  showToast(`Görev başladı: ${act.title} · ${(act.goals || []).length} hedef`);
+}
+function stopActivity() {
+  if (!actSession) return;
+  const act = actById(actSession.actId);
+  const msg = actSession.completed ? "Görev kaydı kapatılsın mı?" : `"${(act || {}).title || "Görev"}" sonlandırılsın mı? İlerleme kaydedilmez.`;
+  if (!confirm(msg)) return;
+  actSession = null; actSaveSession();
+  renderAll();
+  if (actModalTab === "tasks" && document.getElementById("actModal").classList.contains("show")) renderActModal();
+  showToast("Görev kapatıldı.");
+}
+function openActModal(tab) {
+  actModalTab = tab || "tasks";
+  document.getElementById("actModal").classList.add("show");
+  renderActModal();
+}
+function closeActModal() { const m = document.getElementById("actModal"); if (m) m.classList.remove("show"); }
+function actSwitchTab(tab) { actModalTab = tab; renderActModal(); }
+function renderActModal() {
+  const tabsEl = document.getElementById("actTabs"), c = document.getElementById("actContent");
+  if (!tabsEl || !c) return;
+  const tabs = [["tasks", "Görevler & Sınav"], ["create", "Etkinlik Oluştur"], ["ranking", "Sıralama"], ["share", "Paylaş & İçe Aktar"]];
+  tabsEl.innerHTML = tabs.map(([k, l]) => `<button type="button" class="act-tab${actModalTab === k ? " active" : ""}" onclick="actSwitchTab('${k}')">${l}</button>`).join("");
+  const banner = actLastBanner ? `<div class="act-banner">${actLastBanner}</div>` : "";
+  let body = "";
+  if (actModalTab === "tasks") body = actTasksHtml();
+  else if (actModalTab === "create") body = actBuilderHtml();
+  else if (actModalTab === "ranking") body = actRankingHtml();
+  else body = actShareHtml();
+  c.innerHTML = banner + body;
+}
+function actTasksHtml() {
+  let html = `<div class="subtitle" style="font-size:10.5px;margin-bottom:8px;">Görev seçip "Başlat"a basın. Hedefler canlı kontrol edilir; puanlar hedeflere göre hesaplanır. Tamamlanınca adınızla sıralamaya eklenebilir.</div>`;
+  const cur = actSession ? actById(actSession.actId) : null;
+  if (cur) {
+    const res = actEval(cur);
+    const elapsed = (actSession.finishedAt || Date.now()) - actSession.startedAt;
+    html += `<div class="act-item" style="border-color:#38bdf8;">
+      <div class="act-item-head"><div><div class="act-item-title">Aktif görev: ${escHtml(cur.title)}${actSession.completed ? ` <span class="pill ok">Tamamlandı</span>` : ""}</div>
+      <div class="act-item-desc">${res.done}/${res.total} hedef · ${res.points}/${res.maxPoints} puan · süre ${actFmtDuration(elapsed)}</div></div>
+      <div style="display:flex;gap:6px;"><button type="button" class="btn sm danger" onclick="stopActivity()">Görevi Bitir</button></div></div>
+      <ul class="act-goals">${res.goals.map(x => `<li class="act-goal${x.ok ? " ok" : ""}"><span class="mk">${x.ok ? "✓" : "○"}</span><span>${escHtml(actGoalText(x.g))}</span><span class="pts">${x.p} p</span></li>`).join("")}</ul>
+    </div>`;
+  }
+  for (const act of actAll()) {
+    const maxP = (act.goals || []).reduce((s, g) => s + Math.max(1, Number(g.p) || 10), 0);
+    const active = actSession && actSession.actId === act.id;
+    html += `<div class="act-item">
+      <div class="act-item-head">
+        <div><div class="act-item-title">${escHtml(act.title)} <span class="pill">${escHtml(act.level || "Özel")}</span> <span class="pill warn">${maxP} puan</span></div>
+        <div class="act-item-desc">${escHtml(act.desc || "")}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn sm cta" onclick="startActivity('${escHtml(act.id)}')">${active ? "Yeniden Başlat" : "Başlat"}</button>
+          ${!act.builtin ? `<button type="button" class="btn sm danger" onclick="deleteCustomActivity('${escHtml(act.id)}')">Sil</button>` : ""}
+        </div>
+      </div>
+      <ul class="act-goals">${(act.goals || []).map(g => `<li class="act-goal"><span class="mk">•</span><span>${escHtml(actGoalText(g))}</span><span class="pts">${Math.max(1, Number(g.p) || 10)} p</span></li>`).join("")}</ul>
+    </div>`;
+  }
+  return html;
+}
+function deleteCustomActivity(id) {
+  const a = actById(id);
+  if (!a || !confirm(`"${a.title}" etkinliği silinsin mi?`)) return;
+  actSaveCustom(actLoadCustom().filter(x => x.id !== id));
+  if (actSession && actSession.actId === id) { actSession = null; actSaveSession(); renderAll(); }
+  renderActModal();
+  showToast("Etkinlik silindi.");
+}
+function actDefaultDraft() { return { title: "", desc: "", level: "Orta", starter: "bos", goals: [] }; }
+function actDraftState() { if (!actDraft) actDraft = actDefaultDraft(); return actDraft; }
+function actDraftSet(field, value) { actDraftState()[field] = value; }
+function actGoalFieldsHtml(t, v) {
+  const f = ACT_GOAL_TYPES[t];
+  if (!f) return "";
+  const d = Object.assign({}, f.def, v || {});
+  const roleSel = (id, val) => `<select class="sel" id="${id}" style="width:auto;">${ACT_ROLE_CHOICES.map(x => `<option value="${x}"${x === val ? " selected" : ""}>${escHtml(actRoleLabel(x))}</option>`).join("")}</select>`;
+  const num = (id, val, min, max, w) => `<input class="inp" id="${id}" type="number" min="${min}" max="${max}" value="${val}" style="width:${w}px;">`;
+  let h = "";
+  if (f.fields.includes("role")) h += roleSel("actGRole", d.role);
+  if (f.fields.includes("kind")) h += `<select class="sel" id="actGKind" style="width:auto;">${[["any", "Her tür"], ["copper", "Bakır (Cat6)"], ["fiber", "Fiber"], ["stack", "Stack"]].map(([k, l]) => `<option value="${k}"${k === (d.kind || "copper") ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  if (f.fields.includes("a")) h += roleSel("actGA", d.a);
+  if (f.fields.includes("b")) h += roleSel("actGB", d.b);
+  if (f.fields.includes("vlan")) h += num("actGVlan", d.vlan || 10, 2, 4094, 72);
+  if (f.fields.includes("n")) h += num("actGN", d.n || 1, 1, 99, 60);
+  return h;
+}
+function renderDraftGoalFields() {
+  const t = (document.getElementById("actGType") || {}).value;
+  const el = document.getElementById("actGFields");
+  if (el) el.innerHTML = actGoalFieldsHtml(t);
+}
+function actDraftGoalsHtml() {
+  const d = actDraftState();
+  if (!d.goals.length) return `<li class="act-goal"><span class="mk">•</span><span>Henüz hedef yok. Yukarıdan hedef ekleyin.</span></li>`;
+  return d.goals.map((g, i) => `<li class="act-goal"><span class="mk">•</span><span>${escHtml(actGoalText(g))}</span><span class="pts">${Math.max(1, Number(g.p) || 10)} p</span><button type="button" class="pal-tool-btn" title="Hedefi kaldır" onclick="removeDraftGoal(${i})">×</button></li>`).join("");
+}
+function removeDraftGoal(i) {
+  actDraftState().goals.splice(i, 1);
+  const l = document.getElementById("actDraftGoals");
+  if (l) l.innerHTML = actDraftGoalsHtml();
+}
+function addDraftGoal() {
+  const d = actDraftState();
+  const t = (document.getElementById("actGType") || {}).value;
+  if (!ACT_GOAL_TYPES[t]) return;
+  const v = id => (document.getElementById(id) || {}).value;
+  const g = { t };
+  if (document.getElementById("actGRole")) g.role = v("actGRole");
+  if (document.getElementById("actGKind")) g.kind = v("actGKind");
+  if (document.getElementById("actGA")) g.a = v("actGA");
+  if (document.getElementById("actGB")) g.b = v("actGB");
+  if (document.getElementById("actGVlan")) g.vlan = Math.max(2, Math.min(4094, Math.round(Number(v("actGVlan")) || 10)));
+  if (document.getElementById("actGN")) g.n = Math.max(1, Math.min(99, Math.round(Number(v("actGN")) || 1)));
+  g.p = Math.max(1, Math.min(100, Math.round(Number(v("actGPts")) || 10)));
+  d.goals.push(g);
+  const list = document.getElementById("actDraftGoals");
+  if (list) list.innerHTML = actDraftGoalsHtml();
+  showToast("Hedef eklendi: " + actGoalText(g));
+}
+function actBuilderHtml() {
+  const d = actDraftState();
+  const lvlOpts = ["Kolay", "Orta", "Zor"].map(l => `<option value="${l}"${l === d.level ? " selected" : ""}>${l}</option>`).join("");
+  const tplOpts = [["bos", "Boş topoloji"], ["current", "Şu anki topoloji (başlangıç olarak)"], ["sube", "Küçük Şube Ofisi şablonu"], ["cctv", "CCTV şablonu"], ["campus", "Kampüs Ağı şablonu"]].map(([val, l]) => `<option value="${val}"${val === d.starter ? " selected" : ""}>${l}</option>`).join("");
+  return `<div class="subtitle" style="font-size:10.5px;margin-bottom:8px;">Öğretmen olarak kendi etkinliğinizi oluşturun: ad, yönerge, başlangıç topolojisi ve otomatik kontrol edilen hedefler seçin. Kaydettikten sonra "Paylaş" sekmesindeki kodla öğrencilere dağıtın.</div>
+  <div class="modal-body">
+    <label class="fld">Etkinlik adı<input class="inp" id="actDTitle" maxlength="60" value="${escHtml(d.title)}" placeholder="Ör. VLAN 10 ve 20 Yapılandırması" oninput="actDraftSet('title', this.value)"></label>
+    <label class="fld">Açıklama / öğrenci yönergesi<textarea class="inp" id="actDDesc" rows="2" maxlength="300" oninput="actDraftSet('desc', this.value)" placeholder="Örn. Switch'te VLAN 10 ve 20 oluşturun, portları atayın...">${escHtml(d.desc)}</textarea></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <label class="fld">Zorluk<select class="sel" id="actDLevel" onchange="actDraftSet('level', this.value)">${lvlOpts}</select></label>
+      <label class="fld">Başlangıç topolojisi<select class="sel" id="actDStarter" onchange="actDraftSet('starter', this.value)">${tplOpts}</select></label>
+    </div>
+    <div class="slot-box">
+      <div class="slot-title">Hedef Ekle</div>
+      <div class="act-builder-row">
+        <label class="fld">Hedef türü<select class="sel" id="actGType" onchange="renderDraftGoalFields()">${Object.keys(ACT_GOAL_TYPES).map(k => `<option value="${k}">${escHtml(ACT_GOAL_TYPES[k].label)}</option>`).join("")}</select></label>
+        <span id="actGFields" style="display:flex;gap:6px;flex-wrap:wrap;align-items:end;">${actGoalFieldsHtml("role")}</span>
+        <label class="fld">Puan<input class="inp" id="actGPts" type="number" min="1" max="100" value="10" style="width:70px;"></label>
+        <button type="button" class="btn sm" onclick="addDraftGoal()">+ Ekle</button>
+      </div>
+    </div>
+    <ul class="act-goals" id="actDraftGoals">${actDraftGoalsHtml()}</ul>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button type="button" class="btn sm danger" onclick="clearDraft()">Taslağı Temizle</button>
+      <button type="button" class="btn sm cta" onclick="saveDraftActivity()">Etkinliği Kaydet</button>
+    </div>
+    <div class="subtitle" style="font-size:10px;">Kaydedilen etkinlik bu tarayıcıda saklanır. Kod ile başka cihaza veya öğrencilere aktarılabilir.</div>
+  </div>`;
+}
+function clearDraft() { if (!confirm("Taslak temizlensin mi?")) return; actDraft = actDefaultDraft(); renderActModal(); }
+function saveDraftActivity() {
+  const d = actDraftState();
+  const title = String(d.title || "").trim();
+  if (title.length < 3) { showToast("Etkinlik adı en az 3 karakter olmalı.", true); return; }
+  if (!d.goals.length) { showToast("En az bir hedef ekleyin.", true); return; }
+  const act = { id: "u" + Date.now().toString(36), builtin: false, title: title.slice(0, 60), desc: String(d.desc || "").trim().slice(0, 300), level: d.level || "Orta", tpl: d.starter === "current" ? "bos" : d.starter, goals: d.goals.slice() };
+  if (d.starter === "current") act.topo = JSON.parse(JSON.stringify(topoSnapshot()));
+  const arr = actLoadCustom(); arr.push(act); actSaveCustom(arr);
+  actDraft = actDefaultDraft();
+  actLastBanner = `Etkinlik kaydedildi: <b>${escHtml(act.title)}</b>. Öğrencilerle paylaşmak için "Paylaş & İçe Aktar" sekmesindeki kodunu kopyalayın.`;
+  actModalTab = "tasks";
+  renderActModal();
+  showToast("Etkinlik kaydedildi: " + act.title);
+}
+function actRankingHtml() {
+  const arr = actLoadScores().slice().sort((a, b) => (b.points - a.points) || (a.ms - b.ms) || (b.at - a.at)).slice(0, 30);
+  if (!arr.length) return `<div class="empty">Henüz tamamlanan görev yok. İlk görevi tamamlayan sıralamaya girer.</div>`;
+  return `<div class="subtitle" style="font-size:10.5px;margin-bottom:8px;">Bu tarayıcıda tamamlanan görevlerin sıralaması (puan üstünlüğü, eşitlikte süre). Sınıf içi yarışma için öğrenciler aynı cihazı kullanabilir.</div>
+  <table><thead><tr><th>#</th><th>Ad</th><th>Görev</th><th class="num">Puan</th><th class="num">Süre</th></tr></thead><tbody>
+  ${arr.map((e, i) => `<tr><td class="mono">${i + 1}</td><td><b>${escHtml(e.name)}</b></td><td>${escHtml(shorten(e.act, 32))}</td><td class="num mono">${e.points}/${e.max}</td><td class="num mono">${actFmtDuration(e.ms)}</td></tr>`).join("")}
+  </tbody></table>
+  <div class="modal-foot" style="justify-content:flex-start;"><button type="button" class="btn sm danger" onclick="actClearScores()">Sıralamayı Temizle</button></div>`;
+}
+function actClearScores() { if (!confirm("Sıralama kayıtları silinsin mi?")) return; try { localStorage.removeItem(ACT_SCORES_KEY); } catch (e) {} renderActModal(); }
+function actB64(s) {
+  const b = new TextEncoder().encode(s); let bin = "";
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function actUnb64(t) {
+  t = String(t || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4) t += "=";
+  const bin = atob(t); const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(arr);
+}
+function actCode(obj) { return "EC1T-" + actB64(JSON.stringify(obj)); }
+function topoCode() { return "EC1N-" + actB64(JSON.stringify(topoSnapshot())); }
+function actShareHtml() {
+  const custom = actLoadCustom();
+  const customCodes = custom.length
+    ? `<div class="slot-box"><div class="slot-title">Kayıtlı etkinlik kodların</div>${custom.map(a => `<div style="display:flex;gap:6px;align-items:center;margin-top:5px;flex-wrap:wrap;"><b style="font-size:11px;color:#e2e8f0;">${escHtml(a.title)}</b><button type="button" class="pal-tool-btn" onclick="copyActCode('${escHtml(a.id)}')">Kodu Kopyala</button></div>`).join("")}</div>`
+    : "";
+  return `<div class="modal-body">
+    <div class="slot-box">
+      <div class="slot-title">Bu topolojiyi paylaş (iş birliği)</div>
+      <div class="subtitle" style="font-size:10.5px;">Kodu arkadaşınıza gönderin; o da "Kodu Uygula" ile aynı topolojiyi kendi tarayıcısında açar. Böylece ekip arkadaşları aynı ağ üzerinde çalışabilir.</div>
+      <textarea class="inp act-code" id="actTopoCode" readonly onclick="this.select()">${escHtml(topoCode())}</textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn sm cta" onclick="copyTopoCode()">Topoloji Kodunu Kopyala</button></div>
+    </div>
+    ${customCodes}
+    <div class="slot-box">
+      <div class="slot-title">Kod yapıştır (topoloji veya etkinlik)</div>
+      <textarea class="inp act-code" id="actImportCode" placeholder="EC1N- (topoloji) veya EC1T- (etkinlik) ile başlayan kodu buraya yapıştırın."></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn sm cta" onclick="importActCode()">Kodu Uygula</button></div>
+    </div>
+  </div>`;
+}
+function actCopyText(text, msg) {
+  const fail = () => showToast("Kopyalanamadı. Kodu seçip Ctrl+C ile kopyalayın.", true);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(msg || "Kopyalandı."), fail);
+  else fail();
+}
+function copyTopoCode() { const el = document.getElementById("actTopoCode"); actCopyText((el && el.value) || topoCode(), "Topoloji kodu kopyalandı."); }
+function copyActCode(id) { const a = actById(id); if (a) actCopyText(actCode(a), "Etkinlik kodu kopyalandı."); }
+function importActCode() {
+  const el = document.getElementById("actImportCode");
+  const raw = String((el && el.value) || "").trim();
+  if (!raw) { showToast("Önce kodu yapıştırın.", true); return; }
+  try {
+    if (raw.startsWith("EC1N-")) {
+      const data = JSON.parse(actUnb64(raw.slice(5)));
+      if (!confirm("Bu kod mevcut topolojinin yerine geçecek. Devam edilsin mi?")) return;
+      if (!applyTopoSnapshot(data)) { showToast("Topoloji kodu geçersiz.", true); return; }
+      renderAll(); requestAnimationFrame(fitView);
+      closeActModal();
+      showToast("Topoloji kodu uygulandı.");
+      return;
+    }
+    if (raw.startsWith("EC1T-")) {
+      const act = JSON.parse(actUnb64(raw.slice(5)));
+      if (!act || !act.title || !Array.isArray(act.goals) || !act.goals.length) { showToast("Etkinlik kodu geçersiz.", true); return; }
+      act.builtin = false;
+      act.id = "u" + Date.now().toString(36);
+      act.title = String(act.title).slice(0, 60);
+      act.desc = String(act.desc || "").slice(0, 300);
+      act.level = String(act.level || "Özel").slice(0, 20);
+      act.goals = act.goals.filter(g => g && ACT_GOAL_TYPES[g.t]).slice(0, 30);
+      if (!act.goals.length) { showToast("Etkinlikte geçerli hedef yok.", true); return; }
+      const arr = actLoadCustom(); arr.push(act); actSaveCustom(arr);
+      actModalTab = "tasks";
+      actLastBanner = `Etkinlik içe aktarıldı: <b>${escHtml(act.title)}</b>.`;
+      renderActModal();
+      showToast("Etkinlik içe aktarıldı: " + act.title);
+      return;
+    }
+    showToast("Kod tanınmadı. EC1N- veya EC1T- ile başlamalı.", true);
+  } catch (e) { showToast("Kod okunamadı veya bozuk.", true); }
+}
+
 /* ---------- BAŞLAT ---------- */
 (async function init() {
   bindEvents();
+  actLoadSession();
+  actEnsureTimer();
   await loadCatalog();
   renderPalette();
   const params = new URLSearchParams(location.search);
