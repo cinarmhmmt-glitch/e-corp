@@ -421,11 +421,38 @@
       .empty { color: var(--muted); font-size: 11.5px; padding: 8px 0; }
       footer { border-top: 1px solid var(--border); padding: 14px 20px; color: var(--muted); font-size: 11px; text-align: center; }
       @media (max-width: 1180px) {
-        .workspace { grid-template-columns: 1fr; }
+        .workspace { grid-template-columns: minmax(0, 1fr); }
+        .col { min-width: 0; }
         aside.col { position: static; }
-        .pal-scroll { max-height: 260px; }
+        .pal-scroll { max-height: 300px; }
         .canvas-wrap { height: 460px; }
         .cab-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        body { padding-bottom: 170px; }
+        header { position: static; padding: 10px 12px; }
+        .toolbar { padding: 0 10px; }
+        .workspace { padding: 0 10px 24px; }
+        .card { padding: 11px 10px; border-radius: 12px; }
+        .inp, .sel { font-size: 16px; padding: 9px 10px; }
+        .pal-scroll { max-height: none; overflow: visible; margin-top: 10px; padding-right: 0; }
+        .pal-tools { flex-wrap: wrap; gap: 8px; }
+        .pal-tool-btn { font-size: 11px; padding: 6px 10px; }
+        .pal-group > summary { padding: 12px 6px; min-height: 52px; gap: 10px; }
+        .pal-gname { font-size: 12px; }
+        .pal-sub { font-size: 10.5px; }
+        .pal-cnt { font-size: 10.5px; padding: 2px 8px; }
+        .pal-caret { font-size: 12px; }
+        .pal-ico { width: 17px; height: 17px; }
+        .pal-items { margin-left: 12px; padding-left: 8px; margin-bottom: 12px; }
+        .pal-item { padding: 8px 6px; min-height: 48px; gap: 8px; }
+        .pal-sku { font-size: 11.5px; }
+        .pal-tag { font-size: 8.5px; padding: 1px 5px; }
+        .pal-title { font-size: 10.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .pal-price { font-size: 10.5px; }
+        .canvas-wrap { height: 380px; }
+        .livebar { padding: 6px 8px 8px; }
+        .livebar-inner { font-size: 10px; padding: 6px 9px; gap: 4px 12px; }
       }
     </style>
     <style id="ecorp-content-shield-css">
