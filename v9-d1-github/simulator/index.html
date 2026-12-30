@@ -4899,6 +4899,8 @@ function syncMobileLayout() {
   bindEvents();
   if (MQ_PHONE.addEventListener) MQ_PHONE.addEventListener("change", syncMobileLayout);
   else if (MQ_PHONE.addListener) MQ_PHONE.addListener(syncMobileLayout);
+  window.addEventListener("resize", syncMobileLayout);
+  window.addEventListener("orientationchange", syncMobileLayout);
   syncMobileLayout();
   await loadCatalog();
   renderPalette();
