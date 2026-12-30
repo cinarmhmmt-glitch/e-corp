@@ -2273,17 +2273,18 @@ function fitView() {
   const pad = 50, bw = Math.max(200, maxX - minX), bh = Math.max(150, maxY - minY);
   let availH = rect.height;
   if (document.body.classList.contains("msheet-half")) availH = Math.min(rect.height, Math.max(180, window.innerHeight * 0.48 - rect.top));
-  const k = Math.min(1.25, Math.max(0.32, Math.min((rect.width - pad * 2) / bw, (availH - pad * 2) / bh)));
+  const k = Math.min(1.25, Math.max(minZoomK(), Math.min((rect.width - pad * 2) / bw, (availH - pad * 2) / bh)));
   view.k = k;
-  view.tx = (rect.width - bw * k) / 2 - minX * k;
-  view.ty = (availH - bh * k) / 2 - minY * k;
+  view.tx = bw * k <= rect.width - pad * 2 ? (rect.width - bw * k) / 2 - minX * k : pad - minX * k;
+  view.ty = bh * k <= availH - pad * 2 ? (availH - bh * k) / 2 - minY * k : pad - minY * k;
   applyView();
 }
+function minZoomK() { return MQ_PHONE.matches ? 0.6 : 0.3; }
 function zoomBy(f) {
   const rect = document.getElementById("topo").getBoundingClientRect();
   const cx = rect.width / 2, cy = rect.height / 2;
   const wx = (cx - view.tx) / view.k, wy = (cy - view.ty) / view.k;
-  view.k = Math.min(2.4, Math.max(0.3, view.k * f));
+  view.k = Math.min(2.4, Math.max(minZoomK(), view.k * f));
   view.tx = cx - wx * view.k; view.ty = cy - wy * view.k;
   applyView();
 }
@@ -4678,7 +4679,7 @@ function bindEvents() {
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
     const wx = (sx - view.tx) / view.k, wy = (sy - view.ty) / view.k;
     const f = e.deltaY < 0 ? 1.12 : 0.89;
-    view.k = Math.min(2.4, Math.max(0.3, view.k * f));
+    view.k = Math.min(2.4, Math.max(minZoomK(), view.k * f));
     view.tx = sx - wx * view.k; view.ty = sy - wy * view.k;
     applyView();
   }, { passive: false });
