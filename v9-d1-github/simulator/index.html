@@ -164,37 +164,48 @@
       }
       .inp:focus, .sel:focus { border-color: var(--accent-2); }
 
-      /* PALETTE */
-      .pal-scroll { max-height: calc(100vh - 245px); overflow-y: auto; padding-right: 4px; margin-top: 8px; }
-      .pal-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
+      /* PALETTE — KATALOG MENÜSÜ */
+      .pal-scroll { max-height: calc(100vh - 235px); overflow-y: auto; padding-right: 4px; margin-top: 8px; border-top: 1px solid var(--border); }
+      .pal-scroll::-webkit-scrollbar { width: 6px; }
+      .pal-scroll::-webkit-scrollbar-thumb { background: #24344f; border-radius: 3px; }
+      .pal-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
       .pal-tool-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; cursor: pointer; }
       .pal-tool-btn:hover { color: var(--text); border-color: var(--accent-2); }
-      .pal-group { border: 1px solid var(--border); border-radius: 10px; background: rgba(15,23,42,0.55); margin-bottom: 7px; overflow: hidden; }
-      .pal-group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 9px; }
+      .pal-group { border-bottom: 1px solid rgba(43,64,102,0.55); }
+      .pal-group:last-child { border-bottom: 0; }
+      .pal-group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; padding: 10px 6px; transition: background 0.15s ease; }
       .pal-group > summary::-webkit-details-marker { display: none; }
-      .pal-group > summary:hover { background: #16233c; }
-      .pal-caret { display: inline-block; font-size: 10px; color: var(--accent-2); transition: transform 0.15s ease; transform: rotate(-90deg); flex: none; }
-      .pal-group[open] > summary .pal-caret { transform: rotate(0deg); }
-      .pal-gname { font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.5px; flex: none; }
-      .pal-sub { font-size: 9px; color: var(--muted); font-weight: 700; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .pal-cnt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; color: #7dd3fc; background: #0b1526; border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; flex: none; }
-      .pal-items { padding: 7px 7px 2px; border-top: 1px solid var(--border); }
+      .pal-group > summary:hover { background: rgba(56,189,248,0.06); }
+      .pal-group[open] > summary { background: rgba(56,189,248,0.05); }
+      .pal-idx { flex: none; width: 17px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 800; color: #4b5f80; letter-spacing: 0.5px; }
+      .pal-group[open] .pal-idx { color: var(--accent-2); }
+      .pal-head { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .pal-gname { font-size: 11px; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pal-group[open] .pal-gname { color: #f1f5f9; }
+      .pal-sub { font-size: 9.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pal-cnt { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 800; color: #7dd3fc; background: #0b1526; border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
+      .pal-caret { flex: none; display: inline-block; width: 14px; text-align: center; font-size: 10px; color: #64748b; transition: transform 0.18s ease, color 0.18s ease; transform: rotate(-90deg); }
+      .pal-group[open] > summary .pal-caret { transform: rotate(0deg); color: var(--accent-2); }
+      .pal-items { margin: 0 0 10px 14px; padding: 0 0 0 9px; border-left: 1px solid #223250; }
+      .pal-group[open] .pal-items { animation: palSlide 0.18s ease; }
+      @keyframes palSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
       .pal-item {
-        width: 100%; text-align: left; border: 1px solid var(--border); background: var(--panel-2);
-        color: var(--text); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer;
-        display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-family: inherit;
+        width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+        border: 0; border-radius: 7px; background: transparent; padding: 5px 8px; margin: 1px 0;
+        cursor: grab; font-family: inherit; color: var(--text); transition: background 0.12s ease;
       }
-      .pal-item { cursor: grab; }
       .pal-item:active { cursor: grabbing; }
-      .pal-item:hover { border-color: var(--accent-2); background: #1b2b49; }
-      .pal-item.dragging { opacity: 0.45; border-color: var(--accent-2); }
+      .pal-item:hover { background: rgba(56,189,248,0.10); }
+      .pal-item:hover .pal-sku { color: #bae6fd; }
+      .pal-item.dragging { opacity: 0.45; background: rgba(56,189,248,0.12); }
       .pal-item.acc { cursor: pointer; }
       .pal-item.acc .pal-sku { color: #fbbf24; }
-      .pal-item.acc .pal-title { color: #94a3b8; }
+      .pal-item.acc .pal-title { color: #8fa3bf; }
       .canvas-wrap.drag-over { border-color: var(--accent-2); box-shadow: inset 0 0 0 2px rgba(56,189,248,0.35); }
-      .pal-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #7dd3fc; }
-      .pal-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: #fde68a; text-align: right; }
-      .pal-title { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+      .pal-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+      .pal-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 800; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pal-price { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; color: #fde68a; text-align: right; white-space: nowrap; }
+      .pal-title { font-size: 9.5px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
       /* CANVAS */
       .canvas-card { padding: 10px; }
@@ -491,10 +502,10 @@
       <h2 class="card-title">Cihaz Kütüphanesi</h2>
       <input type="search" id="palSearch" class="inp" placeholder="Tüm ürünlerde ara: C9300, FPR, kamera, SFP..." oninput="renderPalette()">
       <div class="pal-tools">
-        <span class="subtitle" style="font-size:10px;">Kategori menüsünden ürün seçin.</span>
+        <span class="subtitle" style="font-size:10px;">Kategoriye tıklayın, ürünler aşağı açılır.</span>
         <span><button type="button" class="pal-tool-btn" onclick="palToggleAll(true)">Tümünü Aç</button> <button type="button" class="pal-tool-btn" onclick="palToggleAll(false)">Tümünü Kapat</button></span>
       </div>
-      <div class="subtitle" style="margin-top:5px;font-size:10px;">Cihazı tıklayın veya sürükleyip tuvale bırakın. Önce yuva/donanım seçenekleri sorulur; kablo otomatik bağlanır. Cihaza çift tıklayarak CLI konsolunu açın. Aksesuarlar bağlantı modülü, SFP/DAC kablo ve PSU seçeneklerinde kullanılır.</div>
+      <div class="subtitle" style="margin-top:6px;font-size:10px;line-height:1.45;">Ürüne tıklayın veya tuvale sürükleyin. Yuva/donanım seçenekleri sorulur, kablo otomatik bağlanır. Çift tık: CLI konsolu. Aksesuarlar modül, SFP/DAC ve PSU içindir.</div>
       <div class="pal-scroll" id="palette"></div>
     </section>
   </aside>
@@ -1766,21 +1777,31 @@ function renderPalette() {
     { key: "acc-other", title: "Diğer Ürünler / Lisans", sub: "Aksesuar", items: buckets["acc-other"] || [], acc: true }
   ];
   let html = "";
+  let sectionNo = 0;
   for (const g of groups) {
     let items = g.items.slice();
     if (!items.length) continue;
-    items.sort((a, b) => (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+    items.sort((a, b) => (String(a.sku || "")).localeCompare(String(b.sku || ""), "en", { numeric: true }));
     if (q) items = items.filter(p => (String(p.sku || "") + " " + String(p.title || "") + " " + String(p.category || "")).toLowerCase().includes(q));
     if (!items.length) continue;
     const isOpen = q ? true : !!openState[g.key];
+    sectionNo += 1;
+    const idx = String(sectionNo).padStart(2, "0");
     html += `<details class="pal-group" data-grp="${escHtml(g.key)}"${isOpen ? " open" : ""}>
-      <summary><span class="pal-caret">▾</span><span class="pal-gname">${escHtml(g.title)}</span><span class="pal-sub">${escHtml(g.sub || "")}</span><span class="pal-cnt">${items.length}</span></summary>
+      <summary>
+        <span class="pal-idx">${idx}</span>
+        <span class="pal-head"><span class="pal-gname">${escHtml(g.title)}</span><span class="pal-sub">${escHtml(g.sub || "")}</span></span>
+        <span class="pal-cnt">${items.length}</span>
+        <span class="pal-caret">▾</span>
+      </summary>
       <div class="pal-items">`;
     for (const p of items) {
-      html += `<button type="button" class="pal-item${g.acc ? " acc" : ""}" draggable="true" data-sku="${escHtml(p.sku)}" title="${escHtml(p.title || p.sku)}${g.acc ? " (aksesuar / yedek parça)" : ""}">
-        <span class="pal-sku">${escHtml(shorten(p.sku, 24))}</span>
+      html += `<button type="button" class="pal-item${g.acc ? " acc" : ""}" draggable="true" data-sku="${escHtml(p.sku)}" title="${escHtml((p.title || p.sku) + (g.acc ? " (aksesuar / yedek parça)" : ""))}">
+        <span class="pal-main">
+          <span class="pal-sku">${escHtml(shorten(p.sku, 26))}</span>
+          <span class="pal-title">${p.external ? "Harici · " : g.acc ? "Aksesuar · " : ""}${escHtml(p.title || "")}</span>
+        </span>
         <span class="pal-price">${p.external ? "Harici" : fmtUsd(p.priceUSD)}</span>
-        <span class="pal-title">${g.acc ? "Aksesuar · " : ""}${escHtml(shorten(p.title, 70))}</span>
       </button>`;
     }
     html += `</div></details>`;
