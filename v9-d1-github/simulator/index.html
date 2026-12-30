@@ -580,6 +580,20 @@
     <button type="button" class="btn sm" onclick="zoomBy(0.87)">-</button>
     <button type="button" class="btn sm danger" onclick="clearProject()">Temizle</button>
   </div>
+  <div class="tool-group">
+    <span class="tool-label">Proje</span>
+    <button type="button" class="btn sm" onclick="promptSaveProject()">Kaydet</button>
+    <select class="sel" id="projectSelect" onchange="if(this.value)loadNamedProject(this.value)" style="min-width:120px;"><option value="">Projeler…</option></select>
+    <button type="button" class="btn sm" onclick="renderProjectList()">↻</button>
+    <button type="button" class="btn sm" onclick="exportConfigs()">Config İndir</button>
+    <button type="button" class="btn sm" onclick="printProject()">Yazdır</button>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label">Şablonlarım</span>
+    <select class="sel" id="templateSelect" onchange="if(this.value)applyCustomTemplate(this.value)" style="min-width:120px;"><option value="">Şablonlar…</option></select>
+    <button type="button" class="btn sm" onclick="promptSaveTemplate()">+ Kaydet</button>
+    <button type="button" class="btn sm" onclick="renderTemplateList()">↻</button>
+  </div>
 </div>
 
 <main class="workspace">
@@ -772,6 +786,15 @@
           <button type="button" class="btn cta sm" onclick="transferToCart();">Sepete &amp; Proformaya Aktar →</button>
         </div>
       </div>
+      <div>
+        <div class="mt-label">Proje &amp; Dışa Aktarma</div>
+        <div class="mt-row" style="margin-top:6px;">
+          <button type="button" class="btn sm" onclick="promptSaveProject();closeMobileSheets();">Proje Kaydet</button>
+          <button type="button" class="btn sm" onclick="exportConfigs();">Config İndir</button>
+          <button type="button" class="btn sm" onclick="printProject();">Yazdır</button>
+          <button type="button" class="btn sm" onclick="promptSaveTemplate();closeMobileSheets();">Şablon Kaydet</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -794,6 +817,9 @@
 const STORAGE_KEY = "ecorptech_unified_b2b_v2";
 const SHARED_CART_KEY = "ecorp_shared_cart_v1";
 const AUTOSAVE_KEY = "ecorp_topo_autosave_v4";
+const PROJECTS_KEY = "ecorp_topo_projects_v1";
+const TEMPLATES_KEY = "ecorp_topo_templates_v1";
+const FAVORITES_KEY = "ecorp_topo_favorites_v1";
 const DEALER_TOKEN_KEY = "ecorp_cloud_dlr_tok_v1";
 const DEALER_ID_KEY = "ecorp_dealer_id";
 let DEALER = null;
@@ -983,8 +1009,11 @@ async function loadCatalog() {
         else if (tok && j.role !== "dealer") DEALER = null;
         if (DEALER) DEALER.pct = Number(TIERS[DEALER.tier]) || 0;
       }
+      markCatalogUpdated();
     }
   } catch (e) {}
+  // fallback da tazelik işareti
+  markCatalogUpdated();
 }
 
 /* ---------- CİHAZ MODELİ (PORT / PoE / MODÜL / PSU TÜRETME) ---------- */
@@ -1794,7 +1823,7 @@ function nodeSvg(n, live) {
   const sel = state.selected && state.selected.kind === "node" && state.selected.id === n.nid;
   const src = state.linkSource === n.nid || state.pingA === n.nid;
   const usedP = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
-  const stroke = src ? "#f59e0b" : (sel ? "#38bdf8" : "#2a3f60");
+  const stroke = n.down ? "#ef4444" : (src ? "#f59e0b" : (sel ? "#38bdf8" : "#2a3f60"));
   const hasExtra = !!(n.module || n.psu || n.stackModule);
   const priceLbl = n.external ? "Harici" : (fmtUsd(n.priceUSD) + (hasExtra ? " +" : ""));
   let nodeTraffic = 0;
@@ -1839,7 +1868,7 @@ function renderNodes() {
 function linkSvg(l, live) {
   const a = getNode(l.a), b = getNode(l.b);
   if (!a || !b) return "";
-  const color = l.kind === "stack" ? "#f472b6" : (l.cable === "copper" ? "#f59e0b" : (l.cable === "dac" ? "#c084fc" : "#38bdf8"));
+  const color = l.down ? "#ef4444" : (l.kind === "stack" ? "#f472b6" : (l.cable === "copper" ? "#f59e0b" : (l.cable === "dac" ? "#c084fc" : "#38bdf8")));
   const ax = a.x + PW / 2, ay = a.y + PH / 2, bx = b.x + PW / 2, by = b.y + PH / 2;
   const mx = (ax + bx) / 2, my = (ay + by) / 2;
   const sel = state.selected && state.selected.kind === "link" && state.selected.id === l.lid;
@@ -1975,6 +2004,7 @@ function renderPalette() {
           <span class="pal-title">${escHtml(p.title || "")}</span>
         </span>
         <span class="pal-price">${p.external ? "Harici" : fmtUsd(p.priceUSD)}</span>
+        <button type="button" class="pal-fav" onclick="event.stopPropagation();toggleFavorite('${escHtml(p.sku)}')" title="Favori">${isFavorite(p.sku) ? "★" : "☆"}</button>
       </button>`;
     }
     html += `</div></details>`;
@@ -2107,6 +2137,7 @@ function renderInspector() {
         <button type="button" class="btn sm cta" onclick="openCli('${n.nid}')">CLI Aç (Konsol)</button>
         <button type="button" class="btn sm" onclick="startConnectFrom('${n.nid}')">Bu cihazdan bağla</button>
         <button type="button" class="btn sm danger" onclick="removeNode('${n.nid}')">Cihazı Sil</button>
+        <button type="button" class="btn sm ${n.down ? 'cta' : ''}" onclick="toggleNodeDown('${n.nid}')">${n.down ? '✓ Aktif Et' : '⚠ Arızalı İşaretle'}</button>
       </div>`;
     return;
   }
@@ -2153,6 +2184,7 @@ function renderInspector() {
       ${isStack ? `<div class="subtitle" style="margin-top:6px;">Stack kablosu boy seçenekleri: 0,5 m / 1 m / 3 m. Uzunluğa göre otomatik seçilir.</div>` : ""}
       <div style="margin-top:10px;">
         <button type="button" class="btn sm danger" onclick="removeLink('${l.lid}')">Bağlantıyı Sil</button>
+        <button type="button" class="btn sm ${l.down ? 'cta' : ''}" onclick="toggleLinkDown('${l.lid}')">${l.down ? '✓ Aktif Et' : '⚠ Arızalı İşaretle'}</button>
       </div>`;
     return;
   }
@@ -2293,6 +2325,7 @@ function zoomBy(f) {
 function setMode(mode) {
   state.mode = mode; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.simA = null;
   if (mode === "connect" && !state.nodes.length) showToast("Önce soldan bir cihaz ekleyin.");
+  if (mode === "connect" && MQ_PHONE.matches) { mOpenInspect(); showToast("1) Kaynak cihazı ve portu seçin, 2) hedef cihaza tıklayın."); }
   renderAll();
   if (mode === "sim") renderSimEvents();
 }
@@ -3006,6 +3039,46 @@ function analyzeTopology() {
   if (switches.length >= 2 && swLinks < switches.length - 1) {
     add({ key: "sw-mesh", sev: "tip", title: "Switch'ler arası yedekli bağlantı az", detail: `${switches.length} switch arasında ${swLinks} bağlantı var. Yedeklilik için stack veya ikinci uplink planlayın.`, action: "wire" });
   }
+  // --- güçlendirilmiş eksik donanım / kapasite kontrolleri ---
+  // PoE bütçesi aşımı
+  state.nodes.filter(n => n.role === "switch" && n.poeBudgetW > 0).forEach(n => {
+    let used = 0;
+    state.links.forEach(l => {
+      if (l.a !== n.nid && l.b !== n.nid) return;
+      const other = getNode(l.a === n.nid ? l.b : l.a);
+      if (other && ["camera", "phone", "ap"].includes(other.role)) used += other.poeInW || 0;
+    });
+    // reduce placeholder removed
+    if (used > n.poeBudgetW) {
+      add({ key: "poe-over:" + n.nid, sev: "err", title: `PoE bütçesi aşıldı: ${n.sku}`, detail: `Talep ${Math.round(used)} W, kapasite ${n.poeBudgetW} W. Daha güçlü PoE switch veya ek güç kaynağı ekleyin.`, action: "" });
+    }
+  });
+  // Port kapasitesi dolu switch'ler
+  state.nodes.filter(n => n.role === "switch").forEach(n => {
+    const total = n.ports.length;
+    const used = state.links.filter(l => l.a === n.nid || l.b === n.nid).length;
+    if (total > 0 && used >= total) {
+      add({ key: "port-full:" + n.nid, sev: "warn", title: `Portlar dolu: ${n.sku}`, detail: `${used}/${total} port kullanımda. Büyüme için daha fazla portlu switch planlayın.`, action: "" });
+    }
+  });
+  // Bakır kablo 100m üstü
+  state.links.forEach(l => {
+    if (l.cable && l.cable !== "copper") return;
+    const len = Number(l.lengthM) || 10;
+    if (len > 100) {
+      add({ key: "cable-long:" + l.lid, sev: "warn", title: `Bakır kablo çok uzun (${len} m)`, detail: "100 m üstü bakır bağlantıda sinyal kaybı olur; fiber veya ara switch kullanın.", action: "" });
+    }
+  });
+  // Arızalı cihaz/bağlantı varsa uyarı
+  if (state.nodes.some(n => n.down) || state.links.some(l => l.down)) {
+    add({ key: "fault", sev: "warn", title: "Arızalı cihaz/bağlantı var", detail: "Arıza simülasyonu aktif; ping ve trafik etkilenmiş olabilir.", action: "" });
+  }
+  // WAN tek nokta arızası (yedeksiz)
+  const wans = state.nodes.filter(n => n.role === "router" || n.role === "firewall");
+  if (wans.length === 1) {
+    add({ key: "wan-single", sev: "tip", title: "Tek WAN cihazı", detail: "Yedeklilik için ikinci router/firewall ve HSRP planlayın.", action: "" });
+  }
+
   proj.cartLines.forEach(l => {
     const k = String(l.sku || "").toUpperCase();
     const needQty = Math.max(0, Number(l.qty) || 0);
@@ -3201,6 +3274,182 @@ function restoreAutosave() {
   } catch (e) { return false; }
 }
 
+/* ---------- ADLANDIRILMIŞ PROJE KAYDI ---------- */
+function projectSnapshot() { return { nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq, savedAt: Date.now() }; }
+function listNamedProjects() {
+  try { const raw = JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]"); return Array.isArray(raw) ? raw : []; } catch (e) { return []; }
+}
+function saveNamedProject(name) {
+  name = String(name || "").trim().slice(0, 60);
+  if (!name) { showToast("Proje adı gerekli.", true); return false; }
+  const list = listNamedProjects();
+  const idx = list.findIndex(p => p.name === name);
+  const entry = { name: name, data: projectSnapshot() };
+  if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list.slice(0, 30))); showToast(`Proje kaydedildi: ${name}`); return true; }
+  catch (e) { showToast("Kayıt başarısız.", true); return false; }
+}
+function loadNamedProject(name) {
+  const entry = listNamedProjects().find(p => p.name === name);
+  if (!entry || !entry.data) { showToast("Proje bulunamadı.", true); return false; }
+  const raw = entry.data;
+  const nodes = (raw.nodes || []).filter(n => n && n.nid && Array.isArray(n.ports));
+  const nids = new Set(nodes.map(n => n.nid));
+  const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b));
+  const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name);
+  state.nodes = nodes; state.links = links; state.cabinets = cabs;
+  state.seq = Math.max(Number(raw.seq) || 1, state.seq);
+  state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
+  state.selected = null; state.linkSource = null; state.linkSourcePort = null;
+  renderAll(); requestAnimationFrame(fitView);
+  showToast(`Proje yüklendi: ${name}`);
+  return true;
+}
+function deleteNamedProject(name) {
+  const list = listNamedProjects().filter(p => p.name !== name);
+  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); showToast(`Proje silindi: ${name}`); } catch (e) {}
+  renderProjectList();
+}
+function promptSaveProject() {
+  const name = prompt("Proje adı:");
+  if (name) { saveNamedProject(name); renderProjectList(); }
+}
+function renderProjectList() {
+  const sel = document.getElementById("projectSelect");
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Projeler…</option>';
+  listNamedProjects().forEach(p => {
+    const o = document.createElement("option"); o.value = p.name; o.textContent = p.name; sel.appendChild(o);
+  });
+  if (cur) sel.value = cur;
+}
+function renderTemplateList() {
+  const sel = document.getElementById("templateSelect");
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Şablonlar…</option>';
+  listCustomTemplates().forEach(t => {
+    const o = document.createElement("option"); o.value = t.name; o.textContent = t.name; sel.appendChild(o);
+  });
+  if (cur) sel.value = cur;
+}
+
+/* ---------- ÖZEL ŞABLON KAYDI ---------- */
+function listCustomTemplates() {
+  try { const raw = JSON.parse(localStorage.getItem(TEMPLATES_KEY) || "[]"); return Array.isArray(raw) ? raw : []; } catch (e) { return []; }
+}
+function saveCurrentAsTemplate(name) {
+  name = String(name || "").trim().slice(0, 60);
+  if (!name) { showToast("Şablon adı gerekli.", true); return false; }
+  const list = listCustomTemplates();
+  const entry = { name: name, data: projectSnapshot() };
+  const idx = list.findIndex(t => t.name === name);
+  if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+  try { localStorage.setItem(TEMPLATES_KEY, JSON.stringify(list.slice(0, 20))); showToast(`Şablon kaydedildi: ${name}`); return true; }
+  catch (e) { showToast("Kayıt başarısız.", true); return false; }
+}
+function applyCustomTemplate(name) {
+  const entry = listCustomTemplates().find(t => t.name === name);
+  if (!entry) { showToast("Şablon bulunamadı.", true); return; }
+  const raw = entry.data;
+  const nodes = (raw.nodes || []).filter(n => n && n.nid && Array.isArray(n.ports));
+  const nids = new Set(nodes.map(n => n.nid));
+  const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b));
+  const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name);
+  state.nodes = nodes; state.links = links; state.cabinets = cabs;
+  state.seq = Math.max(Number(raw.seq) || 1, state.seq);
+  state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
+  state.selected = null; state.linkSource = null; state.linkSourcePort = null;
+  renderAll(); requestAnimationFrame(fitView);
+  showToast(`Şablon uygulandı: ${name}`);
+}
+function promptSaveTemplate() {
+  const name = prompt("Şablon adı:");
+  if (name) { saveCurrentAsTemplate(name); renderTemplateList(); }
+}
+
+/* ---------- FAVORİLER ---------- */
+function listFavorites() { try { const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]"); return Array.isArray(raw) ? raw : []; } catch (e) { return []; } }
+function isFavorite(sku) { return listFavorites().includes(String(sku).toUpperCase()); }
+function toggleFavorite(sku) {
+  const k = String(sku).toUpperCase();
+  let f = listFavorites();
+  if (f.includes(k)) f = f.filter(x => x !== k); else f.unshift(k);
+  try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(f.slice(0, 60))); } catch (e) {}
+  renderPalette();
+}
+
+/* ---------- CONFIG DIŞA AKTARMA ---------- */
+function exportConfigs() {
+  if (!state.nodes.length) { showToast("Dışa aktarılacak cihaz yok.", true); return; }
+  const parts = [];
+  state.nodes.forEach(n => {
+    ensureCli(n);
+    ensureCli(n);
+    const cfg = cliBuildConfig ? cliBuildConfig(n) : "";
+    parts.push("!\nhostname " + (n.cli && n.cli.hostname ? n.cli.hostname : n.sku) + "\n" + (cfg || "") + "\n");
+  });
+  const text = parts.join("\n");
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "ag-topoloji-configs.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Config dosyası indirildi.");
+}
+
+/* ---------- YAZDIRMA ---------- */
+function printProject() {
+  const proj = computeProject();
+  const a = analyzeTopology();
+  const w = window.open("", "_blank");
+  if (!w) { showToast("Yazdırma penceresi açılamadı.", true); return; }
+  const rows = proj.cartLines.map(l => `<tr><td>${escHtml(l.sku)}</td><td>${escHtml(shorten(l.title, 60))}</td><td style="text-align:right">${l.qty}</td><td style="text-align:right">${fmtUsd(l.unitUSD * l.qty)}</td></tr>`).join("");
+  const cables = (proj.cables || []).map(c => `<tr><td>${escHtml(c.a)}</td><td>${escHtml(c.b)}</td><td>${escHtml(c.type)}</td><td style="text-align:right">${c.lengthM} m</td><td style="text-align:right">${fmtMbps(c.trafficMbps || 0)}</td></tr>`).join("");
+  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Ağ Topoloji Projesi</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h1{font-size:20px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #ccc;padding:6px;font-size:12px}th{background:#eee}.tot{font-weight:bold;margin-top:12px}</style></head><body>
+    <h1>Ağ Topoloji Projesi — Malzeme & Kablolama</h1>
+    <p>Cihaz: ${state.nodes.length} · Bağlantı: ${state.links.length} · Hazırlık: ${a.score}%</p>
+    <h2>Malzeme Listesi (BOM)</h2>
+    <table><thead><tr><th>SKU</th><th>Ürün</th><th>Adet</th><th>Tutar</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Yok</td></tr>'}</tbody></table>
+    <div class="tot">Net (KDV hariç): ${fmtUsd(proj.net)} · KDV %20: ${fmtUsd(proj.vat)} · Toplam: ${fmtUsd(proj.total)} · TRY: ${fmtTry(proj.total * (Number(SETTINGS.effectiveUSD) || 51.32))}</div>
+    <h2>Kablolama Planı</h2>
+    <table><thead><tr><th>Kaynak</th><th>Hedef</th><th>Tür</th><th>Uzunluk</th><th>Trafik</th></tr></thead><tbody>${cables || '<tr><td colspan="5">Yok</td></tr>'}</tbody></table>
+    ${proj.extLines && proj.extLines.length ? `<h2>Harici (Fiyata Dahil Olmayan)</h2><ul>${proj.extLines.map(l => `<li>${escHtml(l.title)} × ${l.qty}</li>`).join("")}</ul>` : ""}
+    <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ---------- ARIZA SİMÜLASYONU ---------- */
+function toggleNodeDown(nid) {
+  const n = getNode(nid); if (!n) return;
+  n.down = !n.down;
+  renderAll();
+  showToast(n.down ? `${n.sku} arızalı işaretlendi.` : `${n.sku} tekrar aktif.`);
+}
+function toggleLinkDown(lid) {
+  const l = getLink(lid); if (!l) return;
+  l.down = !l.down;
+  renderAll();
+  showToast(l.down ? "Bağlantı arızalı işaretlendi." : "Bağlantı tekrar aktif.");
+}
+function isNodeDown(nid) { const n = getNode(nid); return !!(n && n.down); }
+function isLinkDown(lid) { const l = getLink(lid); return !!(l && l.down); }
+
+/* ---------- FİYAT/STOK TAZELİK ---------- */
+let CATALOG_UPDATED_AT = 0;
+function markCatalogUpdated() { CATALOG_UPDATED_AT = Date.now(); try { localStorage.setItem("ecorp_catalog_updated_at", String(CATALOG_UPDATED_AT)); } catch (e) {} }
+function catalogAgeMinutes() { const t = CATALOG_UPDATED_AT || Number(localStorage.getItem("ecorp_catalog_updated_at") || 0); if (!t) return null; return Math.round((Date.now() - t) / 60000); }
+function catalogFreshnessLabel() {
+  const m = catalogAgeMinutes();
+  if (m == null) return "Katalog: bilinmiyor";
+  if (m < 60) return `Katalog: ${m} dk önce`;
+  if (m < 1440) return `Katalog: ${Math.round(m/60)} sa önce`;
+  return `Katalog: ${Math.round(m/1440)} gün önce (eski olabilir)`;
+}
+
 /* ---------- CISCO IOS CLI (SİMÜLASYON) ---------- */
 let cliSess = null;
 
@@ -3277,6 +3526,7 @@ function portAdminDown(n, idx) {
 function linkAdminDown(l) {
   const a = getNode(l.a), b = getNode(l.b);
   if (!a || !b) return true;
+  if (l.down || a.down || b.down) return true;
   return portAdminDown(a, l.pa) || portAdminDown(b, l.pb);
 }
 function fakeHash(s) {
@@ -4904,6 +5154,8 @@ function syncMobileLayout() {
   syncMobileLayout();
   await loadCatalog();
   renderPalette();
+  renderProjectList();
+  renderTemplateList();
   const params = new URLSearchParams(location.search);
   const tplParam = params.get("tpl");
   const skuParam = params.get("sku");
