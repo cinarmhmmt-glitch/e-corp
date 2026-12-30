@@ -358,6 +358,42 @@
       svg#topo.mode-sim { cursor: crosshair; }
       .hop-ring { fill: none; stroke-width: 2.4; transform-box: fill-box; transform-origin: center; animation: hopRingOut 0.7s ease-out forwards; pointer-events: none; }
       @keyframes hopRingOut { 0% { opacity: 0.95; transform: scale(0.35); } 100% { opacity: 0; transform: scale(1.6); } }
+      /* BAYİ AĞ ASİSTANI */
+      .dealer-panel { border-color: #2b5080; }
+      .dp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .dp-dealer { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+      .dp-dealer b { color: #e2e8f0; }
+      .dp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .dp-cart { margin-top: 8px; font-size: 10.5px; color: #cbd5e1; background: rgba(11,20,39,0.75); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; line-height: 1.4; }
+      .dp-sugg-head { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #7dd3fc; }
+      .dp-sugg { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; margin-top: 6px; padding-right: 2px; }
+      .dp-sugg-item { border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); padding: 7px 8px; font-size: 10.5px; }
+      .dp-sugg-item.err { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.07); }
+      .dp-sugg-item.warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.06); }
+      .dp-sugg-item.tip { border-color: rgba(56,189,248,0.35); background: rgba(14,165,233,0.06); }
+      .dp-sugg-top { display: flex; gap: 6px; align-items: flex-start; font-weight: 800; color: #e2e8f0; line-height: 1.3; }
+      .dp-tag { flex: none; font-size: 8.5px; font-weight: 900; letter-spacing: 0.4px; padding: 1px 5px; border-radius: 5px; background: #0b1526; border: 1px solid var(--border); color: #7dd3fc; }
+      .dp-sugg-item.err .dp-tag { color: #fecaca; border-color: rgba(239,68,68,0.5); }
+      .dp-sugg-item.warn .dp-tag { color: #fde68a; border-color: rgba(245,158,11,0.45); }
+      .dp-sugg-detail { margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+      .dp-price { margin-top: 4px; font-size: 9.5px; color: #fde68a; line-height: 1.35; }
+      .dp-price s { color: #64748b; }
+      .dp-sugg-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+      .dp-empty { font-size: 10.5px; color: var(--muted); background: var(--panel-2); border: 1px dashed var(--border); border-radius: 9px; padding: 8px; line-height: 1.4; }
+      .dp-empty.ok { color: #86efac; border-color: rgba(34,197,94,0.4); }
+      .dp-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .pick-card { width: min(680px, 100%); display: flex; flex-direction: column; max-height: 88vh; }
+      .pick-list { margin-top: 8px; overflow-y: auto; display: grid; gap: 5px; max-height: 52vh; padding-right: 3px; }
+      .pick-row { display: grid; grid-template-columns: 18px 1fr auto 56px; gap: 8px; align-items: center; padding: 6px 7px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); }
+      .pick-row:hover { border-color: var(--accent-2); }
+      .pick-info { min-width: 0; }
+      .pick-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #7dd3fc; }
+      .pick-role { font-family: inherit; font-size: 8.5px; font-weight: 800; color: #fde68a; border: 1px solid var(--border); border-radius: 5px; padding: 0 4px; margin-left: 4px; }
+      .pick-title { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pick-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 800; color: #fde68a; text-align: right; white-space: nowrap; }
+      .pick-net { font-size: 8.5px; color: #86efac; }
+      .pick-qty { width: 52px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 4px; font-size: 11px; font-weight: 800; text-align: center; }
+      .pick-foot { align-items: center; justify-content: space-between; }
       table { width: 100%; border-collapse: collapse; font-size: 11px; }
       th { text-align: left; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px; border-bottom: 1px solid var(--border); }
       td { padding: 5px 4px; border-bottom: 1px solid rgba(35,53,84,0.6); vertical-align: top; }
@@ -518,8 +554,29 @@
     </div>
   </section>
 
-  <!-- SAĞ: İNCELEYİCİ + BOM -->
+  <!-- SAĞ: BAYİ ASİSTANI + İNCELEYİCİ + BOM -->
   <aside class="col">
+    <section class="card dealer-panel" id="dealerPanel" aria-label="Bayi ağ asistanı">
+      <div class="dp-head">
+        <div>
+          <h2 class="card-title" style="margin:0;">Bayi Ağ Asistanı</h2>
+          <div class="dp-dealer" id="dpDealer">Yükleniyor…</div>
+        </div>
+        <span class="pill" id="dpScore">—</span>
+      </div>
+      <div class="dp-actions">
+        <button type="button" class="btn cta sm" onclick="buildTopologyFromCart()">Sepetimden Kur</button>
+        <button type="button" class="btn sm" onclick="openPickerModal()">Ürün Seç</button>
+        <button type="button" class="btn sm" onclick="autoWireAndRender()">Otomatik Bağla</button>
+      </div>
+      <div class="dp-cart" id="dpCart"></div>
+      <div class="dp-sugg-head"><span>Eksikler &amp; Öneriler</span><span id="dpSuggCount" class="mono"></span></div>
+      <div class="dp-sugg" id="dpSuggestions"></div>
+      <div class="dp-foot">
+        <button type="button" class="btn sm" onclick="suggestionsToCart()">Önerileri Sepete Ekle</button>
+        <a class="btn sm" href="/?openCart=1">Sepeti Aç →</a>
+      </div>
+    </section>
     <section class="card" id="inspector"></section>
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -545,6 +602,17 @@
 </main>
 
 <div class="modal" id="addModal" onclick="if(event.target===this)closeAddModal()"></div>
+<div class="modal" id="pickModal" onclick="if(event.target===this)closePickModal()">
+  <div class="modal-card pick-card" role="dialog" aria-modal="true" aria-label="Ürün seçerek topoloji kur">
+    <div class="modal-head">
+      <div><span class="card-title" style="margin:0;">Ürün Seçerek Topoloji Kur</span><div class="subtitle" style="font-size:10px;margin-top:3px;">Cihazları ve adetleri seçin; sistem yerleştirir ve bağlar. Eksikler sağ panelde listelenir.</div></div>
+      <button type="button" class="btn sm danger" onclick="closePickModal()">Kapat ×</button>
+    </div>
+    <input type="search" class="inp" id="pickSearch" placeholder="Ürün ara: switch, router, AP, kamera, sunucu..." oninput="renderPickList()">
+    <div class="pick-list" id="pickList"></div>
+    <div class="modal-foot pick-foot"><span id="pickCount" class="subtitle"></span><button type="button" class="btn cta sm" onclick="buildFromPicker()">Seçilenlerden Kur →</button></div>
+  </div>
+</div>
 <div class="modal cli-modal" id="cliModal" onclick="if(event.target===this)focusCli()">
   <div class="modal-card" role="dialog" aria-modal="true" aria-label="Cihaz CLI konsolu">
     <div class="cli-head">
@@ -570,6 +638,11 @@
 const STORAGE_KEY = "ecorptech_unified_b2b_v2";
 const SHARED_CART_KEY = "ecorp_shared_cart_v1";
 const AUTOSAVE_KEY = "ecorp_topo_autosave_v4";
+const DEALER_TOKEN_KEY = "ecorp_cloud_dlr_tok_v1";
+const DEALER_ID_KEY = "ecorp_dealer_id";
+let DEALER = null;
+let TIERS = { standard: 3, gold: 8, integrator: 14 };
+let pickSel = new Map();
 
 /* Katalog yedek verisi (canlı D1 verisi gelene kadar ve çevrimdışı kullanım için) */
 const FALLBACK_INVENTORY = [{"id":103,"sku":"C9300-48P-A","title":"Cisco Catalyst 9300 48-Port PoE+ Network Advantage Switch","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":45},{"id":104,"sku":"C9200L-24P-4X-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":6148.22,"stock":100},{"id":105,"sku":"N9K-C9336C-FX2","title":"Cisco Nexus 9336C-FX2 1U 36-Port 40/100G QSFP28 Spine Switch","brand":"Cisco","category":"Switch","priceUSD":14900,"stock":4},{"id":106,"sku":"CE6881-48S6CQ","title":"Huawei CloudEngine 6881 48x10G SFP+ & 6x100G QSFP28 Switch","brand":"Huawei","category":"Switch","priceUSD":5450,"stock":9},{"id":101,"sku":"DGX-B200-8X-1440G","title":"NVIDIA DGX B200 Blackwell 8x GPU Yapay Zeka Sunucu Sistemi","brand":"NVIDIA","category":"Server & Storage","priceUSD":385000,"stock":2},{"id":102,"sku":"PE-XE9680-H200","title":"Dell PowerEdge XE9680 8x NVIDIA H200 (141GB) 6U AI Server","brand":"Dell","category":"Server & Storage","priceUSD":264000,"stock":3},{"id":107,"sku":"CW9176I-E","title":"Cisco Catalyst CW9176I Kurumsal Wi-Fi 7 Tri-Band Access Point","brand":"Cisco","category":"Access Point","priceUSD":1390,"stock":19},{"id":108,"sku":"AE8771-WIFI7","title":"Huawei AirEngine 8771-X1T Wi-Fi 7 Akıllı Antenli Access Point","brand":"Huawei","category":"Access Point","priceUSD":1120,"stock":3},{"id":111,"sku":"SFP-10G-SR-S","title":"Cisco 10GBASE-SR SFP+ 850nm Multimode Optik Transceiver","brand":"Cisco","category":"SFP / Gbic","priceUSD":145,"stock":104},{"id":112,"sku":"QSFP-100G-SR4-S","title":"Cisco 100GBASE-SR4 QSFP28 Multimode MPO-12 Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":590,"stock":38},{"id":114,"sku":"SFP-H10GB-CU3M","title":"Cisco 10GBASE-CU SFP+ 3 Metre Twinax Direct Attach (DAC) Kablo","brand":"Cisco","category":"DAC Kablolar","priceUSD":54,"stock":249},{"id":113,"sku":"C9300-STACK-KIT","title":"Cisco Catalyst 9300 StackWise-480 Yığınlama Adaptör ve Kablo Kiti","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":620,"stock":15},{"id":109,"sku":"C8300-1N1S-4T2X","title":"Cisco Catalyst 8300 SD-WAN Edge Kurumsal Router (10G)","brand":"Cisco","category":"Router","priceUSD":3890,"stock":7},{"id":110,"sku":"FPR2130-NGFW-K9","title":"Cisco Secure Firewall 2130 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":5950,"stock":2},{"id":115,"sku":"PWR-C1-715WAC-P","title":"Cisco Catalyst 9300 715W AC 80+ Platinum Yedek Güç Kaynağı (PSU)","brand":"Cisco","category":"Güç Üniteleri","priceUSD":465,"stock":14},{"id":116,"sku":"C9200L-24P-4G-E","title":"Cisco Catalyst 9200L 24-Port PoE+ 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4004.03,"stock":100},{"id":117,"sku":"C9200L-48P-4X-E","title":"Cisco Catalyst 9200L 48-Port PoE+ 4x10G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2980,"stock":100},{"id":118,"sku":"C9200L-48T-4G-E","title":"Cisco Catalyst 9200L 48-Port Data 4x1G Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":4950.57,"stock":9},{"id":119,"sku":"C9300L-24P-4X-E","title":"Cisco Catalyst 9300L 24-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":120,"sku":"C9300L-48P-4X-E","title":"Cisco Catalyst 9300L 48-Port PoE+ 4x10G Sabit Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":121,"sku":"C9300-24P-E","title":"Cisco Catalyst 9300 24-Port PoE+ Modüler Uplink Switch","brand":"Cisco","category":"Switch","priceUSD":2650,"stock":4},{"id":122,"sku":"C9500-48Y4C-A","title":"Cisco Catalyst 9500 48-Port 1/10/25G + 4x 40/100G Core Switch","brand":"Cisco","category":"Switch","priceUSD":11400,"stock":2},{"id":123,"sku":"CBS250-48T-4X-EU","title":"Cisco Business CBS250 Smart 48-Port GE 4x10G SFP+ Switch","brand":"Cisco","category":"Switch","priceUSD":485,"stock":2},{"id":124,"sku":"IE-3300-8P2S-E","title":"Cisco Catalyst IE3300 Rugged 8-Port PoE+ 2x1G SFP Endüstriyel Switch","brand":"Cisco","category":"Switch","priceUSD":1690,"stock":6},{"id":125,"sku":"S5735-L48P4XE-A-V2","title":"Huawei CloudEngine S5735-L-V2 48-Port PoE+ 4x10G SFP+ Switch","brand":"Huawei","category":"Switch","priceUSD":1240,"stock":15},{"id":126,"sku":"C8200-1N-4T","title":"Cisco Catalyst 8200 1RU 4x1G WAN SD-WAN Edge Şube Router","brand":"Cisco","category":"Router","priceUSD":1890,"stock":11},{"id":127,"sku":"FPR1120-NGFW-K9","title":"Cisco Secure Firewall 1120 NGFW Yeni Nesil Güvenlik Duvarı","brand":"Cisco","category":"Router","priceUSD":2250,"stock":8},{"id":128,"sku":"CW9166I-ROW","title":"Cisco Catalyst CW9166I Wi-Fi 6E Tri-Band Kurumsal Access Point","brand":"Cisco","category":"Access Point","priceUSD":890,"stock":26},{"id":129,"sku":"GLC-LH-SMD","title":"Cisco 1000BASE-LX/LH SFP 1310nm 10km Singlemode Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":95,"stock":218},{"id":130,"sku":"SFP-25G-SR-S","title":"Cisco 25GBASE-SR SFP28 850nm Multimode Veri Merkezi Optik Modül","brand":"Cisco","category":"SFP / Gbic","priceUSD":275,"stock":40},{"id":131,"sku":"C9300-NM-8X","title":"Cisco Catalyst 9300 8x 10G SFP+ Modüler Ağ Uplink Kartı","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1150,"stock":12},{"id":2001,"sku":"C9300-48U-A","title":"Cisco Catalyst 9300 48-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":17028.26,"stock":15},{"id":2002,"sku":"C9300-24U-A","title":"Cisco Catalyst 9300 24-port UPOE, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":9759.56,"stock":10},{"id":2004,"sku":"C9200L-24P-4G-A","title":"Cisco Catalyst 9200L 24-port PoE+, 4 x 1G, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":4136.16,"stock":13},{"id":2005,"sku":"C9200L-48PXG-4X-E","title":"Cisco C9200L 48-p 12xmGig, 36x1G, 4x10G PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15642.11,"stock":1},{"id":2008,"sku":"C9200L-48P-4G-E","title":"Cisco Catalyst 9200L 48-port PoE+, 4 x 1G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6567.72,"stock":106},{"id":2009,"sku":"C8200L-1N-4T","title":"Cisco Catalyst 8200L with 1-NIM slot and 4x1G WAN ports","brand":"Cisco","category":"Router","priceUSD":3086.94,"stock":3},{"id":2010,"sku":"IE-4010-4S24P-RF","title":"Cisco IE4010 4x1G SFP,24 10/100/1000 GE PoE LANBase REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":8504.36,"stock":1},{"id":2011,"sku":"C9200-48P-A","title":"Cisco Catalyst 9200 48-port PoE+, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":10558.7,"stock":1},{"id":2012,"sku":"C9300-NM-8X=","title":"Cisco Catalyst 9300 8 x 10GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":70},{"id":2013,"sku":"C9300-NM-4G=","title":"Cisco Catalyst 9300 4 x 1GE Network Module, spare","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":680.51,"stock":1},{"id":2014,"sku":"C9300X-NM-8Y=","title":"Cisco Catalyst 9300 8 x 10G/25G Network Module SFP+/SFP28","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":3213.5,"stock":3},{"id":2015,"sku":"C3850-NM-4-10G-RF","title":"Cisco Catalyst 3850 4 x 10GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4704.26,"stock":20},{"id":2016,"sku":"C3850-NM-4-1G-RF","title":"Cisco Catalyst 3850 4 x 1GE Network Module REMANUFACTURED","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":514.23,"stock":20},{"id":2017,"sku":"C9200-NM-4G=","title":"Cisco Catalyst 9200 4 x 1G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":657.4,"stock":2},{"id":2018,"sku":"C9200-NM-4X=","title":"Cisco Catalyst 9200 4 x 10G Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":2578.21,"stock":9},{"id":2020,"sku":"C9300-48P-E","title":"Cisco Catalyst 9300 48-port PoE+, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":15376.8,"stock":1},{"id":2022,"sku":"C9300L-48P-4X-A","title":"Cisco Catalyst 9300L 48p PoE, Network Advantage,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":14878.18,"stock":1},{"id":2024,"sku":"C9300L-24P-4X-A","title":"Cisco Catalyst 9300L 24p PoE, Network Advantage ,4x10G Uplink","brand":"Cisco","category":"Switch","priceUSD":10120.78,"stock":1},{"id":2025,"sku":"C9300-24T-E","title":"Cisco Catalyst 9300 24-port data only, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":7607.35,"stock":2},{"id":2026,"sku":"C9K-PWR-650WAC-R=","title":"Cisco 650W AC Config 4 Power Supply front to back cooling","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2837.31,"stock":8},{"id":2027,"sku":"PWR-C1-715WAC-P=","title":"Cisco 715W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1575.24,"stock":12},{"id":2028,"sku":"PWR-C1-350WAC-P=","title":"Cisco 350W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":819.12,"stock":7},{"id":2029,"sku":"PWR-CC1-230WAC=","title":"Cisco 230W AC Power Supply with PoE","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1787.93,"stock":4},{"id":2030,"sku":"PWR-C5-125WAC=","title":"Cisco 125W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2004.86,"stock":19},{"id":2031,"sku":"PWR-C5-1KWAC=","title":"Cisco 1KW AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":4296.13,"stock":30},{"id":2032,"sku":"PWR-C5-600WAC=","title":"Cisco 600W AC Config 5 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2864.09,"stock":2},{"id":2033,"sku":"PWR-C6-125WAC=","title":"Cisco 125W AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1074.04,"stock":25},{"id":2034,"sku":"PWR-C6-1KWAC=","title":"Cisco 1KW AC Config 6 Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2577.68,"stock":10},{"id":2035,"sku":"PWR-C1-1100WAC-P=","title":"Cisco 1100W AC 80+ platinum Config 1 Power Supply Spare","brand":"Cisco","category":"Güç Üniteleri","priceUSD":2394.37,"stock":20},{"id":2036,"sku":"AIR-PWRINJ6=","title":"Cisco Power Injector (802.3at)  for Aironet Access Points","brand":"Cisco","category":"Güç Üniteleri","priceUSD":197.58,"stock":4},{"id":2037,"sku":"AIR-AP2802E-EK9-RF","title":"Cisco 802.11ac W2 w/CA;4x4:3;Ext Ant;2xGbE,E Domain REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1448.47,"stock":48},{"id":2038,"sku":"AIR-AP2802I-EK9-RF","title":"Cisco 802.11ac W2 AP w/CA; 4x4:3; Int Ant; 2xGbE E REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":1368.28,"stock":2},{"id":2039,"sku":"IE-1000-4P2S-LM","title":"Cisco IE1000 with 4 FE Copper PoE+ ports and 2 GE SFP uplinks","brand":"Cisco","category":"Switch","priceUSD":2351.41,"stock":6},{"id":2040,"sku":"WS-C3850-48XS-S-RF","title":"Cisco Cat 3850 48 Port 10G Fiber SW IP Base REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":30978.17,"stock":1},{"id":2041,"sku":"N3K-C31108PC-V-RF","title":"Cisco Nexus31108-VXLAN, 48xSFP+&6C/6Q QSFP prts REMANUFACTURED","brand":"Cisco","category":"Switch","priceUSD":16846.33,"stock":1},{"id":2042,"sku":"STACK-T1-1M=","title":"Cisco 1M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":291.11,"stock":15},{"id":2043,"sku":"STACK-T1-3M=","title":"Cisco 3M Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":436.68,"stock":5},{"id":2044,"sku":"STACK-T1-50CM=","title":"Cisco 50CM Type 1 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":132.33,"stock":7},{"id":2045,"sku":"CAB-SPWR-150CM=","title":"Cisco Catalyst Stack Power Cable 150 CM Spare","brand":"Cisco","category":"DAC Kablolar","priceUSD":271.25,"stock":3},{"id":2046,"sku":"C9200L-STACK-KIT=","title":"Cisco Catalyst 9200L Stack Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1628.51,"stock":110},{"id":2047,"sku":"STACK-T4-3M=","title":"Cisco 3M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":429.61,"stock":13},{"id":2048,"sku":"STACK-T4-1M=","title":"Cisco 1M Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":286.42,"stock":42},{"id":2049,"sku":"STACK-T4-50CM=","title":"Cisco 50CM Type 4 Stacking Cable","brand":"Cisco","category":"DAC Kablolar","priceUSD":143.2,"stock":66},{"id":2050,"sku":"PWR-IE170W-PC-AC=","title":"Cisco 170W AC to DC or High DC to DC Power Supply","brand":"Cisco","category":"Güç Üniteleri","priceUSD":1946.71,"stock":4},{"id":2051,"sku":"IE-3200-8P2S-E","title":"Cisco Catalyst IE3200 with 8 GE PoE+ & 2 GE SFP, Fixed System, NE","brand":"Cisco","category":"Switch","priceUSD":9704.45,"stock":1},{"id":2052,"sku":"C9130AXI-E","title":"Cisco Catalyst 9130AX Series","brand":"Cisco","category":"Access Point","priceUSD":3527.18,"stock":4},{"id":2053,"sku":"C9120AXI-E-RF","title":"Cisco Catalyst 9120AX Series REMANUFACTURED","brand":"Cisco","category":"Access Point","priceUSD":2284.47,"stock":36},{"id":2054,"sku":"C9115AXI-E","title":"Cisco Catalyst 9115AX Series","brand":"Cisco","category":"Access Point","priceUSD":1783.56,"stock":2},{"id":2055,"sku":"C9105AXI-E","title":"Cisco Catalyst 9105AX Series","brand":"Cisco","category":"Access Point","priceUSD":1057.24,"stock":12},{"id":2056,"sku":"C9105AXW-E","title":"Cisco Catalyst 9105AX Series-Wallplate","brand":"Cisco","category":"Access Point","priceUSD":928.62,"stock":2},{"id":2057,"sku":"C927-4PM-RF","title":"Cisco 927 Annex M over POTs and 1GE SecRouter REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":1205.93,"stock":4},{"id":2058,"sku":"C9800-L-F-K9","title":"Cisco Catalyst 9800-L Wireless Controller_Fiber Uplink","brand":"Cisco","category":"Controller","priceUSD":15607,"stock":3},{"id":2059,"sku":"FMC1600-K9-RF","title":"Cisco Firepower Management Center 1600Chassis REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":24834.46,"stock":2},{"id":2060,"sku":"FPR4115-NGFW-K9-RF","title":"CiscoFirepwr4115NGFWAppliance,1U,2xNetModBays REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":148337.16,"stock":2},{"id":2061,"sku":"ISR4431-AXV/K9-RF","title":"Cisco ISR 4431 AXVBunPVDM4-64w/APP,SEC,UC Lic REMANUFACTURED","brand":"Cisco","category":"Router","priceUSD":18664.96,"stock":2},{"id":2062,"sku":"N9K-C93216TC-FX2","title":"Cisco Nexus 9300 with 96p 10G-T, 12p 100G QSFP, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58697.14,"stock":3},{"id":2063,"sku":"N9K-C93360YC-FX2","title":"Cisco Nexus 9300 w/ 96p 1/10/25G, 12p 100G, MACsec capable","brand":"Cisco","category":"Switch","priceUSD":58894.46,"stock":1},{"id":2064,"sku":"N9K-C93180YC-FX3","title":"Cisco Nexus 9300 48p 1/10/25G, 6p 40/100G, MACsec,SyncE","brand":"Cisco","category":"Switch","priceUSD":41569.28,"stock":1},{"id":2065,"sku":"C9606R-48Y24C-BN-A","title":"Cisco Catalyst 9600 6-slot, 1xSup, 2xLC , 3x2KW AC, DNA-A LIC","brand":"Cisco","category":"Switch","priceUSD":155088.67,"stock":2},{"id":2066,"sku":"CP-7841-K9=","title":"Cisco IP Phone 7841","brand":"Cisco","category":"IP Telefon","priceUSD":599.82,"stock":110},{"id":2067,"sku":"CP-8841-K9=","title":"Cisco IP Phone 8841","brand":"Cisco","category":"IP Telefon","priceUSD":840.89,"stock":7},{"id":2068,"sku":"CP-8851-K9=","title":"Cisco IP Phone 8851","brand":"Cisco","category":"IP Telefon","priceUSD":1003.13,"stock":1},{"id":2069,"sku":"CP-7861-K9=","title":"Cisco IP Phone 7861","brand":"Cisco","category":"IP Telefon","priceUSD":643.24,"stock":20},{"id":2070,"sku":"CP-7821-K9=","title":"Cisco IP Phone 7821","brand":"Cisco","category":"IP Telefon","priceUSD":423.87,"stock":5},{"id":3001,"sku":"C9200L-48T-4X-E","title":"Catalyst 9200L 48-port data only, 4 x 10G, Network Essentials","brand":"Cisco","category":"Switch","priceUSD":6936.62,"stock":50},{"id":3002,"sku":"C9300X-12Y-A","title":"Catalyst 9300X 12-port 25G/10G/1G SFP28, Network Advantage","brand":"Cisco","category":"Switch","priceUSD":27283.73,"stock":0},{"id":3003,"sku":"WS-C3850-24P-E","title":"Catalyst 3850 24-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":11300,"stock":12},{"id":3004,"sku":"WS-C3850-48P-E","title":"Catalyst 3850 48-port PoE+, IP Services","brand":"Cisco","category":"Switch","priceUSD":21000,"stock":12},{"id":3005,"sku":"WS-C3850-48P-S","title":"Catalyst 3850 48-port PoE+, IP Base","brand":"Cisco","category":"Switch","priceUSD":13000,"stock":1},{"id":3006,"sku":"WS-C2960X-24PS-L","title":"Catalyst 2960-X 24-port GigE PoE 370W, 4 x 1G SFP, LAN Base","brand":"Cisco","category":"Switch","priceUSD":5021.35,"stock":3},{"id":3007,"sku":"IE-4010-4S24P","title":"IE4010 with 24GE Copper PoE+ ports and 4GE SFP uplink ports","brand":"Cisco","category":"Switch","priceUSD":8591.06,"stock":1},{"id":3008,"sku":"IEM-3400-8T","title":"Catalyst IE3400 Expansion Module, 8 x GE Copper Ports","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":4697.19,"stock":1},{"id":3009,"sku":"C9200L-DNA-E-24-3Y","title":"C9200L Cisco DNA Essentials, 24-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":719.72,"stock":200},{"id":3010,"sku":"C9200L-DNA-E-48-3Y","title":"C9200L Cisco DNA Essentials, 48-port, 3 Year Term license","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":1321.16,"stock":256},{"id":3011,"sku":"PWR-RGD-AC-DC-H","title":"IE4010/5000 Hazloc Pwr Supply High AC/DC 85-264VAC/88-300VDC","brand":"Cisco","category":"Güç Üniteleri","priceUSD":825.88,"stock":1},{"id":3012,"sku":"C3850-NM-4-10G","title":"Catalyst 3850 4 x 10GE Network Module","brand":"Cisco","category":"Modüller & Kartlar","priceUSD":7060.39,"stock":20},{"id":3013,"sku":"GLC-SX-MMD=","title":"1000BASE-SX SFP transceiver module, MMF, 850nm, DOM","brand":"Cisco","category":"SFP / Gbic","priceUSD":633.46,"stock":648},{"id":3014,"sku":"GLC-SX-MM-RGD=","title":"1000BASE-SX SFP transceiver module, MMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":696.8,"stock":103},{"id":3015,"sku":"GLC-LX-SM-RGD=","title":"1000BASE-LX SFP transceiver module, SMF-RGD","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":183},{"id":3016,"sku":"GLC-EX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":2527.49,"stock":50},{"id":3017,"sku":"GLC-ZX-SMD=","title":"1000BASE-EX SFP transceiver module, SMF-RGD, 40KM","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":18},{"id":3018,"sku":"GLC-TE=","title":"1GBASE-T SFP transceiver module for Category 5E cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":570.1,"stock":236},{"id":3019,"sku":"SFP-10G-LR-S=","title":"10GBASE-LR SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2533.82,"stock":104},{"id":3020,"sku":"SFP-10G-LR=","title":"10GBASE-LR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":5061.3,"stock":0},{"id":3021,"sku":"SFP-10G-SR=","title":"10GBASE-SR SFP Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":1260.58,"stock":436},{"id":3022,"sku":"SFP-10G-T-X=","title":"10GBASE-T SFP+ transceiver module for Category 6A cables","brand":"Cisco","category":"SFP / Gbic","priceUSD":886.83,"stock":28},{"id":3023,"sku":"SFP-10G-ER-S=","title":"10GBASE-ER SFP Module, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":10008.56,"stock":3},{"id":3024,"sku":"X2-10GB-LR","title":"10GBASE-LR X2 Module","brand":"Cisco","category":"SFP / Gbic","priceUSD":4968.12,"stock":2},{"id":3025,"sku":"DS-SFP-FC16G-SW","title":"16 Gbps Fibre Channel SW SFP+, LC","brand":"Cisco","category":"SFP / Gbic","priceUSD":404.05,"stock":1},{"id":3026,"sku":"QSFP-40G-SR4-S=","title":"40GBASE-SR4 QSFP Transceiver Module, MPO Conn, Enterprise-Class","brand":"Cisco","category":"SFP / Gbic","priceUSD":2141.08,"stock":20},{"id":3027,"sku":"QSFP-40G-SR-BD=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":2},{"id":3028,"sku":"QSFP-40G-SR-RX=","title":"Cisco 40GBASE-SR Bi-Directional QSFP Monitor Module for Duplex MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":1387.27,"stock":7},{"id":3029,"sku":"QSFP-100G-LR4-S=","title":"100GBASE LR4 QSFP Transceiver, LC, 10km over SMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":38000.86,"stock":9},{"id":3030,"sku":"QSFP-100G-SR1.2","title":"100GBASE-SR1.2 BiDi QSFP28 Transceiver, LC Duplex, MMF","brand":"Cisco","category":"SFP / Gbic","priceUSD":2147.39,"stock":8},{"id":3031,"sku":"SFP-H10GB-CU1M=","title":"10GBASE-CU SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":151},{"id":3032,"sku":"SFP-H10GB-CU2M=","title":"10GBASE-CU SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":126.69,"stock":459},{"id":3033,"sku":"SFP-H10GB-CU5M=","title":"10GBASE-CU SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":190.03,"stock":298},{"id":3034,"sku":"SFP-H10GB-ACU7M=","title":"Active Twinax cable assembly, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":456.09,"stock":19},{"id":3035,"sku":"SFP-H10GB-ACU10M=","title":"Active Twinax cable assembly, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":519.43,"stock":1},{"id":3036,"sku":"SFP-10G-AOC1M=","title":"10GBASE Active Optical SFP+ Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":15},{"id":3037,"sku":"SFP-10G-AOC2M=","title":"10GBASE Active Optical SFP+ Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":16},{"id":3038,"sku":"SFP-10G-AOC3M=","title":"10GBASE Active Optical SFP+ Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":266.05,"stock":111},{"id":3039,"sku":"SFP-10G-AOC5M=","title":"10GBASE Active Optical SFP+ Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":73},{"id":3040,"sku":"SFP-10G-AOC10M=","title":"10GBASE Active Optical SFP+ Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":329.39,"stock":4},{"id":3041,"sku":"SFP-H25G-CU5M=","title":"25GBASE-CU SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":231.78,"stock":2},{"id":3042,"sku":"SFP-25G-AOC3M=","title":"25GBASE Active Optical SFP28 Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":532.1,"stock":68},{"id":3043,"sku":"SFP-25G-AOC4M=","title":"25GBASE Active Optical SFP28 Cable, 4m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":8},{"id":3044,"sku":"SFP-25G-AOC5M=","title":"25GBASE Active Optical SFP28 Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":30},{"id":3045,"sku":"SFP-25G-AOC10M=","title":"25GBASE Active Optical SFP28 Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":658.79,"stock":5},{"id":3046,"sku":"QSFP-4SFP10G-CU1M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":8},{"id":3047,"sku":"QSFP-4SFP10G-CU2M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":6},{"id":3048,"sku":"QSFP-4SFP10G-CU3M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":570.1,"stock":2},{"id":3049,"sku":"QSFP-4SFP10G-CU5M=","title":"QSFP to 4xSFP10G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":855.17,"stock":16},{"id":3050,"sku":"QSFP-4X10G-AC7M=","title":"QSFP to 4xSFP10G Active Copper Splitter Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":8},{"id":3051,"sku":"QSFP-4X10G-AOC7M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":7},{"id":3052,"sku":"QSFP-4X10G-AOC10M=","title":"40GBASE Active Optical QSFP to 4SFP Breakout Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":5},{"id":3053,"sku":"QSFP-4SFP25G-CU5M=","title":"100GBASE QSFP to 4xSFP25G Passive Copper Splitter Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":886.83,"stock":2},{"id":3054,"sku":"QSFP-H40G-CU0-5M=","title":"40GBASE-CR4 Passive Copper Cable, 0.5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":8},{"id":3055,"sku":"QSFP-H40G-CU1M=","title":"40GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":6},{"id":3056,"sku":"QSFP-H40G-CU2M=","title":"40GBASE-CR4 Passive Copper Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":1},{"id":3057,"sku":"QSFP-H40G-CU3M=","title":"40GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":316.72,"stock":44},{"id":3058,"sku":"QSFP-H40G-CU5M=","title":"40GBASE-CR4 Passive Copper Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":475.1,"stock":65},{"id":3059,"sku":"QSFP-H40G-ACU7M=","title":"40GBASE-CR4 Active Copper Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1393.6,"stock":1},{"id":3060,"sku":"QSFP-H40G-ACU10M=","title":"40GBASE-CR4 Active Copper Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1583.63,"stock":2},{"id":3061,"sku":"QSFP-H40G-AOC1M=","title":"40GBASE Active Optical Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":15},{"id":3062,"sku":"QSFP-H40G-AOC2M=","title":"40GBASE Active Optical Cable, 2m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":8},{"id":3063,"sku":"QSFP-H40G-AOC3M=","title":"40GBASE Active Optical Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1076.88,"stock":79},{"id":3064,"sku":"QSFP-H40G-AOC5M=","title":"40GBASE Active Optical Cable, 5m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":19},{"id":3065,"sku":"QSFP-H40G-AOC7M=","title":"40GBASE Active Optical Cable, 7m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":10},{"id":3066,"sku":"QSFP-H40G-AOC10M=","title":"40GBASE Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1266.91,"stock":2},{"id":3067,"sku":"QSFP-H40G-AOC20M=","title":"40GBASE Active Optical Cable, 20m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3068,"sku":"QSFP-H40G-AOC25M=","title":"40GBASE Active Optical Cable, 25m","brand":"Cisco","category":"DAC Kablolar","priceUSD":1773.68,"stock":2},{"id":3069,"sku":"QSFP-100G-CU1M=","title":"100GBASE-CR4 Passive Copper Cable, 1m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":7},{"id":3070,"sku":"QSFP-100G-CU3M=","title":"100GBASE-CR4 Passive Copper Cable, 3m","brand":"Cisco","category":"DAC Kablolar","priceUSD":411.76,"stock":4},{"id":3071,"sku":"QSFP-100G-AOC10M=","title":"100GBASE QSFP Active Optical Cable, 10m","brand":"Cisco","category":"DAC Kablolar","priceUSD":2780.87,"stock":12},{"id":3072,"sku":"QSFP-100G-AOC15M=","title":"100GBASE QSFP Active Optical Cable, 15m","brand":"Cisco","category":"DAC Kablolar","priceUSD":3034.24,"stock":17}];
@@ -707,6 +780,25 @@ function pickProd(cands) {
   for (const c of cands) { const p = findProduct(c); if (p) return p; }
   return null;
 }
+function dealerToken() { try { return sessionStorage.getItem(DEALER_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function tierLabel(t) { return t === "integrator" ? "Entegratör" : (t === "gold" ? "Gold" : "Standart"); }
+function setDealerFrom(d) {
+  if (!d || !d.id) return;
+  const tier = String(d.tier || "standard");
+  DEALER = { id: String(d.id), company: d.company || d.username || ("Bayi " + d.id), tier: tier, pct: Number(TIERS[tier]) || 0 };
+}
+function resolveLocalDealer() {
+  try {
+    const did = sessionStorage.getItem(DEALER_ID_KEY);
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (raw && raw.settings && raw.settings.tiers) TIERS = Object.assign(TIERS, raw.settings.tiers);
+    if (did && raw && Array.isArray(raw.dealers)) {
+      const d = raw.dealers.find(x => String(x.id) === String(did));
+      if (d) setDealerFrom(d);
+    }
+    if (DEALER) DEALER.pct = Number(TIERS[DEALER.tier]) || 0;
+  } catch (e) {}
+}
 async function loadCatalog() {
   FALLBACK_INVENTORY.forEach(addCatalogItem);
   try {
@@ -716,8 +808,10 @@ async function loadCatalog() {
       if (Number(raw.settings.effectiveEUR) > 0) SETTINGS.effectiveEUR = Number(raw.settings.effectiveEUR);
     }
   } catch (e) {}
+  resolveLocalDealer();
   try {
-    const res = await fetch("/api/state", { cache: "no-store" });
+    const tok = dealerToken();
+    const res = await fetch("/api/state", { cache: "no-store", headers: tok ? { "X-Dealer-Token": tok } : {} });
     if (res.ok) {
       const j = await res.json();
       if (j && j.ok && j.state && Array.isArray(j.state.inventory)) {
@@ -726,6 +820,10 @@ async function loadCatalog() {
           SETTINGS.effectiveUSD = Number(j.state.settings.effectiveUSD);
           if (Number(j.state.settings.effectiveEUR) > 0) SETTINGS.effectiveEUR = Number(j.state.settings.effectiveEUR);
         }
+        if (j.state.settings && j.state.settings.tiers) TIERS = Object.assign(TIERS, j.state.settings.tiers);
+        if (j.role === "dealer" && Array.isArray(j.state.dealers) && j.state.dealers[0]) setDealerFrom(j.state.dealers[0]);
+        else if (tok && j.role !== "dealer") DEALER = null;
+        if (DEALER) DEALER.pct = Number(TIERS[DEALER.tier]) || 0;
       }
     }
   } catch (e) {}
@@ -1940,6 +2038,7 @@ function renderAll() {
   renderCablesAndIssues();
   renderCabinets();
   renderLiveBar();
+  renderDealerPanel();
   applyView();
   updateModeUI();
   saveAutosave();
@@ -2349,7 +2448,7 @@ function setLinkSpeed(lid, val) {
 function clearProject() {
   if (state.nodes.length && !confirm("Tüm topoloji temizlensin mi?")) return;
   state.nodes = []; state.links = []; state.cabinets = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
-  try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+  try { localStorage.removeItem(autosaveKey()); } catch (e) {}
   renderAll();
 }
 
@@ -2433,15 +2532,456 @@ function transferToCart() {
   window.location.href = "/?openCart=1";
 }
 
+/* ---------- BAYİ AĞ ASİSTANI: SEPET / ÜRÜN SEÇİMİ → TOPOLOJİ + EKSİK ANALİZİ ---------- */
+function dealerNet(usd) { return (Number(usd) || 0) * (1 - (DEALER ? DEALER.pct : 0) / 100); }
+function cartItems() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHARED_CART_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter(x => x && x.sku && Number(x.qty) !== 0) : [];
+  } catch (e) { return []; }
+}
+function cartSkuQty() {
+  const m = {};
+  cartItems().forEach(it => { const k = String(it.sku).toUpperCase(); m[k] = (m[k] || 0) + Math.max(1, Number(it.qty) || 1); });
+  return m;
+}
+function guessRole(sku, title) {
+  const s = (String(sku || "") + " " + String(title || "")).toUpperCase();
+  if (/NVR/.test(s)) return "nvr";
+  if (/KAMERA|CAMERA|CCTV|\bIPC\b/.test(s)) return "camera";
+  if (/TELEFON|IP PHONE|\bPHONE\b/.test(s)) return "phone";
+  if (/ACCESS POINT|AIR-?AP|WIFI|WI-FI|\bAP\b/.test(s)) return "ap";
+  if (/FIREWALL|NGFW|FIREPOWER|GÜVENLİK DUVARI/.test(s)) return "firewall";
+  if (/ROUTER|YÖNLENDİRİCİ|SD-WAN/.test(s)) return "router";
+  if (/CONTROLLER|\bWLC\b|9800/.test(s)) return "wlc";
+  if (/SWITCH/.test(s)) return "switch";
+  if (/SERVER|SUNUCU|DGX|POWEREDGE/.test(s)) return "server";
+  if (/\bPC\b|İSTEMCİ|ISTEMCI/.test(s)) return "pc";
+  return "other";
+}
+function roleOfProduct(p) {
+  if (!p) return "other";
+  if (p.role) return p.role;
+  const r = deriveRole(p);
+  if (r !== "other") return r;
+  const g = guessRole(p.sku, p.title);
+  if (g !== "other") return g;
+  const c = String(p.category || "").toLowerCase();
+  if (c.includes("switch")) return "switch";
+  if (c.includes("router")) return "router";
+  if (c.includes("access point")) return "ap";
+  if (c.includes("telefon")) return "phone";
+  if (c.includes("server")) return "server";
+  if (c.includes("controller")) return "wlc";
+  return "other";
+}
+function cartDeviceList() {
+  const out = [];
+  cartItems().forEach(it => {
+    let prod = findProduct(it.sku);
+    if (!prod) prod = { sku: String(it.sku).toUpperCase(), title: it.title || it.sku, priceUSD: Number(it.listUSD) || 0, id: it.id };
+    const role = roleOfProduct(prod);
+    if (role === "other") return;
+    const qty = Math.max(1, Math.round(Number(it.qty) || 1));
+    out.push({ prod: Object.assign({}, prod, { role: role }), qty: qty, item: it });
+  });
+  return out;
+}
+function addSkuToSharedCart(sku, qty) {
+  const k = String(sku || "").toUpperCase(); if (!k) return false;
+  const prod = findProduct(k) || {};
+  const items = cartItems();
+  const ex = items.find(x => String(x.sku).toUpperCase() === k);
+  if (ex) ex.qty = Math.max(1, Number(ex.qty) || 1) + Math.max(1, Number(qty) || 1);
+  else items.push({ id: prod.id != null ? prod.id : ("sim-" + k), sku: k, title: prod.title || k, listUSD: Number(prod.priceUSD) || 0, qty: Math.max(1, Number(qty) || 1) });
+  try { localStorage.setItem(SHARED_CART_KEY, JSON.stringify(items)); } catch (e) {}
+  return true;
+}
+const ROLE_LAYER = { router: 0, firewall: 0, switch: 1, server: 2, wlc: 2, ap: 3, phone: 3, camera: 3, pc: 3, nvr: 3 };
+function hasAnyLink(n) { return state.links.some(l => l.a === n.nid || l.b === n.nid); }
+function freeCopperPorts(n) { return n.ports.filter((p, i) => p.type === "copper" && !isPortUsed(n.nid, i)).length; }
+function freePoePorts(n) { return n.ports.filter((p, i) => p.type === "copper" && p.poe && !isPortUsed(n.nid, i)).length; }
+function autoWireTopology() {
+  let added = 0;
+  const linked = (a, b) => state.links.some(l => (l.a === a.nid && l.b === b.nid) || (l.a === b.nid && l.b === a.nid));
+  const tryLink = (a, b, opts) => {
+    if (!a || !b || a.nid === b.nid || linked(a, b)) return null;
+    const r = createLink(a, b, opts || {});
+    if (r.ok) { added++; return r.link; }
+    return null;
+  };
+  const switches = state.nodes.filter(n => n.role === "switch");
+  const routers = state.nodes.filter(n => n.role === "router");
+  const fws = state.nodes.filter(n => n.role === "firewall");
+  const best = arr => arr.slice().sort((a, b) => (b.ports.length + (b.poeBudgetW ? 24 : 0)) - (a.ports.length + (a.poeBudgetW ? 24 : 0)))[0] || null;
+  const coreSw = best(switches);
+  const core = coreSw || best(fws) || best(routers);
+  if (routers.length && fws.length) {
+    routers.forEach((r, i) => tryLink(r, fws[i % fws.length], { cable: "fiber" }) || tryLink(r, fws[i % fws.length], {}));
+    fws.forEach(f => { if (core && f.nid !== core.nid) tryLink(f, core, { cable: "fiber" }) || tryLink(f, core, {}); });
+  } else {
+    [...routers, ...fws].forEach(w => { if (core && w.nid !== core.nid && !hasAnyLink(w)) tryLink(w, core, { cable: "fiber" }) || tryLink(w, core, {}); });
+  }
+  switches.forEach(s => {
+    if (core && s.nid !== core.nid && !hasAnyLink(s)) tryLink(s, core, { cable: "fiber" }) || tryLink(s, core, {});
+  });
+  state.nodes.filter(n => n.role === "server" || n.role === "wlc").forEach(n => {
+    if (hasAnyLink(n) || !core) return;
+    tryLink(n, core, { cable: "fiber" }) || tryLink(n, core, {});
+  });
+  const hubs = switches.length ? switches : (core ? [core] : []);
+  state.nodes.filter(n => ENDPOINT_ROLES.includes(n.role)).forEach(n => {
+    if (hasAnyLink(n)) return;
+    const needPoe = ["camera", "phone", "ap"].includes(n.role);
+    const cands = hubs.filter(h => needPoe ? freePoePorts(h) > 0 : (freeCopperPorts(h) > 0 || h.ports.some((p, i) => !isPortUsed(h.nid, i) && p.type !== "stack")))
+      .sort((a, b) => needPoe ? (freePoePorts(b) - freePoePorts(a)) : (freeCopperPorts(b) - freeCopperPorts(a)));
+    for (const h of cands) { if (tryLink(n, h, {})) break; }
+  });
+  return added;
+}
+function buildFromProductList(prods) {
+  state.nodes = []; state.links = []; state.cabinets = [];
+  state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.simA = null;
+  const fx = document.getElementById("fxLayer"); if (fx) fx.innerHTML = "";
+  const layers = [[], [], [], []];
+  let skipped = 0;
+  (prods || []).forEach(p => {
+    if (!p) return;
+    const r = roleOfProduct(p);
+    if (r === "other") { skipped++; return; }
+    const li = ROLE_LAYER[r] != null ? ROLE_LAYER[r] : 3;
+    layers[li].push(Object.assign({}, p, { role: r }));
+  });
+  const cab = { cid: "cab" + (state.cabSeq++), name: "Bayi Kabineti", u: 8 };
+  if (layers[0].length + layers[1].length + layers[2].length) state.cabinets.push(cab);
+  const created = [];
+  layers.forEach((arr, li) => {
+    arr.forEach((prod, idx) => {
+      const col = Math.floor(idx / 5), row = idx % 5;
+      const x = 30 + li * 285 + col * 280;
+      const y = 30 + row * 112;
+      const n = addDevice(prod, x, y);
+      if (n) {
+        created.push(n);
+        if (NETWORK_ROLES.includes(n.role) && state.cabinets.length) n.cabinet = cab.cid;
+      }
+    });
+  });
+  const wired = autoWireTopology();
+  renderAll();
+  requestAnimationFrame(fitView);
+  return { created: created.length, skipped: skipped, links: wired };
+}
+function buildTopologyFromCart(initial) {
+  const devs = cartDeviceList();
+  if (!devs.length) { showToast("Sepette topolojiye dönüştürülecek cihaz yok. Önce mağazadan cihaz ekleyin.", true); return; }
+  if (!initial && state.nodes.length && !confirm("Tuvaldeki topoloji sepetinizdeki cihazlarla değiştirilsin mi?")) return;
+  const prods = [];
+  devs.forEach(d => { for (let i = 0; i < d.qty; i++) prods.push(d.prod); });
+  const accCount = cartItems().length - cartDeviceList().length;
+  const res = buildFromProductList(prods);
+  showToast(`${res.created} cihaz sepetteki ürünlerden yerleştirildi, ${res.links} bağlantı kuruldu.${accCount ? ` ${accCount} aksesuar kalemi malzeme listesine eklendi.` : ""} Eksikleri sağ panelde görün.`);
+}
+function autoWireAndRender() {
+  if (!state.nodes.length) { showToast("Önce cihaz ekleyin veya sepetinizden kurun.", true); return; }
+  const added = autoWireTopology();
+  renderAll();
+  requestAnimationFrame(fitView);
+  showToast(added ? `${added} yeni bağlantı kuruldu.` : "Bağlanacak uygun cihaz veya boş port kalmadı.");
+}
+function findFreeSpot(role) {
+  const li = ROLE_LAYER[role] != null ? ROLE_LAYER[role] : 3;
+  for (let col = 0; col < 6; col++) {
+    for (let row = 0; row < 6; row++) {
+      const x = 30 + li * 285 + col * 280, y = 30 + row * 112;
+      if (!state.nodes.some(n => Math.abs(n.x - x) < 200 && Math.abs(n.y - y) < 100)) return { x: x, y: y };
+    }
+  }
+  return { x: 30 + li * 285 + 280 * 2, y: 30 + (state.nodes.length % 5) * 112 };
+}
+function addSuggestionDevice(sku, qty) {
+  const prod = findProduct(sku);
+  if (!prod) { showToast("Ürün katalogda bulunamadı: " + sku, true); return; }
+  const role = roleOfProduct(prod);
+  if (role === "other") { addSuggestionToCart(sku, qty || 1); return; }
+  const count = Math.max(1, Math.min(20, Math.round(Number(qty) || 1)));
+  let last = null, first = null;
+  for (let i = 0; i < count; i++) {
+    const pos = findFreeSpot(role);
+    const n = addDevice(Object.assign({}, prod, { role: role }), pos.x, pos.y);
+    if (!n) continue;
+    if (!first) first = n;
+    last = n;
+    if (NETWORK_ROLES.includes(role)) {
+      if (!state.cabinets.length) state.cabinets.push({ cid: "cab" + (state.cabSeq++), name: "Bayi Kabineti", u: 8 });
+      n.cabinet = state.cabinets[0].cid;
+    }
+  }
+  if (!last) { showToast("Cihaz eklenemedi.", true); return; }
+  autoWireTopology();
+  state.selected = { kind: "node", id: last.nid };
+  renderAll();
+  requestAnimationFrame(fitView);
+  showToast(`${count > 1 ? count + "× " : ""}${last.sku} eklendi ve topolojiye bağlandı.`);
+}
+function addSuggestionToCart(sku, qty) {
+  const q = Math.max(1, Math.round(Number(qty) || 1));
+  if (!findProduct(sku)) { showToast("Ürün katalogda bulunamadı.", true); return; }
+  addSkuToSharedCart(sku, q);
+  renderDealerPanel();
+  showToast(`${q}× ${sku} sepete eklendi. "Sepeti Aç" ile portalda görün.`);
+}
+function switchCopperCount(p) { const sw = deriveSwitch(String(p.sku || "").toUpperCase(), p.title || ""); return (sw && sw.copper) || 0; }
+function switchHasPoe(p) { const sw = deriveSwitch(String(p.sku || "").toUpperCase(), p.title || ""); return !!(sw && sw.poe); }
+function catalogCandidates(filterFn) {
+  const out = [];
+  for (const p of CATALOG.values()) {
+    if (!p || !p.sku || p.active === false) continue;
+    if (filterFn(p)) out.push(p);
+  }
+  return out.sort((a, b) => (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+}
+function pickCatalogProduct(filterFn) { return catalogCandidates(filterFn)[0] || null; }
+function analyzeTopology() {
+  const proj = computeProject();
+  const items = cartItems();
+  const inCart = cartSkuQty();
+  const nodes = state.nodes;
+  const sugg = [];
+  const seen = new Set();
+  const add = s => { if (s && s.key && !seen.has(s.key)) { seen.add(s.key); sugg.push(s); } };
+  const skuSuggestion = (key, sev, title, detail, prod, qty) => {
+    if (!prod) return;
+    const need = Math.max(1, Number(qty) || 1);
+    const role = roleOfProduct(prod);
+    const have = inCart[String(prod.sku).toUpperCase()] || 0;
+    const inCartEnough = have >= need;
+    add({
+      key: key + ":" + prod.sku, sev: sev, title: title, detail: detail,
+      sku: prod.sku, qty: need, priceUSD: Number(prod.priceUSD) || 0, role: role,
+      have: have, inCart: inCartEnough, external: !!prod.external,
+      action: role === "other" ? "cart" : (inCartEnough ? "place" : "add")
+    });
+  };
+  if (!nodes.length) return { score: 0, suggestions: [], proj: proj, empty: true };
+  const hasWan = nodes.some(n => n.role === "router" || n.role === "firewall");
+  if (!hasWan) {
+    const p = pickCatalogProduct(x => roleOfProduct(x) === "router") || pickCatalogProduct(x => roleOfProduct(x) === "firewall");
+    skuSuggestion("wan", "err", "WAN çıkışı yok", "Dış ağa ve internet servis sağlayıcısına çıkmak için bir router veya firewall ekleyin.", p, 1);
+  }
+  const switches = nodes.filter(n => n.role === "switch");
+  const endpoints = nodes.filter(n => ["ap", "phone", "camera"].includes(n.role));
+  const poeSwitches = switches.filter(n => n.poeBudgetW > 0);
+  if (endpoints.length && !switches.length) {
+    const need = endpoints.length;
+    const p = pickCatalogProduct(x => roleOfProduct(x) === "switch" && switchHasPoe(x) && switchCopperCount(x) >= need)
+      || pickCatalogProduct(x => roleOfProduct(x) === "switch" && switchHasPoe(x))
+      || pickCatalogProduct(x => roleOfProduct(x) === "switch");
+    skuSuggestion("poe-switch", "err", "Uç cihazlar için switch yok", `${need} uç cihaz (AP/telefon/kamera) switch olmadan ağa bağlanamaz. PoE destekli bir erişim switch'i ekleyin.`, p, 1);
+  } else if (endpoints.length && switches.length && !poeSwitches.length) {
+    const need = endpoints.length;
+    const p = pickCatalogProduct(x => roleOfProduct(x) === "switch" && switchHasPoe(x) && switchCopperCount(x) >= need)
+      || pickCatalogProduct(x => roleOfProduct(x) === "switch" && switchHasPoe(x));
+    skuSuggestion("poe-needed", "err", "PoE switch gerekli", "AP, IP telefon ve kameralar PoE portu ister. Mevcut switch PoE vermiyor; PoE'li switch ekleyin.", p, 1);
+  }
+  const cameras = nodes.filter(n => n.role === "camera");
+  if (cameras.length && !nodes.some(n => n.role === "nvr")) {
+    const p = findProduct("CCTV-NVR");
+    skuSuggestion("nvr", "warn", "Kamera kaydı için NVR yok", `${cameras.length} kamera için kayıt cihazı (NVR) ekleyin. Harici tedarik kalemidir.`, p, 1);
+  }
+  const aps = nodes.filter(n => n.role === "ap");
+  if (aps.length > 4 && !nodes.some(n => n.role === "wlc")) {
+    const p = pickCatalogProduct(x => roleOfProduct(x) === "wlc");
+    if (p) skuSuggestion("wlc", "warn", "Kablosuz kontrolcü önerilir", `${aps.length} access point'i tek yerden yönetmek için bir kablosuz kontrolcü (WLC) planlayın.`, p, 1);
+  }
+  const dangling = nodes.filter(n => !hasAnyLink(n));
+  if (dangling.length) {
+    add({ key: "dangling", sev: "warn", title: `${dangling.length} cihaz bağlı değil`, detail: `${dangling.slice(0, 3).map(n => n.sku).join(", ")}${dangling.length > 3 ? "…" : ""} bir bağlantıya sahip değil. "Otomatik Bağla" ile uygun portlara bağlayın.`, action: "wire" });
+  }
+  const swLinks = state.links.filter(l => { const a = getNode(l.a), b = getNode(l.b); return a && b && a.role === "switch" && b.role === "switch"; }).length;
+  if (switches.length >= 2 && swLinks < switches.length - 1) {
+    add({ key: "sw-mesh", sev: "tip", title: "Switch'ler arası yedekli bağlantı az", detail: `${switches.length} switch arasında ${swLinks} bağlantı var. Yedeklilik için stack veya ikinci uplink planlayın.`, action: "wire" });
+  }
+  proj.cartLines.forEach(l => {
+    const k = String(l.sku || "").toUpperCase();
+    const needQty = Math.max(0, Number(l.qty) || 0);
+    const have = inCart[k] || 0;
+    if (have >= needQty) return;
+    const diff = needQty - have;
+    const prod = findProduct(k) || { sku: k, title: l.title, priceUSD: Number(l.unitUSD) || 0 };
+    const role = roleOfProduct(prod);
+    add({
+      key: "bom:" + k, sev: "err", title: `Sepette eksik: ${diff}× ${k}`,
+      detail: `${shorten(l.title, 70)} · Topoloji için gerekli (projede ${needQty} adet).`,
+      sku: k, qty: diff, priceUSD: Number(prod.priceUSD != null ? prod.priceUSD : l.unitUSD) || 0,
+      role: role, external: false, have: have, inCart: false, action: role === "other" ? "cart" : "add"
+    });
+  });
+  proj.errors.forEach((e, i) => {
+    if (/optik|katalogda|DAC|fiber/i.test(e.msg)) return;
+    add({ key: "err:" + i, sev: "err", title: shorten(e.msg, 84), detail: e.fix || "", action: "" });
+  });
+  proj.warnings.forEach((w, i) => {
+    if (/bağlı değil|kabinet|stack|PoE|portlar dolu/i.test(w.msg)) return;
+    add({ key: "warn:" + i, sev: "warn", title: shorten(w.msg, 84), detail: w.fix || "", action: "" });
+  });
+  const projSkus = new Set(proj.cartLines.concat(proj.extLines).map(l => String(l.sku).toUpperCase()));
+  const unusedCart = items.filter(it => {
+    const k = String(it.sku).toUpperCase();
+    const prod = findProduct(k) || { sku: k, title: it.title };
+    return !projSkus.has(k) && roleOfProduct(prod) !== "other";
+  });
+  if (unusedCart.length) {
+    add({ key: "unused-cart", sev: "tip", title: `Sepette ${unusedCart.length} cihaz topolojide yok`, detail: `${unusedCart.slice(0, 3).map(x => x.sku).join(", ")}${unusedCart.length > 3 ? "…" : ""} topolojiye eklenmedi. "Sepetimden Kur" ile tümünü yerleştirin.`, action: "rebuild" });
+  }
+  const errCount = sugg.filter(s => s.sev === "err").length;
+  const warnCount = sugg.filter(s => s.sev === "warn").length;
+  const score = Math.max(0, Math.min(100, Math.round(100 - errCount * 18 - warnCount * 7 - Math.max(0, dangling.length - 1) * 3)));
+  return { score: score, suggestions: sugg, proj: proj, empty: false };
+}
+function renderDealerPanel() {
+  const el = document.getElementById("dpDealer");
+  if (!el) return;
+  if (DEALER) el.innerHTML = `<b>${escHtml(DEALER.company)}</b> · ${escHtml(tierLabel(DEALER.tier))} bayi · %${DEALER.pct} iskonto`;
+  else el.innerHTML = `Misafir modu · <a href="/" style="color:#7dd3fc;">Bayi girişi yapın</a>`;
+  const items = cartItems();
+  const devs = cartDeviceList();
+  const devCount = devs.reduce((s, d) => s + d.qty, 0);
+  const cartEl = document.getElementById("dpCart");
+  if (cartEl) {
+    if (!items.length) cartEl.innerHTML = `Sepet boş. <a href="/magaza/" style="color:#7dd3fc;">Mağazadan ürün seçin</a> veya "Ürün Seç" ile başlayın.`;
+    else {
+      const accCount = items.length - devs.length;
+      cartEl.innerHTML = `<b>${items.length}</b> sepet kalemi · <b>${devCount}</b> cihaz${accCount > 0 ? ` · ${accCount} aksesuar` : ""} · <a href="/?openCart=1" style="color:#7dd3fc;">Sepeti aç</a>`;
+    }
+  }
+  const a = analyzeTopology();
+  const scoreEl = document.getElementById("dpScore");
+  if (scoreEl) {
+    scoreEl.textContent = a.empty ? "—" : `Hazırlık %${a.score}`;
+    scoreEl.className = "pill " + (a.empty ? "" : (a.score >= 80 ? "ok" : (a.score >= 50 ? "warn" : "err")));
+  }
+  const cnt = document.getElementById("dpSuggCount");
+  if (cnt) cnt.textContent = a.empty ? "" : `${a.suggestions.length} adet`;
+  const box = document.getElementById("dpSuggestions");
+  if (!box) return;
+  if (a.empty) {
+    box.innerHTML = `<div class="dp-empty">Topoloji boş. "Sepetimden Kur" ile sepetinizdeki ürünleri yerleştirin veya "Ürün Seç" ile başlayın.</div>`;
+    return;
+  }
+  if (!a.suggestions.length) {
+    box.innerHTML = `<div class="dp-empty ok">Tüm kritik kalemler tamam. Sepete aktarabilir veya PDU simülasyonu ile test edebilirsiniz.</div>`;
+    return;
+  }
+  box.innerHTML = a.suggestions.map(s => {
+    const tag = s.sev === "err" ? "EKSİK" : (s.sev === "warn" ? "ÖNERİ" : "İPUCU");
+    const net = dealerNet(s.priceUSD);
+    const stockProd = s.sku ? findProduct(s.sku) : null;
+    const priceLine = s.sku ? `<div class="dp-price"><span class="mono">${escHtml(s.sku)}</span>${s.external ? " · Harici tedarik" : ` · ${DEALER ? `Bayi fiyatı <b>${fmtUsd(net)}</b> <s>${fmtUsd(s.priceUSD)}</s>` : `<b>${fmtUsd(s.priceUSD)}</b>`}`}${s.have != null && s.have > 0 ? ` · Sepette ${s.have} adet` : ""}${stockProd && stockProd.stock != null ? ` · Stok ${stockProd.stock}` : ""}</div>` : "";
+    const enc = s.sku ? encodeURIComponent(s.sku) : "";
+    const isDevice = s.sku && s.role && s.role !== "other";
+    let btns = "";
+    if (s.action === "wire") btns += `<button type="button" class="btn sm" onclick="autoWireAndRender()">Otomatik Bağla</button>`;
+    else if (s.action === "rebuild") btns += `<button type="button" class="btn sm" onclick="buildTopologyFromCart()">Sepetimden Kur</button>`;
+    else if (s.sku) {
+      if (isDevice) btns += `<button type="button" class="btn cta sm" onclick="addSuggestionDevice(decodeURIComponent('${enc}'), ${s.qty})">Topolojiye Ekle</button>`;
+      if (!s.external && !isDevice) btns += `<button type="button" class="btn sm" onclick="addSuggestionToCart(decodeURIComponent('${enc}'), ${s.qty})">Sepete Ekle (${s.qty})</button>`;
+      else if (!s.external && isDevice && s.action === "add") btns += `<button type="button" class="btn sm" onclick="addSuggestionToCart(decodeURIComponent('${enc}'), ${s.qty})">Sepete Ekle (${s.qty})</button>`;
+    }
+    return `<div class="dp-sugg-item ${s.sev}"><div class="dp-sugg-top"><span class="dp-tag">${tag}</span><span>${escHtml(s.title)}</span></div>${s.detail ? `<div class="dp-sugg-detail">${escHtml(s.detail)}</div>` : ""}${priceLine}${btns ? `<div class="dp-sugg-btns">${btns}</div>` : ""}</div>`;
+  }).join("");
+}
+function suggestionsToCart() {
+  const a = analyzeTopology();
+  const list = a.suggestions.filter(s => s.sku && !s.external && (s.action === "cart" || s.action === "add"));
+  if (!list.length) { showToast("Sepete eklenecek yeni öneri yok.", true); return; }
+  list.forEach(s => addSkuToSharedCart(s.sku, s.qty));
+  renderDealerPanel();
+  showToast(`${list.length} öneri kalemi sepete eklendi. "Sepeti Aç" ile portalda görün.`);
+}
+function pickerProducts() {
+  const map = new Map();
+  for (const p of CATALOG.values()) {
+    if (!p || !p.sku || p.active === false) continue;
+    if (roleOfProduct(p) === "other") continue;
+    map.set(String(p.sku).toUpperCase(), p);
+  }
+  EXTERNAL_DEVICES.forEach(p => { if (!map.has(p.sku)) map.set(p.sku, p); });
+  const order = { router: 0, firewall: 1, switch: 2, wlc: 3, server: 4, ap: 5, phone: 6, camera: 7, nvr: 8, pc: 9 };
+  return Array.from(map.values()).sort((a, b) => (order[roleOfProduct(a)] || 9) - (order[roleOfProduct(b)] || 9) || (Number(a.priceUSD) || 0) - (Number(b.priceUSD) || 0));
+}
+function openPickerModal() {
+  pickSel = new Map();
+  const inp = document.getElementById("pickSearch"); if (inp) inp.value = "";
+  renderPickList();
+  const m = document.getElementById("pickModal"); if (m) m.classList.add("show");
+}
+function closePickModal() { const m = document.getElementById("pickModal"); if (m) m.classList.remove("show"); }
+function pickToggle(el) {
+  const sku = el.dataset.sku;
+  if (el.checked) pickSel.set(sku, Math.max(1, Number(el.closest(".pick-row").querySelector(".pick-qty").value) || 1));
+  else pickSel.delete(sku);
+  renderPickCount();
+}
+function pickQty(el) {
+  const row = el.closest(".pick-row"); const sku = row.dataset.sku;
+  const q = Math.max(1, Math.min(50, Math.round(Number(el.value) || 1)));
+  el.value = q;
+  if (row.querySelector("input[type=checkbox]").checked) pickSel.set(sku, q);
+  renderPickCount();
+}
+function renderPickCount() {
+  const c = document.getElementById("pickCount");
+  if (c) c.textContent = pickSel.size ? `${Array.from(pickSel.values()).reduce((s, q) => s + q, 0)} cihaz seçildi` : "Ürün seçin";
+}
+function renderPickList() {
+  const q = (document.getElementById("pickSearch").value || "").trim().toLowerCase();
+  const list = pickerProducts().filter(p => !q || (String(p.sku) + " " + String(p.title || "") + " " + roleOfProduct(p)).toLowerCase().includes(q)).slice(0, 120);
+  const el = document.getElementById("pickList");
+  if (!el) return;
+  el.innerHTML = list.length ? list.map(p => {
+    const sku = String(p.sku).toUpperCase();
+    const role = roleOfProduct(p);
+    const rl = (ROLE_META[role] || {}).label || role;
+    const checked = pickSel.has(sku);
+    const net = dealerNet(p.priceUSD);
+    return `<div class="pick-row" data-sku="${escHtml(sku)}">
+      <input type="checkbox" data-sku="${escHtml(sku)}" ${checked ? "checked" : ""} onchange="pickToggle(this)" aria-label="${escHtml(sku)} seç">
+      <div class="pick-info"><div class="pick-sku">${escHtml(shorten(sku, 26))} <span class="pick-role">${escHtml(rl)}</span></div><div class="pick-title">${escHtml(shorten(p.title || sku, 74))}</div></div>
+      <div class="pick-price">${p.external ? "Harici" : fmtUsd(net)}${DEALER && !p.external ? `<div class="pick-net">-%${DEALER.pct}</div>` : ""}</div>
+      <input class="pick-qty" type="number" min="1" max="50" value="${pickSel.get(sku) || 1}" onchange="pickQty(this)" aria-label="${escHtml(sku)} adet">
+    </div>`;
+  }).join("") : `<div class="empty">Ürün bulunamadı.</div>`;
+  renderPickCount();
+}
+function buildFromPicker() {
+  if (!pickSel.size) { showToast("Önce listeden en az bir cihaz seçin.", true); return; }
+  const all = pickerProducts();
+  const prods = [];
+  pickSel.forEach((qty, sku) => {
+    const p = all.find(x => String(x.sku).toUpperCase() === sku) || findProduct(sku);
+    if (p) for (let i = 0; i < qty; i++) prods.push(Object.assign({}, p, { role: roleOfProduct(p) }));
+  });
+  if (!prods.length) { showToast("Geçerli ürün seçilmedi.", true); return; }
+  closePickModal();
+  if (state.nodes.length && !confirm("Tuvaldeki topoloji seçilen ürünlerle değiştirilsin mi?")) return;
+  const res = buildFromProductList(prods);
+  showToast(`${res.created} cihaz yerleştirildi, ${res.links} bağlantı kuruldu. Eksikleri sağ panelde görün.`);
+}
+window.addEventListener("storage", e => { if (e.key === SHARED_CART_KEY) renderDealerPanel(); });
+
 /* ---------- OTO KAYIT ---------- */
+function autosaveKey() { return DEALER && DEALER.id ? (AUTOSAVE_KEY + "_d_" + DEALER.id) : AUTOSAVE_KEY; }
+function hasDealerAutosave() { try { return !!localStorage.getItem(autosaveKey()); } catch (e) { return false; } }
 function saveAutosave() {
   try {
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq }));
+    localStorage.setItem(autosaveKey(), JSON.stringify({ nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq }));
   } catch (e) {}
 }
 function restoreAutosave() {
   try {
-    const raw = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || "null");
+    let raw = JSON.parse(localStorage.getItem(autosaveKey()) || "null");
+    if (!raw && DEALER) raw = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || "null");
     if (!raw || !Array.isArray(raw.nodes) || !raw.nodes.length) return false;
     const nodes = raw.nodes.filter(n => n && n.nid && Array.isArray(n.ports));
     const nids = new Set(nodes.map(n => n.nid));
@@ -3982,6 +4522,8 @@ function bindEvents() {
   window.addEventListener("resize", () => applyView());
   window.addEventListener("keydown", e => {
     if (e.key === "Escape") {
+      const pm = document.getElementById("pickModal");
+      if (pm && pm.classList.contains("show")) { closePickModal(); return; }
       if (pendingAdd) { closeAddModal(); return; }
       state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null; state.simA = null; state.selected = null; renderAll();
     }
@@ -4088,6 +4630,8 @@ function simSend(a, b) {
   const params = new URLSearchParams(location.search);
   const tplParam = params.get("tpl");
   const skuParam = params.get("sku");
+  const fromCart = params.get("fromCart") === "1";
+  const cartDevs = cartDeviceList();
   if (tplParam && TEMPLATES[tplParam]) {
     applyTemplate(tplParam);
   } else if (skuParam && findProduct(skuParam)) {
@@ -4101,6 +4645,8 @@ function simSend(a, b) {
     }
     renderAll();
     requestAnimationFrame(fitView);
+  } else if ((fromCart || (DEALER && !hasDealerAutosave())) && cartDevs.length) {
+    buildTopologyFromCart(true);
   } else if (restoreAutosave()) {
     renderAll();
     requestAnimationFrame(fitView);
