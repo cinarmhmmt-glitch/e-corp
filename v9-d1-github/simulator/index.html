@@ -420,6 +420,8 @@
       .tot-row.big { font-size: 15px; color: var(--accent-2); font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding-top: 6px; }
       .empty { color: var(--muted); font-size: 11.5px; padding: 8px 0; }
       footer { border-top: 1px solid var(--border); padding: 14px 20px; color: var(--muted); font-size: 11px; text-align: center; }
+      /* MOBİL DÜZEN ÖĞELERİ (masaüstünde gizli) */
+      .mdock, .msheet, #mBack, .mtools, .msheet-only { display: none; }
       @media (max-width: 1180px) {
         .workspace { grid-template-columns: minmax(0, 1fr); }
         .col { min-width: 0; }
@@ -428,16 +430,51 @@
         .canvas-wrap { height: 460px; }
         .cab-grid { grid-template-columns: 1fr; }
       }
-      @media (max-width: 640px) {
-        body { padding-bottom: 170px; }
-        header { position: static; padding: 10px 12px; }
-        .toolbar { padding: 0 10px; }
-        .workspace { padding: 0 10px 24px; }
-        .card { padding: 11px 10px; border-radius: 12px; }
-        .inp, .sel { font-size: 16px; padding: 9px 10px; }
-        .pal-scroll { max-height: none; overflow: visible; margin-top: 10px; padding-right: 0; }
-        .pal-tools { flex-wrap: wrap; gap: 8px; }
-        .pal-tool-btn { font-size: 11px; padding: 6px 10px; }
+      /* TELEFON: KANVAS SABİT, PANELLER ALTTAN AÇILIR */
+      @media (max-width: 760px) {
+        body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: 0; }
+        header { position: static; flex: none; padding: 8px 12px; }
+        header h1, header .subtitle, header .nav-actions { display: none; }
+        .brand { gap: 8px; }
+        .toolbar { display: none; }
+        footer { display: none; }
+        .workspace { display: block; flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 6px 8px 4px; overflow: hidden; }
+        .workspace > section.col { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 0; }
+        #morePane { display: none; }
+        .canvas-card { flex: 1 1 auto; min-height: 0; display: flex; padding: 6px; border-radius: 14px; }
+        .canvas-wrap { flex: 1 1 auto; height: auto; min-height: 0; width: 100%; }
+        .mtools { display: flex; position: absolute; top: 8px; left: 8px; z-index: 7; gap: 5px; flex-wrap: wrap; max-width: calc(100% - 16px); }
+        .mchip { border: 1px solid #2b4670; background: rgba(8,15,30,0.92); color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 800; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+        .mchip.active { background: var(--accent); border-color: var(--accent); color: #041322; }
+        .canvas-hint { left: 6px; right: 6px; bottom: 6px; padding: 5px 8px; font-size: 10px; flex-wrap: nowrap; }
+        .canvas-hint > span:not(#hintText) { display: none; }
+        #hintText { margin-left: 0 !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sim-panel { left: 8px; right: 8px; top: auto; bottom: 40px; width: auto; max-height: 56%; overflow-y: auto; }
+        .livebar { position: static; flex: none; padding: 0 8px 2px; background: none; z-index: 1; }
+        .livebar-inner { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; font-size: 10px; padding: 6px 10px; gap: 4px 12px; scrollbar-width: none; }
+        .livebar-inner::-webkit-scrollbar { display: none; }
+        .mdock { display: flex; flex: none; gap: 6px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(6,11,22,0.98); border-top: 1px solid var(--border); }
+        .mdock-btn { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); color: var(--text); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .mdock-btn .mdock-ico { font-size: 15px; line-height: 1; }
+        .mdock-btn.primary { background: linear-gradient(135deg,#06b6d4,#2563eb); border: none; color: #fff; }
+        .mdock-btn.active { background: var(--accent); border-color: var(--accent); color: #041322; }
+        #mBack { display: none; position: fixed; inset: 0; z-index: 93; background: rgba(2,6,15,0.62); }
+        body.msheet-cat #mBack, body.msheet-more #mBack { display: block; }
+        body.msheet-half #mBack { display: none; }
+        .msheet-only { display: flex; }
+        .msheet-top { justify-content: center; padding: 2px 0 6px; flex: none; }
+        .msheet-grip { width: 40px; height: 4px; border-radius: 4px; background: #3b5379; }
+        .msheet-row { align-items: center; justify-content: space-between; gap: 8px; flex: none; padding: 0 2px 8px; }
+        .msheet-title { font-size: 12px; font-weight: 900; letter-spacing: 0.4px; color: var(--accent-2); }
+        .msheet-close { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+        #catalogPane { display: block; position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 94; height: min(88dvh, 760px); margin: 0; transform: translateY(105%); transition: transform .24s ease; visibility: hidden; }
+        body.msheet-cat #catalogPane { transform: none; visibility: visible; }
+        #catalogPane > .card { height: 100%; margin: 0; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; border-bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -18px 50px rgba(0,0,0,0.5); }
+        #catalogPane > .card > .card-title, #catalogPane > .card > .subtitle { display: none; }
+        #catalogPane .inp { font-size: 16px; padding: 10px 12px; }
+        #catalogPane .pal-tools { justify-content: flex-end; margin-top: 6px; }
+        #catalogPane .pal-tool-btn { font-size: 11px; padding: 6px 10px; }
+        .pal-scroll { flex: 1 1 auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-right: 2px; }
         .pal-group > summary { padding: 12px 6px; min-height: 52px; gap: 10px; }
         .pal-gname { font-size: 12px; }
         .pal-sub { font-size: 10.5px; }
@@ -445,14 +482,31 @@
         .pal-caret { font-size: 12px; }
         .pal-ico { width: 17px; height: 17px; }
         .pal-items { margin-left: 12px; padding-left: 8px; margin-bottom: 12px; }
-        .pal-item { padding: 8px 6px; min-height: 48px; gap: 8px; }
-        .pal-sku { font-size: 11.5px; }
-        .pal-tag { font-size: 8.5px; padding: 1px 5px; }
-        .pal-title { font-size: 10.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .pal-price { font-size: 10.5px; }
-        .canvas-wrap { height: 380px; }
-        .livebar { padding: 6px 8px 8px; }
-        .livebar-inner { font-size: 10px; padding: 6px 9px; gap: 4px 12px; }
+        .pal-item { padding: 9px 6px; min-height: 50px; gap: 8px; }
+        .pal-sku { font-size: 12px; }
+        .pal-tag { font-size: 9px; padding: 1px 5px; }
+        .pal-title { font-size: 11px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .pal-price { font-size: 11px; }
+        .msheet { display: flex; flex-direction: column; position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 95; height: min(88dvh, 760px); margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border: 1px solid var(--border); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -18px 50px rgba(0,0,0,0.5); transform: translateY(105%); transition: transform .24s ease; visibility: hidden; }
+        body.msheet-more .msheet { transform: none; visibility: visible; }
+        body.msheet-more.msheet-half .msheet { height: 52dvh; }
+        .mtabs { display: flex; gap: 6px; overflow-x: auto; flex: none; padding: 0 0 8px; scrollbar-width: none; }
+        .mtabs::-webkit-scrollbar { display: none; }
+        .mtab { flex: none; border: 1px solid var(--border); background: var(--panel-2); color: #cbd5e1; font-family: inherit; font-size: 11.5px; font-weight: 800; padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+        .mtab.active { background: var(--accent); border-color: var(--accent); color: #041322; }
+        .msheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .msheet-body > .mpane { display: none; }
+        .msheet-body > .mpane.mactive { display: block; }
+        .msheet-body .card { border: 0; background: transparent; box-shadow: none; padding: 0; }
+        .msheet-body .dp-sugg { max-height: none; }
+        .msheet-body table { font-size: 11.5px; }
+        .msheet-body .inp, .msheet-body .sel { font-size: 16px; padding: 9px 10px; }
+        .port-chip { font-size: 11px; padding: 8px 10px; min-height: 38px; display: inline-flex; align-items: center; }
+        .msheet-body .btn.sm, .msheet-body .btn { padding: 8px 12px; font-size: 12px; }
+        .menu-tools { display: grid; gap: 12px; }
+        .menu-tools .mt-label { font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #7dd3fc; }
+        .menu-tools .mt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .toast { bottom: 110px; }
       }
     </style>
     <style id="ecorp-content-shield-css">
@@ -529,9 +583,11 @@
 </div>
 
 <main class="workspace">
-  <!-- SOL: CİHAZ KÜTÜPHANESİ -->
-  <aside class="col">
+  <!-- SOL: CİHAZ KÜTÜPHANESİ (telefonda alttan açılan panel) -->
+  <aside class="col" id="catalogPane">
     <section class="card">
+      <div class="msheet-only msheet-top"><span class="msheet-grip"></span></div>
+      <div class="msheet-only msheet-row"><span class="msheet-title">Cihaz Kütüphanesi</span><button type="button" class="msheet-close" onclick="closeMobileSheets()" aria-label="Kapat">×</button></div>
       <h2 class="card-title">Cihaz Kütüphanesi</h2>
       <input type="search" id="palSearch" class="inp" placeholder="Tüm ürünlerde ara: C9300, FPR, kamera, SFP..." oninput="renderPalette()">
       <div class="pal-tools">
@@ -560,6 +616,12 @@
             <g id="fxLayer"></g>
           </g>
         </svg>
+        <div class="mtools" id="mTools">
+          <button type="button" class="mchip active" data-mode="select" onclick="setMode('select')">Seç</button>
+          <button type="button" class="mchip" data-mode="ping" onclick="setMode('ping')">Ping</button>
+          <button type="button" class="mchip" data-mode="delete" onclick="setMode('delete')">Sil</button>
+          <button type="button" class="mchip" onclick="fitView()">Sığdır</button>
+        </div>
         <div class="canvas-hint" id="hintBar">
           <span><span class="legend-dot" style="background:#f59e0b"></span>Bakır (Cat6)</span>
           <span><span class="legend-dot" style="background:#38bdf8"></span>Fiber (SFP/GBIC)</span>
@@ -598,8 +660,8 @@
     </div>
   </section>
 
-  <!-- SAĞ: BAYİ ASİSTANI + İNCELEYİCİ + BOM -->
-  <aside class="col">
+  <!-- SAĞ: BAYİ ASİSTANI + İNCELEYİCİ + BOM (telefonda Menü paneli) -->
+  <aside class="col" id="morePane">
     <section class="card dealer-panel" id="dealerPanel" aria-label="Bayi ağ asistanı">
       <div class="dp-head">
         <div>
@@ -669,6 +731,56 @@
   </div>
 </div>
 <div class="livebar" id="liveBar" aria-live="polite"></div>
+
+<!-- TELEFON: ALTTAN PANELLER + ALT ÇUBUK -->
+<div id="mBack" onclick="closeMobileSheets()"></div>
+<div class="msheet" id="moreSheet" aria-label="Paneller">
+  <div class="msheet-top"><span class="msheet-grip"></span></div>
+  <div class="msheet-row"><span class="msheet-title" id="moreTitle">Menü</span><button type="button" class="msheet-close" onclick="closeMobileSheets()" aria-label="Kapat">×</button></div>
+  <div class="mtabs" id="moreTabs">
+    <button type="button" class="mtab active" data-mtab="assistant">Asistan</button>
+    <button type="button" class="mtab" data-mtab="inspect">İncele</button>
+    <button type="button" class="mtab" data-mtab="bom">BOM</button>
+    <button type="button" class="mtab" data-mtab="cabinet">Kabinet</button>
+    <button type="button" class="mtab" data-mtab="cable">Kablolama</button>
+    <button type="button" class="mtab" data-mtab="tools">Araçlar</button>
+  </div>
+  <div class="msheet-body" id="moreBody">
+    <div class="mpane menu-tools" id="mpaneTools" data-mtab="tools">
+      <div>
+        <div class="mt-label">Şablonlar</div>
+        <div class="mt-row" style="margin-top:6px;">
+          <button type="button" class="btn sm" onclick="applyTemplate('sube');closeMobileSheets();">Küçük Şube Ofisi</button>
+          <button type="button" class="btn sm" onclick="applyTemplate('cctv');closeMobileSheets();">CCTV Kamera Sistemi</button>
+          <button type="button" class="btn sm" onclick="applyTemplate('campus');closeMobileSheets();">Kampüs Ağı</button>
+        </div>
+      </div>
+      <div>
+        <div class="mt-label">Görünüm</div>
+        <div class="mt-row" style="margin-top:6px;">
+          <button type="button" class="btn sm" onclick="fitView()">Sığdır</button>
+          <button type="button" class="btn sm" onclick="zoomBy(1.15)">Yakınlaştır +</button>
+          <button type="button" class="btn sm" onclick="zoomBy(0.87)">Uzaklaştır −</button>
+          <button type="button" class="btn sm danger" onclick="clearProject();closeMobileSheets();">Temizle</button>
+        </div>
+      </div>
+      <div>
+        <div class="mt-label">Diğer</div>
+        <div class="mt-row" style="margin-top:6px;">
+          <a class="btn sm" href="/magaza/">Mağaza</a>
+          <a class="btn sm" href="/">Ana Portal</a>
+          <button type="button" class="btn cta sm" onclick="transferToCart();">Sepete &amp; Proformaya Aktar →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<nav class="mdock" id="mDock" aria-label="Hızlı işlemler">
+  <button type="button" class="mdock-btn primary" onclick="openMobileSheet('cat')"><span class="mdock-ico">＋</span><span>Cihaz Ekle</span></button>
+  <button type="button" class="mdock-btn" data-mode="connect" onclick="setMode('connect')"><span class="mdock-ico">⇄</span><span>Bağla</span></button>
+  <button type="button" class="mdock-btn" data-mode="sim" onclick="setMode('sim')"><span class="mdock-ico">▶</span><span>Simülasyon</span></button>
+  <button type="button" class="mdock-btn" onclick="openMobileSheet('more')"><span class="mdock-ico">☰</span><span>Menü</span></button>
+</nav>
 
 <footer>
   <p style="margin:0 0 4px;">Enterprise Corporation Technology (e-corptech.com) — Ücretsiz Cisco Packet Tracer tarzı ağ topoloji ve proje planlama simülatörü: router, switch, firewall, access point, IP telefon ve CCTV kamera yerleşimi; Cisco IOS CLI komutlarıyla yapılandırma ve test; simülasyon modu (PDU paket animasyonu), animasyonlu cihaz görselleri; PoE gücü, trafik, kabinet ve 40/100G kablolama hesabı; B2B proforma.</p>
@@ -2159,10 +2271,12 @@ function fitView() {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const n of state.nodes) { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + PW); maxY = Math.max(maxY, n.y + PH); }
   const pad = 50, bw = Math.max(200, maxX - minX), bh = Math.max(150, maxY - minY);
-  const k = Math.min(1.25, Math.max(0.32, Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh)));
+  let availH = rect.height;
+  if (document.body.classList.contains("msheet-half")) availH = Math.min(rect.height, Math.max(180, window.innerHeight * 0.48 - rect.top));
+  const k = Math.min(1.25, Math.max(0.32, Math.min((rect.width - pad * 2) / bw, (availH - pad * 2) / bh)));
   view.k = k;
   view.tx = (rect.width - bw * k) / 2 - minX * k;
-  view.ty = (rect.height - bh * k) / 2 - minY * k;
+  view.ty = (availH - bh * k) / 2 - minY * k;
   applyView();
 }
 function zoomBy(f) {
@@ -2182,10 +2296,12 @@ function setMode(mode) {
 function startConnectFrom(nid) {
   state.mode = "connect"; state.pingA = null; state.linkSource = nid; state.linkSourcePort = null; state.connectTarget = null;
   state.selected = { kind: "node", id: nid };
+  mOpenInspect();
   renderAll();
 }
 function cancelConnect() {
   state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null;
+  if (MQ_PHONE.matches) closeMobileSheets();
   renderAll();
 }
 function backToSourcePorts() {
@@ -2369,6 +2485,7 @@ function confirmAddModal() {
   }
 }
 function addByPalette(sku, clientX, clientY) {
+  if (MQ_PHONE.matches) closeMobileSheets();
   openAddModal(sku, clientX, clientY);
 }
 function chooseSourcePort(nid, idx) {
@@ -2377,6 +2494,7 @@ function chooseSourcePort(nid, idx) {
   if (isPortUsed(nid, idx)) { showToast("Bu port zaten kullanımda.", true); return; }
   state.linkSource = nid; state.linkSourcePort = idx; state.connectTarget = null;
   state.selected = { kind: "node", id: nid };
+  mOpenInspect();
   renderAll();
 }
 function chooseTargetPort(nid, idx) {
@@ -2387,6 +2505,7 @@ function chooseTargetPort(nid, idx) {
   state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null;
   if (!res.ok) { showToast(res.error, true); renderAll(); return; }
   state.selected = { kind: "link", id: res.link.lid };
+  if (MQ_PHONE.matches) closeMobileSheets();
   const ap = src.ports[res.link.pa], bp = tgt.ports[res.link.pb];
   showToast(`Bağlantı kuruldu: ${src.sku} [${ap.label}] ↔ ${tgt.sku} [${bp.label}] · ${linkLabel(res.link)}`);
   renderAll();
@@ -2395,6 +2514,7 @@ function handleConnectClick(n) {
   if (!state.linkSource) {
     state.linkSource = n.nid; state.linkSourcePort = null; state.connectTarget = null;
     state.selected = { kind: "node", id: n.nid };
+    mOpenInspect();
     renderAll();
     return;
   }
@@ -2413,6 +2533,7 @@ function handleConnectClick(n) {
   }
   state.connectTarget = n.nid;
   state.selected = { kind: "node", id: n.nid };
+  mOpenInspect();
   renderAll();
 }
 function handlePingClick(n) {
@@ -4474,9 +4595,15 @@ function bindEvents() {
   palEl.addEventListener("toggle", e => {
     const d = e.target && e.target.closest ? e.target.closest("details.pal-group") : null;
     if (!d) return;
+    if (MQ_PHONE.matches && d.open) palEl.querySelectorAll("details.pal-group[open]").forEach(o => { if (o !== d) o.open = false; });
     if ((document.getElementById("palSearch").value || "").trim()) return;
     palSaveOpen(d.dataset.grp, d.open);
   }, true);
+  const moreTabsEl = document.getElementById("moreTabs");
+  if (moreTabsEl) moreTabsEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-mtab]");
+    if (b) mSetTab(b.dataset.mtab);
+  });
   const canvasWrap = svg.closest(".canvas-wrap");
   svg.addEventListener("dragover", e => {
     e.preventDefault();
@@ -4702,9 +4829,77 @@ function simSend(a, b) {
   showToast(`PDU gönderildi: ${a.sku} → ${b.sku} · ${proto} · ${path.length - 1} atlama`);
 }
 
+/* ---------- MOBİL DÜZEN: KANVAS SABİT, PANELLER ALTTAN AÇILIR ---------- */
+const MQ_PHONE = window.matchMedia("(max-width: 760px)");
+let mPanesMoved = null;
+function openMobileSheet(kind, half) {
+  document.body.classList.toggle("msheet-cat", kind === "cat");
+  document.body.classList.toggle("msheet-more", kind === "more");
+  document.body.classList.toggle("msheet-half", kind === "more" && !!half);
+}
+function closeMobileSheets() { openMobileSheet(null); }
+function mSetTab(key) {
+  const bodyEl = document.getElementById("moreBody");
+  if (!bodyEl) return;
+  bodyEl.querySelectorAll(".mpane").forEach(p => p.classList.toggle("mactive", p.dataset.mtab === key));
+  document.querySelectorAll("#moreTabs .mtab").forEach(b => b.classList.toggle("active", b.dataset.mtab === key));
+  const t = document.getElementById("moreTitle");
+  const names = { assistant: "Bayi Ağ Asistanı", inspect: "İnceleyici", bom: "Malzeme Listesi (BOM)", cabinet: "Kabinet", cable: "Kablolama Planı", tools: "Araçlar" };
+  if (t) t.textContent = names[key] || "Menü";
+}
+function mOpenInspect() {
+  if (!MQ_PHONE.matches) return;
+  openMobileSheet("more", true);
+  mSetTab("inspect");
+  requestAnimationFrame(() => { fitView(); });
+}
+function syncMobileLayout() {
+  const on = MQ_PHONE.matches;
+  if (on && !mPanesMoved) {
+    const bodyEl = document.getElementById("moreBody");
+    const toolsPane = document.getElementById("mpaneTools");
+    const bomBody = document.getElementById("bomBody"), cabPanel = document.getElementById("cabPanel"), cableBody = document.getElementById("cableBody");
+    const specs = [
+      ["assistant", document.getElementById("dealerPanel")],
+      ["inspect", document.getElementById("inspector")],
+      ["bom", bomBody ? bomBody.closest(".card") : null],
+      ["cabinet", cabPanel ? cabPanel.closest(".card") : null],
+      ["cable", cableBody ? cableBody.closest(".card") : null]
+    ];
+    mPanesMoved = [];
+    specs.forEach(([key, el]) => {
+      if (!el || !bodyEl) return;
+      const ph = document.createComment("m-" + key);
+      el.parentNode.insertBefore(ph, el);
+      el.dataset.mtab = key;
+      el.classList.add("mpane");
+      bodyEl.insertBefore(el, toolsPane);
+      mPanesMoved.push([el, ph]);
+    });
+    closeMobileSheets();
+    mSetTab("assistant");
+  } else if (!on && mPanesMoved) {
+    closeMobileSheets();
+    mPanesMoved.forEach(([el, ph]) => {
+      if (ph.parentNode) ph.parentNode.insertBefore(el, ph);
+      ph.remove();
+      el.classList.remove("mpane");
+      delete el.dataset.mtab;
+    });
+    mPanesMoved = null;
+  }
+  requestAnimationFrame(() => { try { fitView(); } catch (e) {} });
+}
+
 /* ---------- BAŞLAT ---------- */
 (async function init() {
   bindEvents();
+  if (MQ_PHONE.addEventListener) MQ_PHONE.addEventListener("change", syncMobileLayout);
+  const syncIfChanged = () => { if (MQ_PHONE.matches !== !!mPanesMoved) syncMobileLayout(); };
+  window.addEventListener("resize", syncIfChanged);
+  window.addEventListener("orientationchange", () => requestAnimationFrame(syncIfChanged));
+  setInterval(syncIfChanged, 700);
+  syncMobileLayout();
   await loadCatalog();
   renderPalette();
   const params = new URLSearchParams(location.search);
