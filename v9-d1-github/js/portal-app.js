@@ -2157,6 +2157,29 @@
                 ];
             }
 
+            // SFP/GBIC upsell: her switch alımında uyumlu optik modül (SFP/GBIC/QSFP) pazarlaması kritiktir.
+            const _swEntries = rawEntries.filter(e => {
+                const pr = profileTopologyHardware(e.product);
+                return pr.role === 'access_switch' || pr.role === 'industrial_switch' ||
+                       pr.role === 'core_switch' || pr.role === 'dc_spine' || pr.role === 'core_leaf';
+            });
+            const _totalSwitches = _swEntries.reduce((s, e) => s + (e.qty || 0), 0);
+            if (_totalSwitches > 0) {
+                const _maxSpeed = Math.max(..._swEntries.map(e => profileTopologyHardware(e.product).uplinkSpeed || 0), 1);
+                let _pool, _label;
+                if (_maxSpeed >= 100) { _pool = ['qsfp_100g']; _label = '100G QSFP28'; }
+                else if (_maxSpeed >= 25) { _pool = ['sfp_25g', 'sfp_10g']; _label = '25G SFP28'; }
+                else if (_maxSpeed >= 10) { _pool = ['sfp_10g']; _label = '10G SFP+'; }
+                else { _pool = ['sfp_1g']; _label = '1G SFP/GBIC'; }
+                pushStockSplitAccessory(
+                    `Switch Uplink ${_label} Modülü (Ek Satış Fırsatı)`,
+                    `Seçilen ${_totalSwitches} adet switch'in boş fiber uplink yuvalarına takılabilen uyumlu ${_label} optik modül (SFP/GBIC). Mevcut fiber altyapıya bağlanma ve gelecekteki genişleme için her switch başına en az 2 adet önerilir.`,
+                    _pool,
+                    Math.max(2, _totalSwitches * 2)
+                );
+                advisorNotes.push(`SFP/GBIC Fırsatı: Seçilen ${_totalSwitches} adet switch için uyumlu ${_label} SFP/GBIC optik modüller pakete eklendi; mevcut fiber altyapıya bağlanma ve gelecekteki genişleme için kritik aksesuardır.`);
+            }
+
             const mergedMap = new Map();
             rawEntries.forEach(e => {
                 const k = e.product.sku;
@@ -2232,13 +2255,19 @@
 
             const guideEl = document.getElementById('wiz-advisor-guide');
             if (guideEl) {
+                const _sfpNote = (b.advisorNotes || []).find(n => /SFP\/GBIC Fırsatı/.test(n));
+                const _otherNotes = (b.advisorNotes || []).filter(n => !/SFP\/GBIC Fırsatı/.test(n));
                 guideEl.innerHTML = `
                     <div class="font-mono text-[10px] font-bold uppercase text-cyan-400 flex items-center gap-1.5">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
                         Kurum &amp; Bayi Çözüm Kılavuzu — Neden Bu Paket Önerildi?
                     </div>
-                    <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
-                        ${(b.advisorNotes || []).map(n => `<li>${escapeAttr(n)}</li>`).join('')}
+                    ${_sfpNote ? `<div class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] leading-snug flex items-start gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                        <span><strong class="text-amber-300">SFP/GBIC Satış Fırsatı:</strong> ${escapeAttr(_sfpNote.replace(/^SFP\/GBIC Fırsatı:\s*/, ''))}</span>
+                    </div>` : ''}
+                    <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed list-disc pl-4 mt-2">
+                        ${_otherNotes.map(n => `<li>${escapeAttr(n)}</li>`).join('')}
                     </ul>`;
             }
 
