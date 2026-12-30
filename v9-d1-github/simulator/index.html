@@ -710,6 +710,7 @@
         </table>
       </div>
       <div id="extNote" style="margin-top:8px;"></div>
+      <div id="accNote" style="margin-top:8px;"></div>
       <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
         <div class="tot-row"><span>KDV Hariç Net (USD)</span><span id="bomNetUsd" class="mono">$0,00</span></div>
         <div class="tot-row"><span>KDV %20</span><span id="bomVat" class="mono">$0,00</span></div>
@@ -783,6 +784,7 @@
         <div class="mt-row" style="margin-top:6px;">
           <a class="btn sm" href="/magaza/">Mağaza</a>
           <a class="btn sm" href="/">Ana Portal</a>
+          <button type="button" class="btn sm" onclick="promptAddAccessoryToSelected();closeMobileSheets();">Aksesuar Ekle</button>
           <button type="button" class="btn cta sm" onclick="transferToCart();">Sepete &amp; Proformaya Aktar →</button>
         </div>
       </div>
@@ -901,7 +903,7 @@ function stackInfo(sku) {
 let CATALOG = new Map();
 let SETTINGS = { effectiveUSD: 51.32, effectiveEUR: 55.03 };
 let state = {
-  nodes: [], links: [], cabinets: [], seq: 1, cabSeq: 1,
+  nodes: [], links: [], cabinets: [], accessories: [], seq: 1, cabSeq: 1,
   selected: null, mode: "select", linkSource: null, linkSourcePort: null, connectTarget: null, pingA: null, simA: null
 };
 let view = { tx: 30, ty: 30, k: 1 };
@@ -1158,7 +1160,7 @@ function addDevice(prod, x, y, cfg) {
     priceUSD: Number(p.priceUSD) || 0, prodId: p.id != null ? p.id : null, external: !!p.external,
     ports: m.ports, module: m.module, psu: m.psu, stackModule: m.stackModule,
     moduleSku: m.module ? m.module.sku : "", psuSku: m.psu ? m.psu.sku : "", stackSku: m.stackModule ? m.stackModule.sku : "",
-    poeBudgetW: m.poeBudgetW, poeInW: m.poeInW, cabinet: ""
+    poeBudgetW: m.poeBudgetW, poeInW: m.poeInW, cabinet: "", accessories: []
   };
   state.nodes.push(node);
   return node;
@@ -1383,7 +1385,9 @@ function computeProject() {
     if (n.module) addBomLine(cartMap, { sku: n.module.sku, title: n.module.title, qty: 1, unitUSD: n.module.priceUSD, prodId: n.module.prodId });
     if (n.psu) addBomLine(cartMap, { sku: n.psu.sku, title: n.psu.title, qty: 1, unitUSD: n.psu.priceUSD, prodId: n.psu.prodId });
     if (n.stackModule) addBomLine(cartMap, { sku: n.stackModule.sku, title: n.stackModule.title, qty: 1, unitUSD: n.stackModule.priceUSD, prodId: n.stackModule.prodId });
+    (n.accessories || []).forEach(a => addBomLine(cartMap, { sku: a.sku, title: a.title, qty: a.qty || 1, unitUSD: a.priceUSD, prodId: a.prodId }));
   }
+  (state.accessories || []).forEach(a => addBomLine(cartMap, { sku: a.sku, title: a.title, qty: a.qty || 1, unitUSD: a.priceUSD, prodId: a.prodId }));
   for (const n of state.nodes) {
     const used = n.ports.filter((p, i) => isPortUsed(n.nid, i)).length;
     const nLinks = state.links.filter(l => l.a === n.nid || l.b === n.nid);
@@ -2133,6 +2137,11 @@ function renderInspector() {
       ${st && st.builtIn ? `<div class="msg" style="font-size:10.5px;">2 adet Stack portu hazır (StackWise). Stack bağlantısı "Bağla" aracında Stack portları seçilerek kurulur.</div>` : ""}
       ${st && !st.builtIn && !n.stackModule ? `<div class="msg warn" style="font-size:10.5px;">Stack kullanmak için yukarıdan C9200L Stack Modülü'nü seçin.</div>` : ""}
       ${cfgHtml}
+      <div style="margin-top:8px;">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;">Aksesuarlar (SFP/DAC/modül/PSU)</div>
+        ${(n.accessories || []).length ? (n.accessories.map((a, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;margin-bottom:3px;"><span class="mono">${escHtml(a.sku)} × ${a.qty}</span><button type="button" class="btn sm danger" onclick="removeNodeAccessory('${n.nid}', ${i})">×</button></div>`).join("")) : `<div class="subtitle" style="font-size:10px;">Henüz aksesuar eklenmedi. Paletten SFP/DAC seçerek veya "Aksesuar Ekle" ile ekleyin.</div>`}
+        <button type="button" class="btn sm" style="margin-top:4px;" onclick="promptAddAccessoryToSelected()">+ Aksesuar Ekle</button>
+      </div>
       <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn sm cta" onclick="openCli('${n.nid}')">CLI Aç (Konsol)</button>
         <button type="button" class="btn sm" onclick="startConnectFrom('${n.nid}')">Bu cihazdan bağla</button>
@@ -2228,6 +2237,13 @@ function renderBom() {
   document.getElementById("extNote").innerHTML = proj.extLines.length
     ? `<div class="msg warn" style="font-size:10.5px;">Fiyata dahil olmayan harici kalemler: ${proj.extLines.map(l => escHtml(`${l.title} × ${l.qty}`)).join(", ")}</div>`
     : "";
+  const accEl = document.getElementById("accNote");
+  if (accEl) {
+    const allAcc = state.accessories || [];
+    if (allAcc.length) {
+      accEl.innerHTML = `<div class="msg" style="font-size:10.5px;">Proje aksesuarları: ${allAcc.map((a, i) => `${escHtml(a.sku)} × ${a.qty} <button type="button" class="pal-tool-btn" onclick="removeProjectAccessory(${i})">sil</button>`).join(" · ")}</div>`;
+    } else accEl.innerHTML = "";
+  }
   document.getElementById("bomNetUsd").textContent = fmtUsd(proj.net);
   document.getElementById("bomVat").textContent = fmtUsd(proj.vat);
   document.getElementById("bomTotalUsd").textContent = fmtUsd(proj.total);
@@ -2353,7 +2369,13 @@ function openAddModal(sku, clientX, clientY) {
   const s = String(sku).toUpperCase();
   const p = prod.role ? prod : (CATALOG.get(s) || prod);
   const role = p.role || deriveRole(p);
-  if (role === "other") { showToast("Bu ürün aksesuar / yedek parçadır; topolojide cihaz olarak eklenmez. Switch ve router ekleme seçeneklerinde modül, SFP/DAC kablo ve PSU olarak kullanılır.", true); return; }
+  if (role === "other") {
+    // Aksesuarlar (SFP/DAC/modül/PSU vb.) seçili cihaza veya projeye tek başına eklenebilir.
+    const sel = state.selected;
+    if (sel && sel.kind === "node") addAccessoryToNode(sel.id, sku, 1);
+    else addProjectAccessory(sku, 1, null);
+    return;
+  }
   let x, y;
   if (typeof clientX === "number" && typeof clientY === "number") {
     const w = screenToWorld(clientX, clientY);
@@ -2684,7 +2706,7 @@ function setLinkSpeed(lid, val) {
 }
 function clearProject() {
   if (state.nodes.length && !confirm("Tüm topoloji temizlensin mi?")) return;
-  state.nodes = []; state.links = []; state.cabinets = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.cabinets = []; state.accessories = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   try { localStorage.removeItem(autosaveKey()); } catch (e) {}
   renderAll();
 }
@@ -2724,7 +2746,7 @@ const TEMPLATES = {
 function applyTemplate(name) {
   const tpl = TEMPLATES[name];
   if (!tpl) return;
-  state.nodes = []; state.links = []; state.cabinets = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
+  state.nodes = []; state.links = []; state.cabinets = []; state.accessories = []; state.selected = null; state.linkSource = null; state.linkSourcePort = null; state.connectTarget = null; state.pingA = null;
   const created = [];
   let failed = 0;
   tpl.nodes.forEach(([sku, x, y]) => {
@@ -3252,7 +3274,7 @@ function autosaveKey() { return DEALER && DEALER.id ? (AUTOSAVE_KEY + "_d_" + DE
 function hasDealerAutosave() { try { return !!localStorage.getItem(autosaveKey()); } catch (e) { return false; } }
 function saveAutosave() {
   try {
-    localStorage.setItem(autosaveKey(), JSON.stringify({ nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq }));
+    localStorage.setItem(autosaveKey(), JSON.stringify({ nodes: state.nodes, links: state.links, cabinets: state.cabinets, accessories: state.accessories, seq: state.seq, cabSeq: state.cabSeq }));
   } catch (e) {}
 }
 function restoreAutosave() {
@@ -3268,6 +3290,8 @@ function restoreAutosave() {
     const cabIds = new Set(cabs.map(c => c.cid));
     nodes.forEach(n => { if (!cabIds.has(n.cabinet)) n.cabinet = ""; });
     state.nodes = nodes; state.links = links; state.cabinets = cabs;
+    state.accessories = Array.isArray(raw.accessories) ? raw.accessories.filter(a => a && a.sku) : [];
+    nodes.forEach(n => { if (!Array.isArray(n.accessories)) n.accessories = []; });
     state.seq = Math.max(Number(raw.seq) || 1, state.seq);
     state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
     return true;
@@ -3275,7 +3299,7 @@ function restoreAutosave() {
 }
 
 /* ---------- ADLANDIRILMIŞ PROJE KAYDI ---------- */
-function projectSnapshot() { return { nodes: state.nodes, links: state.links, cabinets: state.cabinets, seq: state.seq, cabSeq: state.cabSeq, savedAt: Date.now() }; }
+function projectSnapshot() { return { nodes: state.nodes, links: state.links, cabinets: state.cabinets, accessories: state.accessories, seq: state.seq, cabSeq: state.cabSeq, savedAt: Date.now() }; }
 function listNamedProjects() {
   try { const raw = JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]"); return Array.isArray(raw) ? raw : []; } catch (e) { return []; }
 }
@@ -3298,6 +3322,8 @@ function loadNamedProject(name) {
   const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b));
   const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name);
   state.nodes = nodes; state.links = links; state.cabinets = cabs;
+  state.accessories = Array.isArray(raw.accessories) ? raw.accessories.filter(a => a && a.sku) : [];
+  nodes.forEach(n => { if (!Array.isArray(n.accessories)) n.accessories = []; });
   state.seq = Math.max(Number(raw.seq) || 1, state.seq);
   state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
   state.selected = null; state.linkSource = null; state.linkSourcePort = null;
@@ -3358,6 +3384,8 @@ function applyCustomTemplate(name) {
   const links = (raw.links || []).filter(l => l && nids.has(l.a) && nids.has(l.b));
   const cabs = (Array.isArray(raw.cabinets) ? raw.cabinets : []).filter(c => c && c.cid && c.name);
   state.nodes = nodes; state.links = links; state.cabinets = cabs;
+  state.accessories = Array.isArray(raw.accessories) ? raw.accessories.filter(a => a && a.sku) : [];
+  nodes.forEach(n => { if (!Array.isArray(n.accessories)) n.accessories = []; });
   state.seq = Math.max(Number(raw.seq) || 1, state.seq);
   state.cabSeq = Math.max(Number(raw.cabSeq) || 1, state.cabSeq);
   state.selected = null; state.linkSource = null; state.linkSourcePort = null;
@@ -3378,6 +3406,53 @@ function toggleFavorite(sku) {
   if (f.includes(k)) f = f.filter(x => x !== k); else f.unshift(k);
   try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(f.slice(0, 60))); } catch (e) {}
   renderPalette();
+}
+
+/* ---------- AKSESUAR (SFP/DAC/MODÜL) EKLEME ---------- */
+function addAccessoryToNode(nid, sku, qty) {
+  const n = getNode(nid); if (!n) return;
+  const prod = findProduct(sku) || CATALOG.get(String(sku).toUpperCase());
+  if (!prod) { showToast("Ürün bulunamadı.", true); return; }
+  const q = Math.max(1, Number(qty) || 1);
+  const entry = { sku: String(prod.sku).toUpperCase(), title: prod.title, priceUSD: Number(prod.priceUSD) || 0, prodId: prod.id != null ? prod.id : null, qty: q };
+  if (!Array.isArray(n.accessories)) n.accessories = [];
+  const prev = n.accessories.find(a => a.sku === entry.sku);
+  if (prev) prev.qty += q; else n.accessories.push(entry);
+  renderAll();
+  showToast(`${entry.sku} cihaza eklendi.`);
+}
+function removeNodeAccessory(nid, idx) {
+  const n = getNode(nid); if (!n || !Array.isArray(n.accessories)) return;
+  n.accessories.splice(idx, 1);
+  renderAll();
+}
+function addProjectAccessory(sku, qty, nid) {
+  const prod = findProduct(sku) || CATALOG.get(String(sku).toUpperCase());
+  if (!prod) { showToast("Ürün bulunamadı.", true); return; }
+  const q = Math.max(1, Number(qty) || 1);
+  const entry = { sku: String(prod.sku).toUpperCase(), title: prod.title, priceUSD: Number(prod.priceUSD) || 0, prodId: prod.id != null ? prod.id : null, qty: q, nid: nid || null };
+  if (nid) {
+    addAccessoryToNode(nid, sku, q);
+    return;
+  }
+  const prev = state.accessories.find(a => a.sku === entry.sku && !a.nid);
+  if (prev) prev.qty += q; else state.accessories.push(entry);
+  renderAll();
+  showToast(`${entry.sku} projeye eklendi.`);
+}
+function removeProjectAccessory(idx) {
+  state.accessories.splice(idx, 1);
+  renderAll();
+}
+function promptAddAccessoryToSelected() {
+  const sel = state.selected;
+  if (!sel || sel.kind !== "node") { showToast("Önce bir cihaz seçin.", true); return; }
+  const sku = prompt("Eklenecek ürün SKU'su (SFP/DAC/modül/PSU):\nÖrnek: SFP-10G-SR-S");
+  if (!sku) return;
+  const prod = findProduct(sku) || CATALOG.get(String(sku).toUpperCase());
+  if (!prod) { showToast("Ürün bulunamadı.", true); return; }
+  const qty = prompt("Adet:", "1");
+  addAccessoryToNode(sel.id, sku, qty);
 }
 
 /* ---------- CONFIG DIŞA AKTARMA ---------- */
